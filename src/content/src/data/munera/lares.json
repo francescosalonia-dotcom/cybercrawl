@@ -10,5 +10,6 @@
   { "id": "offer", "on": "CardOffered", "text": "Street finds. They stay until the contract ends." },
   { "id": "flatline", "on": "UnitFlatlined", "text": "Down, not gone. Reach them before the Toll." },
   { "id": "refuge", "on": "NodeEntered", "match": { "nodeType": "latibulum" }, "text": "Rest mends bodies. Calm mends heads and cools the Vigs." },
-  { "id": "refuge-done", "on": "RefugeUsed", "text": "Stress walks home with them. Watch it like blood." }
+  { "id": "refuge-done", "on": "RefugeUsed", "text": "Stress walks home with them. Watch it like blood." },
+  { "id": "event", "on": "EventShown", "text": "Every answer moves the house. The arrows show which way." }
 ]

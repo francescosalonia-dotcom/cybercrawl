@@ -1,4 +1,4 @@
-import type { Catalog, EncounterDef, MunusDef, NewGameDef } from '@aes/engine';
+import type { Catalog, EncounterDef, EventCardDef, MunusDef, NewGameDef } from '@aes/engine';
 import { z } from 'zod';
 import augurCards from './data/cards/augur.json';
 import gladiatorCards from './data/cards/gladiator.json';
@@ -15,6 +15,7 @@ import mzFlatline from './data/encounters/mz-flatline.json';
 import mzTarget from './data/encounters/mz-target.json';
 import munusZero from './data/munera/munus-zero.json';
 import rewards from './data/rewards.json';
+import runEvents from './data/events/run.json';
 import laresData from './data/munera/lares.json';
 import intents from './data/intents.json';
 import programs from './data/programs.json';
@@ -30,6 +31,7 @@ import {
   conditionSchema,
   encounterSchema,
   enemySchema,
+  eventCardSchema,
   intentSchema,
   munusSchema,
   programSchema,
@@ -61,6 +63,7 @@ export function buildCatalog(): Catalog {
     encounters: {},
     munera: {},
     rewards: byId(z.array(z.object({ id: z.string(), cards: z.array(z.string()).min(1).max(4) })).parse(rewards), 'reward'),
+    events: byId(z.array(eventCardSchema).parse(runEvents) as EventCardDef[], 'event'),
   };
   for (const r of Object.values(cat.rewards))
     for (const id of r.cards) if (!cat.cards[id]) problems0.push(`reward ${r.id}: unknown card ${id}`);
@@ -87,6 +90,7 @@ export function buildCatalog(): Catalog {
     for (const n of m.nodes) {
       for (const nx of n.next) if (!ids.has(nx)) throw new Error(`munus ${m.id}: node ${n.id} → unknown ${nx}`);
       if (n.reward && !cat.rewards[n.reward]) throw new Error(`munus ${m.id}: node ${n.id} unknown reward ${n.reward}`);
+      if (n.event && !cat.events[n.event]) throw new Error(`munus ${m.id}: node ${n.id} unknown event ${n.event}`);
       if (n.encounter && !cat.encounters[n.encounter]) throw new Error(`munus ${m.id}: node ${n.id} unknown encounter ${n.encounter}`);
       if (!n.sealed && ['combat', 'elite', 'target'].includes(n.type) && !n.encounter)
         throw new Error(`munus ${m.id}: combat node ${n.id} has no encounter`);

@@ -197,3 +197,43 @@ export const munusSchema = z.object({
     )
     .min(1),
 });
+
+/* Event cards (GDD §9.3, §12.6) */
+const wordsMax = (n: number) => (t: string) => t.trim().split(/\s+/).length <= n;
+
+export const eventConditionSchema: z.ZodType<unknown> = z.lazy(() =>
+  z.union([
+    z.object({ op: z.enum(['gte', 'lte', 'eq']), path: z.string().min(1), value: z.union([z.number(), z.boolean()]) }),
+    z.object({ op: z.literal('flag'), key: z.string().min(1), value: z.union([z.boolean(), z.number()]).optional() }),
+    z.object({ op: z.enum(['all', 'any']), conds: z.array(eventConditionSchema).min(1) }),
+  ]),
+);
+
+export const eventEffectSchema = z.discriminatedUnion('op', [
+  z.object({ op: z.literal('gauge'), gauge: z.enum(['denars', 'fides', 'mens', 'dignitas', 'invidia']), delta: z.number().int() }),
+  z.object({ op: z.literal('denars'), amount: z.number().int() }),
+  z.object({ op: z.literal('flag'), key: z.string().min(1), value: z.union([z.boolean(), z.number()]) }),
+  z.object({ op: z.literal('stress'), target: z.enum(['party', 'random']), amount: z.number().int() }),
+  z.object({ op: z.literal('hp'), target: z.enum(['party', 'random']), amount: z.number().int() }),
+  z.object({ op: z.literal('alert'), delta: z.number().int() }),
+  z.object({ op: z.literal('debt'), creditor: faction, delta: z.number().int() }),
+]);
+
+const eventChoiceSchema = z.object({
+  label: z.string().min(1).refine(wordsMax(4), 'choice label: at most 4 words'),
+  effects: z.array(eventEffectSchema),
+});
+
+export const eventCardSchema = z.object({
+  id: z.string().regex(/^[a-z][a-z0-9-]*$/),
+  category: z.enum(['domestic', 'political', 'street', 'numinet', 'personal', 'crisis']),
+  speaker: z.string().regex(/^[a-z][a-z0-9-]*$/),
+  speakerName: z.string().min(1).max(32),
+  speakerRole: z.string().max(24).optional(),
+  text: z.string().min(1).refine(wordsMax(25), 'event text: at most 25 words'),
+  left: eventChoiceSchema,
+  right: eventChoiceSchema,
+  conditions: z.array(eventConditionSchema),
+  weight: z.number().min(0),
+  once: z.boolean().optional(),
+});

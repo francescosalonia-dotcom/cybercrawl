@@ -41,6 +41,7 @@ Stati: `open` → `in progress` → `delivered` → `verified`. Priorità: P1 = 
 | REQ-009 | `unit.drone` | `drone.idle` → `characters/drone-idle.png` | Spectacast Drone, solo nello scontro di prova `subura-crowd`. | P3 | open | Claude, 2026-12-20 |
 | REQ-015 | `card.gladiator.rusted-trident`, `card.gladiator.crowd-pleaser`, `card.augur.echo-shard`, `card.augur.hush-daemon`, `card.medicus.back-alley-suture`, `card.medicus.sedative-mist` | `cards/<id>.png` | Le 6 carte Prototype (carte della run) offerte come ricompensa nel Munus Zero. | P2 | open | Claude, 2026-12-20 |
 | REQ-016 | `bg.latibulum` | `latibulum` → `environments/latibulum.webp` | Sfondo del rifugio (nodo 3 del Munus Zero): scelta fra Rest, Calm, Extract. Ora sfondo scuro in codice. | P1 | open | Claude, 2026-12-20 |
+| REQ-017 | `portrait.marcus-vell` | `characters/marcus-vell-portrait.png` | Ritratto del Publican sulla carta evento *The Quiet Tax* (nodo 4 del Munus Zero). Ora iniziali in codice. | P1 | open | Claude, 2026-12-20 |
 
 ### Dettagli
 
@@ -65,3 +66,5 @@ Stati: `open` → `in progress` → `delivered` → `verified`. Priorità: P1 = 
 **REQ-006 / REQ-007 / REQ-008 / REQ-009.** Soggetti e specifiche nelle rispettive voci del manifest.
 
 **REQ-016 · Latibulum.** Cantina sotto un'insula della Subura, vuota: volte in travertino rattoppate con canaline di cavi, tre brande militari, una sola lampada sulfurea, pioggia che cade da una grata sulla strada, un rack di server spento usato come mensola. Rome/cyber ≈ 45/55. Fondale 16:9 a schermo intero: la fascia centrale ospita quattro pannelli di scelta, il 20% in basso la striscia del party, quindi tenerle quiete. Nessun personaggio, nessun testo.
+
+**REQ-017 · Marcus Vell, Publican.** Faccendiere ben pasciuto: toga scurita dalla pioggia sopra un giubbotto balistico, anello con sigillo-dati, un occhio di cromo come una moneta, sorriso facile. Sembra un alleato. Rome/cyber ≈ 45/55. Ritratto 512×512, vista di 3/4 verso chi guarda, occhi al 40% dell'altezza, mostrato a 280 px. Nessun testo.

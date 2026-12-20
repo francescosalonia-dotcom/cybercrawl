@@ -130,6 +130,53 @@ export interface RewardDef {
   cards: Id[];
 }
 
+/* ------------------------------------------------------------------ */
+/* Event cards (GDD §9.3, §12.6; plan §4.3)                            */
+/* ------------------------------------------------------------------ */
+
+/** Pure test on the game state. `path` reads a number or boolean (e.g. "domus.gauges.fides", "run.alert"). */
+export type Condition =
+  | { op: 'gte' | 'lte' | 'eq'; path: string; value: number | boolean }
+  /** House flag (then profile flag); unset counts as false. `value` defaults to true. */
+  | { op: 'flag'; key: string; value?: boolean | number }
+  | { op: 'all' | 'any'; conds: Condition[] };
+
+export type EventEffect =
+  /** House gauge (§9.1); fides and mens 0–100, invidia 0–100, dignitas −100–100, denars ≥ 0. */
+  | { op: 'gauge'; gauge: keyof Gauges; delta: number }
+  /** Shorthand for the denars gauge (plan §4.3). */
+  | { op: 'denars'; amount: number }
+  | { op: 'flag'; key: string; value: boolean | number }
+  /** Run only: every living client, or one at random (run RNG). */
+  | { op: 'stress'; target: 'party' | 'random'; amount: number }
+  | { op: 'hp'; target: 'party' | 'random'; amount: number }
+  /** Run only: Vigiles Alert, 0–100. */
+  | { op: 'alert'; delta: number }
+  /** Principal owed to one creditor. */
+  | { op: 'debt'; creditor: Faction; delta: number };
+
+export interface EventChoice {
+  /** ≤ 4 words. */
+  label: string;
+  effects: EventEffect[];
+}
+
+export interface EventCardDef {
+  id: Id;
+  category: 'domestic' | 'political' | 'street' | 'numinet' | 'personal' | 'crisis';
+  /** Speaker name shown on the card, and portrait key (`portrait.<speaker>`). */
+  speaker: Id;
+  speakerName: string;
+  speakerRole?: string;
+  /** ≤ 25 words. */
+  text: string;
+  left: EventChoice;
+  right: EventChoice;
+  conditions: Condition[];
+  weight: number;
+  once?: boolean;
+}
+
 export interface CardOffer {
   nodeId: Id;
   cards: Id[];
@@ -144,6 +191,8 @@ export type RunPhase =
   | { kind: 'combat'; nodeId: Id }
   /** Node type not built yet: shown as a stub, then back to the map. */
   | { kind: 'stub'; nodeId: Id }
+  /** Event card: pick left or right (GDD §9.3). */
+  | { kind: 'event'; nodeId: Id; eventId: Id }
   /** Refuge: one choice (Rest or Calm), or Extract to leave the munus (plan §2, S4). */
   | { kind: 'latibulum'; nodeId: Id }
   | { kind: 'debrief'; outcome: 'success' | 'extracted' | 'failed' };
@@ -201,6 +250,8 @@ export type GameAction =
   | { type: 'takeCard'; cardId: Id; mode: 'add' | 'replace'; replaceIndex?: number }
   /** Reward: leave the current offer. */
   | { type: 'skipCard' }
+  /** Event card: take the left or the right choice. */
+  | { type: 'chooseEvent'; side: 'left' | 'right' }
   /** Refuge choice. Refine is closed in the Munus Zero; Extract ends the run with the loot. */
   | { type: 'latibulum'; choice: LatibulumChoice }
   /** Leave a stub node. */

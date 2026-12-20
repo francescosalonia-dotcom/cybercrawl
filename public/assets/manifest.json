@@ -366,6 +366,29 @@
    "notes": "Must read at 120 px and at 48 px (timeline chip). Roman shape + one tech function visible without the yellow accent."
   },
   {
+   "key": "portrait.marcus-vell",
+   "file": "characters/marcus-vell-portrait.png",
+   "group": "Portrait",
+   "subject": "Marcus Vell, Publican: well-fed fixer in a rain-dark toga over a ballistic vest, signet ring with a data-seal, one chrome eye like a coin, easy smile. Rome/cyber ≈ 45/55.",
+   "size": [
+    512,
+    512
+   ],
+   "ratio": "1:1",
+   "format": "PNG, opaque",
+   "alpha": false,
+   "orientation": "3/4 view, facing the viewer",
+   "anchor": "centre; eyes at 40% height",
+   "states": [
+    "normal"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Speaker portrait on the event card The Quiet Tax (Munus Zero node 4). Shown at 280 px. Until delivered the card shows his initials."
+  },
+  {
    "key": "card.augur.ping",
    "file": "cards/augur.ping.png",
    "group": "Card art",

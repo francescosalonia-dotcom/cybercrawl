@@ -5,6 +5,7 @@
  */
 import { createCombat, reduce as reduceCombat } from './combat';
 import { kitSwapProblem, ownerOf, takeProblem } from './deck';
+import { applyEffects, eventAvailable } from './events';
 import { characterMaxHp } from './game';
 import type { GameAction, GameState, MunusDef, NodeDef, RunMember, RunState } from './meta';
 import { pick } from './rng';
@@ -209,6 +210,9 @@ export function reduceGame(cat: Catalog, game: GameState, action: GameAction): G
         r.combat = started.state;
         r.phase = { kind: 'combat', nodeId: node.id };
         events.push(...started.events);
+      } else if (node.type === 'event' && node.event && cat.events[node.event] && eventAvailable(s, cat.events[node.event]!)) {
+        r.phase = { kind: 'event', nodeId: node.id, eventId: node.event };
+        events.push({ type: 'EventShown', payload: { nodeId: node.id, eventId: node.event } });
       } else if (node.type === 'latibulum') {
         r.phase = { kind: 'latibulum', nodeId: node.id };
       } else {
@@ -292,6 +296,22 @@ export function reduceGame(cat: Catalog, game: GameState, action: GameAction): G
       r.offers.shift();
       if (r.offers.length === 0) r.phase = afterNode(nodeOf(m, run.phase.nodeId)!);
       return { state: s, events };
+    }
+
+    case 'chooseEvent': {
+      if (run.phase.kind !== 'event') return reject(game, 'No one is asking');
+      const def = cat.events[run.phase.eventId];
+      if (!def) throw new Error(`Unknown event ${run.phase.eventId}`);
+      const node = nodeOf(m, run.phase.nodeId)!;
+      const choice = def[action.side];
+      const s = structuredClone(game);
+      const applied = applyEffects(cat, s, choice.effects);
+      if (!s.domus.seenEvents.includes(def.id)) s.domus.seenEvents.push(def.id);
+      s.run!.phase = afterNode(node);
+      return {
+        state: s,
+        events: [{ type: 'EventChosen', payload: { nodeId: node.id, eventId: def.id, side: action.side, label: choice.label } }, ...applied],
+      };
     }
 
     case 'latibulum': {
