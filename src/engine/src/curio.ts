@@ -29,7 +29,10 @@ export function resolveCurio(cat: Catalog, s: GameState, def: CurioDef, characte
   run.curioUsed = [...(run.curioUsed ?? []), characterId];
   const roll = rollD6(run.rng);
   const stat = ch.stats[def.stat];
-  const total = roll + stat;
+  // Sabotage at Invidia 70 (§9.1, L14): the first Curio after it is trapped.
+  const trapped = !!s.domus.flags.trappedCurio;
+  if (trapped) delete s.domus.flags.trappedCurio;
+  const total = trapped ? Math.min(roll + stat, 3) : roll + stat;
   const band = bandFor(total);
   const o = outcomeFor(def, band);
   const events: GameEvent[] = [{ type: 'CurioTried', payload: { curioId: def.id, characterId, roll, stat, total, band } }];

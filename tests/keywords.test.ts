@@ -211,6 +211,19 @@ describe('Flatline and Toll (§5.7)', () => {
     expect(s.units.gladiator!.flatline?.tollAt).toBe(2 + 8 + 2);
     expect(s.units.augur!.stress).toBe(20);
   });
+  it('Devotio (§9.1, L14): the first Flatline of the munus is stabilized at once, then the boon is spent', () => {
+    let s = startOpening().state;
+    const c = structuredClone(s);
+    c.units.gladiator!.hp = 6;
+    c.boons = { devotio: true };
+    s = endTurn(c);
+    s = endTurn(s);
+    const r = step(s, { type: 'advance' });
+    expect(r.events.some((e) => e.type === 'DevotioStabilized')).toBe(true);
+    expect(r.state.units.gladiator!.flatline).toBeUndefined();
+    expect(r.state.units.gladiator!.hp).toBe(Math.max(1, Math.floor((r.state.units.gladiator!.maxHp * RULES.devotioReviveHp) / 100)));
+    expect(r.state.boons?.devotio).toBeUndefined();
+  });
   it('without a Medicus the Toll is at +8', () => {
     const s = flatlineGladiator(false);
     expect(s.units.gladiator!.flatline?.tollAt).toBe(10);

@@ -317,6 +317,7 @@ const interludeEffectSchema = z.union([
   z.object({ op: z.literal('clientScar') }),
   z.object({ op: z.literal('clientStress'), delta: z.number().int() }),
   z.object({ op: z.literal('memoria'), delta: z.number().int() }),
+  z.object({ op: z.literal('clientTrait'), trait: z.string() }),
 ]);
 
 export const locationSchema = z.object({

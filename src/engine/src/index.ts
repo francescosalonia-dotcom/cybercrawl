@@ -39,3 +39,4 @@ export { curioTesters, resolveCurio, outcomeFor } from './curio';
 export { baseCardId, upgradedId, playedId, refinable, priceOf, rollMarket, ferrerPrice } from './nodes';
 export { chromeLoad, implantProblem, aurumUpkeep } from './chrome';
 export { memoriaFor, engramCard, echoCards, talentChoices, imagoProblem, hasImago, effectiveRate } from './legacy';
+export { activeThresholds, hasThreshold, testStat, closedPatrons, favouredPatron, type Threshold } from './thresholds';

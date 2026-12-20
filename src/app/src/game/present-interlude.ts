@@ -1,5 +1,5 @@
 /** Adapter: Interlude state → view model (tesserae, locations, Prototypes, Kalends). Pure; no rules here. */
-import { chromeLoad, imagoProblem, talentChoices, implantProblem, actionClosed, bandFor, hireProblem, householdUpkeep, kalendsToPay, livingClients, RULES, standInsDue, upgradableInCollection, type Catalog, type GameState, type Stats, type TesseraBand } from '@aes/engine';
+import { activeThresholds, testStat, chromeLoad, imagoProblem, talentChoices, implantProblem, actionClosed, bandFor, hireProblem, householdUpkeep, kalendsToPay, livingClients, RULES, standInsDue, upgradableInCollection, type Catalog, type GameState, type Stats, type TesseraBand } from '@aes/engine';
 import { GAUGE_LABEL } from './present-event';
 
 export const BAND_LABEL: Record<TesseraBand, string> = {
@@ -68,6 +68,8 @@ export interface InterludeVM {
     engrams: Array<{ name: string; card: string }>;
     imagines: Array<{ id: string; name: string; branch: string; cost: number; text: string; owned: boolean; blocked?: string }>;
   };
+  /** Gauge thresholds in force (campaign L14, §9.1). */
+  thresholds: Array<{ id: string; label: string; text: string; bad: boolean }>;
   /** Talents waiting to be chosen, per client (levels 2 and 4). */
   talents: Array<{ clientId: string; client: string; choices: Array<{ id: string; name: string; text: string }> }>;
   /** Collection cards the Fabrica can upgrade for good (campaign L8). */
@@ -80,6 +82,21 @@ export interface InterludeVM {
   lastChance?: boolean;
   done: boolean;
 }
+
+const THRESHOLD: Record<string, { label: string; text: string; bad: boolean }> = {
+  devotio: { label: 'DEVOTIO', text: 'First Flatline of each munus is stabilized free. Invidia +3 each Interlude.', bad: false },
+  mutiny: { label: 'MUTINY', text: 'Fides under 20: a client may walk out.', bad: true },
+  unrest: { label: 'UNREST', text: 'Mens under 20: one tessera turns Unstable.', bad: true },
+  breakdown: { label: 'BREAKDOWN', text: 'Mens at 0: every tessera Unstable, Stress for all.', bad: true },
+  ataraxia: { label: 'ATARAXIA', text: 'Mens over 85: −1 to every Voice test.', bad: true },
+  invidia40: { label: 'ENVIED', text: 'Invidia 40: rival prices +10%.', bad: true },
+  sabotage: { label: 'SABOTAGE', text: 'Invidia 70: implants recalled, Curios trapped.', bad: true },
+  vendetta: { label: 'VENDETTA', text: 'Invidia 100: they come for the heir. Fides under 40 ends the house.', bad: true },
+  tribune: { label: 'TRIBUNE', text: 'Dignitas under −60: Collegia pay more, the Curia shuts its doors.', bad: false },
+  patrician: { label: 'PATRICIAN', text: 'Dignitas over 60: the Curia pays more, the Collegia shut theirs.', bad: false },
+  wealth: { label: 'RICH', text: 'Over 5,000 denars: Invidia +2 at each Kalends.', bad: true },
+  uprising: { label: 'UPRISING', text: 'The Subura is in revolt and closed.', bad: true },
+};
 
 const ORIGIN = { nexus: 'NEXUS', auctoratus: 'AUCTORATUS', vet: 'VET' } as const;
 
@@ -110,7 +127,8 @@ export function buildInterlude(cat: Catalog, g: GameState): InterludeVM | undefi
       .map((c) => ({
         id: c.id,
         name: c.name.split(' ')[0] ?? c.name,
-        stats: c.stats,
+        // Ataraxia shows in the forecast: Voice is dulled for Domus tests.
+        stats: { ...c.stats, voice: testStat(g, 'voice', c.stats.voice) },
         load: chromeLoad(cat, c),
         implants: (c.implants ?? []).map((f) => ({ id: f.id, name: cat.implants[f.id]?.name ?? f.id, pegged: !!f.pegged })),
         scars: c.scars.map((id) => ({ id, name: id.replace(/-/g, ' ').replace(/\b\w/g, (m) => m.toUpperCase()) })),
@@ -163,6 +181,7 @@ export function buildInterlude(cat: Catalog, g: GameState): InterludeVM | undefi
         return { id: i.id, name: i.name, branch: i.branch.toUpperCase(), cost: i.cost, text: i.text, owned, ...(blocked ? { blocked } : {}) };
       }),
     },
+    thresholds: activeThresholds(g).map((id) => ({ id, ...THRESHOLD[id]! })),
     talents: livingClients(g)
       .map((c) => ({ clientId: c.id, client: c.name.split(' ')[0] ?? c.name, choices: talentChoices(cat, c).map((id) => ({ id, name: cat.talents[id]?.name ?? id, text: cat.talents[id]?.text ?? '' })) }))
       .filter((t) => t.choices.length > 0),

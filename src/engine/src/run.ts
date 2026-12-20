@@ -19,6 +19,7 @@ import { generateMap } from './mapgen';
 import { nextInt, pick } from './rng';
 import { chromeLoad, setScars } from './chrome';
 import { echoCards, hasImago, memoriaFor, mourn } from './legacy';
+import { hasThreshold, interludeThresholds } from './thresholds';
 import { RULES } from './rules';
 import type { Catalog, CombatBoons, CombatState, EncounterAlly, EncounterDef, GameEvent, Id } from './types';
 
@@ -140,6 +141,8 @@ export function encounterFromRun(cat: Catalog, game: GameState, enc: EncounterDe
     ...(hasImago(game, 'legate') && !used0.legate ? { tempo: RULES.legateTempo } : {}),
     ...(hasImago(game, 'gladiator') && !used0.toll ? { toll: RULES.gladiatorToll } : {}),
     ...(hasImago(game, 'physician') && !used0.stabilize ? { freeStabilize: true } : {}),
+    // Devotio (§9.1, L14): the first Flatline of the munus is stabilized for free.
+    ...(game.domus.lustrum > 0 && hasThreshold(game, 'devotio') && !used0.devotio ? { devotio: true } : {}),
   };
   return {
     ...enc,
@@ -159,6 +162,7 @@ function harvestCombat(cat: Catalog, run: RunState, combat: CombatState, game: G
   if (hasImago(game, 'legate')) usedB.legate = true;
   if (hasImago(game, 'gladiator') && !combat.boons?.toll) usedB.toll = true;
   if (hasImago(game, 'physician') && !combat.boons?.freeStabilize) usedB.stabilize = true;
+  if (game.domus.lustrum > 0 && hasThreshold(game, 'devotio') && !combat.boons?.devotio) usedB.devotio = true;
   const xp = Object.values(combat.units)
     .filter((u) => u.side === 'enemy' && (u.dead || u.hp <= 0))
     .reduce((n, u) => n + (cat.enemies[u.defId]?.xp ?? 0), 0);
@@ -217,7 +221,7 @@ function newMember(cat: Catalog, c: Character, preset: MunusDef['deckPreset'], g
     hp: maxHp,
     maxHp,
     // Night Terrors (§6.6): every munus starts with more Stress.
-    stress: Math.max(0, Math.min(RULES.stressMax, c.stressCarry + (c.scars.includes('night-terrors') ? RULES.scarNightTerrorsStress : 0) - calm)),
+    stress: Math.max(0, Math.min(RULES.stressMax, c.stressCarry + (c.scars.includes('night-terrors') ? RULES.scarNightTerrorsStress : 0) + (c.traits.includes('hooked') ? RULES.hookedStress : 0) - calm)),
     scars: [...c.scars],
     afflictions: [],
     deck: deck.map((defId) => ({ defId, origin: 'base' as const })),
@@ -267,6 +271,8 @@ function signContract(cat: Catalog, game: GameState, index: number): GameReduceR
   const res = startRun(cat, game, offer.munusId, offer.seed);
   if (res.state === game) return res;
   res.state.run!.contract = { ...offer };
+  // Read the Forumnet (L14): the tip is used up by this board.
+  delete res.state.domus.flags.forumnetTip;
   return { state: res.state, events: [{ type: 'ContractSigned', payload: { ...offer } }, ...res.events] };
 }
 
@@ -782,6 +788,8 @@ function closeRun(cat: Catalog, game: GameState, outcome: 'success' | 'extracted
   const il = startInterlude(s, newScars);
   s.domus.interlude = il.interlude;
   il.events.push(...snitchEvents);
+  // §9.1 (L14): the gauges' extremes bite before the Domus cards are drawn.
+  il.events.push(...interludeThresholds(cat, s));
   il.events.push(...drawDomusEvents(cat, s));
   return {
     state: s,
