@@ -30,11 +30,11 @@ Stati: `open` → `in progress` → `delivered` → `verified`. Priorità: P1 = 
 
 | ID | Chiave manifest | Chiave runtime / file | Scopo | Priorità | Stato | Richiesto da |
 |---|---|---|---|---|---|---|
-| REQ-001 | `unit.lookout` | `lookout.idle` → `characters/lookout-idle.png` | Subura Lookout, rinforzo nell'apertura. Ora usa lo sprite del Cutter. | P1 | in progress | Claude, 2026-12-20 |
-| REQ-002 | `unit.optio` | `optio.idle` → `characters/optio-idle.png` | Vigiles Optio, élite dello scontro `vigiles-optio`. Ora usa lo sprite dell'Enforcer. | P1 | in progress | Claude, 2026-12-20 |
-| REQ-003 | `unit.junkie` | `junkie.idle` → `characters/junkie-idle.png` | Garum Junkie, rinforzo nell'apertura. Ora è una sagoma in codice. | P1 | in progress | Claude, 2026-12-20 |
-| REQ-004 | `card.gladiator.shield-bash` | `cards/gladiator.shield-bash.png` | Carta Core del Gladiator (2 copie in ogni mazzo). | P1 | in progress | Claude, 2026-12-20 |
-| REQ-005 | `card.augur.janus-gate` | `cards/augur.janus-gate.png` | Program dell'Augur nel mazzo dell'apertura. | P1 | in progress | Claude, 2026-12-20 |
+| REQ-001 | `unit.lookout` | `lookout.idle` → `characters/lookout-idle.png` | Subura Lookout, rinforzo nell'apertura. Ora usa lo sprite del Cutter. | P1 | delivered | Claude, 2026-12-20 |
+| REQ-002 | `unit.optio` | `optio.idle` → `characters/optio-idle.png` | Vigiles Optio, élite dello scontro `vigiles-optio`. Ora usa lo sprite dell'Enforcer. | P1 | delivered | Claude, 2026-12-20 |
+| REQ-003 | `unit.junkie` | `junkie.idle` → `characters/junkie-idle.png` | Garum Junkie, rinforzo nell'apertura. Ora è una sagoma in codice. | P1 | delivered | Claude, 2026-12-20 |
+| REQ-004 | `card.gladiator.shield-bash` | `cards/gladiator.shield-bash.png` | Carta Core del Gladiator (2 copie in ogni mazzo). | P1 | delivered | Claude, 2026-12-20 |
+| REQ-005 | `card.augur.janus-gate` | `cards/augur.janus-gate.png` | Program dell'Augur nel mazzo dell'apertura. | P1 | delivered | Claude, 2026-12-20 |
 | REQ-006 | `portrait.*` (5) | `characters/<unità>-portrait.png` | Ritratti di Augur, Gladiator, Medicus, Cutter, Enforcer (oggi ritaglio dello sprite). | P2 | open | Claude, 2026-12-20 |
 | REQ-007 | carte senza arte (11) | `cards/<id>.png` | Terminus, Blood for the Crowd, Stim Dart, Anaesthetic, Cauterize, Static, Lethe, Libitina, Thumbs Down, Mantis Burst, Pharmakon Overdose. | P2 | open | Claude, 2026-12-20 |
 | REQ-008 | `fx.impact`, `fx.sync`, `fx.interrupt`, `fx.flatline` | `effects/*.png` | Effetti di combattimento (oggi animazioni CSS). | P3 | open | Claude, 2026-12-20 |
@@ -44,6 +44,8 @@ Stati: `open` → `in progress` → `delivered` → `verified`. Priorità: P1 = 
 | REQ-017 | `portrait.marcus-vell` | `characters/marcus-vell-portrait.png` | Ritratto del Publican sulla carta evento *The Quiet Tax* (nodo 4 del Munus Zero). Ora iniziali in codice. | P1 | open | Claude, 2026-12-20 |
 
 ### Dettagli
+
+**Consegna REQ-001–005 · 2026-12-20 · branch `art/p1-reinforcements-cards`.** Cinque PNG esportati e registrati in `art/subura.runtime.json` e `art/cards.runtime.json`. Prompt e provenienza: `art/p1-production.json`; controlli tecnici: `art/p1-validation.json`; anteprima su fondi chiaro/scuro e a 120 px in grigio: `art/p1-review.png`. Verifica in gioco a cura dell’agente codice, stato `verified` ancora da assegnare.
 
 **REQ-001 · Subura Lookout.** Apprendista Cutter adolescente, magro, cappuccio rattoppato troppo grande, dita cromate economiche, uno shiv. Rome/cyber ≈ 35/65. Deve leggersi più piccolo e giovane del Cutter, non una sua copia.
 

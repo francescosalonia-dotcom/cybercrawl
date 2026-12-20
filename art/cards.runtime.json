@@ -63,5 +63,15 @@
     "src": "/assets/cards/gladiator.execute.png",
     "opening": true,
     "origin": "new"
+  },
+  "card.gladiator.shield-bash": {
+    "src": "/assets/cards/gladiator.shield-bash.png",
+    "opening": true,
+    "origin": "new"
+  },
+  "card.augur.janus-gate": {
+    "src": "/assets/cards/augur.janus-gate.png",
+    "opening": true,
+    "origin": "new"
   }
 }

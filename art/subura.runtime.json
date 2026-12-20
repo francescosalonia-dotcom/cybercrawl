@@ -53,5 +53,35 @@
       0.95427
     ],
     "facing": "left"
+  },
+  "lookout.idle": {
+    "src": "/assets/characters/lookout-idle.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.52083,
+      0.97969
+    ],
+    "facing": "left"
+  },
+  "optio.idle": {
+    "src": "/assets/characters/optio-idle.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.49115,
+      0.97969
+    ],
+    "facing": "left"
+  },
+  "junkie.idle": {
+    "src": "/assets/characters/junkie-idle.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.53594,
+      0.97969
+    ],
+    "facing": "left"
   }
 }
