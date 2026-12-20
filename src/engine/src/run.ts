@@ -209,6 +209,8 @@ export function reduceGame(cat: Catalog, game: GameState, action: GameAction): G
         r.combat = started.state;
         r.phase = { kind: 'combat', nodeId: node.id };
         events.push(...started.events);
+      } else if (node.type === 'latibulum') {
+        r.phase = { kind: 'latibulum', nodeId: node.id };
       } else {
         r.phase = { kind: 'stub', nodeId: node.id };
       }
@@ -290,6 +292,36 @@ export function reduceGame(cat: Catalog, game: GameState, action: GameAction): G
       r.offers.shift();
       if (r.offers.length === 0) r.phase = afterNode(nodeOf(m, run.phase.nodeId)!);
       return { state: s, events };
+    }
+
+    case 'latibulum': {
+      if (run.phase.kind !== 'latibulum') return reject(game, 'No refuge here');
+      const node = nodeOf(m, run.phase.nodeId)!;
+      const choice = action.choice;
+      if (choice === 'refine') return reject(game, m.kind === 'tutorial' ? 'No workbench down here yet' : 'Refine is not built yet');
+      if (choice === 'extract') {
+        return {
+          state: { ...game, run: { ...run, phase: { kind: 'debrief', outcome: 'extracted' } } },
+          events: [{ type: 'RunExtracted', payload: { nodeId: node.id, denars: run.denars } }],
+        };
+      }
+      const s = structuredClone(game);
+      const r = s.run!;
+      const changes: Array<{ characterId: Id; hp: number; stress: number }> = [];
+      for (const mem of r.party) {
+        if (mem.dead) continue;
+        const before = { hp: mem.hp, stress: mem.stress };
+        if (choice === 'rest') mem.hp = Math.min(mem.maxHp, mem.hp + Math.floor(mem.maxHp * RULES.latibulumRestPct));
+        else mem.stress = Math.max(0, mem.stress - RULES.latibulumCalmStress);
+        changes.push({ characterId: mem.characterId, hp: mem.hp - before.hp, stress: mem.stress - before.stress });
+      }
+      const alertBefore = r.alert;
+      if (choice === 'calm') r.alert = Math.max(0, r.alert - RULES.latibulumCalmAlert);
+      r.phase = afterNode(node);
+      return {
+        state: s,
+        events: [{ type: 'RefugeUsed', payload: { nodeId: node.id, choice, changes, alert: r.alert - alertBefore } }],
+      };
     }
 
     case 'continue': {

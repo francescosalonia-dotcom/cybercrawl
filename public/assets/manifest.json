@@ -29,6 +29,30 @@
    "runtime": "subura"
   },
   {
+   "key": "bg.latibulum",
+   "file": "environments/latibulum.webp",
+   "group": "Background",
+   "subject": "Latibulum: cellar under a Subura insula, empty. Travertine vaults patched with cable trays, three army cots, one sulfur lamp, rain falling through a street grate, a dead server rack used as a shelf. No characters.",
+   "size": [
+    3840,
+    2160
+   ],
+   "ratio": "16:9",
+   "format": "WebP or PNG, opaque",
+   "alpha": false,
+   "orientation": "Full screen; calm, dark lower half for the choice panels",
+   "anchor": "centre",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Refuge screen of the Munus Zero (node 3). Shown under a dark gradient; four choice panels cover the middle band, party strip the bottom 20%.",
+   "runtime": "latibulum"
+  },
+  {
    "key": "unit.augur",
    "file": "characters/augur-idle.png",
    "group": "Unit",

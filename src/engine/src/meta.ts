@@ -144,7 +144,11 @@ export type RunPhase =
   | { kind: 'combat'; nodeId: Id }
   /** Node type not built yet: shown as a stub, then back to the map. */
   | { kind: 'stub'; nodeId: Id }
+  /** Refuge: one choice (Rest or Calm), or Extract to leave the munus (plan §2, S4). */
+  | { kind: 'latibulum'; nodeId: Id }
   | { kind: 'debrief'; outcome: 'success' | 'extracted' | 'failed' };
+
+export type LatibulumChoice = 'rest' | 'calm' | 'refine' | 'extract';
 
 export interface RunCard {
   defId: Id;
@@ -197,6 +201,8 @@ export type GameAction =
   | { type: 'takeCard'; cardId: Id; mode: 'add' | 'replace'; replaceIndex?: number }
   /** Reward: leave the current offer. */
   | { type: 'skipCard' }
+  /** Refuge choice. Refine is closed in the Munus Zero; Extract ends the run with the loot. */
+  | { type: 'latibulum'; choice: LatibulumChoice }
   /** Leave a stub node. */
   | { type: 'continue' }
   /** From the debrief back to the Domus. */

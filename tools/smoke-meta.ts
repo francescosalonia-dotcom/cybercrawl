@@ -126,6 +126,25 @@ try {
   if (!deck.includes('augur.echo-shard') || deck.length !== 9) fail(`Echo Shard not in Iunia's saved deck: ${deck}`);
   console.log('✓ reward: Echo Shard added to Iunia (saved run deck has 9 cards)');
 
+  // S4: the refuge.
+  await page.getByRole('button', { name: /^REFUGE: Cellar Refuge/ }).click();
+  await page.getByRole('list', { name: 'Refuge choices' }).waitFor();
+  await page.reload();
+  await page.getByRole('list', { name: 'Refuge choices' }).waitFor();
+  await page.getByRole('button', { name: /^REFINE.*workbench/ }).click({ force: true });
+  await page.getByRole('alert').filter({ hasText: 'workbench' }).waitFor();
+  await page.getByRole('button', { name: /^EXTRACT/ }).click();
+  await page.getByRole('button', { name: 'Stay' }).click();
+  await page.waitForLoadState('networkidle');
+  await page.screenshot({ path: `${OUT}/25-refuge.png` });
+  const hpBefore = await page.locator('.party__vitals span[title="Hit points"]').first().innerText();
+  await page.getByRole('button', { name: /^REST/ }).click();
+  await page.getByRole('button', { name: /^EVENT: The Publican/ }).waitFor();
+  const hpAfter = await page.locator('.party__vitals span[title="Hit points"]').first().innerText();
+  const hp = (t: string) => Number(/HP (\d+)/.exec(t)?.[1]);
+  if (!(hp(hpAfter) > hp(hpBefore) || /HP (\d+)\/\1/.test(hpBefore))) fail(`Rest did not heal: ${hpBefore} → ${hpAfter}`);
+  console.log(`✓ refuge: reload keeps it, Refine refused, Extract asks first, Rest heals (${hpBefore} → ${hpAfter})`);
+
   await page.getByRole('button', { name: 'NEW HOUSE' }).click().catch(() => undefined);
   await page.goto(`${BASE}?motion=reduced`);
   await page.evaluate(() => indexedDB.deleteDatabase('aes-alienum'));
