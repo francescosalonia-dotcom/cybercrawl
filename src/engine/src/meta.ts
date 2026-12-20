@@ -193,6 +193,14 @@ export type TesseraBand = 'complication' | 'costly' | 'success' | 'exceptional';
 export interface LocationDef {
   id: Id;
   name: string;
+  /** Presentation only (Interlude redesign I1): pin on the city panorama (normalized), place art, host. */
+  view?: {
+    pin: [number, number];
+    tagline: string;
+    art: string;
+    fallback?: string;
+    host?: { id: Id; name: string; portrait: string; line: string };
+  };
   actions: LocationActionDef[];
 }
 

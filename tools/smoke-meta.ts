@@ -12,6 +12,22 @@ const scale = Number(process.env.SCALE ?? 1);
 type W = Window & { __aes: { getState(): any } };
 
 /** Keyboard play: first playable card, first target, confirm; end turn when nothing plays. */
+type Page = import('playwright-core').Page;
+
+/** Interlude redesign I1: back to the city view (Leave), if inside a place. */
+async function goCity(page: Page) {
+  const leave = page.getByRole('button', { name: 'LEAVE', exact: true });
+  if (await leave.count()) await leave.click();
+  await page.getByRole('navigation', { name: 'Places' }).waitFor();
+}
+
+/** Interlude redesign I1: from the city, enter a place by its pin. */
+async function goPlace(page: Page, name: string) {
+  await goCity(page);
+  await page.getByRole('button', { name: new RegExp(`^Enter ${name}`) }).click();
+  await page.getByRole('region', { name }).waitFor();
+}
+
 async function playFight(page: import('playwright-core').Page) {
   for (let i = 0; i < 400; i++) {
     if (await page.locator('.end').count()) return;
@@ -227,6 +243,7 @@ try {
   await page.getByRole('heading', { name: 'Between munera' }).waitFor();
   if (won) {
     await page.getByRole('button', { name: /^Iunia's tessera/ }).click();
+    await goPlace(page, 'Fabrica');
     await page.getByRole('region', { name: 'Fabrica' }).getByRole('button', { name: /^IUNIA: / }).click();
     await page.getByRole('status').filter({ hasText: 'Stabilize' }).waitFor();
     // An unstable tessera can roll a complication (d6 1 + Craft 3 − 1): the Prototype then stays uncollected.
@@ -234,6 +251,7 @@ try {
   }
   await page.waitForLoadState('networkidle');
   await page.screenshot({ path: `${OUT}/29-interlude.png` });
+  await goCity(page);
   const pay = page.getByRole('button', { name: /^PAY \d+/ });
   if (await pay.isEnabled()) await pay.click();
   else await page.getByRole('button', { name: /^Miss it/ }).click();
@@ -472,6 +490,8 @@ try {
   console.log('✓ Domus card at home: answered, then the Interlude with Fortuna and Burn');
 
   // L11: the Atrium sends word out; a recruit is hired and the roster grows.
+  await page.screenshot({ path: `${OUT}/43b-interlude-city.png` });
+  await goPlace(page, 'Atrium');
   const atrium = page.getByRole('region', { name: 'Atrium' });
   const dice = page.getByRole('region', { name: 'Tesserae' });
   if (!(await dice.locator('button[aria-pressed="true"]').count())) await dice.locator('button:not([disabled])').first().click();
@@ -487,8 +507,8 @@ try {
   } else console.log('✓ Atrium: Recruit roll shows recruits (none affordable this time)');
 
   // L12: the Valetudinarium: pick an implant (its text shows), then a Detox on the client on the table.
+  await goPlace(page, 'Valetudinarium');
   const vale = page.getByRole('region', { name: 'Valetudinarium' });
-  await vale.scrollIntoViewIfNeeded();
   await dice.locator('button:not([disabled])[aria-pressed="false"]').filter({ hasNotText: 'House' }).first().click();
   await vale.getByText('On the table:').waitFor();
   await vale.getByLabel('Implant to fit').selectOption('subdermal-lorica');
@@ -499,6 +519,7 @@ try {
   console.log('✓ Valetudinarium: implant catalogue on the table, Detox resolved');
 
   // L13: the Imagines hang in the Atrium; the Lararium takes an offering.
+  await goPlace(page, 'Atrium');
   const masks = atrium.getByRole('list', { name: 'Imagines' }).getByRole('listitem');
   if ((await masks.count()) !== 8) fail(`Imagines: ${await masks.count()} masks`);
   const raise = atrium.getByRole('button', { name: /^RAISE/ }).and(page.locator(':not([disabled])')).first();
@@ -507,8 +528,8 @@ try {
     await raise.click();
     await atrium.getByText('RAISED').first().waitFor();
   }
+  await goPlace(page, 'Lararium');
   const lar = page.getByRole('region', { name: 'Lararium' });
-  await lar.scrollIntoViewIfNeeded();
   await dice.locator('button:not([disabled])[aria-pressed="false"]').filter({ hasNotText: 'House' }).first().click();
   await lar.locator('.act').filter({ hasText: 'Offer to the Manes' }).getByRole('button').click();
   await page.getByText(/Offer to the Manes: /).first().waitFor();
@@ -516,9 +537,10 @@ try {
   console.log(`✓ Lararium: offering resolved; 8 Imagines in the Atrium${raised ? ', one raised with Memoria' : ''}`);
 
   // L14: the city (Subura, Forum, Thermae) takes tesserae too.
+  await goCity(page);
+  if (!(await page.getByRole('button', { name: /^Enter Subura/ }).count()) || !(await page.getByRole('button', { name: /^Enter Thermae/ }).count())) fail('city places missing');
+  await goPlace(page, 'Forum');
   const forum = page.getByRole('region', { name: 'Forum' });
-  await forum.scrollIntoViewIfNeeded();
-  if (!(await page.getByRole('region', { name: 'Subura' }).count()) || !(await page.getByRole('region', { name: 'Thermae' }).count())) fail('city places missing');
   const free = dice.locator('button:not([disabled])[aria-pressed="false"]');
   if (await free.count()) {
     await free.first().click();

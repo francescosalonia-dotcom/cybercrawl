@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { artUrl } from '../game/assets';
 import { catalog } from '../game/engine';
 import { useMeta } from '../game/meta-store';
 import { buildDomusView } from '../game/present-domus';
@@ -11,26 +12,20 @@ const QUALITY: Record<TesseraVM['quality'], string> = {
   burned: 'BURNED',
 };
 
-function Action({
-  a,
-  vm,
-  tessera,
-  clientId,
-  prototype,
-  card,
-  med,
-  onUse,
-}: {
-  a: ActionVM;
-  vm: InterludeVM;
+type LocationVM = InterludeVM['locations'][number];
+
+/** Pick context shared by every action card (who acts, and the targets picked in the place panel). */
+interface Picks {
   tessera?: TesseraVM;
   clientId?: string;
   prototype?: number;
   card?: string;
   /** Campaign L12: what the Valetudinarium form has picked for the acting client. */
   med?: { implant?: string; fitted?: string; scar?: string; pegged: boolean };
-  onUse: () => void;
-}) {
+}
+
+function Action({ a, vm, picks, onUse, style }: { a: ActionVM; vm: InterludeVM; picks: Picks; onUse: () => void; style?: CSSProperties }) {
+  const { tessera, clientId, prototype, card, med } = picks;
   const who = vm.clients.find((c) => c.id === (tessera?.ownerId === 'domus' ? clientId : tessera?.ownerId));
   const fc = tessera && who && a.stat ? forecastTessera(tessera, who.stats[a.stat]) : undefined;
   const medBlock = (): string | undefined => {
@@ -47,16 +42,27 @@ function Action({
   const blocked =
     a.closed ??
     (a.needsPrototype && prototype === undefined ? 'No Prototype waiting.' : a.needsCard && !card ? 'No card to upgrade.' : medBlock());
+  const bandText = fc ? a.bands?.find((b) => b.band === fc.band)?.text : undefined;
   return (
-    <article className={`act ${a.closed ? 'act--closed' : ''}`}>
+    <article className={`act act--card ${a.closed ? 'act--closed' : ''}`} style={style}>
+      <div className="act__tag">{a.free ? 'FREE ACTION' : a.times ? `REPEATABLE ACTION · DONE ${a.times}×` : 'REPEATABLE ACTION'}</div>
       <header>
         <h3>{a.name}</h3>
-        {a.statLabel ? <span className="act__stat">{a.statLabel}</span> : <span className="act__stat">FREE</span>}
+        <span className="act__stat">{a.statLabel ?? 'FREE'}</span>
       </header>
       <p>{a.closed ?? a.text}</p>
       {a.cost ? <p className="act__cost">Costs {a.cost}</p> : null}
+      {fc && who && !a.closed ? (
+        <p className={`act__fc act__fc--${fc.band}`} role="status">
+          <b>
+            {who.name.toUpperCase()} {tessera!.value} + {a.stat ? who.stats[a.stat] : 0}
+            {tessera!.quality === 'unstable' ? ' − 1' : ''} = {fc.total} · {BAND_LABEL[fc.band]}
+          </b>
+          {bandText ? <span>{bandText}</span> : null}
+        </p>
+      ) : null}
       {a.bands ? (
-        <ul className="act__bands">
+        <ul className="act__bands" aria-label="Outcomes">
           {a.bands.map((b) => (
             <li key={b.band} className={fc?.band === b.band ? 'act__band--on' : ''}>
               <b>{b.range}</b> {b.text}
@@ -65,11 +71,78 @@ function Action({
         </ul>
       ) : null}
       {!a.free && !a.closed ? (
-        <button type="button" className="aes-action" disabled={!fc || !!blocked} onClick={onUse}>
+        <button type="button" className="aes-action act__go" disabled={!fc || !!blocked} onClick={onUse}>
           {blocked ? blocked.toUpperCase() : fc && who ? `${who.name.toUpperCase()}: ${fc.total} · ${BAND_LABEL[fc.band]}` : 'PICK A TESSERA'}
         </button>
       ) : null}
     </article>
+  );
+}
+
+/** Card slots around the focal point of a place, by number of cards (1920×1080 stage). */
+const FOCAL = { x: 1180, y: 250 };
+const SLOTS: Record<number, Array<[number, number]>> = {
+  1: [[880, 470]],
+  2: [[480, 420], [1280, 420]],
+  3: [[480, 330], [1280, 330], [880, 700]],
+  4: [[480, 230], [1280, 230], [480, 640], [1280, 640]],
+};
+const CARD_W = 600;
+
+function slotsFor(n: number): Array<[number, number]> {
+  return SLOTS[Math.min(4, Math.max(1, n))] ?? SLOTS[4]!;
+}
+
+/** Elbow lines from the focal point to each card's inner edge, like a schematic. */
+function Leads({ slots, focal }: { slots: Array<[number, number]>; focal: { x: number; y: number } }) {
+  return (
+    <svg className="place__leads" viewBox="0 0 1920 1080" aria-hidden="true">
+      {slots.map(([x, y], i) => {
+        const centred = Math.abs(x + CARD_W / 2 - focal.x) < 40;
+        const end: [number, number] = centred ? [focal.x, y] : [x + CARD_W / 2 < focal.x ? x + CARD_W : x, y + 70];
+        const d = centred ? `M${focal.x} ${focal.y} V${y}` : `M${focal.x} ${focal.y} V${end[1]} H${end[0]}`;
+        return (
+          <g key={i}>
+            <path d={d} />
+            <circle cx={end[0]} cy={end[1]} r="7" />
+          </g>
+        );
+      })}
+      <circle className="place__focal" cx={focal.x} cy={focal.y} r="9" />
+    </svg>
+  );
+}
+
+function Segments({ filled, segments }: { filled: number; segments: number }) {
+  return (
+    <span className="seg" aria-label={`${filled} of ${segments}`}>
+      {Array.from({ length: segments }, (_, i) => (
+        <i key={i} className={i < filled ? 'seg--on' : ''} />
+      ))}
+    </span>
+  );
+}
+
+/** Drawn stand-in for the city panorama until bg.domus.city is delivered (REQ-050). */
+function CitySilhouette() {
+  return (
+    <svg className="city__sil" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <g className="city__far">
+        <path d="M840 640 V470 H890 V420 H930 V370 H950 V440 H1010 V510 H1060 V330 L1085 315 L1110 330 V510 H1180 V400 H1270 V370 L1290 350 L1310 370 V400 H1410 V490 H1510 V430 H1560 V500 H1680 V450 H1750 V520 H1920 V680 H840Z" />
+        <path d="M1250 400 L1290 372 L1330 400Z M1256 400 h6 v70 h-6z M1278 400 h6 v70 h-6z M1300 400 h6 v70 h-6z M1322 400 h-6 v70 h6z" />
+        <path d="M1560 500 Q1620 400 1680 500Z" />
+      </g>
+      <path className="city__low" d="M700 1080 V780 H760 V730 H830 V800 H900 V700 H950 V770 H1020 V720 H1090 V820 H1160 V750 H1230 V840 H1320 V1080Z" />
+      <g className="city__house">
+        <path d="M40 1080 V350 L140 280 H560 L660 350 V1080Z" />
+        <path d="M40 500 H660 M40 700 H660 M350 350 V700 M40 880 H660" />
+      </g>
+      <g className="city__rain">
+        {Array.from({ length: 14 }, (_, i) => (
+          <line key={i} x1={80 + i * 140} y1="0" x2={50 + i * 140} y2="1080" />
+        ))}
+      </g>
+    </svg>
   );
 }
 
@@ -79,6 +152,8 @@ export function InterludeScreen() {
   const notice = useMeta((s) => s.notice);
   const vm = useMemo(() => buildInterlude(catalog, game), [game]);
   const ledger = useMemo(() => buildDomusView(catalog, game), [game]);
+  const [place, setPlace] = useState<string | undefined>();
+  const [hover, setHover] = useState<string | undefined>();
   const [tid, setTid] = useState<string | undefined>();
   const [clientId, setClientId] = useState<string | undefined>();
   const [proto, setProto] = useState(0);
@@ -87,6 +162,26 @@ export function InterludeScreen() {
   const [pegged, setPegged] = useState(false);
   const [fittedPick, setFitted] = useState<string | undefined>();
   const [scarPick, setScar] = useState<string | undefined>();
+
+  // Keyboard: digits pick a tessera, Escape leaves a place.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLSelectElement || e.target instanceof HTMLInputElement) return;
+      if (e.key === 'Escape' && place) {
+        setPlace(undefined);
+        e.preventDefault();
+        return;
+      }
+      const n = Number(e.key);
+      if (vm && Number.isInteger(n) && n >= 1 && n <= vm.tesserae.length) {
+        const t = vm.tesserae[n - 1]!;
+        if (!t.used && t.quality !== 'burned') setTid((cur) => (cur === t.id ? undefined : t.id));
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [place, vm]);
+
   if (!vm) return null;
   const tessera = vm.tesserae.find((t) => t.id === tid && !t.used);
   const prototype = vm.prototypes[proto] ? proto : vm.prototypes[0] ? 0 : undefined;
@@ -96,6 +191,7 @@ export function InterludeScreen() {
   const fitted = patient?.implants.find((f) => f.id === fittedPick)?.id ?? patient?.implants[0]?.id;
   const scar = patient?.scars.find((x) => x.id === scarPick)?.id ?? patient?.scars[0]?.id;
   const med = { implant, fitted, scar, pegged: pegged && implantDef?.kind === 'ferro' };
+  const picks: Picks = { ...(tessera ? { tessera } : {}), ...(clientId ? { clientId } : {}), ...(prototype !== undefined ? { prototype } : {}), ...(card ? { card } : {}), med };
   const use = (a: ActionVM) => {
     if (!tessera) return;
     void act({
@@ -111,306 +207,394 @@ export function InterludeScreen() {
     });
     setTid(undefined);
   };
-  const loc = (id: string) => vm.locations.find((l) => l.id === id)!;
-  return (
-    <main className="il">
-      <header className="ev__gauges">
-        <div className="il__title">
-          <span className="domus__kicker">INTERLUDE · DOMUS VETTIA</span>
-          <h1>Between munera</h1>
-          {vm.thresholds.length ? (
-            <ul className="il__thresholds" aria-label="Thresholds">
-              {vm.thresholds.map((t) => (
-                <li key={t.id} className={t.bad ? 'il__th il__th--bad' : 'il__th'} title={t.text}>
-                  {t.label}
+  const here = place ? vm.locations.find((l) => l.id === place) : undefined;
+
+  /** What a place shows beside its cards: the ledger, the Prototypes, the recruits, the fallen… */
+  const details = (l: LocationVM) => {
+    switch (l.id) {
+      case 'tablinum':
+        return (
+          <table className="il__ledger">
+            <tbody>
+              {ledger.debt.map((d) => (
+                <tr key={d.creditor}>
+                  <td>{d.creditor}</td>
+                  <td>{d.principal.toLocaleString('en-US')}</td>
+                  <td>{d.ratePct}</td>
+                  <td>{d.interest}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        );
+      case 'fabrica':
+        return (
+          <>
+            {vm.prototypes.length ? (
+              <ul className="il__protos" aria-label="Prototypes waiting">
+                {vm.prototypes.map((p) => (
+                  <li key={p.index}>
+                    <label>
+                      <input type="radio" name="proto" checked={prototype === p.index} onChange={() => setProto(p.index)} />
+                      <em className="il__pname">
+                        <b>{p.name}</b> <small>({p.owner})</small>
+                      </em>
+                      <span>{p.text}</span>
+                    </label>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="kit__empty">No Prototype waiting.</p>
+            )}
+            {vm.upgradable.length ? (
+              <label className="il__upgrade">
+                <span>Card to upgrade</span>
+                <select value={card} onChange={(e) => setUpCard(e.target.value)}>
+                  {vm.upgradable.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}+ · {c.upText}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : null}
+          </>
+        );
+      case 'atrium':
+        return (
+          <>
+            <p className="il__roster">ROSTER {vm.atrium.roster}</p>
+            {vm.atrium.recruits.length ? (
+              <ul className="il__recruits" aria-label="Recruits">
+                {vm.atrium.recruits.map((r) => (
+                  <li key={r.index} className="recruit">
+                    <header>
+                      <b>{r.name}</b>
+                      <span>
+                        {r.origin} · {r.className} · L{r.level}
+                      </span>
+                    </header>
+                    <p className="recruit__hook">{r.hook}</p>
+                    <ul className="recruit__traits">
+                      {r.traits.map((t) => (
+                        <li key={t.name} className={t.good ? 'recruit__trait--good' : 'recruit__trait--bad'} title={t.text}>
+                          {t.name}: {t.text}
+                        </li>
+                      ))}
+                    </ul>
+                    <button type="button" className="aes-action" disabled={!!r.blocked} onClick={() => void act({ type: 'hire', index: r.index })}>
+                      {r.blocked ? r.blocked.toUpperCase() : `HIRE · ${r.price}${r.upkeep ? ` + ${r.upkeep}/KALENDS` : ''}`}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            {vm.talents.length ? (
+              <div className="il__talents" aria-label="Talents waiting">
+                {vm.talents.map((t) => (
+                  <div key={t.clientId} className="il__talent">
+                    <b>{t.client} has earned a talent</b>
+                    {t.choices.map((c) => (
+                      <button key={c.id} type="button" className="kit__chip" title={c.text} onClick={() => void act({ type: 'chooseTalent', characterId: t.clientId, talentId: c.id })}>
+                        {c.name}: {c.text}
+                      </button>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            ) : null}
+            <h3 className="il__sub">
+              IMAGINES <small>MEMORIA {vm.lararium.memoria}</small>
+            </h3>
+            <ul className="il__imagines" aria-label="Imagines">
+              {vm.lararium.imagines.map((i) => (
+                <li key={i.id} className={i.owned ? 'imago imago--owned' : 'imago'}>
+                  <span>
+                    <b>{i.name}</b> <small>{i.branch}</small> {i.text}
+                  </span>
+                  {i.owned ? (
+                    <em>RAISED</em>
+                  ) : (
+                    <button type="button" className="kit__chip" disabled={!!i.blocked} title={i.blocked} onClick={() => void act({ type: 'buyImago', imagoId: i.id })}>
+                      RAISE · {i.cost}
+                    </button>
+                  )}
                 </li>
               ))}
             </ul>
-          ) : null}
-        </div>
-        {vm.gauges.map((g) => (
-          <div key={g.key} className="ev__gauge">
-            <span>{g.label.toUpperCase()}</span>
-            <b>{g.value}</b>
-          </div>
-        ))}
-        <div className="ev__gauge">
-          <span>COMPONENTS</span>
-          <b>{vm.components}</b>
-        </div>
-      </header>
-
-      <section className="il__tesserae" aria-label="Tesserae">
-        <span className="kit__label">TESSERAE · pick one, then an action</span>
-        <div className="il__dice">
-          {vm.tesserae.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              className={`die die--${t.quality} ${t.used ? 'die--used' : ''}`}
-              aria-pressed={tid === t.id}
-              aria-label={`${t.owner}'s tessera: ${t.value}${QUALITY[t.quality] ? `, ${QUALITY[t.quality]}` : ''}${t.used ? ', spent' : ''}`}
-              disabled={t.used || t.quality === 'burned'}
-              onClick={() => setTid(tid === t.id ? undefined : t.id)}
-            >
-              <b>{t.value}</b>
-              <span>{t.owner}</span>
-              {QUALITY[t.quality] ? <small>{QUALITY[t.quality]}</small> : null}
-            </button>
-          ))}
-        </div>
-        {tessera ? (
-          <div className="il__nudge" role="group" aria-label="Change the die">
-            <span>FORTUNA</span>
-            <button type="button" className="kit__chip" disabled={!vm.fortuna} onClick={() => void act({ type: 'fortuna', tesseraId: tessera.id, mode: 'reroll' })}>
-              Reroll
-            </button>
-            <button type="button" className="kit__chip" disabled={!vm.fortuna} onClick={() => void act({ type: 'fortuna', tesseraId: tessera.id, mode: 'up' })}>
-              +1
-            </button>
-            <button type="button" className="kit__chip" disabled={!vm.fortuna} onClick={() => void act({ type: 'fortuna', tesseraId: tessera.id, mode: 'down' })}>
-              −1
-            </button>
-            <span>BURN</span>
-            <button type="button" className="kit__chip" onClick={() => void act({ type: 'burnTessera', tesseraId: tessera.id, pay: 'denars', dir: 1 })}>
-              +1 · {vm.burn.denars} denars
-            </button>
-            <button type="button" className="kit__chip" onClick={() => void act({ type: 'burnTessera', tesseraId: tessera.id, pay: 'mens', dir: 1 })}>
-              +1 · {vm.burn.mens} Mens
-            </button>
-          </div>
-        ) : null}
-        {tessera?.ownerId === 'domus' ? (
-          <div className="il__who" role="group" aria-label="Who uses the house tessera">
-            <span>House tessera: who acts?</span>
-            {vm.clients.map((c) => (
-              <button key={c.id} type="button" className={`kit__chip ${clientId === c.id ? 'kit__chip--on' : ''}`} onClick={() => setClientId(c.id)}>
-                {c.name} · V{c.stats.voice} C{c.stats.craft}
-              </button>
-            ))}
-          </div>
-        ) : null}
-        {notice ? (
-          <p className="kit__notice il__notice" role="alert">
-            {notice}
-          </p>
-        ) : vm.last ? (
-          <p className="il__last" role="status">
-            {vm.last}
-          </p>
-        ) : null}
-      </section>
-
-      <div className="il__places">
-      <section className="il__loc il__loc--tablinum" aria-label="Tablinum">
-        <h2>TABLINUM</h2>
-        <table className="il__ledger">
-          <tbody>
-            {ledger.debt.map((l) => (
-              <tr key={l.creditor}>
-                <td>{l.creditor}</td>
-                <td>{l.principal.toLocaleString('en-US')}</td>
-                <td>{l.ratePct}</td>
-                <td>{l.interest}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        {loc('tablinum')
-          .actions.filter((a) => !a.free)
-          .map((a) => (
-            <Action key={a.id} a={a} vm={vm} tessera={tessera} clientId={clientId} prototype={prototype} onUse={() => use(a)} />
-          ))}
-      </section>
-
-      <section className="il__loc il__loc--fabrica" aria-label="Fabrica">
-        <h2>FABRICA</h2>
-        {vm.prototypes.length ? (
-          <ul className="il__protos" aria-label="Prototypes waiting">
-            {vm.prototypes.map((p) => (
-              <li key={p.index}>
-                <label>
-                  <input type="radio" name="proto" checked={prototype === p.index} onChange={() => setProto(p.index)} />
-                  <em className="il__pname"><b>{p.name}</b> <small>({p.owner})</small></em>
-                  <span>{p.text}</span>
-                </label>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="kit__empty">No Prototype waiting.</p>
-        )}
-        {vm.upgradable.length ? (
-          <label className="il__upgrade">
-            <span>Card to upgrade</span>
-            <select value={card} onChange={(e) => setUpCard(e.target.value)}>
-              {vm.upgradable.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}+ · {c.upText}
-                </option>
-              ))}
-            </select>
-          </label>
-        ) : null}
-        {loc('fabrica').actions.map((a) => (
-          <Action key={a.id} a={a} vm={vm} tessera={tessera} clientId={clientId} prototype={prototype} card={card} onUse={() => use(a)} />
-        ))}
-      </section>
-
-      <section className="il__loc il__loc--atrium" aria-label="Atrium">
-        <h2>
-          ATRIUM <small className="il__roster">ROSTER {vm.atrium.roster}</small>
-        </h2>
-        {vm.atrium.recruits.length ? (
-          <ul className="il__recruits" aria-label="Recruits">
-            {vm.atrium.recruits.map((r) => (
-              <li key={r.index} className="recruit">
-                <header>
-                  <b>{r.name}</b>
-                  <span>
-                    {r.origin} · {r.className} · L{r.level}
-                  </span>
-                </header>
-                <p className="recruit__hook">{r.hook}</p>
-                <ul className="recruit__traits">
-                  {r.traits.map((t) => (
-                    <li key={t.name} className={t.good ? 'recruit__trait--good' : 'recruit__trait--bad'} title={t.text}>
-                      {t.name}: {t.text}
-                    </li>
-                  ))}
-                </ul>
-                <button type="button" className="aes-action" disabled={!!r.blocked} onClick={() => void act({ type: 'hire', index: r.index })}>
-                  {r.blocked ? r.blocked.toUpperCase() : `HIRE · ${r.price}${r.upkeep ? ` + ${r.upkeep}/KALENDS` : ''}`}
-                </button>
-              </li>
-            ))}
-          </ul>
-        ) : null}
-        {vm.talents.length ? (
-          <div className="il__talents" aria-label="Talents waiting">
-            {vm.talents.map((t) => (
-              <div key={t.clientId} className="il__talent">
-                <b>{t.client} has earned a talent</b>
-                {t.choices.map((c) => (
-                  <button key={c.id} type="button" className="kit__chip" title={c.text} onClick={() => void act({ type: 'chooseTalent', characterId: t.clientId, talentId: c.id })}>
-                    {c.name}: {c.text}
-                  </button>
+          </>
+        );
+      case 'lararium':
+        return (
+          <>
+            {vm.lararium.manes.length ? (
+              <ul className="il__manes" aria-label="Manes">
+                {vm.lararium.manes.map((m, i) => (
+                  <li key={i}>
+                    <b>{m.name}</b> <small>{m.className} · L{m.level}</small>
+                    <q>{m.lastWords}</q>
+                  </li>
                 ))}
+              </ul>
+            ) : (
+              <p className="kit__empty">No lamp burns here yet.</p>
+            )}
+            {vm.lararium.engrams.length ? <p className="il__engrams">Engrams: {vm.lararium.engrams.map((e) => `${e.card} (${e.name})`).join(', ')}</p> : null}
+          </>
+        );
+      case 'valetudinarium':
+        return (
+          <>
+            <p className="il__patient">
+              {patient
+                ? `On the table: ${patient.name} · Load ${patient.load}${patient.implants.length ? ` · ${patient.implants.map((f) => f.name + (f.pegged ? ' (pledged)' : '')).join(', ')}` : ''}`
+                : 'Pick a tessera: its client goes on the table.'}
+            </p>
+            <label className="il__upgrade">
+              <span>Implant to fit</span>
+              <select value={implant ?? ''} onChange={(e) => setImplant(e.target.value || undefined)}>
+                <option value="">Choose…</option>
+                {vm.implants.map((i) => (
+                  <option key={i.id} value={i.id}>
+                    {i.name} · {i.slot} · {i.kind === 'ferro' ? 'Ferro' : 'Aurum'} · Load {i.load} · {i.price}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {implantDef ? <p className="il__implant">{implantDef.text}</p> : null}
+            {implantDef?.kind === 'ferro' ? (
+              <label className="il__pledge">
+                <input type="checkbox" checked={pegged} onChange={(e) => setPegged(e.target.checked)} />
+                <span>On the Claudia's pledge: free now, taken back at a missed Kalends.</span>
+              </label>
+            ) : null}
+            {patient?.implants.length ? (
+              <label className="il__upgrade">
+                <span>Implant to remove</span>
+                <select value={fitted} onChange={(e) => setFitted(e.target.value)}>
+                  {patient.implants.map((f) => (
+                    <option key={f.id} value={f.id}>
+                      {f.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : null}
+            {patient?.scars.length ? (
+              <label className="il__upgrade">
+                <span>Scar to treat</span>
+                <select value={scar} onChange={(e) => setScar(e.target.value)}>
+                  {patient.scars.map((x) => (
+                    <option key={x.id} value={x.id}>
+                      {x.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : null}
+          </>
+        );
+      default:
+        return null;
+    }
+  };
+
+  const tray = (
+    <section className="il__tray" aria-label="Tesserae">
+      <div className="il__dice">
+        {vm.tesserae.map((t, i) => (
+          <button
+            key={t.id}
+            type="button"
+            className={`die die--${t.quality} ${t.used ? 'die--used' : ''}`}
+            aria-pressed={tid === t.id}
+            aria-label={`${t.owner}'s tessera: ${t.value}${QUALITY[t.quality] ? `, ${QUALITY[t.quality]}` : ''}${t.used ? ', spent' : ''}`}
+            title={`Key ${i + 1}`}
+            disabled={t.used || t.quality === 'burned'}
+            onClick={() => setTid(tid === t.id ? undefined : t.id)}
+          >
+            <b>{t.value}</b>
+            <span>{t.owner}</span>
+            {QUALITY[t.quality] ? <small>{QUALITY[t.quality]}</small> : null}
+          </button>
+        ))}
+      </div>
+      {tessera ? (
+        <div className="il__nudge" role="group" aria-label="Change the die">
+          <span>FORTUNA</span>
+          <button type="button" className="kit__chip" disabled={!vm.fortuna} onClick={() => void act({ type: 'fortuna', tesseraId: tessera.id, mode: 'reroll' })}>
+            Reroll
+          </button>
+          <button type="button" className="kit__chip" disabled={!vm.fortuna} onClick={() => void act({ type: 'fortuna', tesseraId: tessera.id, mode: 'up' })}>
+            +1
+          </button>
+          <button type="button" className="kit__chip" disabled={!vm.fortuna} onClick={() => void act({ type: 'fortuna', tesseraId: tessera.id, mode: 'down' })}>
+            −1
+          </button>
+          <span>BURN</span>
+          <button type="button" className="kit__chip" onClick={() => void act({ type: 'burnTessera', tesseraId: tessera.id, pay: 'denars', dir: 1 })}>
+            +1 · {vm.burn.denars} denars
+          </button>
+          <button type="button" className="kit__chip" onClick={() => void act({ type: 'burnTessera', tesseraId: tessera.id, pay: 'mens', dir: 1 })}>
+            +1 · {vm.burn.mens} Mens
+          </button>
+        </div>
+      ) : (
+        <p className="il__hint">{vm.tesserae.some((t) => !t.used && t.quality !== 'burned') ? 'Pick a tessera, then an action.' : 'Every tessera is spent.'}</p>
+      )}
+      {tessera?.ownerId === 'domus' ? (
+        <div className="il__who" role="group" aria-label="Who uses the house tessera">
+          <span>House tessera: who acts?</span>
+          {vm.clients.map((c) => (
+            <button key={c.id} type="button" className={`kit__chip ${clientId === c.id ? 'kit__chip--on' : ''}`} onClick={() => setClientId(c.id)}>
+              {c.name} · V{c.stats.voice} C{c.stats.craft}
+            </button>
+          ))}
+        </div>
+      ) : null}
+    </section>
+  );
+
+  const gauges = (
+    <div className="il__gauges">
+      {vm.gauges.map((g) => (
+        <div key={g.key} className="il__gauge">
+          <span>{g.label.toUpperCase()}</span>
+          <b>{g.value}</b>
+        </div>
+      ))}
+      <div className="il__gauge">
+        <span>COMPONENTS</span>
+        <b>{vm.components}</b>
+      </div>
+    </div>
+  );
+
+  const status = notice ? (
+    <p className="kit__notice il__notice" role="alert">
+      {notice}
+    </p>
+  ) : vm.last ? (
+    <p className="il__last" role="status">
+      {vm.last}
+    </p>
+  ) : null;
+
+  if (here) {
+    const actions = here.actions.filter((a) => !(a.free && a.id === 'tablinum.read-ledger'));
+    const slots = slotsFor(actions.length);
+    const focal = actions.length === 4 ? { x: FOCAL.x, y: 560 } : FOCAL;
+    const bg = artUrl(here.view?.art) ?? artUrl(here.view?.fallback);
+    const portrait = artUrl(here.view?.host?.portrait);
+    const clocksHere = vm.clocks.filter((c) => (here.id === 'tablinum' && c.id === 'exactores-arrive') || (here.id === 'tablinum' && c.id === 'fathers-ledger') || (here.id === 'subura' && c.id === 'collegia-uprising'));
+    return (
+      <main className={`il il--place place place--${here.id}`} data-art-key={here.view?.art}>
+        <div className="place__bg" style={bg ? { backgroundImage: `url(${bg})` } : undefined} />
+        <div className="il__frame" />
+        <header className="il__head">
+          <span className="domus__kicker">{here.name.toUpperCase()}</span>
+          <h1>{here.view?.tagline ?? here.name}</h1>
+        </header>
+        {gauges}
+        {tray}
+        <button type="button" className="place__leave" onClick={() => setPlace(undefined)}>
+          LEAVE
+        </button>
+        <section className="place__stage" aria-label={here.name}>
+          <aside className="place__side">
+            {here.view?.host ? (
+              <figure className="place__host">
+                <div className="place__portrait" data-art-key={here.view.host.portrait} style={portrait ? { backgroundImage: `url(${portrait})` } : undefined}>
+                  {portrait ? null : <span>{here.view.host.name}</span>}
+                </div>
+                <figcaption>
+                  <b>{here.view.host.name.toUpperCase()}</b>
+                  <q>{here.view.host.line}</q>
+                </figcaption>
+              </figure>
+            ) : null}
+            {clocksHere.map((c) => (
+              <div key={c.id} className={`place__clock clk clk--${c.kind}`}>
+                <b>{c.name.toUpperCase()}</b>
+                <Segments filled={c.filled} segments={c.segments} />
+                <p>{c.text}</p>
               </div>
             ))}
-          </div>
-        ) : null}
-        <h3 className="il__sub">
-          IMAGINES <small>MEMORIA {vm.lararium.memoria}</small>
-        </h3>
-        <ul className="il__imagines" aria-label="Imagines">
-          {vm.lararium.imagines.map((i) => (
-            <li key={i.id} className={i.owned ? 'imago imago--owned' : 'imago'}>
-              <span>
-                <b>{i.name}</b> <small>{i.branch}</small> {i.text}
-              </span>
-              {i.owned ? (
-                <em>RAISED</em>
-              ) : (
-                <button type="button" className="kit__chip" disabled={!!i.blocked} title={i.blocked} onClick={() => void act({ type: 'buyImago', imagoId: i.id })}>
-                  RAISE · {i.cost}
-                </button>
-              )}
-            </li>
+            <div className="place__details">{details(here)}</div>
+            {status}
+          </aside>
+          <Leads slots={slots} focal={focal} />
+          {actions.map((a, i) => (
+            <Action key={a.id} a={a} vm={vm} picks={picks} onUse={() => use(a)} style={{ left: slots[i]![0], top: slots[i]![1], width: CARD_W }} />
           ))}
-        </ul>
-        {loc('atrium').actions.map((a) => (
-          <Action key={a.id} a={a} vm={vm} tessera={tessera} clientId={clientId} prototype={prototype} card={card} onUse={() => use(a)} />
-        ))}
-      </section>
+        </section>
+      </main>
+    );
+  }
 
-      <section className="il__loc il__loc--lararium" aria-label="Lararium">
-        <h2>LARARIUM</h2>
-        {vm.lararium.manes.length ? (
-          <ul className="il__manes" aria-label="Manes">
-            {vm.lararium.manes.map((m, i) => (
-              <li key={i}>
-                <b>{m.name}</b> <small>{m.className} · L{m.level}</small>
-                <q>{m.lastWords}</q>
+  const city = artUrl('bg.domus.city');
+  return (
+    <main className="il il--city city" data-art-key="bg.domus.city">
+      <div className="city__bg" style={city ? { backgroundImage: `url(${city})` } : undefined}>
+        {city ? null : <CitySilhouette />}
+      </div>
+      <div className="il__frame" />
+      <header className="il__head">
+        <span className="domus__kicker">INTERLUDE · DOMUS VETTIA</span>
+        <h1>Between munera</h1>
+        {vm.thresholds.length ? (
+          <ul className="il__thresholds" aria-label="Thresholds">
+            {vm.thresholds.map((t) => (
+              <li key={t.id} className={t.bad ? 'il__th il__th--bad' : 'il__th'} title={t.text}>
+                {t.label}
               </li>
             ))}
           </ul>
-        ) : (
-          <p className="kit__empty">No lamp burns here yet.</p>
-        )}
-        {vm.lararium.engrams.length ? (
-          <p className="il__engrams">Engrams: {vm.lararium.engrams.map((e) => `${e.card} (${e.name})`).join(', ')}</p>
         ) : null}
-        {loc('lararium').actions.map((a) => (
-          <Action key={a.id} a={a} vm={vm} tessera={tessera} clientId={clientId} prototype={prototype} card={card} onUse={() => use(a)} />
-        ))}
-      </section>
+      </header>
+      {gauges}
+      {tray}
 
-      <section className="il__loc il__loc--valetudinarium" aria-label="Valetudinarium">
-        <h2>VALETUDINARIUM</h2>
-        <p className="il__patient">
-          {patient
-            ? `On the table: ${patient.name} · Load ${patient.load}${patient.implants.length ? ` · ${patient.implants.map((f) => f.name + (f.pegged ? ' (pledged)' : '')).join(', ')}` : ''}`
-            : 'Pick a tessera: its client goes on the table.'}
-        </p>
-        <label className="il__upgrade">
-          <span>Implant to fit</span>
-          <select value={implant ?? ''} onChange={(e) => setImplant(e.target.value || undefined)}>
-            <option value="">Choose…</option>
-            {vm.implants.map((i) => (
-              <option key={i.id} value={i.id}>
-                {i.name} · {i.slot} · {i.kind === 'ferro' ? 'Ferro' : 'Aurum'} · Load {i.load} · {i.price}
-              </option>
-            ))}
-          </select>
-        </label>
-        {implantDef ? <p className="il__implant">{implantDef.text}</p> : null}
-        {implantDef?.kind === 'ferro' ? (
-          <label className="il__pledge">
-            <input type="checkbox" checked={pegged} onChange={(e) => setPegged(e.target.checked)} />
-            <span>On the Claudia's pledge: free now, taken back at a missed Kalends.</span>
-          </label>
-        ) : null}
-        {patient?.implants.length ? (
-          <label className="il__upgrade">
-            <span>Implant to remove</span>
-            <select value={fitted} onChange={(e) => setFitted(e.target.value)}>
-              {patient.implants.map((f) => (
-                <option key={f.id} value={f.id}>
-                  {f.name}
-                </option>
-              ))}
-            </select>
-          </label>
-        ) : null}
-        {patient?.scars.length ? (
-          <label className="il__upgrade">
-            <span>Scar to treat</span>
-            <select value={scar} onChange={(e) => setScar(e.target.value)}>
-              {patient.scars.map((x) => (
-                <option key={x.id} value={x.id}>
-                  {x.name}
-                </option>
-              ))}
-            </select>
-          </label>
-        ) : null}
-        {loc('valetudinarium').actions.map((a) => (
-          <Action key={a.id} a={a} vm={vm} tessera={tessera} clientId={clientId} med={med} onUse={() => use(a)} />
-        ))}
-      </section>
+      <nav className="city__pins" aria-label="Places">
+        {vm.locations
+          .filter((l) => l.view)
+          .map((l) => (
+            <button
+              key={l.id}
+              type="button"
+              className={`pin ${l.shut ? 'pin--shut' : ''} ${hover === l.id ? 'pin--hover' : ''}`}
+              style={{ left: l.view!.pin[0] * 1920, top: l.view!.pin[1] * 1080 }}
+              aria-label={`Enter ${l.name}${l.shut ? ` (${l.shut})` : ''}`}
+              disabled={!!l.shut}
+              onMouseEnter={() => setHover(l.id)}
+              onMouseLeave={() => setHover(undefined)}
+              onFocus={() => setHover(l.id)}
+              onBlur={() => setHover(undefined)}
+              onClick={() => setPlace(l.id)}
+            >
+              <span className="pin__ring">
+                <PlaceIcon id={l.id} />
+                {l.waiting ? <span className="pin__bang">!</span> : null}
+              </span>
+              <span className="pin__label">
+                {l.name.toUpperCase()}
+                {hover === l.id ? <i>{l.shut ?? l.view!.tagline}</i> : null}
+              </span>
+            </button>
+          ))}
+      </nav>
 
-      {(['subura', 'forum', 'thermae'] as const).map((id) =>
-        vm.locations.some((l) => l.id === id) ? (
-          <section key={id} className={`il__loc il__loc--${id}`} aria-label={loc(id).name}>
-            <h2>{loc(id).name.toUpperCase()}</h2>
-            {loc(id).actions.map((a) => (
-              <Action key={a.id} a={a} vm={vm} tessera={tessera} clientId={clientId} prototype={prototype} card={card} onUse={() => use(a)} />
-            ))}
-          </section>
-        ) : null,
-      )}
-      </div>
+      <section className="city__clocks" aria-label="Clocks">
+        <span className="kit__label">CLOCKS</span>
+        {vm.clocks.map((c) => (
+          <div key={c.id} className={`clk clk--${c.kind}`} title={c.text}>
+            <span>{c.name}</span>
+            <Segments filled={c.filled} segments={c.segments} />
+          </div>
+        ))}
+        {status}
+      </section>
 
       <section className="il__kalends" aria-label="Kalends">
         <h2>KALENDS</h2>
@@ -421,12 +605,14 @@ export function InterludeScreen() {
               {vm.kalends.upkeep ? <small className="il__upkeep"> (wages and debts {vm.kalends.upkeep})</small> : null}
               {vm.kalends.deferred.length ? <small> (deferred: {vm.kalends.deferred.join(', ')})</small> : null}
             </p>
-            <button type="button" className="aes-action" disabled={!vm.kalends.canPay} onClick={() => void act({ type: 'payKalends' })}>
-              PAY {vm.kalends.toPay}
-            </button>
-            <button type="button" className="link" onClick={() => void act({ type: 'missKalends' })}>
-              Miss it (interest onto the debt)
-            </button>
+            <div className="il__pay">
+              <button type="button" className="aes-action" disabled={!vm.kalends.canPay} onClick={() => void act({ type: 'payKalends' })}>
+                PAY {vm.kalends.toPay}
+              </button>
+              <button type="button" className="link" onClick={() => void act({ type: 'missKalends' })}>
+                Miss it (interest onto the debt)
+              </button>
+            </div>
           </>
         ) : (
           <p>{vm.kalends.state === 'paid' ? 'Paid. The creditors are quiet, for now.' : 'Missed. The debt grew, and they noticed.'}</p>
@@ -442,12 +628,31 @@ export function InterludeScreen() {
           </p>
         ) : null}
         {vm.standIns ? <p className="il__standins">{vm.standIns}</p> : null}
-        <button type="button" className="aes-action il__end" disabled={!vm.done} onClick={() => void act({ type: 'endInterlude' })}>
-          END THE INTERLUDE
-        </button>
         {vm.prototypes.length && vm.done ? <small>Prototypes not stabilized are lost when the Interlude ends.</small> : null}
       </section>
+      <button type="button" className="aes-action il__end" disabled={!vm.done} onClick={() => void act({ type: 'endInterlude' })}>
+        END THE INTERLUDE
+      </button>
     </main>
+  );
+}
+
+/** Line icons for the pins (code-drawn, no art needed). */
+function PlaceIcon({ id }: { id: string }) {
+  const p: Record<string, string> = {
+    tablinum: 'M7 7h14M7 12h14M7 17h10',
+    atrium: 'M5 21V10l9-6 9 6v11M10 21v-6h8v6',
+    lararium: 'M14 4v4M14 20v4M4 14h4M20 14h4M7 7l3 3M18 18l3 3M21 7l-3 3M10 18l-3 3',
+    valetudinarium: 'M14 6v16M6 14h16',
+    fabrica: 'M6 22l9-9M12 6l6 6 4-4-6-6zM6 6l4 4',
+    subura: 'M5 22V12a9 9 0 0118 0v10M9 22v-6h10v6',
+    forum: 'M4 9l10-5 10 5M6 10v10M11 10v10M17 10v10M22 10v10M4 22h20',
+    thermae: 'M4 18c2-2 4 2 6 0s4 2 6 0 4 2 6 0M7 12a7 7 0 0114 0',
+  };
+  return (
+    <svg viewBox="0 0 28 28" className="pin__icon" aria-hidden="true">
+      <path d={p[id] ?? 'M14 6v16M6 14h16'} />
+    </svg>
   );
 }
 

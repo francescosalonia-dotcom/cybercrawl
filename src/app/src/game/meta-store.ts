@@ -93,6 +93,8 @@ export const useMeta = create<MetaStore>((set, get) => ({
         // ?homeevent=<id> opens an Interlude with that Domus card pending (screen tests only).
         const home = q.get('homeevent');
         if (home) g.domus.interlude = { ...startInterlude(g, []).interlude, events: [home] };
+        // ?interlude=1 opens an Interlude with no Domus card pending (redesign I1, screen tests only).
+        else if (q.has('interlude')) g.domus.interlude = { ...startInterlude(g, []).interlude, events: [] };
         await get().commit(g);
         return;
       }
