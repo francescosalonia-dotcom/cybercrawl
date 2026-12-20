@@ -13,5 +13,6 @@
   { "id": "refuge-done", "on": "RefugeUsed", "text": "Stress walks home with them. Watch it like blood." },
   { "id": "event", "on": "EventShown", "text": "Every answer moves the house. The arrows show which way." },
   { "id": "n5-start", "node": "n5", "on": "CombatStarted", "text": "The Junkie wants Varro. If he drops, Aemilia can bring him back." },
-  { "id": "scar", "on": "ScarRolled", "text": "That one stays with him. Scars walk home too." }
+  { "id": "scar", "on": "ScarRolled", "text": "That one stays with him. Scars walk home too." },
+  { "id": "n6-start", "node": "n6", "on": "CombatStarted", "text": "The Optio. Bring him down and the contract closes." }
 ]

@@ -42,3 +42,24 @@ describe('GDD §5.9 balance bands (mean of greedy and heuristic bots, 200 runs)'
     expect(r.hp).toBeLessThanOrEqual(62);
   });
 });
+
+describe('Munus Zero Target from the party state the run brings (plan S7)', () => {
+  it('lasts like an elite fight (24–30 ticks, mean of greedy and heuristic, ±1) and can be lost', async () => {
+    const { loadNewGame } = await import('@aes/content');
+    const { newGame, reduceGame } = await import('@aes/engine');
+    const { measureNodeFight } = await import('../src/run');
+    const cat = buildCatalog();
+    const mk = (i: number) => {
+      let g = newGame(cat, loadNewGame(cat), 100 + i);
+      g = reduceGame(cat, g, { type: 'startRun', munusId: 'munus-zero', seed: 1 + i }).state;
+      return reduceGame(cat, g, { type: 'setOut' }).state;
+    };
+    const rows = (['greedy', 'heuristic'] as const).map((b) => measureNodeFight(cat, mk, 'n6', b, 60));
+    const ticks = (rows[0]!.avgTicks + rows[1]!.avgTicks) / 2;
+    expect(rows.every((r) => r.reached >= 50)).toBe(true);
+    expect(ticks).toBeGreaterThanOrEqual(23);
+    expect(ticks).toBeLessThanOrEqual(31);
+    // The party arrives worn (≈ 55–75% HP), so the HP band is judged with S9's completion target, not here.
+    expect(rows[0]!.winRate).toBeLessThan(100);
+  }, 120000);
+});

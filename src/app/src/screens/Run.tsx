@@ -3,7 +3,7 @@ import { App } from '../App';
 import { artUrl } from '../game/assets';
 import { catalog } from '../game/engine';
 import { useMeta } from '../game/meta-store';
-import { buildMapView, buildParty, buildRefuge, stubNode, type PartyVM } from '../game/present-run';
+import { buildDebrief, buildMapView, buildRefuge, stubNode, type PartyVM } from '../game/present-run';
 import { useGame } from '../game/store';
 
 function PartyStrip({ party }: { party: PartyVM[] }) {
@@ -55,6 +55,12 @@ export function MapScreen() {
         <div>
           <span className="domus__kicker">MUNUS</span>
           <h1>{vm.name}</h1>
+        </div>
+        <div className="gauge gauge--loot" title="Loot carried: lost if the whole crew falls">
+          <span>LOOT</span>
+          <b>
+            {vm.loot.denars} <small>DENARS</small> · {vm.loot.components} <small>COMP.</small>
+          </b>
         </div>
         <div className="gauge gauge--alert" title="Vigiles Alert: the city notices you">
           <span>VIGILES ALERT</span>
@@ -205,21 +211,51 @@ const OUTCOME = {
 export function DebriefScreen() {
   const game = useMeta((s) => s.game)!;
   const act = useMeta((s) => s.act);
-  const run = game.run!;
-  const outcome = run.phase.kind === 'debrief' ? run.phase.outcome : 'failed';
-  const party = buildParty(catalog, game);
-  const m = catalog.munera[run.munusId];
+  const vm = useMemo(() => buildDebrief(catalog, game), [game]);
+  if (!vm) return null;
+  const o = OUTCOME[vm.outcome];
   return (
     <main className="stub debrief">
       <span className="domus__kicker">DEBRIEF</span>
-      <h1 className={outcome === 'failed' ? 'end__title--defeat' : ''}>{OUTCOME[outcome].title}</h1>
-      <p>{OUTCOME[outcome].line}</p>
-      {outcome === 'success' && m ? (
-        <p className="debrief__pay">
-          Fee: <b>{m.contract.denars} denars</b> · {m.contract.xp} XP each
-        </p>
-      ) : null}
-      <PartyStrip party={party} />
+      <h1 className={vm.outcome === 'failed' ? 'end__title--defeat' : ''}>{o.title}</h1>
+      <p>{o.line}</p>
+      <dl className="debrief__take">
+        <div>
+          <dt>FEE</dt>
+          <dd>{vm.fee ? `${vm.fee} denars` : 'none'}</dd>
+        </div>
+        <div>
+          <dt>LOOT</dt>
+          <dd>
+            {vm.loot.denars} denars · {vm.loot.components} Components
+          </dd>
+        </div>
+        <div>
+          <dt>XP</dt>
+          <dd>
+            {vm.clients.map((c) => (
+              <span key={c.id} className={c.dead ? 'debrief__dead' : ''}>
+                {c.name} {c.dead ? '†' : `+${c.xp}`}
+                {c.levelUp ? <b> · LEVEL {c.levelUp}</b> : null}
+              </span>
+            ))}
+          </dd>
+        </div>
+        <div>
+          <dt>PROTOTYPES</dt>
+          <dd>
+            {vm.prototypes.length
+              ? vm.prototypes.map((p, i) => (
+                  <span key={i}>
+                    {p.name} <small>({p.owner})</small>
+                  </span>
+                ))
+              : 'none'}
+            {vm.prototypes.length ? <small className="debrief__note">Street cards wait in the Fabrica until the next munus.</small> : null}
+          </dd>
+        </div>
+      </dl>
+      <PartyStrip party={vm.party} />
       <button type="button" className="aes-action" autoFocus onClick={() => void act({ type: 'closeRun' })}>
         BACK TO THE DOMUS
       </button>

@@ -19,6 +19,8 @@ export function playRun(
   bot: BotName,
   botSeed: number,
   maxActions = 20000,
+  /** Stop as soon as this holds (e.g. a node's fight has just started). */
+  stopWhen?: (g: GameState) => boolean,
 ): { game: GameState; report: RunReport; events: GameEvent[] } {
   const eng = createEngine(cat);
   const rand = nextFloat(botSeed);
@@ -35,6 +37,7 @@ export function playRun(
     return r;
   };
   while (game.run && game.run.phase.kind !== 'debrief' && actions < maxActions) {
+    if (stopWhen?.(game)) return finish('stalled');
     const run = game.run;
     switch (run.phase.kind) {
       case 'map': {
@@ -96,4 +99,41 @@ export function playRun(
       },
     };
   }
+}
+
+export interface NodeFightReport {
+  reached: number;
+  winRate: number;
+  avgTicks: number;
+  /** Party HP lost in the fight, as a share of the party's max HP at its start (§5.9). */
+  avgHpLossPct: number;
+  /** Party HP at the start of the fight, as a share of max HP (state carried from the run). */
+  avgHpInPct: number;
+}
+
+/**
+ * Plays whole runs with the run bot up to `nodeId`, then measures that node's fight from the
+ * party state the run actually brings there (plan S7: the Target in the §5.9 elite band).
+ */
+export function measureNodeFight(cat: Catalog, makeStart: (i: number) => GameState, nodeId: string, bot: BotName, runs: number): NodeFightReport {
+  const eng = createEngine(cat);
+  const rows: Array<{ win: boolean; ticks: number; loss: number; hpIn: number }> = [];
+  for (let i = 0; i < runs; i++) {
+    const { game } = playRun(cat, makeStart(i), bot, 500 + i, 20000, (g) => g.run?.phase.kind === 'combat' && g.run.phase.nodeId === nodeId);
+    let c = game.run?.phase.kind === 'combat' && game.run.phase.nodeId === nodeId ? game.run.combat : undefined;
+    if (!c) continue;
+    const allies = () => Object.values(c!.units).filter((u) => u.side === 'ally');
+    const maxHp = allies().reduce((n, u) => n + u.maxHp, 0);
+    const hp0 = allies().reduce((n, u) => n + Math.max(0, u.hp), 0);
+    const rand = nextFloat(9000 + i);
+    for (let k = 0; k < 2000 && !c.result; k++) {
+      let r = eng.reduce(c, c.active ? BOTS[bot](c, eng, rand) : { type: 'advance' });
+      if (r.events[0]?.type === 'ActionRejected') r = eng.reduce(c, c.active ? { type: 'endTurn' } : { type: 'advance' });
+      c = r.state;
+    }
+    const hp1 = allies().reduce((n, u) => n + (u.dead ? 0 : Math.max(0, u.hp)), 0);
+    rows.push({ win: c.result === 'victory', ticks: c.tick, loss: (100 * (hp0 - hp1)) / maxHp, hpIn: (100 * hp0) / maxHp });
+  }
+  const avg = (f: (r: (typeof rows)[number]) => number) => Math.round((10 * rows.reduce((n, r) => n + f(r), 0)) / Math.max(1, rows.length)) / 10;
+  return { reached: rows.length, winRate: avg((r) => (r.win ? 100 : 0)), avgTicks: avg((r) => r.ticks), avgHpLossPct: avg((r) => r.loss), avgHpInPct: avg((r) => r.hpIn) };
 }

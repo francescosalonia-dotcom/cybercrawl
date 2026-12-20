@@ -5,7 +5,7 @@
 import type { GameState } from './meta';
 
 /** Bump when GameState changes shape, and add a migration from the previous version. */
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
 export interface SaveFile {
   version: number;
@@ -20,6 +20,12 @@ export const MIGRATIONS: Record<number, Migration> = {
   1: (g) => {
     const run = g.run as Record<string, unknown> | undefined;
     if (run && !Array.isArray(run.offers)) run.offers = [];
+    return g;
+  },
+  /** 2 → 3 (Munus Zero S7): runs carry Components as loot. */
+  2: (g) => {
+    const run = g.run as Record<string, unknown> | undefined;
+    if (run && typeof run.components !== 'number') run.components = 0;
     return g;
   },
 };

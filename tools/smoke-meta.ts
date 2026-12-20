@@ -188,6 +188,38 @@ try {
   if (!varro.scars.includes('cold-lungs') || varro.maxHp !== 42) fail(`Varro should carry Cold Lungs: ${JSON.stringify(varro)}`);
   console.log(`✓ node 5: Varro flatlined, came back with Cold Lungs (max HP ${varro.maxHp}), fight won`);
 
+  // S7: the Target and the debrief.
+  await page.getByRole('button', { name: 'LEAVE IT' }).click();
+  await page.getByRole('button', { name: /^TARGET: The Optio/ }).click();
+  await page.locator('.hand .card').first().waitFor();
+  await playFight(page);
+  const won = !(await page.locator('.end__title--defeat').count());
+  await page.getByRole('button', { name: 'CONTINUE' }).click();
+  if (won) {
+    await page.getByRole('heading', { name: 'Take one card' }).waitFor();
+    await page.locator('.reward__pick').first().click();
+    await page.getByRole('button', { name: /^ADD / }).first().click();
+  }
+  await page.getByRole('heading', { name: won ? 'CONTRACT CLOSED' : 'ALL FLATLINED' }).waitFor();
+  await page.reload();
+  await page.getByText('DEBRIEF').waitFor();
+  await page.waitForLoadState('networkidle');
+  await page.screenshot({ path: `${OUT}/28-debrief.png` });
+  await page.getByRole('button', { name: 'BACK TO THE DOMUS' }).click();
+  await page.waitForTimeout(300);
+  const domus = await page.evaluate(async () => {
+    const req = indexedDB.open('aes-alienum');
+    const db: IDBDatabase = await new Promise((res) => (req.onsuccess = () => res(req.result)));
+    const row: any = await new Promise((res) => {
+      const g = db.transaction('saves').objectStore('saves').get('auto');
+      g.onsuccess = () => res(g.result);
+    });
+    return row.file.game;
+  });
+  if (domus.run) fail('run still saved after the debrief');
+  if (won && (domus.domus.prototypes.length < 2 || domus.domus.components !== 4)) fail(`debrief not applied: ${JSON.stringify(domus.domus.prototypes)}`);
+  console.log(`✓ target ${won ? 'won' : 'lost'}; debrief survives reload; home with ${domus.domus.prototypes.length} Prototypes, ${domus.domus.components} Components`);
+
   await page.getByRole('button', { name: 'NEW HOUSE' }).click().catch(() => undefined);
   await page.goto(`${BASE}?motion=reduced`);
   await page.evaluate(() => indexedDB.deleteDatabase('aes-alienum'));
