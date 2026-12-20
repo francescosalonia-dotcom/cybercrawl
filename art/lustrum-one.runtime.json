@@ -1,0 +1,102 @@
+{
+  "legionary.idle": {
+    "src": "/assets/characters/legionary-idle.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.41563,
+      0.97969
+    ],
+    "facing": "left"
+  },
+  "janus.idle": {
+    "src": "/assets/characters/janus-idle.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.46406,
+      0.97969
+    ],
+    "facing": "left"
+  },
+  "dockhand.idle": {
+    "src": "/assets/characters/dockhand-idle.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.45677,
+      0.97969
+    ],
+    "facing": "left"
+  },
+  "bestiarius.idle": {
+    "src": "/assets/characters/bestiarius-idle.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.49375,
+      0.97969
+    ],
+    "facing": "left"
+  },
+  "smuggler.idle": {
+    "src": "/assets/characters/smuggler-idle.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.50104,
+      0.97969
+    ],
+    "facing": "left"
+  },
+  "leech.idle": {
+    "src": "/assets/characters/leech-idle.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.47604,
+      0.97969
+    ],
+    "facing": "left"
+  },
+  "barker.idle": {
+    "src": "/assets/characters/barker-idle.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.56719,
+      0.97969
+    ],
+    "facing": "left"
+  },
+  "foreman.idle": {
+    "src": "/assets/characters/foreman-idle.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.52708,
+      0.97969
+    ],
+    "facing": "left"
+  },
+  "lanista.idle": {
+    "src": "/assets/characters/lanista-idle.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.51042,
+      0.97969
+    ],
+    "facing": "left"
+  },
+  "bg.ostia-docks": {
+    "src": "/assets/environments/ostia-docks.webp",
+    "width": 3840,
+    "height": 1600
+  },
+  "bg.subura-market": {
+    "src": "/assets/environments/subura-market.webp",
+    "width": 3840,
+    "height": 1600
+  }
+}
