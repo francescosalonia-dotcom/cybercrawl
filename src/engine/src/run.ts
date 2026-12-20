@@ -479,6 +479,9 @@ function closeRun(cat: Catalog, game: GameState, outcome: 'success' | 'extracted
   if (m.kind === 'tutorial') {
     s.profile.lifetime.munusZeroAttempts += 1;
     if (outcome === 'success') s.profile.flags.munusZeroDone = true;
+  } else if (d.lustrum > 0) {
+    // Every munus of a Lustrum counts, won, extracted or lost (§7.9, §6.8).
+    d.cursus.munus += 1;
   }
   delete s.run;
   // Every munus, won or not, is followed by an Interlude (plan §2.1).

@@ -278,3 +278,13 @@ export const locationSchema = z.object({
     }),
   ),
 });
+
+/* World clocks (GDD §8.4; campaign plan §3.6) */
+export const clockSchema = z.object({
+  id: z.string().regex(/^[a-z][a-z0-9-]*$/),
+  name: z.string().min(1).max(32),
+  segments: z.union([z.literal(4), z.literal(6), z.literal(8)]),
+  kind: z.enum(['story', 'threat']),
+  lustrum: z.union([z.literal(1), z.literal(2), z.literal(3)]),
+  text: z.string().refine((t) => t.split(/\s+/).length <= 14, 'clock text: at most 14 words'),
+});

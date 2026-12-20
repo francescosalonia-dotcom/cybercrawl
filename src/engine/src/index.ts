@@ -27,3 +27,4 @@ export type { GameReduceResult, RunPayout } from './run';
 export { kitSwapProblem, takeProblem, ownerOf, coreCards } from './deck';
 export { checkCondition, eventAvailable, applyEffects, readPath } from './events';
 export { reduceDomus, startInterlude, bandFor, kalendsToPay, locationAction, standInsDue } from './domus';
+export { advanceClock, clockFull, CLOCK } from './clocks';

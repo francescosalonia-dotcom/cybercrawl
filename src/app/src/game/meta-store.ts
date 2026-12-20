@@ -69,6 +69,12 @@ export const useMeta = create<MetaStore>((set, get) => ({
 
   async boot() {
     try {
+      // Dev shortcut (campaign plan §3.11): ?lustrum=1&munus=N starts a fresh house past the Munus Zero.
+      const q = new URLSearchParams(location.search);
+      if (q.has('lustrum')) {
+        await get().commit(devHouse(Number(q.get('lustrum')) || 1, Number(q.get('munus')) || 0));
+        return;
+      }
       const loaded = await store().load();
       set(loaded ? { status: 'ready', game: loaded.game, savedAt: loaded.savedAt } : { status: 'empty' });
     } catch (err) {
@@ -123,3 +129,13 @@ export const useMeta = create<MetaStore>((set, get) => ({
 }));
 
 setCombatEventSink((events) => useMeta.getState().hear(events));
+
+/** A test house in a given Lustrum, as if the Munus Zero were done (dev URL only, never in play). */
+function devHouse(lustrum: number, munus: number): GameState {
+  const g = newGame(catalog, loadNewGame(catalog), 2111);
+  g.profile.flags.munusZeroDone = true;
+  g.profile.lifetime.munusZeroAttempts = 1;
+  g.domus.lustrum = Math.max(1, Math.min(3, lustrum)) as 1 | 2 | 3;
+  g.domus.cursus.munus = Math.max(0, Math.min(3, munus));
+  return g;
+}

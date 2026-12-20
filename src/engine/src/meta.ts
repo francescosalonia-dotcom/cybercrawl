@@ -75,7 +75,46 @@ export interface DomusState {
   seenEvents: Id[];
   /** Between munera (§8): open after every debrief until endInterlude. */
   interlude?: InterludeState;
+  /** Where the house stands in the Lustrum cycle (campaign plan §3.2, L0). */
+  cursus: CursusState;
+  /** World clocks (§8.4): bars of segments that tick on their own or by the house's choices. */
+  clocks: Clock[];
+  /** Standing with each force, 0–10 (§10.3). Missing = 0. */
+  alliances: Partial<Record<Faction, number>>;
+  /** Irreversible choices at the end of each Lustrum (§4, §10). */
+  comitia: { i?: Faction; ii?: 'law' | 'force' | 'faith' | 'crowd' };
   rng: RngState;
+}
+
+/**
+ * The Lustrum cycle (campaign plan §3.2). The step is derived, not stored: a run in progress, an
+ * Interlude open, or the Domus waiting for the next contract. Only what cannot be derived lives here.
+ */
+export interface CursusState {
+  /** Munera closed in the current Lustrum (0–4); the fourth is the Lustrum's Target. */
+  munus: number;
+  /** Kalends missed in a row (any payment resets it). Three in a row = Damnatio Memoriae (§9.2, L3). */
+  missedInARow: number;
+}
+
+/** World clock state (§8.4); its name, size and meaning live in content (clocks.json). */
+export interface Clock {
+  id: Id;
+  segments: number;
+  filled: number;
+  kind: 'story' | 'threat';
+}
+
+/** Clock content: player-facing name and what happens when it fills. */
+export interface ClockDef {
+  id: Id;
+  name: string;
+  segments: number;
+  kind: 'story' | 'threat';
+  /** First Lustrum in which it matters (and is shown). */
+  lustrum: 1 | 2 | 3;
+  /** One line on what fills it (English, ≤ 14 words). */
+  text: string;
 }
 
 /* ------------------------------------------------------------------ */

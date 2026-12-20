@@ -7,7 +7,7 @@
  * (no classes, functions or cycles) so it can go through JSON.stringify.
  */
 
-import type { MunusDef, RewardDef, EventCardDef, LocationDef } from './meta';
+import type { MunusDef, RewardDef, EventCardDef, LocationDef, ClockDef } from './meta';
 
 export type Id = string;
 export type Tick = number;
@@ -181,6 +181,8 @@ export interface Catalog {
   events: Record<Id, EventCardDef>;
   /** Domus locations by id (GDD §8.3). */
   locations: Record<Id, LocationDef>;
+  /** World clocks by id (GDD §8.4). */
+  clocks: Record<Id, ClockDef>;
 }
 
 /* ------------------------------------------------------------------ */
