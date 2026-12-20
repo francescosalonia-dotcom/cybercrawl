@@ -79,6 +79,20 @@ export const RULES = {
    *  (elite, patrol, Target) fight, shard chance, and the share of shards that are Dataurum. */
   /** §7.4: a failed Curio raises the Alert (campaign L7). */
   curioFailAlert: 10,
+  /** Black Market (campaign L8, PROVISIONAL): prices in run denars; +10% with Invidia >= 40 (§7.7). */
+  marketCardPrice: { common: 60, uncommon: 100, rare: 160, engram: 300 },
+  marketItemPrice: 40,
+  marketComponents: 5,
+  marketComponentsPrice: 30,
+  marketCards: 3,
+  marketItems: 2,
+  marketInvidiaAt: 40,
+  marketInvidiaMult: 1.1,
+  /** Ferrer (campaign L8, PROVISIONAL): one paid service per client per visit. Implants arrive with L12. */
+  ferrerPatchPct: 0.35,
+  ferrerPatchPrice: 50,
+  ferrerCalmStress: 20,
+  ferrerCalmPrice: 40,
   backpackSlots: 12,
   componentsPerSlot: 10,
   dropConsumable: 20,

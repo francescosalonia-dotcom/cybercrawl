@@ -97,6 +97,20 @@ export interface CardDef {
   /** Art key resolved by the asset manifest; never a path. */
   art?: string;
   unplayable?: boolean;
+  /** The `+` version (campaign L8): fields that change, with its own text. */
+  upgrade?: CardUpgrade;
+  /** Set on a generated `+` card: the id of the card it upgrades. */
+  baseId?: Id;
+}
+
+/** What a card's `+` version changes (Refine, Fabrica Upgrade). Missing fields stay as the base card. */
+export interface CardUpgrade {
+  cost?: number;
+  strain?: number;
+  effects?: Effect[];
+  sync?: SyncClause;
+  duration?: Tick;
+  text: string;
 }
 
 export type IntentTargetRule =

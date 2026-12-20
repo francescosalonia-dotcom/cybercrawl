@@ -48,6 +48,16 @@ export const cardSchema = z.object({
   text: z.string().min(1).max(120),
   art: z.string().optional(),
   unplayable: z.boolean().optional(),
+  upgrade: z
+    .object({
+      cost: z.number().int().min(0).max(4).optional(),
+      strain: z.number().int().min(0).optional(),
+      effects: z.array(effectSchema).optional(),
+      sync: z.object({ tag, withinTicks: z.number().int().min(1), bonus: z.array(effectSchema) }).optional(),
+      duration: z.number().int().min(1).optional(),
+      text: z.string().min(1).max(120),
+    })
+    .optional(),
 });
 
 export const intentSchema = z.object({
@@ -281,6 +291,7 @@ export const eventCardSchema = z.object({
 const interludeEffectSchema = z.union([
   eventEffectSchema,
   z.object({ op: z.literal('stabilize'), flaw: z.boolean().optional() }),
+  z.object({ op: z.literal('upgradeCard') }),
   z.object({ op: z.literal('components'), delta: z.number().int() }),
   z.object({ op: z.literal('rate'), delta: z.number().min(-0.1).max(0.1) }),
   z.object({ op: z.literal('deferKalends') }),
@@ -296,7 +307,7 @@ export const locationSchema = z.object({
       text: z.string().max(90),
       stat: z.enum(['brawn', 'craft', 'voice', 'streets', 'resolve']).optional(),
       cost: z.object({ components: z.number().int().min(0).optional(), denars: z.number().int().min(0).optional() }).optional(),
-      target: z.literal('prototype').optional(),
+      target: z.enum(['prototype', 'card']).optional(),
       closed: z.string().optional(),
       bandText: z.object({ complication: z.string().max(48), costly: z.string().max(48), success: z.string().max(48), exceptional: z.string().max(48) }).optional(),
       outcomes: z

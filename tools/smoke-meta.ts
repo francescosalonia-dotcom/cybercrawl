@@ -352,6 +352,62 @@ try {
   await go.click();
   await page.getByRole('list', { name: 'Acts' }).waitFor();
   console.log('✓ curio: Street Shrine tried by one client, result shown, back on the map');
+  // L8: Black Market, Ferrer and Refine (phases set in the save; the save is restored after).
+  const setPhase = (phase: unknown, denars = 300) =>
+    page.evaluate(
+      async ([ph, d]) => {
+        const req = indexedDB.open('aes-alienum');
+        const db: IDBDatabase = await new Promise((res) => (req.onsuccess = () => res(req.result)));
+        const store = db.transaction('saves', 'readwrite').objectStore('saves');
+        const row: any = await new Promise((res) => {
+          const g = store.get('auto');
+          g.onsuccess = () => res(g.result);
+        });
+        const run = row.file.game.run;
+        const owner = run.party[0].characterId;
+        const nodeId = run.map.nodes[0].id;
+        run.denars = d;
+        run.phase = JSON.parse(JSON.stringify(ph).replaceAll('$owner', owner).replaceAll('$node', nodeId));
+        await new Promise((res) => (store.put(row).onsuccess = res));
+      },
+      [phase, denars] as const,
+    );
+  await setPhase({
+    kind: 'market',
+    nodeId: '$node',
+    stock: [
+      { kind: 'card', cardId: 'gladiator.chain-sweep', ownerId: '$owner', price: 60 },
+      { kind: 'item', itemId: 'stim-injector', price: 40 },
+      { kind: 'components', qty: 5, price: 30 },
+    ],
+  });
+  await page.reload();
+  await page.getByRole('heading', { name: 'Under the Arches' }).waitFor();
+  await page.screenshot({ path: `${OUT}/39-market.png` });
+  await page.getByRole('list', { name: 'Stock' }).getByRole('button', { name: 'BUY · 60' }).click();
+  await page.getByRole('button', { name: 'SOLD' }).waitFor();
+  if (!(await page.getByText('240').count())) fail('market: denars not spent');
+  await page.getByRole('button', { name: 'Walk on' }).click();
+  await page.getByRole('list', { name: 'Acts' }).waitFor();
+  console.log('✓ Black Market: a Prototype bought for 60, line sold, back on the map');
+  await setPhase({ kind: 'ferrer', nodeId: '$node', served: [] });
+  await page.reload();
+  await page.getByRole('heading', { name: 'The Back-Room Surgeon' }).waitFor();
+  await page.getByRole('list', { name: 'Clients' }).getByRole('button', { name: /DAMP THE NERVES/ }).first().click();
+  await page.getByText('Done for this visit.').waitFor();
+  await page.screenshot({ path: `${OUT}/40-ferrer.png` });
+  await page.getByRole('button', { name: 'Walk on' }).click();
+  await page.getByRole('list', { name: 'Acts' }).waitFor();
+  console.log('✓ Ferrer: one job for one client, then done for the visit');
+  await setPhase({ kind: 'latibulum', nodeId: '$node' });
+  await page.reload();
+  await page.getByRole('list', { name: 'Refuge choices' }).waitFor();
+  await page.getByRole('button', { name: /REFINE/ }).click();
+  await page.getByRole('region', { name: 'Refine a card' }).waitFor();
+  await page.screenshot({ path: `${OUT}/41-refine.png` });
+  await page.locator('.refine__card').first().click();
+  await page.getByRole('list', { name: 'Acts' }).waitFor();
+  console.log('✓ Refine: the bench lists cards with their + text; one refined, night over');
   await page.evaluate(async (before) => {
     const req = indexedDB.open('aes-alienum');
     const db: IDBDatabase = await new Promise((res) => (req.onsuccess = () => res(req.result)));

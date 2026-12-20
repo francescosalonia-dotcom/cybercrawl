@@ -82,7 +82,7 @@ describe('Interlude (Munus Zero S8)', () => {
     const r = ok(g, { type: 'assignTessera', tesseraId: 't-iunia', actionId: 'tablinum.negotiate' });
     expect(r.events[0]).toMatchObject({ payload: { total: 5, band: 'costly' } });
     expect(act(r.state, { type: 'assignTessera', tesseraId: 't-iunia', actionId: 'tablinum.negotiate' }).events[0]?.payload.reason).toMatch(/spent/);
-    expect(act(g, { type: 'assignTessera', tesseraId: 't-aemilia', actionId: 'fabrica.upgrade' }).events[0]?.payload.reason).toMatch(/master/);
+    expect(act(g, { type: 'assignTessera', tesseraId: 't-aemilia', actionId: 'fabrica.upgrade' }).events[0]?.payload.reason).toMatch(/card to upgrade/);
     expect(act(g, { type: 'assignTessera', tesseraId: 't-aemilia', actionId: 'fabrica.stabilize' }).events[0]?.payload.reason).toMatch(/Prototype/);
     expect(act(g, { type: 'assignTessera', tesseraId: 't-domus', actionId: 'tablinum.negotiate' }).events[0]?.payload.reason).toMatch(/client/);
     const broke = structuredClone(g);

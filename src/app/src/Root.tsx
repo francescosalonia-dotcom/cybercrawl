@@ -11,6 +11,7 @@ import { EventScreen } from './screens/Event';
 import { FinaleScreen, InterludeScreen } from './screens/Interlude';
 import { DebriefScreen, MapScreen, RefugeScreen, RunCombat, StubScreen } from './screens/Run';
 import { RewardScreen, SetupScreen } from './screens/Kit';
+import { FerrerScreen, MarketScreen } from './screens/Shop';
 import { TitleScreen } from './screens/Title';
 
 const params = new URLSearchParams(location.search);
@@ -44,6 +45,10 @@ function GameRoot() {
         <RewardScreen />
       ) : phase === 'curio' ? (
         <CurioScreen />
+      ) : phase === 'market' ? (
+        <MarketScreen />
+      ) : phase === 'ferrer' ? (
+        <FerrerScreen />
       ) : phase === 'items' ? (
         <ItemsScreen />
       ) : phase === 'map' ? (

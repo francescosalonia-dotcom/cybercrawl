@@ -64,7 +64,7 @@ function byId<T extends { id: string }>(items: T[], kind: string): Record<string
 /** Parse + cross-reference every content file. Throws with a readable message on the first problem. */
 export function buildCatalog(): Catalog {
   const problems0: string[] = [];
-  const cards = byId(z.array(cardSchema).parse([...gladiatorCards, ...augurCards, ...medicusCards, ...systemCards]), 'card');
+  const cards = withUpgrades(byId(z.array(cardSchema).parse([...gladiatorCards, ...augurCards, ...medicusCards, ...systemCards]), 'card'));
   const cat: Catalog = {
     cards: cards as Catalog['cards'],
     intents: byId(z.array(intentSchema).parse(intents), 'intent') as Catalog['intents'],
@@ -211,3 +211,14 @@ export const laresLines: LaresLine[] = laresSchema.parse(laresData);
 /** One line per Scar for tooltips (GDD §6.6). Every Scar in scars.json must have one. */
 export const scarTexts: Record<string, string> = z.record(z.string(), z.string().max(60)).parse(scarTextsData);
 for (const id of scars) if (!scarTexts[id]) throw new Error(`scar-texts.json: missing ${id}`);
+
+/** Campaign L8: every card with an `upgrade` also gets its `+` version as a card of its own (`<id>+`). */
+function withUpgrades<T extends { id: string; name: string; upgrade?: Record<string, unknown> & { text: string } }>(cards: Record<string, T>): Record<string, T> {
+  const out: Record<string, T> = { ...cards };
+  for (const c of Object.values(cards)) {
+    if (!c.upgrade) continue;
+    const { upgrade, ...base } = c;
+    out[`${c.id}+`] = { ...base, ...upgrade, id: `${c.id}+`, name: `${c.name}+`, baseId: c.id } as unknown as T;
+  }
+  return out;
+}

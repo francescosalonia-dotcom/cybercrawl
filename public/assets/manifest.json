@@ -2697,6 +2697,52 @@
    "status": "missing",
    "placeholder": null,
    "notes": "Curio screen backdrop (campaign L7), shared by several curios. Until delivered the screen is plain dark paper with the curio name."
+  },
+  {
+   "key": "bg.node.market",
+   "file": "environments/node-market.webp",
+   "group": "Background",
+   "subject": "A fence's stall under a Subura arch: a tarp, a hanging lamp, crates of stims and salvaged chips, a cheap card reader. Empty, no figures. Rome/cyber ≈ 40/60.",
+   "size": [
+    1920,
+    1080
+   ],
+   "ratio": "16:9",
+   "format": "WebP or PNG, opaque",
+   "alpha": false,
+   "orientation": "Landscape; quiet upper band for the title, stock laid over the lower half",
+   "anchor": "centre",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Black Market screen (campaign L8). Until delivered the screen is plain dark paper."
+  },
+  {
+   "key": "bg.node.ferrer",
+   "file": "environments/node-ferrer.webp",
+   "group": "Background",
+   "subject": "A back-room surgery behind a butcher's: a dentist chair with cables, a tray of rusty tools and new implants, a bare bulb and a drain in the floor. Empty, no figures. Rome/cyber ≈ 35/65.",
+   "size": [
+    1920,
+    1080
+   ],
+   "ratio": "16:9",
+   "format": "WebP or PNG, opaque",
+   "alpha": false,
+   "orientation": "Landscape; quiet upper band for the title, stock laid over the lower half",
+   "anchor": "centre",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Ferrer screen (campaign L8). Until delivered the screen is plain dark paper."
   }
  ]
 }

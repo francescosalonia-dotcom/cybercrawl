@@ -28,7 +28,7 @@ export function rollRarity(rng: RngState, alert: number): Rarity {
 /** Prototype cards of a class by rarity (the pool). */
 export function prototypePool(cat: Catalog, classId: ClassId, rarity: Rarity): Id[] {
   return Object.values(cat.cards)
-    .filter((c) => c.source === 'prototype' && c.classId === classId && c.rarity === rarity)
+    .filter((c) => !c.baseId && c.source === 'prototype' && c.classId === classId && c.rarity === rarity)
     .map((c) => c.id);
 }
 

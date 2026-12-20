@@ -103,8 +103,44 @@
       {
         "id": "fabrica.upgrade",
         "name": "Upgrade a card",
-        "text": "Push a card past its make.",
-        "closed": "The bench needs a master first."
+        "text": "Push a collection card past its make: every copy plays as +. Two Components.",
+        "stat": "craft",
+        "cost": {
+          "components": 2
+        },
+        "target": "card",
+        "outcomes": {
+          "complication": [],
+          "costly": [
+            {
+              "op": "upgradeCard"
+            },
+            {
+              "op": "components",
+              "delta": -1
+            }
+          ],
+          "success": [
+            {
+              "op": "upgradeCard"
+            }
+          ],
+          "exceptional": [
+            {
+              "op": "upgradeCard"
+            },
+            {
+              "op": "components",
+              "delta": 1
+            }
+          ]
+        },
+        "bandText": {
+          "complication": "Two Components burned. The card stays as it was.",
+          "costly": "It works, but it eats a third Component.",
+          "success": "Clean. Every copy plays as +.",
+          "exceptional": "Clean, and a Component saved."
+        }
       }
     ]
   }
