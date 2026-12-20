@@ -1,6 +1,6 @@
 /** Adapter: run state → map, stub and debrief view models. Pure; no rules here. */
 import { scarTexts } from '@aes/content';
-import { munusOf, nodeOf, reachableNodes, reduceGame, type Catalog, type GameState, type LatibulumChoice, type NodeType } from '@aes/engine';
+import { munusOf, nodeOf, reachableNodes, reduceGame, runPayout, type Catalog, type GameState, type LatibulumChoice, type NodeType } from '@aes/engine';
 
 export const NODE_LABEL: Record<NodeType, string> = {
   combat: 'FIGHT',
@@ -38,6 +38,7 @@ export interface PartyVM {
 export interface MapVM {
   name: string;
   alert: number;
+  loot: { denars: number; components: number };
   nodes: MapNodeVM[];
   edges: Array<{ from: MapNodeVM; to: MapNodeVM; dashed: boolean; walked: boolean }>;
   party: PartyVM[];
@@ -106,6 +107,7 @@ export function buildMapView(cat: Catalog, g: GameState): MapVM {
   return {
     name: m.name,
     alert: run.alert,
+    loot: { denars: run.denars, components: run.components },
     nodes,
     edges,
     party: buildParty(cat, g),
@@ -176,5 +178,37 @@ export function buildRefuge(cat: Catalog, g: GameState): RefugeVM | undefined {
       },
       { choice: 'extract', title: 'EXTRACT', line: 'Go home now with what you carry. No fee.', effects: [] },
     ],
+  };
+}
+
+export interface DebriefVM {
+  outcome: 'success' | 'extracted' | 'failed';
+  fee: number;
+  feeXp: number;
+  loot: { denars: number; components: number };
+  clients: Array<{ id: string; name: string; xp: number; levelUp?: number; dead: boolean }>;
+  prototypes: Array<{ name: string; owner: string }>;
+  party: PartyVM[];
+}
+
+/** Debrief from the engine's own payout (the same numbers closeRun will apply). */
+export function buildDebrief(cat: Catalog, g: GameState): DebriefVM | undefined {
+  const pay = runPayout(cat, g);
+  if (!pay) return undefined;
+  const first = (id: string) => g.domus.roster.find((c) => c.id === id)?.name.split(' ')[0] ?? id;
+  return {
+    outcome: pay.outcome,
+    fee: pay.fee,
+    feeXp: pay.outcome === 'success' ? munusOf(cat, g.run!).contract.xp : 0,
+    loot: pay.loot,
+    clients: pay.clients.map((c) => ({
+      id: c.characterId,
+      name: first(c.characterId),
+      xp: c.xp,
+      ...(c.levelAfter > c.levelBefore ? { levelUp: c.levelAfter } : {}),
+      dead: c.dead,
+    })),
+    prototypes: pay.prototypes.map((p) => ({ name: cat.cards[p.cardId]?.name ?? p.cardId, owner: first(p.ownerId) })),
+    party: buildParty(cat, g),
   };
 }

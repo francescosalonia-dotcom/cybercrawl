@@ -74,7 +74,9 @@ describe('run skeleton (Munus Zero S1)', () => {
     expect(closed.run).toBeUndefined();
     expect(closed.profile.lifetime.munusZeroAttempts).toBe(1);
     if (report.outcome === 'success') {
-      expect(closed.domus.gauges.denars).toBe(800 + 400);
+      // Fee 400, loot 160 (20 + 40 + 40 + 60), and 900 more if the bot signed The Quiet Tax.
+      expect(closed.domus.gauges.denars).toBe(800 + 400 + 160 + (closed.domus.flags.vell_leverage ? 900 : 0));
+      expect(closed.domus.components).toBe(4);
       expect(closed.profile.flags.munusZeroDone).toBe(true);
       for (const c of closed.domus.roster.filter((x) => x.status === 'active')) expect(c.xp).toBeGreaterThan(30);
     } else {

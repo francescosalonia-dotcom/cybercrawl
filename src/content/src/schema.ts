@@ -196,6 +196,7 @@ export const munusSchema = z.object({
         reward: z.string().optional(),
         sealed: z.boolean().optional(),
         label: z.string().max(24).optional(),
+        loot: z.object({ denars: z.number().int().min(0), components: z.number().int().min(0) }).optional(),
       }),
     )
     .min(1),

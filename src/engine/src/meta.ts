@@ -108,6 +108,8 @@ export interface NodeDef {
   sealed?: boolean;
   /** Short English label under the node. */
   label?: string;
+  /** Loot picked up after a won fight here (plan §2, S7). */
+  loot?: { denars: number; components: number };
 }
 
 export interface MunusDef {
@@ -227,7 +229,9 @@ export interface RunState {
   visited: Id[];
   alert: number;
   party: RunMember[];
+  /** Loot carried: lost if the party is wiped (§6.8), kept on Extract. */
   denars: number;
+  components: number;
   /** Pending card offers, first one shown. */
   offers: CardOffer[];
   /** The Lares preset the kit (first Munus Zero attempt): no configuration this run. */

@@ -439,6 +439,16 @@ a.link:hover, .link:hover { color: var(--aes-sulfur); }
 .stub .aes-action { align-self: flex-start; cursor: pointer; font-size: 26px; padding: .5em 1.4em; }
 .debrief .party { max-width: 1400px; margin: 12px 0; }
 .debrief__pay b { color: var(--aes-sulfur); }
+.debrief__take { margin: 6px 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; max-width: 1600px; }
+.debrief__take > div { background: var(--aes-panel); padding: 14px 18px; border-top: 4px solid var(--aes-sulfur); }
+.debrief__take dt { font: 500 13px var(--aes-data); letter-spacing: .12em; color: var(--aes-mist); margin-bottom: 8px; }
+.debrief__take dd { margin: 0; font: 600 21px/1.35 var(--aes-body); display: flex; flex-direction: column; gap: 2px; }
+.debrief__take dd b { color: var(--aes-sulfur); font-weight: 700; }
+.debrief__take small { font: 400 15px var(--aes-body); color: var(--aes-mist); }
+.debrief__note { margin-top: 6px; }
+.debrief__dead { color: var(--aes-steel); }
+.gauge--loot { min-width: 260px; margin-left: auto; margin-right: 20px; }
+.gauge--loot small { font: 500 12px var(--aes-data); letter-spacing: .1em; color: var(--aes-mist); }
 .node--target .node__label { top: calc(100% + 26px); }
 
 /* ---------- Refuge (S4) ---------- */

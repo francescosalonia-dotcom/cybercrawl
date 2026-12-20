@@ -195,6 +195,7 @@ export function startRun(cat: Catalog, game: GameState, munusId: Id, seed: numbe
       };
     }),
     denars: 0,
+    components: 0,
     rng: { seed: mix(seed, 0x52554e), cursor: 0 },
   };
   return { state: s, events: [{ type: 'RunStarted', payload: { munusId, party: s.run.party.map((p) => p.characterId) } }] };
@@ -251,6 +252,11 @@ export function reduceGame(cat: Catalog, game: GameState, action: GameAction): G
       const events: GameEvent[] = [{ type: 'CombatCollected', payload: { nodeId: node.id, result } }];
       if (result === 'defeat') r.phase = { kind: 'debrief', outcome: 'failed' };
       else {
+        if (node.loot) {
+          r.denars += node.loot.denars;
+          r.components += node.loot.components;
+          events.push({ type: 'LootGained', payload: { nodeId: node.id, ...node.loot } });
+        }
         const reward = node.reward ? cat.rewards[node.reward] : undefined;
         const cards = (reward?.cards ?? []).filter((id) => ownerOf(cat, s, id));
         if (cards.length) {
@@ -382,11 +388,52 @@ function clampGauge(v: number, lo: number, hi: number) {
   return Math.max(lo, Math.min(hi, v));
 }
 
+export interface RunPayout {
+  outcome: 'success' | 'extracted' | 'failed';
+  /** Contract fee (success only). */
+  fee: number;
+  /** Loot carried home (success and extracted; lost on a wipe, §6.8). */
+  loot: { denars: number; components: number };
+  /** Per living client: XP earned (kills + contract on success) and level after. */
+  clients: Array<{ characterId: Id; xp: number; levelBefore: number; levelAfter: number; dead: boolean }>;
+  /** Run cards of living clients: they wait in the Fabrica as Prototypes (plan §4.4, D1). */
+  prototypes: Array<{ cardId: Id; ownerId: Id }>;
+}
+
+export function levelFor(xp: number): number {
+  return RULES.levelXp.filter((t) => xp >= t).length;
+}
+
+/** What closing the run in its debrief phase gives the house. Pure; the debrief screen shows it. */
+export function runPayout(cat: Catalog, game: GameState): RunPayout | undefined {
+  const run = game.run;
+  if (run?.phase.kind !== 'debrief') return undefined;
+  const outcome = run.phase.outcome;
+  const m = munusOf(cat, run);
+  const kept = outcome !== 'failed';
+  return {
+    outcome,
+    fee: outcome === 'success' ? m.contract.denars : 0,
+    loot: kept ? { denars: run.denars, components: run.components } : { denars: 0, components: 0 },
+    clients: run.party.map((mem) => {
+      const ch = game.domus.roster.find((c) => c.id === mem.characterId);
+      const xp = mem.dead ? 0 : mem.xpEarned + (outcome === 'success' ? m.contract.xp : 0);
+      const before = ch?.level ?? 1;
+      return { characterId: mem.characterId, xp, levelBefore: before, levelAfter: Math.max(before, levelFor((ch?.xp ?? 0) + xp)), dead: !!mem.dead };
+    }),
+    prototypes: kept
+      ? run.party.filter((mem) => !mem.dead).flatMap((mem) => mem.deck.filter((c) => c.origin === 'run').map((c) => ({ cardId: c.defId, ownerId: mem.characterId })))
+      : [],
+  };
+}
+
 function closeRun(cat: Catalog, game: GameState, outcome: 'success' | 'extracted' | 'failed'): GameReduceResult {
+  const pay = runPayout(cat, game)!;
   const s = structuredClone(game);
   const run = s.run!;
   const m = munusOf(cat, run);
   const d = s.domus;
+  const events: GameEvent[] = [];
   for (const mem of run.party) {
     const ch = d.roster.find((c) => c.id === mem.characterId);
     if (!ch) continue;
@@ -398,12 +445,17 @@ function closeRun(cat: Catalog, game: GameState, outcome: 'success' | 'extracted
     ch.stressCarry = mem.stress;
     ch.scars = [...mem.scars];
     ch.afflictions = [];
-    ch.xp += mem.xpEarned + (outcome === 'success' ? m.contract.xp : 0);
+    const cl = pay.clients.find((x) => x.characterId === ch.id)!;
+    ch.xp += cl.xp;
+    if (cl.levelAfter > ch.level) {
+      ch.level = cl.levelAfter;
+      events.push({ type: 'LevelUp', payload: { characterId: ch.id, level: ch.level } });
+    }
   }
-  let denars = 0;
-  if (outcome === 'success') denars = run.denars + m.contract.denars;
-  if (outcome === 'extracted') denars = run.denars;
+  const denars = pay.fee + pay.loot.denars;
   d.gauges.denars += denars;
+  d.components += pay.loot.components;
+  d.prototypes.push(...pay.prototypes);
   if (outcome === 'failed') {
     d.gauges.denars = Math.floor(d.gauges.denars * (1 - WIPE.denarsPct));
     d.gauges.fides = clampGauge(d.gauges.fides + WIPE.fides, 0, 100);
@@ -416,5 +468,8 @@ function closeRun(cat: Catalog, game: GameState, outcome: 'success' | 'extracted
     if (outcome === 'success') s.profile.flags.munusZeroDone = true;
   }
   delete s.run;
-  return { state: s, events: [{ type: 'RunClosed', payload: { munusId: m.id, outcome, denars } }] };
+  return {
+    state: s,
+    events: [{ type: 'RunClosed', payload: { munusId: m.id, outcome, denars, components: pay.loot.components, prototypes: pay.prototypes.length } }, ...events],
+  };
 }

@@ -4,9 +4,9 @@ Deckbuilding roguelite tattico, Roma cyberpunk 2111. Il giocatore è il capofami
 
 ## Stato
 
-- **Fase corrente:** Fase 2, **Munus Zero** (piano: `docs/MUNUS-ZERO-PLAN.md`, fette S0–S9, decisioni D1–D15). Gate 1 chiuso. Fatto: S0 (stato di gioco e salvataggio IndexedDB, C21–C24), S1 (run, mappa del Munus Zero, combattimenti che portano PS e Stress da un nodo all'altro, debrief, C25–C27), S2 (kit a inizio run, preset della Lares, carte della run con aggiungi/sostituisci/lascia, 6 Prototype, C28–C29), S3 (mani pilotate al primo tentativo, battute della Lares, salvataggio v2, C30–C32), S4 (Latibulum con Rest, Calm, Extract; afflizioni fino a fine munus, C33–C34), S5 (carte evento con condizioni ed effetti, *The Quiet Tax* al nodo 4, frecce al posto dei numeri, C35–C36), S6 (Flatline pilotata al nodo 5, Cicatrice scritta Cold Lungs, effetti di 5 Cicatrici, C37–C38). Prossima: S7 (obiettivo, debrief con XP e bottino, Prototype in attesa). Le PR delle fette le unisce Claude quando sono verdi (Francesco, 2026-12-20).
+- **Fase corrente:** Fase 2, **Munus Zero** (piano: `docs/MUNUS-ZERO-PLAN.md`, fette S0–S9, decisioni D1–D15). Gate 1 chiuso. Fatto: S0 (stato di gioco e salvataggio IndexedDB, C21–C24), S1 (run, mappa del Munus Zero, combattimenti che portano PS e Stress da un nodo all'altro, debrief, C25–C27), S2 (kit a inizio run, preset della Lares, carte della run con aggiungi/sostituisci/lascia, 6 Prototype, C28–C29), S3 (mani pilotate al primo tentativo, battute della Lares, salvataggio v2, C30–C32), S4 (Latibulum con Rest, Calm, Extract; afflizioni fino a fine munus, C33–C34), S5 (carte evento con condizioni ed effetti, *The Quiet Tax* al nodo 4, frecce al posto dei numeri, C35–C36), S6 (Flatline pilotata al nodo 5, Cicatrice scritta Cold Lungs, effetti di 5 Cicatrici, C37–C38), S7 (Target Optio + Enforcer, bottino, debrief con compenso, XP, livelli e Prototype in attesa, salvataggio v3, C39–C40). Prossima: S8 (Interlude con tesserae, Tablinum e Fabrica, Kalends). Le PR delle fette le unisce Claude quando sono verdi (Francesco, 2026-12-20).
 - v0.2 (2026-12-20): tooltip parole chiave, mano a ventaglio oltre 4 carte, vista pianificazione delle mani (DECISIONS C13–C16); pesca della mano successiva a fine turno (C18); decisioni A1–A4, A9, A11 applicate (Shield Bash, mazzi da 8, fazione Vigiles, Strain dei Program); bilanciamento Gate 1: apertura con 2 rinforzi e scontro élite `vigiles-optio` nelle fasce §5.9 (C19).
-- Test: 114 verdi (fasce §5.9, stato di gioco, salvataggio, run, mazzi, pilotaggio e Lares, rifugio, eventi, Flatline pilotata e Cicatrici). Smoke test Playwright verdi (combattimento e meta). Asset: sfondo Subura, 5 sprite e 13 carte dall'arte (branch art/subura-idle e art/opening-cards uniti); il resto segnaposto (vedi `docs/ASSET-INVENTORY.md`).
+- Test: 122 verdi (debrief e Target misurato dallo stato reale della run, fasce §5.9, stato di gioco, salvataggio, run, mazzi, pilotaggio e Lares, rifugio, eventi, Flatline pilotata e Cicatrici). Smoke test Playwright verdi (combattimento e meta). Asset: sfondo Subura, 5 sprite e 13 carte dall'arte (branch art/subura-idle e art/opening-cards uniti); il resto segnaposto (vedi `docs/ASSET-INVENTORY.md`).
 
 ## Comandi
 
@@ -21,7 +21,7 @@ pnpm validate:content    # Zod + riferimenti incrociati
 pnpm assets              # rigenera docs/ASSET-INVENTORY.md e verifica i file
 pnpm screenshots         # con pnpm dev attivo: smoke test + screenshot (CHROME_PATH=...)
 pnpm screenshots:ui      # con pnpm dev attivo: tooltip, ventaglio, vista pianificazione
-pnpm smoke:meta          # con pnpm dev attivo: nuova casata, salvataggio, ricarica, mappa, nodi 1–2 giocati da tastiera, kit, ricompensa, rifugio, evento e nodo 5 con la Flatline
+pnpm smoke:meta          # con pnpm dev attivo: nuova casata, salvataggio, ricarica, mappa, nodi 1–2 giocati da tastiera, kit, ricompensa, rifugio, evento, nodo 5 con la Flatline, Target e debrief
 ```
 
 ## Repository
