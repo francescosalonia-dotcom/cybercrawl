@@ -50,6 +50,8 @@ export interface Character {
   afflictions: Id[];
   /** One-line hook shown in the roster (English). */
   hook?: string;
+  /** Campaign L12: implants fitted (§6.5); `pegged` = on the Claudia's pledge, taken back at a missed Kalends. */
+  implants?: Array<{ id: Id; kind: 'ferro' | 'aurum'; pegged?: boolean }>;
 }
 
 export interface Profile {
@@ -188,7 +190,7 @@ export interface LocationActionDef {
   stat?: keyof Stats;
   cost?: { components?: number; denars?: number };
   /** Needs a pending Prototype (Stabilize) or a collection card (Upgrade) as target (Fabrica). */
-  target?: 'prototype' | 'card';
+  target?: 'prototype' | 'card' | 'implant' | 'fitted' | 'scar';
   /** Shown but closed in this build, with the reason. */
   closed?: string;
   /** One line per band for the screen. */
@@ -210,7 +212,17 @@ export type InterludeEffect =
   /** Atrium (campaign L11): this many recruits wait to be hired, optionally at a discount (0.2 = 20% off). */
   | { op: 'recruits'; count: number; discount?: number }
   /** Atrium (campaign L11): someone asks to be heard; a scene card joins the Interlude's table. */
-  | { op: 'scene' };
+  | { op: 'scene' }
+  /** Valetudinarium (campaign L12): fit the chosen implant on the acting client. */
+  | { op: 'fitImplant' }
+  /** Valetudinarium: take the chosen implant out of the acting client. */
+  | { op: 'removeImplant' }
+  /** Valetudinarium: heal the chosen Scar of the acting client. */
+  | { op: 'treatScar' }
+  /** The acting client gains a random Scar (a botched operation). */
+  | { op: 'clientScar' }
+  /** The acting client's carried Stress changes. */
+  | { op: 'clientStress'; delta: number };
 
 export interface GameState {
   /** Shape version of GameState itself (save migrations are keyed on SaveFile.version). */
@@ -533,7 +545,7 @@ export type GameAction =
   /** Campaign L10: burn denars or Mens to move a tessera by one. */
   | { type: 'burnTessera'; tesseraId: Id; pay: 'denars' | 'mens'; dir: 1 | -1 }
   /** Interlude: use a tessera on a location action; `characterId` for the house tessera, `prototypeIndex` for the Fabrica. */
-  | { type: 'assignTessera'; tesseraId: Id; actionId: Id; characterId?: Id; prototypeIndex?: number; cardId?: Id }
+  | { type: 'assignTessera'; tesseraId: Id; actionId: Id; characterId?: Id; prototypeIndex?: number; cardId?: Id; implantId?: Id; pegged?: boolean; scarId?: Id }
   | { type: 'payKalends' }
   | { type: 'missKalends' }
   | { type: 'endInterlude' };

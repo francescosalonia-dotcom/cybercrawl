@@ -2,6 +2,7 @@
  * Event cards (GDD §9.3, §12.6; plan §4.3): conditions and effects as pure functions over GameState.
  * Callers pass a state they own (already cloned); applyEffects mutates it in place.
  */
+import { setScars } from './chrome';
 import { advanceClock } from './clocks';
 import { gainItem } from './items';
 import type { Character, Condition, EventCardDef, EventEffect, GameState, Gauges } from './meta';
@@ -150,16 +151,17 @@ export function applyEffects(cat: Catalog, game: GameState, effects: readonly Ev
       case 'scar': {
         const ch = randomClient();
         if (!ch) break;
-        const list = e.op === 'trait' ? ch.traits : ch.scars;
         const id = e.op === 'trait' ? e.trait : e.scar;
-        if (!list.includes(id)) {
-          list.push(id);
-          if (e.op === 'trait') applyTraitStats(cat, ch, id);
+        if (e.op === 'trait' && !ch.traits.includes(id)) {
+          ch.traits.push(id);
+          applyTraitStats(cat, ch, id);
         }
+        // L12: Scars go through setScars (stat effects, the fourth Scar).
+        const broken = e.op === 'scar' && !ch.scars.includes(id) ? setScars(ch, [...ch.scars, id]) : [];
         // In a run the crew carries its own copy of the Scars.
         const mem = game.run?.party.find((m) => m.characterId === ch.id);
         if (e.op === 'scar' && mem && !mem.scars.includes(id)) mem.scars.push(id);
-        out.push({ type: e.op === 'trait' ? 'TraitGained' : 'ScarGained', payload: { characterId: ch.id, id } });
+        out.push({ type: e.op === 'trait' ? 'TraitGained' : 'ScarGained', payload: { characterId: ch.id, id } }, ...broken);
         break;
       }
       case 'recruit': {

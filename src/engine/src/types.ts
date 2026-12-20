@@ -201,6 +201,8 @@ export interface Catalog {
   clocks: Record<Id, ClockDef>;
   /** Recruit traits (GDD §6.9, campaign L11): good or bad for recruit rolls, stat changes applied once on gain. */
   traits: Record<Id, { id: Id; name: string; text: string; polarity: 'good' | 'bad'; stats?: Partial<Record<'brawn' | 'craft' | 'voice' | 'streets' | 'resolve', number>> }>;
+  /** Campaign L12: the six implants of GDD §6.5. */
+  implants: Record<Id, ImplantDef>;
   /** Campaign L11: names and hooks for Atrium recruits. */
   recruits: { names: string[]; hooks: Record<string, string[]> };
   /** Backpack items by id (GDD §7.5, §11.5; campaign L6). */
@@ -261,6 +263,8 @@ export interface EncounterAlly {
   resolve?: number;
   /** Campaign L11: traits that act in combat (Cold). */
   traits?: Id[];
+  /** Campaign L12: implants fitted (their combat mods are read from the catalog). */
+  implants?: Id[];
 }
 
 export interface EncounterEnemy {
@@ -349,6 +353,8 @@ export interface Unit {
   afflictions: Id[];
   virtues: Id[];
   /** Card defs that carry a Flaw (+1 Strain). */
+  /** Campaign L12: implants fitted on this ally. */
+  implants?: Id[];
   /** Campaign L11: traits that act in combat (Cold: 10% less Stress). */
   traits?: Id[];
   flawed?: Id[];
@@ -424,4 +430,32 @@ export interface GameEvent {
 export interface ReduceResult {
   state: CombatState;
   events: GameEvent[];
+}
+
+/** An implant (GDD §6.5, campaign L12). Combat mods are fields the engine reads, not free effects. */
+export interface ImplantDef {
+  id: Id;
+  name: string;
+  slot: 'eyes' | 'arms' | 'nerves' | 'skin' | 'legs' | 'organs';
+  kind: 'ferro' | 'aurum';
+  load: number;
+  price: number;
+  text: string;
+  /** Implant cards added to every fight, outside the deck limit. */
+  cards?: Id[];
+  /** Dignitas once, when fitted (Aurum). */
+  dignitas?: number;
+  maxHp?: number;
+  startBlock?: number;
+  startAccelerate?: number;
+  /** Extra damage on cards tagged blade. */
+  bladeBonus?: number;
+  /** Extra Numen slot, only for these classes. */
+  numenSlots?: { amount: number; classes: ClassId[] };
+  /** Strain multiplier on Program cards (rounded up). */
+  programStrainMult?: number;
+  /** Stress multiplier on consumables used by or on this unit. */
+  itemStressMult?: number;
+  /** Intents seen ahead for every enemy. */
+  sight?: number;
 }

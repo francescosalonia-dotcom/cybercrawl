@@ -31,7 +31,7 @@ function at(type: NodeType, mod?: (g: GameState) => void, seed = 2111): GameStat
 describe('Card upgrades (campaign L8)', () => {
   it('every playable card has a + version: same class and art, its own text, built from the base', () => {
     for (const c of Object.values(catalog.cards)) {
-      if (c.baseId || c.source === 'system') continue;
+      if (c.baseId || c.source === 'system' || c.source === 'implant') continue; // Implant cards come with the chrome, not the deck (L12).
       const up = catalog.cards[`${c.id}+`];
       expect(up, c.id).toBeDefined();
       expect(up!.baseId).toBe(c.id);

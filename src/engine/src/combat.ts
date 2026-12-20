@@ -3,6 +3,7 @@ import { nextFloat, pick, rollD6, shuffle } from './rng';
 import { RULES } from './rules';
 import type {
   CardDef,
+  ClassId,
   ItemDef,
   Catalog,
   CombatAction,
@@ -141,10 +142,12 @@ export function createCombat(cat: Catalog, enc: EncounterDef): ReduceResult {
       slot: a.slot,
       hp: a.hp ?? a.maxHp ?? cls.hp,
       maxHp: a.maxHp ?? cls.hp,
-      block: 0,
+      // Subdermal Lorica (§6.5, L12): every fight starts with Block.
+      block: implantSum(cat, a.implants, 'startBlock'),
       stress: a.stress ?? 0,
       statuses: [],
-      nextAt: a.nextAt,
+      // Mercurial Calves (§6.5, L12): Accelerate on itself at combat start.
+      nextAt: Math.max(0, a.nextAt - implantSum(cat, a.implants, 'startAccelerate')),
       level: a.level ?? 1,
       chromeLoad: a.chromeLoad ?? 0,
       resolveStat: a.resolve ?? cls.stats.resolve,
@@ -153,6 +156,7 @@ export function createCombat(cat: Catalog, enc: EncounterDef): ReduceResult {
       scars: [...(a.scars ?? [])],
       ...(a.flawed?.length ? { flawed: [...a.flawed] } : {}),
       ...(a.traits?.length ? { traits: [...a.traits] } : {}),
+      ...(a.implants?.length ? { implants: [...a.implants] } : {}),
       resolveStepsCrossed: 0,
       reactionDebt: 0,
       deck: { draw: stackTop(s, shuffle(s.rng, pool), a.drawOrder), hand, discard: [], exhausted: [] },
@@ -630,7 +634,7 @@ function useItemInternal(c: Ctx, itemId: Id, targetId: Id | undefined): void {
   const pseudo = itemCard(def);
   for (const eff of pseudo.effects) {
     if (c.s.result) break;
-    applyEffectTo(c, u, resolveEffectTargets(c, u, targetId, pseudo, eff), eff, { isAttack: false, furor: false });
+    applyEffectTo(c, u, resolveEffectTargets(c, u, targetId, pseudo, eff), eff, { isAttack: false, furor: false, fromItem: true });
   }
 }
 
@@ -673,7 +677,12 @@ export function cardPlayability(
   if (caster.afflictions.includes('fatalist') && givesBlock(def)) return no('Fatalist: no Block cards', cost);
   const install = def.effects.find((e) => e.op === 'install');
   if (install) {
-    const slots = cat.classes[caster.defId]?.numenSlots ?? 0;
+    // Pythia Fibula (§6.5, L12): one more Numen slot for the classes it fits.
+    const extra = (caster.implants ?? []).reduce((n, id) => {
+      const ns = cat.implants[id]?.numenSlots;
+      return n + (ns && ns.classes.includes(caster.defId as ClassId) ? ns.amount : 0);
+    }, 0);
+    const slots = (cat.classes[caster.defId]?.numenSlots ?? 0) + extra;
     const used = s.programs.filter((p) => p.ownerId === caster.id).length;
     if (slots === 0) return no('No Numen slots', cost);
     if (used >= slots) return no(`Numen slots full (${used}/${slots})`, cost);
@@ -751,8 +760,12 @@ function playCardInternal(
   });
 
   // Burned Fibula (§6.6): Net cards give 1 more Strain.
+  // Pythia Fibula (L12): Program Strain ×1.5, rounded up.
+  const progMult = def.type === 'program' ? (u.implants ?? []).reduce((m, id) => m * (c.cat.implants[id]?.programStrainMult ?? 1), 1) : 1;
   const strain =
-    (def.strain ?? 0) + (def.tags.includes('net') && u.scars.includes('burned-fibula') ? 1 : 0) + (u.flawed?.includes(def.baseId ?? def.id) ? 1 : 0);
+    Math.ceil((def.strain ?? 0) * progMult) +
+    (def.tags.includes('net') && u.scars.includes('burned-fibula') ? 1 : 0) +
+    (u.flawed?.includes(def.baseId ?? def.id) ? 1 : 0);
   if (strain) changeStress(c, u, strain, 'strain');
 
   // Sync (§5.3): another ally played a card with the tag within the window.
@@ -793,6 +806,7 @@ function playCardInternal(
       applyEffectTo(c, u, targets, eff, {
         isAttack: def.type === 'attack',
         furor: !!u.furor,
+        tags: def.tags,
       });
     }
   }
@@ -886,6 +900,10 @@ interface EffectMeta {
   fromEnemy?: boolean;
   isAttack?: boolean;
   furor?: boolean;
+  /** Campaign L12: the card's tags (Mantis Blades on blade cards). */
+  tags?: string[];
+  /** Campaign L12: a consumable is the source (Garum Filter). */
+  fromItem?: boolean;
 }
 
 function applyEffectTo(c: Ctx, src: Unit | undefined, targets: Unit[], eff: Effect, meta: EffectMeta): void {
@@ -943,7 +961,12 @@ function applyEffectTo(c: Ctx, src: Unit | undefined, targets: Unit[], eff: Effe
       for (const t of targets) drawCards(c, t, eff.count);
       break;
     case 'stress':
-      for (const t of targets) if (!t.dead) changeStress(c, t, eff.amount, 'effect');
+      for (const t of targets) {
+        if (t.dead) continue;
+        // Garum Filter (§6.5, L12): Stress from consumables is halved.
+        const mult = meta.fromItem && eff.amount > 0 ? (t.implants ?? []).reduce((m, id) => m * (c.cat.implants[id]?.itemStressMult ?? 1), 1) : 1;
+        changeStress(c, t, Math.floor(eff.amount * mult), 'effect');
+      }
       break;
     case 'loseHp':
       for (const t of targets) if (isUp(t)) applyRawDamage(c, src, t, eff.amount, { ignoreBlock: true, cause: 'self' });
@@ -998,6 +1021,8 @@ function gainBlock(c: Ctx, t: Unit, amount: number): void {
  */
 function dealHit(c: Ctx, src: Unit | undefined, t: Unit, base: number, meta: EffectMeta): void {
   let dmg = base;
+  // Mantis Blades (§6.5, L12): blade cards hit harder.
+  if (src && meta.tags?.includes('blade')) dmg += implantSum(c.cat, src.implants, 'bladeBonus');
   if (src?.virtues.includes('focused')) dmg += RULES.focusedBonus;
   const marked = getStatus(t, 'marked');
   if (marked && marked.stacks > 0) {
@@ -1289,4 +1314,28 @@ function checkEnd(c: Ctx): void {
     c.s.active = undefined;
     emit(c, 'CombatEnded', { result });
   }
+}
+
+/** Sum of a numeric implant field over a unit's implants (campaign L12). */
+function implantSum(cat: Catalog, implants: readonly Id[] | undefined, key: 'startBlock' | 'startAccelerate' | 'bladeBonus' | 'sight'): number {
+  return (implants ?? []).reduce((n, id) => n + (cat.implants[id]?.[key] ?? 0), 0);
+}
+
+/** The next `n` intents of an enemy's pattern after the current one (Argus Optics, L12). Deterministic. */
+export function upcomingIntents(cat: Catalog, s: CombatState, unitId: Id, n: number): Id[] {
+  const u = s.units[unitId];
+  const def = u ? cat.enemies[u.defId] : undefined;
+  if (!u?.intent || !def || n <= 0) return [];
+  const out: Id[] = [];
+  for (let k = 1; k <= n; k++) out.push(def.pattern[(u.intent.patternIndex + k) % def.pattern.length]!);
+  return out;
+}
+
+/** How far ahead the crew sees (Argus Optics) and whether a Blind Eye hides the farthest enemy (§6.5–6.6, L12). */
+export function crewSight(cat: Catalog, s: CombatState): { ahead: number; hideFar: boolean } {
+  const allies = Object.values(s.units).filter((u) => u.side === 'ally' && !u.dead);
+  return {
+    ahead: Math.max(0, ...allies.map((u) => implantSum(cat, u.implants, 'sight'))),
+    hideFar: allies.some((u) => u.scars.includes('blind-eye')),
+  };
 }

@@ -1,0 +1,6 @@
+[
+  { "id": "implant.mantis-burst", "name": "Mantis Burst", "classId": "neutral", "type": "attack", "cost": 1, "target": "enemy", "tags": ["blade"], "rarity": "common", "source": "implant", "implantId": "mantis-blades", "keywords": [],
+    "effects": [{ "op": "damage", "amount": 3, "hits": 2 }], "text": "Deal 3 damage twice.", "art": "card.implant.mantis-burst" },
+  { "id": "implant.cut-down", "name": "Cut Down", "classId": "neutral", "type": "attack", "cost": 2, "target": "enemy", "tags": ["blade"], "rarity": "common", "source": "implant", "implantId": "mantis-blades", "keywords": ["exhaust"],
+    "effects": [{ "op": "damage", "amount": 10 }], "text": "Deal 10 damage. Exhaust.", "art": "card.implant.cut-down" }
+]

@@ -485,6 +485,18 @@ try {
     await atrium.getByText('ROSTER 4 / 5').waitFor();
     console.log('✓ Atrium: Recruit roll, a recruit hired, roster 4 / 5');
   } else console.log('✓ Atrium: Recruit roll shows recruits (none affordable this time)');
+
+  // L12: the Valetudinarium: pick an implant (its text shows), then a Detox on the client on the table.
+  const vale = page.getByRole('region', { name: 'Valetudinarium' });
+  await vale.scrollIntoViewIfNeeded();
+  await dice.locator('button:not([disabled])[aria-pressed="false"]').filter({ hasNotText: 'House' }).first().click();
+  await vale.getByText('On the table:').waitFor();
+  await vale.getByLabel('Implant to fit').selectOption('subdermal-lorica');
+  await vale.getByText('+10 max HP').waitFor();
+  await page.screenshot({ path: `${OUT}/45-valetudinarium.png` });
+  await vale.locator('.act').filter({ hasText: 'Detox' }).getByRole('button').click();
+  await page.getByText(/Detox: .*Stress/).first().waitFor();
+  console.log('✓ Valetudinarium: implant catalogue on the table, Detox resolved');
   await page.goto(`${BASE}?motion=reduced`);
   await page.evaluate(() => indexedDB.deleteDatabase('aes-alienum'));
 

@@ -117,6 +117,9 @@ export const RULES = {
   traitDebtorFides: 10,
   traitSnitchPct: 10,
   traitSnitchInvidia: 3,
+  /** Campaign L12 (§6.5–6.6): Aurum upkeep per implant at the Kalends; the fourth Scar breaks a client. PROVISIONAL. */
+  aurumUpkeep: 40,
+  scarsToBreak: 4,
   /** Sim only: denars a bot keeps aside after the Kalends before hiring. */
   botRecruitReserve: 300,
   backpackSlots: 12,

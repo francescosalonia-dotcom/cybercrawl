@@ -16,8 +16,7 @@ import {
   type Preview,
   type StatusId,
   type TimelineEntry,
-  type Unit,
-} from '@aes/engine';
+  type Unit, crewSight, upcomingIntents } from '@aes/engine';
 import type { Engine } from './engine';
 
 export const pad2 = (n: number) => String(Math.max(0, n)).padStart(2, '0');
@@ -42,6 +41,10 @@ export interface IntentVM {
   heavy: boolean;
   kind: string;
   targetName?: string;
+  /** Campaign L12: Argus Optics shows what comes after (intent labels). */
+  ahead?: string[];
+  /** Campaign L12: hidden by a Blind Eye. */
+  hidden?: boolean;
   /** Present while previewing a change to this intent. */
   after?: { label: string; tick: number; heavy: boolean; cancelled: boolean };
 }
@@ -345,7 +348,14 @@ export function buildView(eng: Engine, s: CombatState, sel: Selection, hoverCard
       targeted: sel.targetId === u.id,
       dimmed: !!p?.playable && p.needsTarget && !targetable,
     };
-    const intent = intentVM(cat, s, u);
+    let intent = intentVM(cat, s, u);
+    // Campaign L12 (§6.5–6.6): a Blind Eye hides the farthest enemy's intent; Argus Optics reads ahead.
+    if (intent && u.side === 'enemy') {
+      const sight = crewSight(cat, s);
+      const far = Math.max(...Object.values(s.units).filter((x) => x.side === 'enemy' && isUp(x)).map((x) => x.slot));
+      if (sight.hideFar && u.slot === far) intent = { label: '?', tick: intent.tick, heavy: false, kind: 'hidden', hidden: true };
+      else if (sight.ahead > 0) intent.ahead = upcomingIntents(cat, s, u.id, sight.ahead).map((id) => cat.intents[id]?.label ?? id);
+    }
     if (intent) {
       if (after && preview?.ok) {
         const ai = after.intent;

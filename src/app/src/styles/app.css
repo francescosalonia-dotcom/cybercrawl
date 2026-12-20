@@ -539,10 +539,11 @@ a.link:hover, .link:hover { color: var(--aes-sulfur); }
 .il__notice { position: static; }
 .il__loc, .il__kalends { position: absolute; top: 330px; bottom: 36px; background: var(--aes-panel); padding: 18px 22px; display: flex; flex-direction: column; gap: 12px; overflow: auto; }
 .il__loc h2, .il__kalends h2 { margin: 0; font: 700 34px/1 var(--aes-title); letter-spacing: .04em; }
-.il__loc--tablinum { left: 56px; width: 440px; }
-.il__loc--fabrica { left: 512px; width: 460px; }
-.il__loc--atrium { left: 988px; width: 460px; }
+.il__places { position: absolute; top: 330px; bottom: 36px; left: 56px; right: 472px; display: flex; gap: 16px; overflow-x: auto; overflow-y: hidden; }
+.il__places .il__loc { position: static; flex: 0 0 440px; }
 .il__kalends { left: 1464px; right: 56px; border-top: 8px solid var(--aes-sulfur); }
+.il__patient, .il__implant { margin: 0; font: 400 16px var(--aes-body); color: var(--aes-mist); }
+.il__pledge { display: flex; gap: 8px; align-items: flex-start; font: 400 15px var(--aes-body); cursor: pointer; }
 .il__roster { font: 500 14px var(--aes-data); letter-spacing: .12em; color: var(--aes-mist); margin-left: 10px; }
 .il__recruits { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .recruit { background: var(--aes-ink); padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; border-left: 5px solid var(--aes-steel); }
@@ -755,3 +756,5 @@ a.link:hover, .link:hover { color: var(--aes-sulfur); }
 .il__upgrade select { font: 400 16px var(--aes-body); background: var(--aes-ink); color: var(--aes-paper, #eee); border: 1px solid var(--aes-steel); padding: 6px 8px; max-width: 100%; }
 .il__nudge { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font: 600 13px var(--aes-data); color: var(--aes-mist); }
 .il__nudge span { margin-left: 6px; }
+
+.intent__ahead { font: 500 12px var(--aes-data); color: var(--aes-mist); letter-spacing: .04em; margin-top: 2px; }
