@@ -1,0 +1,148 @@
+{
+  "version": "1.1",
+  "priority": "Battle & v1.1 anatomy; Trio facial identity; v10 historical input only",
+  "mix": [
+    {
+      "context": "Domus e patrizi",
+      "rome": 50,
+      "cyberpunk": 50
+    },
+    {
+      "context": "Ostia",
+      "rome": 40,
+      "cyberpunk": 60
+    },
+    {
+      "context": "Subura",
+      "rome": 35,
+      "cyberpunk": 65
+    },
+    {
+      "context": "Gladiator",
+      "rome": 40,
+      "cyberpunk": 60
+    },
+    {
+      "context": "Medicus",
+      "rome": 35,
+      "cyberpunk": 65
+    },
+    {
+      "context": "Augur",
+      "rome": 25,
+      "cyberpunk": 75
+    },
+    {
+      "context": "Numinet",
+      "rome": 15,
+      "cyberpunk": 85
+    }
+  ],
+  "palette": [
+    "#F3F2EC",
+    "#C1CAD1",
+    "#697C8D",
+    "#141E2B",
+    "#D5EB19"
+  ],
+  "concepts": [
+    {
+      "id": "augur",
+      "file": "art/character-sheets/Augur.png",
+      "role": "concept",
+      "references": [
+        "art/references/Battle.png",
+        "art/references/v10_01_Augur.png"
+      ],
+      "prompt": "Create a revised production model sheet for AES ALIENUM v1.1 using BOTH references. The panoramic battle is the authority for ANATOMY, TECH and costume; the old solo sheet is ONLY for facial identity, proportions, line style and exact page layout. Redesign the solo sheet with unmistakable load-bearing body-integrated cybernetics like the battle, anatomically consistent across views. One character only. Near-white #F3F2EC background with faint horizontal lines. Landscape 3:2, left 60% three large full length views neutral stance front, right side profile looking page right, rear, aligned soles, no clipping. Right 40% two by two grid of four distinct expressive closeup portraits, below a detailed isolated equipment still life. No text, numbers, labels, scenery, logos or enemies. Highly refined Italian graphic novel inking, cool stippled shadows and engraved hatching, steel #697C8D, pale silver #C1CAD1, blue black #141E2B, subtle flesh, acid yellow #D5EB19 only saturated accent, worn materials. Anatomical right appears on viewer's left front and viewer's right back. AUGUR, second from left in battle. 75% cyberpunk, 25% Roman. Slender shaved woman, freckles, neck long, eyes meditative. Replace old pendant tubes with the battle's massive bundled black parallel ribbed flexible conduits descending from integrated round muted brass RIGHT ear port into exposed mechanical rib cage on sternum with small yellow contacts then looping to right hip, brass ferrules. Integrated cranial plates on scalp. Show spinal connection from behind. Keep pale ivory draped long robes framing visible machinery. Expressions listening finger touching interface, vigilant, overload, recovery. Detail cranial interface, cable bundle, thoracic dock.",
+      "rules": [
+        [
+          "Identità   /   ascolto",
+          "Cranio rasato, lentiggini, collo lungo, mento alto. Le placche seguono il cranio fino al disco in ottone dell’orecchio destro. Conserva la linea delle sopracciglia anche quando gli occhi sono chiusi."
+        ],
+        [
+          "Dalla tempia allo sterno",
+          "Un fascio di condotti neri con ghiere di ottone scende sul lato destro e curva sul fianco. Le coste metalliche proteggono i contatti gialli. Una dorsale articolata collega nuca e torace. Il drappo avorio si apre attorno agli innesti."
+        ],
+        [
+          "Espressioni e gesto",
+          "In ascolto l’indice destro tocca il disco. In vigilanza gli occhi si aprono appena. Il sovraccarico tende il collo, il recupero lascia cadere il mento. I cavi seguono la torsione con un piccolo ritardo."
+        ],
+        [
+          "Somnus   /   continuità",
+          "Un impulso scende dal disco allo sterno prima che il bersaglio si interrompa. I due slot sono indicati nella UI. I condotti sostituiscono i due pendenti della versione precedente."
+        ]
+      ],
+      "seed": null,
+      "model": null,
+      "tool": "image_gen",
+      "date": "2026-12-19"
+    },
+    {
+      "id": "gladiator",
+      "file": "art/character-sheets/Gladiator.png",
+      "role": "concept",
+      "references": [
+        "art/references/Battle.png",
+        "art/references/v10_02_Gladiator.png"
+      ],
+      "prompt": "Create a revised production model sheet for AES ALIENUM v1.1 using BOTH references. The panoramic battle is the authority for ANATOMY, TECH and costume; the old solo sheet is ONLY for facial identity, proportions, line style and exact page layout. Redesign the solo sheet with unmistakable load-bearing body-integrated cybernetics like the battle, anatomically consistent across views. One character only. Near-white #F3F2EC background with faint horizontal lines. Landscape 3:2, left 60% three large full length views neutral stance front, right side profile looking page right, rear, aligned soles, no clipping. Right 40% two by two grid of four distinct expressive closeup portraits, below a detailed isolated equipment still life. No text, numbers, labels, scenery, logos or enemies. Highly refined Italian graphic novel inking, cool stippled shadows and engraved hatching, steel #697C8D, pale silver #C1CAD1, blue black #141E2B, subtle flesh, acid yellow #D5EB19 only saturated accent, worn materials. Anatomical right appears on viewer's left front and viewer's right back. GLADIATOR, third from left in battle. 60% cyberpunk, 40% Roman. Mature athletic man short dark curls and stubble, scar at right brow. Replace old bare right arm ENTIRELY by a powerful fully mechanical exposed RIGHT arm from shoulder to articulated fingers with elbow bearing and steel actuators, yellow energy pistons. Segmented lorica is an exoskeleton continuous from layered right pauldron into mechanical torso and spinal rails. RIGHT knee is also a large exposed mechanical hinged joint supported by tibial braces as in battle. Left arm human. Keep ragged charcoal cloak and dark tattered tunic, heavy boots. Expressions defiance, half smile, shout, fatigue. Detail gladius with yellow ribbon, elbow and knee machinery.",
+      "rules": [
+        [
+          "Identità   /   prima linea",
+          "Ricci scuri corti, cicatrice al sopracciglio destro, barba ruvida e ponte del naso largo. Mantello antracite lacero. La spalla destra avanza prima del busto."
+        ],
+        [
+          "La lorica è un esoscheletro",
+          "Le piastre sovrapposte trasferiscono il carico dal dorso al braccio destro, meccanico dalla spalla alle dita. Il perno del gomito resta scoperto. Il ginocchio destro incernierato comprime il pistone tibiale. Il lato sinistro resta umano."
+        ],
+        [
+          "Espressioni e gesto",
+          "Diffidenza a palpebre basse, sorriso obliquo, grido a mandibola aperta, sfinimento con il capo chino. In guardia il peso scende sul ginocchio. Dopo un colpo il mantello prosegue oltre la spalla."
+        ],
+        [
+          "Gladius Thrust   /   continuità",
+          "Prima si carica la gamba, poi si estendono spalla e gomito. Pugno e lama condividono l’asse della spinta. Il nastro giallo resta indietro. Anche nei primi piani il polso si raccorda a un avambraccio meccanico."
+        ]
+      ],
+      "seed": null,
+      "model": null,
+      "tool": "image_gen",
+      "date": "2026-12-19"
+    },
+    {
+      "id": "medicus",
+      "file": "art/character-sheets/Medicus.png",
+      "role": "concept",
+      "references": [
+        "art/references/Battle.png",
+        "art/references/v10_03_Medicus.png"
+      ],
+      "prompt": "Create a revised production model sheet for AES ALIENUM v1.1 using BOTH references. The panoramic battle is the authority for ANATOMY, TECH and costume; the old solo sheet is ONLY for facial identity, proportions, line style and exact page layout. Redesign the solo sheet with unmistakable load-bearing body-integrated cybernetics like the battle, anatomically consistent across views. One character only. Near-white #F3F2EC background with faint horizontal lines. Landscape 3:2, left 60% three large full length views neutral stance front, right side profile looking page right, rear, aligned soles, no clipping. Right 40% two by two grid of four distinct expressive closeup portraits, below a detailed isolated equipment still life. No text, numbers, labels, scenery, logos or enemies. Highly refined Italian graphic novel inking, cool stippled shadows and engraved hatching, steel #697C8D, pale silver #C1CAD1, blue black #141E2B, subtle flesh, acid yellow #D5EB19 only saturated accent, worn materials. Anatomical right appears on viewer's left front and viewer's right back. MEDICUS, leftmost in battle. 65% cyberpunk, 35% Roman. Young woman dark messy high bun and loose curls, freckles. Add small luminous acid-yellow diagnostic eyepiece at RIGHT eye with temple mount in all views, exposed mechanical RIGHT forearm and hand from elbow holding steel medical case, integrated spinal pack with exactly THREE side by side vertical yellow canisters feeding one articulated over-head surgical arm with fine tool tip and small yellow worklight as in battle. Clear angular crinkled plastic rain poncho with black cross on right sleeve over dark uniform boots. Expressions focus, reassuring smile, urgent command, grief. Detail three canister pack, precision tool, case.",
+      "rules": [
+        [
+          "Identità   /   diagnosi",
+          "Crocchia alta, ciocche umide e piccoli anelli. L’ottica gialla sull’occhio destro è fissata alla tempia. Il volto senza lente nella quarta espressione serve come studio del lutto a riposo. In combattimento mantieni il sensore."
+        ],
+        [
+          "Dalla schiena alla mano",
+          "Il telaio dorsale sostiene tre cilindri e un braccio chirurgico con luce e punta di precisione. L’avambraccio destro meccanico porta la valigetta. La croce scura resta leggibile sulla manica destra sotto le pieghe trasparenti del poncho."
+        ],
+        [
+          "Espressioni e gesto",
+          "Lo sguardo passa dalla ferita al paziente. La fronte si distende per rassicurarlo, il mento avanza per dare un ordine, gli occhi si abbassano nel lutto. Lascia aria fra crocchia e attrezzo."
+        ],
+        [
+          "Stabilize   /   continuità",
+          "Il sensore individua il bersaglio. La lampada precede le mani sul torace. I contatti comprimono il tessuto e un arco giallo li collega. Per Patch basta il gesto breve sul cerotto quadrato."
+        ]
+      ],
+      "seed": null,
+      "model": null,
+      "tool": "image_gen",
+      "date": "2026-12-19"
+    }
+  ],
+  "reference": "art/references/Trio.png",
+  "status": "Concept references only; runtime assets pending"
+}

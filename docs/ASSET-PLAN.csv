@@ -1,0 +1,14 @@
+fase,gruppo,quantita,formato_o_vincolo,stato
+P0,Scena guida,1,PNG panoramico v0.2,riferimento
+P0,Layout combattimento,1,PNG 16x9 v0.1,riferimento
+P0,Carte studio,8,Tavola unica 4x2 v0.1,riferimento
+P1,Sfondo Subura,1,Panoramico vuoto con pavimento continuo,da produrre
+P1,Unita,5,PNG trasparente posa base piedi sullo stesso piano,da produrre
+P1,Ritratti timeline,5,Quadrato leggibile a 120 px,da produrre
+P1,Arte mano guidata,12,Illustrazione senza testo per ciascuna carta del test,da produrre
+P1,Icone,10,SVG Tempo PS Block Stress heavy Marked Bleed Delay Interrupt Toll,da produrre
+P1,Componenti,5,Timeline campo intento mano conferma in codice,da implementare
+P2,Pose extra,10,Attacco e impatto per ogni unita ancoraggio stabile,da valutare
+P2,Effetti,4,Impatto Sync interruzione Flatline con alternativa statica,da valutare
+P2,Munus Zero,1,Sequenza guidata del paragrafo 15.2 inclusi mappa rifugio evento ricompensa e primo Interlude,da progettare
+P3,Vertical slice,1,Espandere per famiglie secondo paragrafo 14.3 dopo la prova,stima GDD

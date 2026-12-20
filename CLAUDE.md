@@ -1,0 +1,72 @@
+# AES ALIENUM · memoria del progetto
+
+Deckbuilding roguelite tattico, Roma cyberpunk 2111. Il giocatore è il capofamiglia (Decima Vettia) che manda tre clienti a combattere per pagare un debito. Documenti di riferimento: `docs/GDD-v01.md` (meccaniche, fonte principale), `docs/ART.md` (identità visiva v0.2, fonte principale per l'arte), `docs/INTERFACE.md` (confine motore/UI), `docs/DECISIONS.md` (registro decisioni e incongruenze), `docs/PLAN.md` (piano e stato).
+
+## Stato
+
+- **Fase corrente:** Gate 1. Un solo combattimento giocabile (Augur, Gladiator, Medicus contro Subura Cutter e Vigiles Enforcer). Non estendere a mappa, Domus, debito o campagna prima che il design approvi questo combattimento.
+- v0.2 (2026-12-20): tooltip parole chiave, mano a ventaglio oltre 4 carte, vista pianificazione delle mani (DECISIONS C13–C16); pesca della mano successiva a fine turno (C18); decisioni A1–A4, A9, A11 applicate (Shield Bash, mazzi da 8, fazione Vigiles, Strain dei Program).
+- Test: 53 verdi. Smoke test Playwright verde. Asset: sfondo Subura, 5 sprite e 13 carte dall'arte (branch art/subura-idle e art/opening-cards uniti); il resto segnaposto (vedi `docs/ASSET-INVENTORY.md`).
+
+## Comandi
+
+```bash
+pnpm install
+pnpm dev                 # http://localhost:5173  (?encounter=subura-crowd · ?seed=N · ?motion=reduced)
+pnpm test                # vitest: regressione opening.json, parole chiave, bot
+pnpm typecheck           # motore/contenuti/sim + app
+pnpm sim --runs=1000 [--bot=heuristic] [--encounter=subura-crowd]
+pnpm replay              # apertura §5.8 evento per evento
+pnpm validate:content    # Zod + riferimenti incrociati
+pnpm assets              # rigenera docs/ASSET-INVENTORY.md e verifica i file
+pnpm screenshots         # con pnpm dev attivo: smoke test + screenshot (CHROME_PATH=...)
+pnpm screenshots:ui      # con pnpm dev attivo: tooltip, ventaglio, vista pianificazione
+```
+
+## Repository
+
+Repo condiviso github.com/francescosalonia-dotcom/cybercrawl. Il codice sta in `src/` e `tests/`; `art/` e i file in `public/assets/{environments,characters,...}` li produce l'arte (GPT): non modificarli. Lavora su branch e apri PR, mai push su main.
+
+## Architettura (non negoziabile)
+
+```
+src/engine        regole pure. Nessun import da UI, content o browser. reduce(state, action) → { state, events }
+src/content       dati JSON + schemi Zod + buildCatalog(). Nessuna logica di regole.
+src/sim           bot random/greedy/heuristic e report di bilanciamento.
+src/app           Vite + React + Zustand. Legge il motore tramite present.ts (adattatore). Nessuna regola in React.
+public/assets/    arte runtime; public/assets/manifest.json è l'unica fonte delle chiavi. Importata via import.meta.glob (publicDir disattivata).
+art/              di proprietà dell'arte (GPT): reference, manifest di produzione, art/*.runtime.json letti da app/src/game/assets.ts.
+tests/            regressione dello scenario tests/scenarios/opening.json + test per parola chiave.
+```
+
+Regole operative:
+
+1. Lo stato di combattimento è JSON puro. Niente classi, funzioni o riferimenti circolari. Il motore non muta mai lo stato in ingresso.
+2. Tutta la casualità passa da `state.rng` (seed + cursore). Mai `Math.random` nel motore. I bot usano un RNG separato.
+3. Una regola nuova = una funzione nel motore + un test in `tests/keywords.test.ts` + una riga in `docs/DECISIONS.md` se il GDD non è esplicito.
+4. Un contenuto nuovo (carta, nemico, intento, incontro) = solo JSON in `src/content/src/data`. Se serve un nuovo tipo di effetto, aggiungi un `op` a `Effect` (engine/types.ts), allo schema Zod e a `applyEffectTo`.
+5. Valori di bilanciamento provvisori: `src/engine/src/rules.ts`, marcati PROVISIONAL.
+6. Le anteprime usano `engine.preview` su una copia. La UI mostra solo informazioni pubbliche: la mano successiva sì (si pesca a fine turno, DECISIONS C18), l'ordine del mazzo di pesca mai.
+7. La UI risolve l'arte per chiave (`artUrl`). Per sostituire un asset: file in `public/assets/<percorso>` con `"status": "final"` nel manifest (poi `pnpm assets`), oppure una voce in `art/*.runtime.json` con la chiave `runtime` del manifest.
+8. Aggiorna questo file e `docs/DECISIONS.md` a fine di ogni fase; esegui `pnpm test` e `pnpm typecheck` prima di dichiarare finita una modifica.
+
+## Glossario minimo (GDD §3)
+
+Munus (pl. munera) contratto/run · Domus base · Kalends scadenza del debito · Aes debito · Tempo unica risorsa di combattimento · Toll timer di morte dopo la Flatline · Flatline 0 PS · Furor cyberpsicosi · Strain Stress immediato di una carta · Numen (pl. numina) programma · Numinet la rete · Ferro/Aurum cromo economico/di status · Vigs i Vigiles · Subura il quartiere.
+
+## Regole di voce (tutti i testi di gioco sono in inglese)
+
+- Un latinismo per frase al massimo. Plurali latini solo per gentes, munera, numina, manes, imagines, tesserae, nexi, auctorati.
+- Testi brevi: testo carta in una o due frasi, scelta ≤ 4 parole, dialogo ≤ 14 parole.
+- Crudo sì, esplicito no.
+
+## Direzione artistica (ART.md v0.2) in breve
+
+- Almeno 50% cyberpunk in ogni soggetto, di più per Numinet, impianti e combattimento (Augur 25/75, Subura 35/65).
+- Inchiostro fine, grana di carta, pioggia, travertino, stoffe rattoppate. Un solo accento giallo acido `--aes-sulfur #d5eb19`. Niente viola, niente ciano, niente ologrammi.
+- Nessun testo nelle immagini. Fondale vuoto, figure trasparenti separate, effetti e UI indipendenti.
+- Mai usare uno screenshot completo come interfaccia.
+
+## Convenzioni di codice
+
+TypeScript strict con `noUncheckedIndexedAccess`. ID di contenuto `classe.nome-carta` in kebab-case. ID di istanza carta `unitId.cN`. Eventi di dominio in PascalCase (`CardPlayed`, `UnitFlatlined`). Testi UI in inglese, documentazione in italiano.

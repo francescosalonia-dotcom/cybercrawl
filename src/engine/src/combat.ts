@@ -1,0 +1,1161 @@
+import { AFFLICTIONS, VIRTUES } from './conditions';
+import { nextFloat, pick, rollD6, shuffle } from './rng';
+import { RULES } from './rules';
+import type {
+  CardDef,
+  Catalog,
+  CombatAction,
+  CombatState,
+  Effect,
+  EncounterDef,
+  GameEvent,
+  Id,
+  IntentDef,
+  ReduceResult,
+  StatusId,
+  Unit,
+} from './types';
+
+/* ================================================================== */
+/* Context helpers                                                    */
+/* ================================================================== */
+
+interface Ctx {
+  s: CombatState;
+  cat: Catalog;
+  ev: GameEvent[];
+}
+
+function emit(c: Ctx, type: string, payload: Record<string, unknown> = {}): void {
+  c.ev.push({ type, payload: { tick: c.s.tick, ...payload } });
+}
+
+const clone = <T>(v: T): T => structuredClone(v);
+
+export function isUp(u: Unit | undefined): u is Unit {
+  return !!u && !u.dead && !u.flatline && u.hp > 0;
+}
+
+export function alliesOf(s: CombatState): Unit[] {
+  return Object.values(s.units)
+    .filter((u) => u.side === 'ally')
+    .sort((a, b) => a.slot - b.slot);
+}
+
+export function enemiesOf(s: CombatState): Unit[] {
+  return Object.values(s.units)
+    .filter((u) => u.side === 'enemy')
+    .sort((a, b) => a.slot - b.slot);
+}
+
+export function getStatus(u: Unit, id: StatusId) {
+  return u.statuses.find((st) => st.id === id);
+}
+
+function hasStatus(u: Unit, id: StatusId): boolean {
+  const st = getStatus(u, id);
+  return !!st && st.stacks > 0;
+}
+
+function unit(c: Ctx, id: Id | undefined): Unit | undefined {
+  return id ? c.s.units[id] : undefined;
+}
+
+function cardDef(c: Ctx, instanceId: Id): CardDef {
+  const inst = c.s.cards[instanceId];
+  if (!inst) throw new Error(`Unknown card instance ${instanceId}`);
+  const def = c.cat.cards[inst.defId];
+  if (!def) throw new Error(`Unknown card def ${inst.defId}`);
+  return def;
+}
+
+function intentDef(cat: Catalog, id: Id): IntentDef {
+  const d = cat.intents[id];
+  if (!d) throw new Error(`Unknown intent ${id}`);
+  return d;
+}
+
+/* ================================================================== */
+/* Setup                                                              */
+/* ================================================================== */
+
+export function createCombat(cat: Catalog, enc: EncounterDef): ReduceResult {
+  const s: CombatState = {
+    version: 1,
+    encounterId: enc.id,
+    tick: 0,
+    units: {},
+    cards: {},
+    programs: [],
+    recentPlays: [],
+    rng: { seed: enc.seed >>> 0, cursor: 0 },
+    alert: 0,
+    serial: 0,
+    turn: 0,
+  };
+  const c: Ctx = { s, cat, ev: [] };
+
+  for (const a of enc.allies) {
+    const cls = cat.classes[a.classId];
+    if (!cls) throw new Error(`Unknown class ${a.classId}`);
+    const deckDefs = a.deck ?? cls.starterDeck;
+    const instances: Id[] = deckDefs.map((defId, i) => {
+      if (!cat.cards[defId]) throw new Error(`Unknown card ${defId} in deck of ${a.unitId}`);
+      const id = `${a.unitId}.c${i}`;
+      s.cards[id] = { id, defId, ownerId: a.unitId };
+      return id;
+    });
+    const hand: Id[] = [];
+    const pool = instances.slice();
+    for (const defId of a.openingHand ?? []) {
+      const idx = pool.findIndex((iid) => s.cards[iid]?.defId === defId);
+      if (idx >= 0) {
+        hand.push(pool.splice(idx, 1)[0] as Id);
+      } else {
+        const id = `${a.unitId}.x${s.serial++}`;
+        s.cards[id] = { id, defId, ownerId: a.unitId };
+        hand.push(id);
+      }
+    }
+    s.units[a.unitId] = {
+      id: a.unitId,
+      side: 'ally',
+      defId: a.classId,
+      name: cls.name,
+      slot: a.slot,
+      hp: a.hp ?? cls.hp,
+      maxHp: cls.hp,
+      block: 0,
+      stress: a.stress ?? 0,
+      statuses: [],
+      nextAt: a.nextAt,
+      level: a.level ?? 1,
+      chromeLoad: a.chromeLoad ?? 0,
+      resolveStat: cls.stats.resolve,
+      afflictions: [],
+      virtues: [],
+      scars: [],
+      resolveStepsCrossed: 0,
+      reactionDebt: 0,
+      deck: { draw: shuffle(s.rng, pool), hand, discard: [], exhausted: [] },
+      ...(a.openingHand ? { openingHandPending: true } : {}),
+    };
+    // Hands are always visible ahead of time (DECISIONS C18): without a scripted
+    // opening hand, every ally draws its first hand at combat start.
+    const deck = s.units[a.unitId]!.deck!;
+    if (!a.openingHand) deck.hand.push(...deck.draw.splice(0, RULES.handSize));
+  }
+
+  for (const e of enc.enemies) {
+    const def = cat.enemies[e.enemyId];
+    if (!def) throw new Error(`Unknown enemy ${e.enemyId}`);
+    const patternIndex = (e.patternStart ?? 0) % def.pattern.length;
+    s.units[e.unitId] = {
+      id: e.unitId,
+      side: 'enemy',
+      defId: def.id,
+      name: def.name,
+      slot: e.slot,
+      hp: e.hp ?? def.hp,
+      maxHp: def.hp,
+      block: def.startBlock ?? 0,
+      stress: 0,
+      statuses: [],
+      nextAt: e.nextAt,
+      level: 1,
+      chromeLoad: 0,
+      resolveStat: 0,
+      afflictions: [],
+      virtues: [],
+      scars: [],
+      resolveStepsCrossed: 0,
+      reactionDebt: 0,
+      intent: { intentId: def.pattern[patternIndex] as Id, patternIndex },
+    };
+  }
+  emit(c, 'CombatStarted', { encounterId: enc.id });
+  // Choose first-intent targets after every unit exists.
+  for (const e of enc.enemies) {
+    const u = s.units[e.unitId] as Unit;
+    selectIntentTarget(c, u, e.firstTarget);
+  }
+  proceed(c);
+  return { state: s, events: c.ev };
+}
+
+/* ================================================================== */
+/* Public reducer                                                     */
+/* ================================================================== */
+
+export function reduce(cat: Catalog, state: CombatState, action: CombatAction): ReduceResult {
+  const c: Ctx = { s: clone(state), cat, ev: [] };
+  const reject = (reason: string): ReduceResult => ({
+    state,
+    events: [{ type: 'ActionRejected', payload: { tick: state.tick, action, reason } }],
+  });
+  if (c.s.result) return reject('Combat is over');
+
+  switch (action.type) {
+    case 'playCard': {
+      const a = c.s.active;
+      if (!a) return reject('No unit is acting');
+      const check = cardPlayability(cat, state, action.cardId);
+      if (!check.playable) return reject(check.reason ?? 'Card cannot be played');
+      if (check.needsTarget && (!action.targetId || !check.targets.includes(action.targetId))) {
+        return reject('Invalid target');
+      }
+      playCardInternal(c, a.unitId, action.cardId, action.targetId, { asReaction: false });
+      break;
+    }
+    case 'playReaction': {
+      const check = cardPlayability(cat, state, action.cardId, { asReaction: true, unitId: action.unitId });
+      if (!check.playable) return reject(check.reason ?? 'Reaction cannot be played');
+      if (check.needsTarget && (!action.targetId || !check.targets.includes(action.targetId))) {
+        return reject('Invalid target');
+      }
+      const asReaction = c.s.active?.unitId !== action.unitId;
+      playCardInternal(c, action.unitId, action.cardId, action.targetId, { asReaction });
+      break;
+    }
+    case 'endTurn': {
+      if (!c.s.active) return reject('No unit is acting');
+      endTurnInternal(c);
+      break;
+    }
+    case 'advance': {
+      if (c.s.active) return reject('A player unit is acting');
+      const next = peekNext(c.s);
+      if (!next) return reject('Nothing to advance');
+      if (next.kind === 'enemy') enemyTurn(c, c.s.units[next.unitId] as Unit);
+      else if (next.kind === 'toll') tollReached(c, c.s.units[next.unitId] as Unit);
+      break;
+    }
+    default:
+      return reject('Unknown action');
+  }
+  proceed(c);
+  return { state: c.s, events: c.ev };
+}
+
+/* ================================================================== */
+/* Timeline                                                           */
+/* ================================================================== */
+
+export interface NextEntry {
+  kind: 'ally' | 'enemy' | 'toll';
+  unitId: Id;
+  tick: number;
+}
+
+const KIND_ORDER = { ally: 0, enemy: 1, toll: 2 } as const;
+
+export function compareEntries(
+  a: { kind: NextEntry['kind']; tick: number; slot: number },
+  b: { kind: NextEntry['kind']; tick: number; slot: number },
+): number {
+  return a.tick - b.tick || KIND_ORDER[a.kind] - KIND_ORDER[b.kind] || a.slot - b.slot;
+}
+
+/** The next timeline entry (§5.1: lowest nextAt; ties → allies by slot, then enemies, then Tolls). */
+export function peekNext(s: CombatState): NextEntry | undefined {
+  const items: Array<NextEntry & { slot: number }> = [];
+  for (const u of Object.values(s.units)) {
+    if (u.dead) continue;
+    if (u.flatline) items.push({ kind: 'toll', unitId: u.id, tick: u.flatline.tollAt, slot: u.slot });
+    else if (u.hp > 0) items.push({ kind: u.side, unitId: u.id, tick: u.nextAt, slot: u.slot });
+  }
+  items.sort(compareEntries);
+  const first = items[0];
+  return first ? { kind: first.kind, unitId: first.unitId, tick: first.tick } : undefined;
+}
+
+/** Auto-start ally turns; stop on enemy/Toll entries (they need an explicit `advance`). */
+function proceed(c: Ctx): void {
+  for (let guard = 0; guard < 50; guard++) {
+    if (c.s.result || c.s.active) return;
+    const next = peekNext(c.s);
+    if (!next || next.kind !== 'ally') return;
+    startAllyTurn(c, c.s.units[next.unitId] as Unit);
+  }
+}
+
+function setTick(c: Ctx, t: number): void {
+  if (t <= c.s.tick) return;
+  c.s.tick = t;
+  for (const u of Object.values(c.s.units)) {
+    const expired = u.statuses.filter((st) => st.expiresAt !== undefined && st.expiresAt <= t);
+    if (expired.length) {
+      u.statuses = u.statuses.filter((st) => !(st.expiresAt !== undefined && st.expiresAt <= t));
+      for (const st of expired) emit(c, 'StatusExpired', { unitId: u.id, status: st.id });
+    }
+  }
+  const keep = c.s.programs.filter((p) => p.expiresAt > t);
+  for (const p of c.s.programs) {
+    if (p.expiresAt <= t) emit(c, 'ProgramExpired', { programId: p.programId, ownerId: p.ownerId });
+  }
+  c.s.programs = keep;
+  c.s.recentPlays = c.s.recentPlays.filter((p) => t - p.tick <= RULES.recentPlaysWindow);
+}
+
+/* ================================================================== */
+/* Turns                                                              */
+/* ================================================================== */
+
+function tickDots(c: Ctx, u: Unit): void {
+  const bleed = getStatus(u, 'bleed');
+  if (bleed && bleed.stacks > 0) {
+    const amount = bleed.stacks;
+    applyRawDamage(c, undefined, u, amount, { ignoreBlock: false, cause: 'bleed' });
+    bleed.stacks -= 1;
+    if (bleed.stacks <= 0) u.statuses = u.statuses.filter((st) => st !== bleed);
+  }
+  if (!isUp(u)) return;
+  const corrupt = getStatus(u, 'corrupt');
+  if (corrupt && corrupt.stacks > 0) {
+    const amount = corrupt.stacks;
+    applyRawDamage(c, undefined, u, amount, { ignoreBlock: true, cause: 'corrupt' });
+    corrupt.stacks -= 1;
+    if (corrupt.stacks <= 0) u.statuses = u.statuses.filter((st) => st !== corrupt);
+  }
+}
+
+function startAllyTurn(c: Ctx, u: Unit): void {
+  setTick(c, u.nextAt);
+  c.s.turn += 1;
+  tickDots(c, u);
+  if (!isUp(u) || c.s.result) return;
+  if (u.block > 0) {
+    emit(c, 'BlockExpired', { unitId: u.id, amount: u.block });
+    u.block = 0;
+  }
+  for (const p of c.s.programs) {
+    const def = c.cat.programs[p.programId];
+    for (const eff of def?.onAllyTurnStart ?? []) applyEffectTo(c, unit(c, p.ownerId), [u], eff, {});
+  }
+  if (u.virtues.includes('iron')) gainBlock(c, u, RULES.ironBlock);
+
+  const cls = c.cat.classes[u.defId];
+  const base = cls?.tempo ?? RULES.baseTempo;
+  const tempoMax = u.reactionDebt > 0 ? Math.max(RULES.reactionMinBudget, base - u.reactionDebt) : base;
+  u.reactionDebt = 0;
+  c.s.active = { unitId: u.id, tempoMax, tempoLeft: tempoMax, tempoSpent: 0, selfAccelerate: 0, cardsPlayed: 0 };
+  emit(c, 'TurnStarted', { unitId: u.id, tempo: tempoMax });
+
+  // The hand was drawn at the end of the previous turn (or at combat start), so
+  // allies can plan with it. Draw now only if it is empty (e.g. back from Flatline).
+  if (u.openingHandPending) {
+    delete u.openingHandPending;
+    emit(c, 'CardsDrawn', { unitId: u.id, count: u.deck?.hand.length ?? 0, scripted: true });
+  } else if (u.deck && u.deck.hand.length === 0) {
+    drawCards(c, u, handDrawCount(u));
+  }
+  if (u.furor) runFuror(c, u);
+}
+
+function endTurnInternal(c: Ctx): void {
+  const a = c.s.active;
+  if (!a) return;
+  const u = c.s.units[a.unitId] as Unit;
+  const earliest = c.s.tick + 1;
+  u.nextAt = Math.max(earliest, c.s.tick + RULES.returnBase + a.tempoSpent - a.selfAccelerate);
+  if (u.deck) {
+    const keep: Id[] = [];
+    for (const id of u.deck.hand) {
+      const def = cardDef(c, id);
+      if (def.keywords.includes('retain') || def.type === 'reaction') keep.push(id);
+      else u.deck.discard.push(id);
+    }
+    u.deck.hand = keep;
+  }
+  c.s.active = undefined;
+  emit(c, 'TurnEnded', { unitId: u.id, tempoSpent: a.tempoSpent, nextAt: u.nextAt });
+  // Discard, then draw the next hand right away: it stays visible until the unit acts again.
+  if (u.deck && !u.flatline && !u.dead) drawCards(c, u, handDrawCount(u));
+  if (u.furor) {
+    u.furor.turnsLeft -= 1;
+    if (u.furor.turnsLeft <= 0) {
+      u.furor = undefined;
+      u.stress = RULES.furorStressAfter;
+      u.resolveStepsCrossed = resolveStepsFor(u, u.stress);
+      emit(c, 'FurorEnded', { unitId: u.id, stress: u.stress });
+      rollScar(c, u);
+    }
+  }
+}
+
+function enemyTurn(c: Ctx, u: Unit): void {
+  setTick(c, u.nextAt);
+  tickDots(c, u);
+  if (!isUp(u) || c.s.result) return;
+  if (u.block > 0) {
+    emit(c, 'BlockExpired', { unitId: u.id, amount: u.block });
+    u.block = 0;
+  }
+  const intent = u.intent;
+  if (!intent) return;
+  const def = intentDef(c.cat, intent.intentId);
+  const targets = resolveIntentTargets(c, u, def);
+  emit(c, 'IntentResolved', { unitId: u.id, intentId: def.id, targets: targets.map((t) => t.id) });
+  for (const eff of def.effects) {
+    if (c.s.result) break;
+    applyEffectTo(c, u, eff.to === 'self' ? [u] : targets, eff, { fromEnemy: true, isAttack: def.kind === 'attack' });
+  }
+  if (!isUp(u) || c.s.result) return;
+  const enemyDef = c.cat.enemies[u.defId];
+  const len = enemyDef?.pattern.length ?? 1;
+  const idx = (intent.patternIndex + 1) % len;
+  u.intent = { intentId: enemyDef?.pattern[idx] ?? def.id, patternIndex: idx };
+  u.nextAt = c.s.tick + def.delay;
+  selectIntentTarget(c, u);
+}
+
+function tollReached(c: Ctx, u: Unit): void {
+  if (!u.flatline) return;
+  setTick(c, u.flatline.tollAt);
+  u.flatline = undefined;
+  u.dead = true;
+  emit(c, 'UnitDied', { unitId: u.id });
+  checkEnd(c);
+}
+
+/* ================================================================== */
+/* Enemy targeting                                                    */
+/* ================================================================== */
+
+function upAllies(c: Ctx): Unit[] {
+  return alliesOf(c.s).filter(isUp);
+}
+
+function taunter(c: Ctx): Unit | undefined {
+  return upAllies(c).find((a) => hasStatus(a, 'taunt'));
+}
+
+function pickByRule(c: Ctx, rule: IntentDef['target']): Unit | undefined {
+  const allies = upAllies(c);
+  if (!allies.length) return undefined;
+  const t = taunter(c);
+  if (t) return t;
+  switch (rule) {
+    case 'lowestHpAlly':
+      return allies.slice().sort((a, b) => a.hp - b.hp || a.slot - b.slot)[0];
+    case 'highestStressAlly':
+      return allies.slice().sort((a, b) => b.stress - a.stress || a.slot - b.slot)[0];
+    case 'randomAlly':
+    default:
+      return pick(c.s.rng, allies);
+  }
+}
+
+function isSingleAllyRule(rule: IntentDef['target']): boolean {
+  return rule === 'randomAlly' || rule === 'lowestHpAlly' || rule === 'highestStressAlly';
+}
+
+function selectIntentTarget(c: Ctx, u: Unit, pinned?: Id): void {
+  if (!u.intent) return;
+  const def = intentDef(c.cat, u.intent.intentId);
+  if (isSingleAllyRule(def.target)) {
+    const pinnedUnit = unit(c, pinned);
+    const target = isUp(pinnedUnit) ? pinnedUnit : pickByRule(c, def.target);
+    if (target) u.intent.targetId = target.id;
+    else delete u.intent.targetId;
+  } else {
+    delete u.intent.targetId;
+  }
+  emit(c, 'IntentSelected', {
+    unitId: u.id,
+    intentId: def.id,
+    targetId: u.intent.targetId,
+    resolveAt: u.nextAt,
+    heavy: !!def.heavy,
+  });
+}
+
+function resolveIntentTargets(c: Ctx, u: Unit, def: IntentDef): Unit[] {
+  switch (def.target) {
+    case 'self':
+      return [u];
+    case 'allAllies':
+      return upAllies(c);
+    case 'allEnemies':
+      return enemiesOf(c.s).filter(isUp);
+    default: {
+      const t = taunter(c);
+      if (t) return [t];
+      const chosen = unit(c, u.intent?.targetId);
+      if (isUp(chosen)) return [chosen];
+      const re = pickByRule(c, def.target);
+      return re ? [re] : [];
+    }
+  }
+}
+
+/* ================================================================== */
+/* Cards                                                              */
+/* ================================================================== */
+
+export interface Playability {
+  playable: boolean;
+  reason?: string;
+  cost: number;
+  needsTarget: boolean;
+  targets: Id[];
+}
+
+function validTargets(s: CombatState, caster: Unit, def: CardDef): { needsTarget: boolean; targets: Id[] } {
+  const allies = alliesOf(s);
+  const enemies = enemiesOf(s).filter(isUp);
+  switch (def.target) {
+    case 'enemy': {
+      let list = enemies;
+      if (caster.afflictions.includes('bloodthirsty') && list.length) {
+        const min = Math.min(...list.map((e) => e.hp));
+        list = list.filter((e) => e.hp === min);
+      }
+      return { needsTarget: true, targets: list.map((e) => e.id) };
+    }
+    case 'ally':
+      return { needsTarget: true, targets: allies.filter(isUp).map((a) => a.id) };
+    case 'allyFlatlined':
+      return { needsTarget: true, targets: allies.filter((a) => !a.dead && !!a.flatline).map((a) => a.id) };
+    case 'allEnemies':
+      return { needsTarget: false, targets: enemies.map((e) => e.id) };
+    case 'allAllies':
+      return { needsTarget: false, targets: allies.filter(isUp).map((a) => a.id) };
+    default:
+      return { needsTarget: false, targets: [caster.id] };
+  }
+}
+
+export function effectiveCost(s: CombatState, caster: Unit, def: CardDef): number {
+  if (caster.virtues.includes('surge')) return 0;
+  let cost = def.cost;
+  if (hasStatus(caster, 'overclocked')) cost -= 1;
+  if (caster.afflictions.includes('reckless')) cost -= 1;
+  void s;
+  return Math.max(0, cost);
+}
+
+function givesBlock(def: CardDef): boolean {
+  return def.effects.some((e) => e.op === 'block');
+}
+
+/**
+ * Whether a card can be played now, at what cost, and on whom.
+ * Pure query: never mutates the state. Reasons are player-facing English.
+ */
+export function cardPlayability(
+  cat: Catalog,
+  s: CombatState,
+  cardId: Id,
+  opts: { asReaction?: boolean; unitId?: Id } = {},
+): Playability {
+  const inst = s.cards[cardId];
+  const def = inst ? cat.cards[inst.defId] : undefined;
+  const no = (reason: string, cost = def?.cost ?? 0): Playability => ({
+    playable: false,
+    reason,
+    cost,
+    needsTarget: false,
+    targets: [],
+  });
+  if (!inst || !def) return no('Unknown card');
+  if (s.result) return no('Combat is over');
+  const ownerId = opts.unitId ?? inst.ownerId;
+  const caster = s.units[ownerId];
+  if (!caster || inst.ownerId !== ownerId) return no('Not this unit’s card');
+  if (!caster.deck?.hand.includes(cardId)) return no('Not in hand');
+  if (caster.flatline) return no('In Flatline');
+  if (!isUp(caster)) return no('Out of the fight');
+
+  const isActive = s.active?.unitId === caster.id;
+  const outOfTurn = !isActive;
+  if (outOfTurn) {
+    if (!opts.asReaction || def.type !== 'reaction') return no('Not this unit’s turn');
+  }
+  if (def.unplayable || def.type === 'glitch') {
+    if (def.unplayable) return no('Glitch: unplayable');
+  }
+  const cost = effectiveCost(s, caster, def);
+  if (isActive && s.active && cost > s.active.tempoLeft) {
+    return no(`Not enough Tempo (${cost} needed, ${s.active.tempoLeft} left)`, cost);
+  }
+  if (caster.afflictions.includes('fatalist') && givesBlock(def)) return no('Fatalist: no Block cards', cost);
+  const install = def.effects.find((e) => e.op === 'install');
+  if (install) {
+    const slots = cat.classes[caster.defId]?.numenSlots ?? 0;
+    const used = s.programs.filter((p) => p.ownerId === caster.id).length;
+    if (slots === 0) return no('No Numen slots', cost);
+    if (used >= slots) return no(`Numen slots full (${used}/${slots})`, cost);
+  }
+  const { needsTarget, targets } = validTargets(s, caster, def);
+  if (def.target === 'allyFlatlined' && targets.length === 0) return no('No ally in Flatline', cost);
+  if (needsTarget && targets.length === 0) return no('No valid target', cost);
+  if (def.target === 'allEnemies' && targets.length === 0) return no('No valid target', cost);
+  return { playable: true, cost, needsTarget, targets };
+}
+
+/** Cards drawn for a new hand (§5.2), adjusted by Rattled / Lucid at the moment of drawing. */
+function handDrawCount(u: Unit): number {
+  let n: number = RULES.handSize;
+  if (u.afflictions.includes('rattled')) n -= 1;
+  if (u.virtues.includes('lucid')) n += 1;
+  return n;
+}
+
+function drawCards(c: Ctx, u: Unit, n: number): void {
+  const d = u.deck;
+  if (!d) return;
+  let drawn = 0;
+  for (let i = 0; i < n; i++) {
+    if (d.draw.length === 0) {
+      if (d.discard.length === 0) break;
+      d.draw = shuffle(c.s.rng, d.discard);
+      d.discard = [];
+      emit(c, 'DeckReshuffled', { unitId: u.id, count: d.draw.length });
+    }
+    const id = d.draw.shift();
+    if (id) {
+      d.hand.push(id);
+      drawn++;
+    }
+  }
+  emit(c, 'CardsDrawn', { unitId: u.id, count: drawn });
+}
+
+function playCardInternal(
+  c: Ctx,
+  unitId: Id,
+  cardId: Id,
+  targetId: Id | undefined,
+  opts: { asReaction: boolean; furorForced?: boolean },
+): void {
+  const u = c.s.units[unitId] as Unit;
+  const def = cardDef(c, cardId);
+  const cost = effectiveCost(c.s, u, def);
+  const a = c.s.active;
+
+  // Pay.
+  if (opts.asReaction) {
+    u.reactionDebt += cost;
+  } else if (a) {
+    a.tempoLeft -= cost;
+    a.tempoSpent += cost;
+    a.cardsPlayed += 1;
+  }
+  if (cost < def.cost || u.virtues.includes('surge')) {
+    const oc = getStatus(u, 'overclocked');
+    if (oc) u.statuses = u.statuses.filter((st) => st !== oc);
+    if (u.virtues.includes('surge')) u.virtues = u.virtues.filter((v) => v !== 'surge');
+  }
+  if (u.deck) u.deck.hand = u.deck.hand.filter((id) => id !== cardId);
+
+  emit(c, 'CardPlayed', {
+    unitId,
+    cardId,
+    defId: def.id,
+    targetId,
+    cost,
+    reaction: opts.asReaction,
+    tempoLeft: a && !opts.asReaction ? a.tempoLeft : undefined,
+  });
+
+  if (def.strain) changeStress(c, u, def.strain, 'strain');
+
+  // Sync (§5.3): another ally played a card with the tag within the window.
+  let effects: Effect[] = def.effects.map((e) => ({ ...e }));
+  if (def.sync) {
+    const sync = def.sync;
+    const hit = c.s.recentPlays.some(
+      (p) => p.unitId !== unitId && p.tags.includes(sync.tag) && c.s.tick - p.tick <= sync.withinTicks,
+    );
+    if (hit) {
+      emit(c, 'SyncTriggered', { unitId, cardId, tag: sync.tag });
+      effects = mergeBonus(effects, sync.bonus);
+    }
+  }
+
+  const targetsAlly = def.target === 'ally' || def.target === 'allyFlatlined';
+  let fizzled = false;
+  if (targetsAlly && u.afflictions.includes('paranoid') && nextFloat(c.s.rng) < 1 / 3) {
+    fizzled = true;
+    emit(c, 'CardFizzled', { unitId, cardId, reason: 'paranoid' });
+  }
+
+  if (!fizzled) {
+    for (const eff of effects) {
+      if (c.s.result) break;
+      const targets = resolveEffectTargets(c, u, targetId, def, eff);
+      applyEffectTo(c, u, targets, eff, {
+        isAttack: def.type === 'attack',
+        furor: !!u.furor,
+      });
+    }
+  }
+
+  c.s.recentPlays.push({ unitId, cardId: def.id, tick: c.s.tick, tags: def.tags.slice() });
+
+  // Card destination.
+  if (u.deck) {
+    if (def.keywords.includes('exhaust') || def.type === 'glitch') u.deck.exhausted.push(cardId);
+    else u.deck.discard.push(cardId);
+  }
+  if (def.keywords.includes('overheat')) addGlitch(c, u, 'glitch.static', 1);
+
+  if (u.afflictions.includes('abusive')) {
+    const others = upAllies(c).filter((x) => x.id !== u.id);
+    const victim = pick(c.s.rng, others);
+    if (victim) changeStress(c, victim, RULES.abusiveStress, 'abusive');
+  }
+  if (u.afflictions.includes('reckless') && def.type === 'attack' && isUp(u)) {
+    applyRawDamage(c, u, u, RULES.recklessSelfDamage, { ignoreBlock: true, cause: 'reckless' });
+  }
+  checkEnd(c);
+}
+
+function mergeBonus(base: Effect[], bonus: Effect[]): Effect[] {
+  const out = base.map((e) => ({ ...e })) as Effect[];
+  for (const b of bonus) {
+    if (b.op === 'damage') {
+      const d = out.find((e) => e.op === 'damage');
+      if (d && d.op === 'damage') {
+        d.amount += b.amount;
+        continue;
+      }
+    }
+    if (b.op === 'block') {
+      const d = out.find((e) => e.op === 'block');
+      if (d && d.op === 'block') {
+        d.amount += b.amount;
+        continue;
+      }
+    }
+    out.push({ ...b });
+  }
+  return out;
+}
+
+function resolveEffectTargets(c: Ctx, caster: Unit, chosen: Id | undefined, def: CardDef, eff: Effect): Unit[] {
+  const allies = upAllies(c);
+  const to = eff.to ?? 'target';
+  if (eff.op === 'draw' || eff.op === 'install' || eff.op === 'addGlitch' || eff.op === 'alert') return [caster];
+  switch (to) {
+    case 'self':
+      return [caster];
+    case 'allEnemies':
+      return enemiesOf(c.s).filter(isUp);
+    case 'allAllies':
+      return allies;
+    case 'otherAllies':
+      return allies.filter((a) => a.id !== caster.id);
+    case 'lowestHpAlly': {
+      const l = allies.slice().sort((a, b) => a.hp - b.hp || a.slot - b.slot)[0];
+      return l ? [l] : [];
+    }
+    case 'alliesExceptLowestHp': {
+      const l = allies.slice().sort((a, b) => a.hp - b.hp || a.slot - b.slot)[0];
+      return allies.filter((a) => a !== l);
+    }
+    default:
+      break;
+  }
+  switch (def.target) {
+    case 'self':
+    case 'none':
+      return [caster];
+    case 'allEnemies':
+      return enemiesOf(c.s).filter(isUp);
+    case 'allAllies':
+      return allies;
+    default: {
+      const t = unit(c, chosen);
+      return t ? [t] : [];
+    }
+  }
+}
+
+/* ================================================================== */
+/* Effects                                                            */
+/* ================================================================== */
+
+interface EffectMeta {
+  fromEnemy?: boolean;
+  isAttack?: boolean;
+  furor?: boolean;
+}
+
+function applyEffectTo(c: Ctx, src: Unit | undefined, targets: Unit[], eff: Effect, meta: EffectMeta): void {
+  switch (eff.op) {
+    case 'damage': {
+      for (const t of targets) {
+        const hits = eff.hits ?? 1;
+        for (let h = 0; h < hits && isUp(t) && !c.s.result; h++) dealHit(c, src, t, eff.amount, meta);
+        if (eff.killBelowPct !== undefined && isUp(t) && t.hp < (t.maxHp * eff.killBelowPct) / 100) {
+          emit(c, 'Executed', { unitId: t.id, threshold: eff.killBelowPct });
+          t.hp = 0;
+          onZeroHp(c, t);
+        }
+      }
+      break;
+    }
+    case 'block':
+      for (const t of targets) if (isUp(t)) gainBlock(c, t, eff.amount);
+      break;
+    case 'heal':
+      for (const t of targets) {
+        if (!isUp(t)) continue;
+        const before = t.hp;
+        t.hp = Math.min(t.maxHp, t.hp + eff.amount);
+        emit(c, 'Healed', { unitId: t.id, amount: t.hp - before, hpAfter: t.hp });
+      }
+      break;
+    case 'delay':
+      for (const t of targets) if (isUp(t)) delayUnit(c, t, eff.ticks);
+      break;
+    case 'accelerate':
+      for (const t of targets) if (isUp(t)) accelerateUnit(c, t, eff.ticks);
+      break;
+    case 'interrupt':
+      for (const t of targets) if (isUp(t)) interruptUnit(c, t);
+      break;
+    case 'status':
+      for (const t of targets) if (isUp(t)) addStatus(c, t, eff.status, eff.stacks, eff.duration);
+      break;
+    case 'removeStatuses':
+      for (const t of targets) {
+        const removed = t.statuses.filter((st) => eff.statuses.includes(st.id));
+        t.statuses = t.statuses.filter((st) => !eff.statuses.includes(st.id));
+        for (const st of removed) emit(c, 'StatusRemoved', { unitId: t.id, status: st.id });
+      }
+      break;
+    case 'clearStatuses':
+      for (const t of targets) {
+        for (const st of t.statuses) emit(c, 'StatusRemoved', { unitId: t.id, status: st.id });
+        t.statuses = [];
+      }
+      break;
+    case 'draw':
+      for (const t of targets) drawCards(c, t, eff.count);
+      break;
+    case 'stress':
+      for (const t of targets) if (!t.dead) changeStress(c, t, eff.amount, 'effect');
+      break;
+    case 'loseHp':
+      for (const t of targets) if (isUp(t)) applyRawDamage(c, src, t, eff.amount, { ignoreBlock: true, cause: 'self' });
+      break;
+    case 'revive':
+      for (const t of targets) if (t.flatline && !t.dead) revive(c, t, eff.hpPct);
+      break;
+    case 'install': {
+      const owner = targets[0];
+      if (!owner) break;
+      c.s.programs.push({
+        programId: eff.program,
+        ownerId: owner.id,
+        expiresAt: c.s.tick + eff.duration,
+        spentOn: [],
+      });
+      emit(c, 'ProgramInstalled', { programId: eff.program, ownerId: owner.id, expiresAt: c.s.tick + eff.duration });
+      // §6.2 Numen Slots: "every install gives Strain", in addition to the card's own Strain (A11).
+      if (RULES.programInstallStrain > 0) changeStress(c, owner, RULES.programInstallStrain, 'strain');
+      break;
+    }
+    case 'addGlitch':
+      for (const t of targets) addGlitch(c, t, eff.glitch, eff.count);
+      break;
+    case 'alert':
+      c.s.alert += eff.amount;
+      emit(c, 'AlertRaised', { amount: eff.amount, alert: c.s.alert });
+      break;
+  }
+}
+
+function gainBlock(c: Ctx, t: Unit, amount: number): void {
+  t.block += amount;
+  emit(c, 'BlockGained', { unitId: t.id, amount, block: t.block });
+}
+
+/**
+ * Damage pipeline (documented in DECISIONS):
+ * base (+ Focused) + Marked → × Weak/Empowered/Furor/Exposed → floor → Janus Gate → Block → HP.
+ */
+function dealHit(c: Ctx, src: Unit | undefined, t: Unit, base: number, meta: EffectMeta): void {
+  let dmg = base;
+  if (src?.virtues.includes('focused')) dmg += RULES.focusedBonus;
+  const marked = getStatus(t, 'marked');
+  if (marked && marked.stacks > 0) {
+    dmg += RULES.markedBonus;
+    marked.stacks -= 1;
+    if (marked.stacks <= 0) t.statuses = t.statuses.filter((st) => st !== marked);
+  }
+  let mult = 1;
+  if (src && hasStatus(src, 'weak')) mult *= RULES.weakMultiplier;
+  if (src && hasStatus(src, 'empowered')) mult *= RULES.empoweredMultiplier;
+  if (meta.furor) mult *= RULES.furorDamageMultiplier;
+  if (hasStatus(t, 'exposed')) mult *= RULES.exposedMultiplier;
+  dmg = Math.floor(dmg * mult);
+  if (meta.fromEnemy && t.side === 'ally') {
+    for (const p of c.s.programs) {
+      const red = c.cat.programs[p.programId]?.firstEnemyHitReduction;
+      if (red && !p.spentOn.includes(t.id)) {
+        p.spentOn.push(t.id);
+        const prevented = Math.min(dmg, red);
+        dmg -= prevented;
+        emit(c, 'DamagePrevented', { unitId: t.id, amount: prevented, programId: p.programId });
+      }
+    }
+  }
+  applyRawDamage(c, src, t, dmg, { ignoreBlock: false, cause: 'hit' });
+}
+
+function applyRawDamage(
+  c: Ctx,
+  src: Unit | undefined,
+  t: Unit,
+  amount: number,
+  opts: { ignoreBlock: boolean; cause: string },
+): void {
+  if (!isUp(t)) return;
+  let blocked = 0;
+  if (!opts.ignoreBlock && t.block > 0) {
+    blocked = Math.min(t.block, amount);
+    t.block -= blocked;
+  }
+  const hpLoss = amount - blocked;
+  t.hp = Math.max(0, t.hp - hpLoss);
+  emit(c, 'DamageDealt', {
+    sourceId: src?.id,
+    targetId: t.id,
+    amount,
+    blocked,
+    hpLoss,
+    hpAfter: t.hp,
+    cause: opts.cause,
+  });
+  if (t.hp <= 0) onZeroHp(c, t);
+}
+
+function onZeroHp(c: Ctx, t: Unit): void {
+  if (t.side === 'enemy') {
+    t.dead = true;
+    t.block = 0;
+    t.statuses = [];
+    delete t.intent;
+    emit(c, 'EnemyKilled', { unitId: t.id });
+  } else {
+    flatline(c, t);
+  }
+  checkEnd(c);
+}
+
+function flatline(c: Ctx, u: Unit): void {
+  if (u.flatline || u.dead) return;
+  const others = upAllies(c).filter((a) => a.id !== u.id);
+  const bonus = others.reduce((m, a) => Math.max(m, c.cat.classes[a.defId]?.tollBonus ?? 0), 0);
+  u.hp = 0;
+  u.block = 0;
+  u.statuses = [];
+  u.flatline = { tollAt: c.s.tick + RULES.tollBase + bonus };
+  if (u.deck) {
+    u.deck.discard.push(...u.deck.hand);
+    u.deck.hand = [];
+  }
+  if (c.s.active?.unitId === u.id) {
+    c.s.active = undefined;
+    emit(c, 'TurnEnded', { unitId: u.id, flatlined: true });
+  }
+  emit(c, 'UnitFlatlined', { unitId: u.id, tollAt: u.flatline.tollAt });
+  for (const a of others) changeStress(c, a, RULES.flatlineAllyStress, 'flatline');
+}
+
+function revive(c: Ctx, u: Unit, pct: number): void {
+  u.flatline = undefined;
+  u.hp = Math.max(1, Math.floor((u.maxHp * pct) / 100));
+  u.nextAt = c.s.tick + RULES.reviveReturn;
+  emit(c, 'UnitStabilized', { unitId: u.id, hp: u.hp, nextAt: u.nextAt });
+  changeStress(c, u, RULES.reviveStress, 'revive');
+  rollScar(c, u);
+}
+
+function rollScar(c: Ctx, u: Unit): void {
+  const pool = c.cat.scars.filter((s) => !u.scars.includes(s));
+  const scar = pick(c.s.rng, pool);
+  if (scar) {
+    u.scars.push(scar);
+    emit(c, 'ScarRolled', { unitId: u.id, scar });
+  }
+}
+
+function addStatus(c: Ctx, t: Unit, id: StatusId, stacks: number, duration?: number): void {
+  const existing = getStatus(t, id);
+  const expiresAt = duration !== undefined ? c.s.tick + duration : undefined;
+  if (existing) {
+    existing.stacks += duration !== undefined ? 0 : stacks;
+    if (duration !== undefined) {
+      existing.stacks = Math.max(existing.stacks, stacks);
+      existing.expiresAt = Math.max(existing.expiresAt ?? 0, expiresAt ?? 0);
+    }
+  } else {
+    t.statuses.push(expiresAt !== undefined ? { id, stacks, expiresAt } : { id, stacks });
+  }
+  emit(c, 'StatusApplied', { unitId: t.id, status: id, stacks: getStatus(t, id)?.stacks, expiresAt });
+}
+
+function delayUnit(c: Ctx, t: Unit, ticks: number): void {
+  let n = ticks;
+  let diminished = false;
+  if (t.lastDelayedAt !== undefined && c.s.tick - t.lastDelayedAt <= RULES.delayDiminishWindow) {
+    n = Math.floor(ticks / 2);
+    diminished = true;
+  }
+  t.lastDelayedAt = c.s.tick;
+  t.nextAt += n;
+  emit(c, 'Delayed', { unitId: t.id, ticks: n, diminished, nextAt: t.nextAt });
+}
+
+function accelerateUnit(c: Ctx, t: Unit, ticks: number): void {
+  if (c.s.active?.unitId === t.id) {
+    c.s.active.selfAccelerate += ticks;
+    emit(c, 'Accelerated', { unitId: t.id, ticks, pendingSelf: true });
+    return;
+  }
+  const before = t.nextAt;
+  t.nextAt = Math.max(c.s.tick + 1, t.nextAt - ticks);
+  emit(c, 'Accelerated', { unitId: t.id, ticks: before - t.nextAt, nextAt: t.nextAt });
+}
+
+function interruptUnit(c: Ctx, t: Unit): void {
+  if (t.side !== 'enemy' || !t.intent) return;
+  const cur = intentDef(c.cat, t.intent.intentId);
+  if (!cur.heavy) {
+    emit(c, 'InterruptIgnored', { unitId: t.id, intentId: cur.id });
+    return;
+  }
+  const enemyDef = c.cat.enemies[t.defId];
+  const len = enemyDef?.pattern.length ?? 1;
+  const idx = (t.intent.patternIndex + 1) % len;
+  const nextId = enemyDef?.pattern[idx] ?? cur.id;
+  const next = intentDef(c.cat, nextId);
+  t.intent = { intentId: nextId, patternIndex: idx };
+  // §5.8: the replacement intent runs after its own delay, counted from now.
+  t.nextAt = c.s.tick + next.delay;
+  emit(c, 'IntentInterrupted', { unitId: t.id, cancelled: cur.id, next: nextId, resolveAt: t.nextAt });
+  selectIntentTarget(c, t);
+}
+
+function addGlitch(c: Ctx, u: Unit, glitch: Id, count: number): void {
+  if (!u.deck || !c.cat.cards[glitch]) return;
+  for (let i = 0; i < count; i++) {
+    const id = `${u.id}.g${c.s.serial++}`;
+    c.s.cards[id] = { id, defId: glitch, ownerId: u.id };
+    u.deck.discard.push(id);
+    emit(c, 'GlitchAdded', { unitId: u.id, cardId: id });
+  }
+}
+
+/* ================================================================== */
+/* Stress, Resolve, Furor (§5.6)                                      */
+/* ================================================================== */
+
+export function resolveThreshold(u: Unit): number {
+  return Math.max(
+    RULES.resolveMin,
+    RULES.resolveBase - RULES.resolvePerLoad * u.chromeLoad + RULES.resolvePerLevel * u.level,
+  );
+}
+
+function resolveStepsFor(u: Unit, stress: number): number {
+  const t = resolveThreshold(u);
+  if (stress < t) return 0;
+  return 1 + Math.floor((Math.min(stress, RULES.stressMax - 1) - t) / RULES.resolveStep);
+}
+
+function changeStress(c: Ctx, u: Unit, amount: number, cause: string): void {
+  if (u.side !== 'ally' || u.dead) return;
+  if (amount > 0 && u.virtues.includes('stoic')) {
+    emit(c, 'StressIgnored', { unitId: u.id, amount, cause });
+    return;
+  }
+  const before = u.stress;
+  u.stress = Math.max(0, Math.min(RULES.stressMax, u.stress + amount));
+  if (u.stress === before) return;
+  emit(c, 'StressChanged', { unitId: u.id, delta: u.stress - before, stress: u.stress, cause });
+  if (amount <= 0) return;
+  if (u.stress >= RULES.stressMax) {
+    if (!u.furor) {
+      u.furor = { turnsLeft: RULES.furorTurns };
+      emit(c, 'FurorStarted', { unitId: u.id });
+    }
+    return;
+  }
+  const steps = resolveStepsFor(u, u.stress);
+  while (u.resolveStepsCrossed < steps) {
+    u.resolveStepsCrossed += 1;
+    resolveCheck(c, u);
+  }
+}
+
+function resolveCheck(c: Ctx, u: Unit): void {
+  const roll = rollD6(c.s.rng);
+  const total = roll + u.resolveStat;
+  if (total <= 3) {
+    const pool = AFFLICTIONS.filter((a) => !u.afflictions.includes(a));
+    const a = pick(c.s.rng, pool);
+    if (a) u.afflictions.push(a);
+    emit(c, 'ResolveCheck', { unitId: u.id, roll, total, outcome: 'affliction', condition: a });
+  } else if (total <= 5) {
+    emit(c, 'ResolveCheck', { unitId: u.id, roll, total, outcome: 'steady' });
+    u.stress = Math.max(0, u.stress - RULES.steadyRelief);
+    emit(c, 'StressChanged', { unitId: u.id, delta: -RULES.steadyRelief, stress: u.stress, cause: 'steady' });
+  } else {
+    const pool = VIRTUES.filter((v) => !u.virtues.includes(v));
+    const v = pick(c.s.rng, pool);
+    if (v) u.virtues.push(v);
+    emit(c, 'ResolveCheck', { unitId: u.id, roll, total, outcome: 'virtue', condition: v });
+    if (v === 'inspiring') {
+      for (const a of upAllies(c)) if (a.id !== u.id) changeStress(c, a, -RULES.inspiringRelief, 'inspiring');
+    }
+  }
+}
+
+/** Furor (§5.6): AI plays the strongest playable card, 20% chance to hit an ally. */
+function runFuror(c: Ctx, u: Unit): void {
+  emit(c, 'FurorTurn', { unitId: u.id, turnsLeft: u.furor?.turnsLeft });
+  for (let guard = 0; guard < 12; guard++) {
+    if (c.s.result || c.s.active?.unitId !== u.id || !u.deck) break;
+    const options = u.deck.hand
+      .map((id) => ({ id, def: cardDef(c, id), p: cardPlayability(c.cat, c.s, id) }))
+      .filter((o) => o.p.playable)
+      .sort((a, b) => b.p.cost - a.p.cost || (a.def.type === 'attack' ? -1 : 1));
+    const best = options[0];
+    if (!best) break;
+    let target: Id | undefined;
+    if (best.p.needsTarget) {
+      if (best.def.target === 'enemy' && nextFloat(c.s.rng) < RULES.furorFriendlyFireChance) {
+        target = pick(c.s.rng, upAllies(c).filter((a) => a.id !== u.id))?.id ?? pick(c.s.rng, best.p.targets);
+        emit(c, 'FurorFriendlyFire', { unitId: u.id, targetId: target });
+      } else {
+        target = pick(c.s.rng, best.p.targets);
+      }
+    }
+    playCardInternal(c, u.id, best.id, target, { asReaction: false, furorForced: true });
+  }
+  if (c.s.active?.unitId === u.id) endTurnInternal(c);
+}
+
+/* ================================================================== */
+/* End conditions                                                     */
+/* ================================================================== */
+
+function checkEnd(c: Ctx): void {
+  if (c.s.result) return;
+  const enemies = enemiesOf(c.s);
+  const allies = alliesOf(c.s);
+  let result: CombatState['result'];
+  if (enemies.every((e) => !isUp(e))) result = 'victory';
+  else if (allies.every((a) => !isUp(a))) result = 'defeat';
+  if (result) {
+    c.s.result = result;
+    c.s.active = undefined;
+    emit(c, 'CombatEnded', { result });
+  }
+}

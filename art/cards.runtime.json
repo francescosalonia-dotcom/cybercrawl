@@ -1,0 +1,67 @@
+{
+  "card.gladiator.arena-roar": {
+    "src": "/assets/cards/gladiator.arena-roar.png",
+    "opening": true,
+    "origin": "new"
+  },
+  "card.gladiator.retiarius-net": {
+    "src": "/assets/cards/gladiator.retiarius-net.png",
+    "opening": false,
+    "origin": "cards-study-v01.png"
+  },
+  "card.medicus.triage": {
+    "src": "/assets/cards/medicus.triage.png",
+    "opening": true,
+    "origin": "new"
+  },
+  "card.augur.mercurius": {
+    "src": "/assets/cards/augur.mercurius.png",
+    "opening": true,
+    "origin": "cards-study-v01.png"
+  },
+  "card.augur.somnus": {
+    "src": "/assets/cards/augur.somnus.png",
+    "opening": true,
+    "origin": "cards-study-v01.png"
+  },
+  "card.augur.vulcanus": {
+    "src": "/assets/cards/augur.vulcanus.png",
+    "opening": true,
+    "origin": "cards-study-v01.png"
+  },
+  "card.medicus.patch": {
+    "src": "/assets/cards/medicus.patch.png",
+    "opening": true,
+    "origin": "cards-study-v01.png"
+  },
+  "card.gladiator.gladius-thrust": {
+    "src": "/assets/cards/gladiator.gladius-thrust.png",
+    "opening": true,
+    "origin": "cards-study-v01.png"
+  },
+  "card.augur.ping": {
+    "src": "/assets/cards/augur.ping.png",
+    "opening": true,
+    "origin": "cards-study-v01.png"
+  },
+  "card.gladiator.scutum-up": {
+    "src": "/assets/cards/gladiator.scutum-up.png",
+    "opening": true,
+    "origin": "new"
+  },
+  "card.medicus.stabilize": {
+    "src": "/assets/cards/medicus.stabilize.png",
+    "opening": true,
+    "origin": "cards-study-v01.png"
+  },
+  "card.medicus.scalpel": {
+    "src": "/assets/cards/medicus.scalpel.png",
+    "opening": true,
+    "origin": "new"
+  },
+  "card.gladiator.execute": {
+    "src": "/assets/cards/gladiator.execute.png",
+    "opening": true,
+    "origin": "new"
+  }
+}

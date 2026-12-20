@@ -1,0 +1,142 @@
+{
+  "status": "proposal",
+  "viewport": [
+    1920,
+    1080
+  ],
+  "actors": {
+    "augur.idle": {
+      "status": "planned",
+      "src": null,
+      "pivot": null,
+      "anchors": {}
+    },
+    "augur.attack": {
+      "status": "planned",
+      "src": null,
+      "pivot": null,
+      "anchors": {}
+    },
+    "augur.hit": {
+      "status": "planned",
+      "src": null,
+      "pivot": null,
+      "anchors": {}
+    },
+    "augur.death": {
+      "status": "planned",
+      "src": null,
+      "pivot": null,
+      "anchors": {}
+    },
+    "gladiator.idle": {
+      "status": "planned",
+      "src": null,
+      "pivot": null,
+      "anchors": {}
+    },
+    "gladiator.attack": {
+      "status": "planned",
+      "src": null,
+      "pivot": null,
+      "anchors": {}
+    },
+    "gladiator.hit": {
+      "status": "planned",
+      "src": null,
+      "pivot": null,
+      "anchors": {}
+    },
+    "gladiator.death": {
+      "status": "planned",
+      "src": null,
+      "pivot": null,
+      "anchors": {}
+    },
+    "medicus.idle": {
+      "status": "planned",
+      "src": null,
+      "pivot": null,
+      "anchors": {}
+    },
+    "medicus.attack": {
+      "status": "planned",
+      "src": null,
+      "pivot": null,
+      "anchors": {}
+    },
+    "medicus.hit": {
+      "status": "planned",
+      "src": null,
+      "pivot": null,
+      "anchors": {}
+    },
+    "medicus.death": {
+      "status": "planned",
+      "src": null,
+      "pivot": null,
+      "anchors": {}
+    },
+    "cutter.idle": {
+      "status": "planned",
+      "src": null,
+      "pivot": null,
+      "anchors": {}
+    },
+    "cutter.attack": {
+      "status": "planned",
+      "src": null,
+      "pivot": null,
+      "anchors": {}
+    },
+    "cutter.hit": {
+      "status": "planned",
+      "src": null,
+      "pivot": null,
+      "anchors": {}
+    },
+    "cutter.death": {
+      "status": "planned",
+      "src": null,
+      "pivot": null,
+      "anchors": {}
+    },
+    "enforcer.idle": {
+      "status": "planned",
+      "src": null,
+      "pivot": null,
+      "anchors": {}
+    },
+    "enforcer.attack": {
+      "status": "planned",
+      "src": null,
+      "pivot": null,
+      "anchors": {}
+    },
+    "enforcer.hit": {
+      "status": "planned",
+      "src": null,
+      "pivot": null,
+      "anchors": {}
+    },
+    "enforcer.death": {
+      "status": "planned",
+      "src": null,
+      "pivot": null,
+      "anchors": {}
+    }
+  },
+  "layers": [
+    "sky",
+    "aqueduct",
+    "floor",
+    "rain_back",
+    "reflections",
+    "actors",
+    "effects",
+    "rain_front",
+    "ui"
+  ],
+  "pivotConvention": "normalized xy from canvas top left, fixed ground anchor per actor",
+  "cards": "art only; cost, frame and text in UI"
+}

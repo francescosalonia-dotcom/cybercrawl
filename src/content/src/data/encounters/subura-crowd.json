@@ -1,0 +1,17 @@
+{
+  "id": "subura-crowd",
+  "name": "Subura Crowd (UI stress test, 4 enemies)",
+  "seed": 77,
+  "background": "bg.subura-causeway",
+  "allies": [
+    { "unitId": "augur", "classId": "augur", "slot": 1, "nextAt": 0 },
+    { "unitId": "gladiator", "classId": "gladiator", "slot": 2, "nextAt": 1 },
+    { "unitId": "medicus", "classId": "medicus", "slot": 3, "nextAt": 2 }
+  ],
+  "enemies": [
+    { "unitId": "cutter", "enemyId": "subura-cutter", "slot": 1, "nextAt": 2 },
+    { "unitId": "enforcer", "enemyId": "vigiles-enforcer", "slot": 2, "nextAt": 5 },
+    { "unitId": "junkie", "enemyId": "garum-junkie", "slot": 3, "nextAt": 3 },
+    { "unitId": "drone", "enemyId": "spectacast-drone", "slot": 4, "nextAt": 4 }
+  ]
+}

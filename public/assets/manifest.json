@@ -1,0 +1,1538 @@
+{
+ "version": 1,
+ "stage": "1920x1080 reference, scales to 3840x2160",
+ "assets": [
+  {
+   "key": "bg.subura-causeway",
+   "file": "environments/subura-causeway.webp",
+   "group": "Background",
+   "subject": "Subura flooded causeway, empty: cut-open travertine arches with server blades, Colosseum data-center, maglev over aqueduct, rain, pale mist. No characters.",
+   "size": [
+    3840,
+    1600
+   ],
+   "ratio": "2.4:1",
+   "format": "WebP or PNG, opaque",
+   "alpha": false,
+   "orientation": "Panoramic; open misty gap in the centre third for UI",
+   "anchor": "bottom-centre; floor line (feet plane) at 82% of height, continuous left to right",
+   "states": [
+    "base"
+   ],
+   "variants": [
+    "Later: Ostia, Domus-adjacent alley (vertical slice 3 bgs)"
+   ],
+   "priority": "P1",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Shown at 1920×800 at 1080p. Keep the top 12% and bottom 10% quiet: timeline and nameplates overlap them. Optional split into far/mid/floor layers for parallax.",
+   "runtime": "subura"
+  },
+  {
+   "key": "unit.augur",
+   "file": "characters/augur-idle.png",
+   "group": "Unit",
+   "subject": "Augur: Ivory ceramic skull plates, black temple ports, stole of ribbed neural cables plugged into exposed vertebrae, brass listening disk. Eyes closed. Rome/cyber ≈ 25/75.",
+   "size": [
+    960,
+    1280
+   ],
+   "ratio": "3:4 canvas",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "faces right (toward enemies)",
+   "anchor": "bottom-centre at the feet (x 50%, y 100%); feet touch the bottom edge; same scale for all units (adult human ≈ 1150 px tall)",
+   "states": [
+    "idle (P1)",
+    "attack (P2)",
+    "hit (P2)",
+    "flatline/down (P2)"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "placeholder",
+   "placeholder": "placeholders/units/augur.webp",
+   "notes": "Rendered ≈ 480 px tall at 1080p (960 at 4K). No contact shadow in the PNG: the UI draws it. Keep face, dominant hand and scale identical across poses.",
+   "runtime": "augur.idle"
+  },
+  {
+   "key": "unit.gladiator",
+   "file": "characters/gladiator-idle.png",
+   "group": "Unit",
+   "subject": "Gladiator: Full hydraulic prosthetic sword arm under Roman manica, one gladius, mechanical knee, torn dark cloak with one sulfur rag. Rome/cyber ≈ 40/60.",
+   "size": [
+    960,
+    1280
+   ],
+   "ratio": "3:4 canvas",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "faces right (toward enemies)",
+   "anchor": "bottom-centre at the feet (x 50%, y 100%); feet touch the bottom edge; same scale for all units (adult human ≈ 1150 px tall)",
+   "states": [
+    "idle (P1)",
+    "attack (P2)",
+    "hit (P2)",
+    "flatline/down (P2)"
+   ],
+   "variants": [
+    "Mantis Blades arm variant (equipment-driven)"
+   ],
+   "priority": "P1",
+   "status": "placeholder",
+   "placeholder": "placeholders/units/gladiator.webp",
+   "notes": "Rendered ≈ 480 px tall at 1080p (960 at 4K). No contact shadow in the PNG: the UI draws it. Keep face, dominant hand and scale identical across poses.",
+   "runtime": "gladiator.idle"
+  },
+  {
+   "key": "unit.medicus",
+   "file": "characters/medicus-idle.png",
+   "group": "Unit",
+   "subject": "Medicus: Chrome surgical exospine with two folded robotic tools, three sulfur serum tanks, white prosthetic forearm, medical case, monocle, translucent cape. Rome/cyber ≈ 40/60.",
+   "size": [
+    960,
+    1280
+   ],
+   "ratio": "3:4 canvas",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "faces right (toward enemies)",
+   "anchor": "bottom-centre at the feet (x 50%, y 100%); feet touch the bottom edge; same scale for all units (adult human ≈ 1150 px tall)",
+   "states": [
+    "idle (P1)",
+    "attack (P2)",
+    "hit (P2)",
+    "flatline/down (P2)"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "placeholder",
+   "placeholder": "placeholders/units/medicus.webp",
+   "notes": "Rendered ≈ 480 px tall at 1080p (960 at 4K). No contact shadow in the PNG: the UI draws it. Keep face, dominant hand and scale identical across poses.",
+   "runtime": "medicus.idle"
+  },
+  {
+   "key": "unit.cutter",
+   "file": "characters/cutter-idle.png",
+   "group": "Unit",
+   "subject": "Subura Cutter: Hooded street blade: salvaged matte-black steel jaw, skeletal chrome forearm, sprung prosthetic shins, one knife. Rome/cyber ≈ 35/65.",
+   "size": [
+    960,
+    1280
+   ],
+   "ratio": "3:4 canvas",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "faces left (toward party)",
+   "anchor": "bottom-centre at the feet (x 50%, y 100%); feet touch the bottom edge; same scale for all units (adult human ≈ 1150 px tall)",
+   "states": [
+    "idle (P1)",
+    "attack (P2)",
+    "hit (P2)",
+    "flatline/down (P2)"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "placeholder",
+   "placeholder": "placeholders/units/cutter.webp",
+   "notes": "Rendered ≈ 480 px tall at 1080p (960 at 4K). No contact shadow in the PNG: the UI draws it. Keep face, dominant hand and scale identical across poses.",
+   "runtime": "cutter.idle"
+  },
+  {
+   "key": "unit.enforcer",
+   "file": "characters/enforcer-idle.png",
+   "group": "Unit",
+   "subject": "Vigiles Enforcer: Bulky powered Roman riot exoskeleton, two shoulder actuators, layered scutum, sulfur slit visor, raised shock baton. Rome/cyber ≈ 35/65.",
+   "size": [
+    960,
+    1280
+   ],
+   "ratio": "3:4 canvas",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "faces left (toward party)",
+   "anchor": "bottom-centre at the feet (x 50%, y 100%); feet touch the bottom edge; same scale for all units (adult human ≈ 1150 px tall)",
+   "states": [
+    "idle (P1)",
+    "attack (P2)",
+    "hit (P2)",
+    "flatline/down (P2)"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "placeholder",
+   "placeholder": "placeholders/units/enforcer.webp",
+   "notes": "Rendered ≈ 480 px tall at 1080p (960 at 4K). No contact shadow in the PNG: the UI draws it. Keep face, dominant hand and scale identical across poses.",
+   "runtime": "enforcer.idle"
+  },
+  {
+   "key": "portrait.augur",
+   "file": "characters/augur-portrait.png",
+   "group": "Portrait",
+   "subject": "Augur head and shoulders, same identity as the unit sheet.",
+   "size": [
+    512,
+    512
+   ],
+   "ratio": "1:1",
+   "format": "PNG, opaque",
+   "alpha": false,
+   "orientation": "3/4 view, looking toward the opposing side",
+   "anchor": "centre; eyes at 40% height",
+   "states": [
+    "normal",
+    "flatline (UI applies desaturation + glitch, no extra file)"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "placeholder",
+   "placeholder": "placeholders/portraits/augur.webp",
+   "notes": "Must read at 120 px and at 48 px (timeline chip). Roman shape + one tech function visible without the yellow accent."
+  },
+  {
+   "key": "portrait.gladiator",
+   "file": "characters/gladiator-portrait.png",
+   "group": "Portrait",
+   "subject": "Gladiator head and shoulders, same identity as the unit sheet.",
+   "size": [
+    512,
+    512
+   ],
+   "ratio": "1:1",
+   "format": "PNG, opaque",
+   "alpha": false,
+   "orientation": "3/4 view, looking toward the opposing side",
+   "anchor": "centre; eyes at 40% height",
+   "states": [
+    "normal",
+    "flatline (UI applies desaturation + glitch, no extra file)"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "placeholder",
+   "placeholder": "placeholders/portraits/gladiator.webp",
+   "notes": "Must read at 120 px and at 48 px (timeline chip). Roman shape + one tech function visible without the yellow accent."
+  },
+  {
+   "key": "portrait.medicus",
+   "file": "characters/medicus-portrait.png",
+   "group": "Portrait",
+   "subject": "Medicus head and shoulders, same identity as the unit sheet.",
+   "size": [
+    512,
+    512
+   ],
+   "ratio": "1:1",
+   "format": "PNG, opaque",
+   "alpha": false,
+   "orientation": "3/4 view, looking toward the opposing side",
+   "anchor": "centre; eyes at 40% height",
+   "states": [
+    "normal",
+    "flatline (UI applies desaturation + glitch, no extra file)"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "placeholder",
+   "placeholder": "placeholders/portraits/medicus.webp",
+   "notes": "Must read at 120 px and at 48 px (timeline chip). Roman shape + one tech function visible without the yellow accent."
+  },
+  {
+   "key": "portrait.cutter",
+   "file": "characters/cutter-portrait.png",
+   "group": "Portrait",
+   "subject": "Subura Cutter head and shoulders, same identity as the unit sheet.",
+   "size": [
+    512,
+    512
+   ],
+   "ratio": "1:1",
+   "format": "PNG, opaque",
+   "alpha": false,
+   "orientation": "3/4 view, looking toward the opposing side",
+   "anchor": "centre; eyes at 40% height",
+   "states": [
+    "normal",
+    "flatline (UI applies desaturation + glitch, no extra file)"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "placeholder",
+   "placeholder": "placeholders/portraits/cutter.webp",
+   "notes": "Must read at 120 px and at 48 px (timeline chip). Roman shape + one tech function visible without the yellow accent."
+  },
+  {
+   "key": "portrait.enforcer",
+   "file": "characters/enforcer-portrait.png",
+   "group": "Portrait",
+   "subject": "Vigiles Enforcer head and shoulders, same identity as the unit sheet.",
+   "size": [
+    512,
+    512
+   ],
+   "ratio": "1:1",
+   "format": "PNG, opaque",
+   "alpha": false,
+   "orientation": "3/4 view, looking toward the opposing side",
+   "anchor": "centre; eyes at 40% height",
+   "states": [
+    "normal",
+    "flatline (UI applies desaturation + glitch, no extra file)"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "placeholder",
+   "placeholder": "placeholders/portraits/enforcer.webp",
+   "notes": "Must read at 120 px and at 48 px (timeline chip). Roman shape + one tech function visible without the yellow accent."
+  },
+  {
+   "key": "card.augur.ping",
+   "file": "cards/augur.ping.png",
+   "group": "Card art",
+   "subject": "Ping: Cybernetic eye locking a sulfur reticle. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred, key detail in the middle 70%",
+   "anchor": "centre crop (UI crops to ~1:1)",
+   "states": [
+    "base"
+   ],
+   "variants": [
+    "upgraded (later, UI tint only)"
+   ],
+   "priority": "P1",
+   "status": "placeholder",
+   "placeholder": "placeholders/cards/augur.ping.webp",
+   "notes": "Placeholder is the v0.1 card study: re-generate with the v0.2 tech ratio."
+  },
+  {
+   "key": "card.augur.somnus",
+   "file": "cards/augur.somnus.png",
+   "group": "Card art",
+   "subject": "Somnus: Winged marble god of sleep dissolving into glitch. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred, key detail in the middle 70%",
+   "anchor": "centre crop (UI crops to ~1:1)",
+   "states": [
+    "base"
+   ],
+   "variants": [
+    "upgraded (later, UI tint only)"
+   ],
+   "priority": "P1",
+   "status": "placeholder",
+   "placeholder": "placeholders/cards/augur.somnus.webp",
+   "notes": "Placeholder is the v0.1 card study: re-generate with the v0.2 tech ratio."
+  },
+  {
+   "key": "card.augur.mercurius",
+   "file": "cards/augur.mercurius.png",
+   "group": "Card art",
+   "subject": "Mercurius: Winged sandal splashing through flooded causeway. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred, key detail in the middle 70%",
+   "anchor": "centre crop (UI crops to ~1:1)",
+   "states": [
+    "base"
+   ],
+   "variants": [
+    "upgraded (later, UI tint only)"
+   ],
+   "priority": "P1",
+   "status": "placeholder",
+   "placeholder": "placeholders/cards/augur.mercurius.webp",
+   "notes": "Placeholder is the v0.1 card study: re-generate with the v0.2 tech ratio."
+  },
+  {
+   "key": "card.augur.vulcanus",
+   "file": "cards/augur.vulcanus.png",
+   "group": "Card art",
+   "subject": "Vulcanus: Forge hammer smashing a chip, sulfur sparks. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred, key detail in the middle 70%",
+   "anchor": "centre crop (UI crops to ~1:1)",
+   "states": [
+    "base"
+   ],
+   "variants": [
+    "upgraded (later, UI tint only)"
+   ],
+   "priority": "P1",
+   "status": "placeholder",
+   "placeholder": "placeholders/cards/augur.vulcanus.webp",
+   "notes": "Placeholder is the v0.1 card study: re-generate with the v0.2 tech ratio."
+  },
+  {
+   "key": "card.gladiator.execute",
+   "file": "cards/gladiator.execute.png",
+   "group": "Card art",
+   "subject": "Execute: Prosthetic arm driving a gladius down, net-tangled target. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred, key detail in the middle 70%",
+   "anchor": "centre crop (UI crops to ~1:1)",
+   "states": [
+    "base"
+   ],
+   "variants": [
+    "upgraded (later, UI tint only)"
+   ],
+   "priority": "P1",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Shown ≈ 180 px at 1080p."
+  },
+  {
+   "key": "card.gladiator.shield-bash",
+   "file": "cards/gladiator.shield-bash.png",
+   "group": "Card art",
+   "subject": "Shield Bash: battered scutum slamming into a Subura thug, sparks of chrome. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred, key detail in the middle 70%",
+   "anchor": "centre crop (UI crops to ~1:1)",
+   "states": [
+    "base"
+   ],
+   "variants": [
+    "upgraded (later, UI tint only)"
+   ],
+   "priority": "P1",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Shown ≈ 180 px at 1080p."
+  },
+  {
+   "key": "card.gladiator.gladius-thrust",
+   "file": "cards/gladiator.gladius-thrust.png",
+   "group": "Card art",
+   "subject": "Gladius Thrust: Hydraulic fist gripping a laurel-etched gladius. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred, key detail in the middle 70%",
+   "anchor": "centre crop (UI crops to ~1:1)",
+   "states": [
+    "base"
+   ],
+   "variants": [
+    "upgraded (later, UI tint only)"
+   ],
+   "priority": "P1",
+   "status": "placeholder",
+   "placeholder": "placeholders/cards/gladiator.gladius-thrust.webp",
+   "notes": "Placeholder is the v0.1 card study: re-generate with the v0.2 tech ratio."
+  },
+  {
+   "key": "card.gladiator.scutum-up",
+   "file": "cards/gladiator.scutum-up.png",
+   "group": "Card art",
+   "subject": "Scutum Up: Scutum raised, rain sheeting off rivets, piston elbow. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred, key detail in the middle 70%",
+   "anchor": "centre crop (UI crops to ~1:1)",
+   "states": [
+    "base"
+   ],
+   "variants": [
+    "upgraded (later, UI tint only)"
+   ],
+   "priority": "P1",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Shown ≈ 180 px at 1080p."
+  },
+  {
+   "key": "card.gladiator.arena-roar",
+   "file": "cards/gladiator.arena-roar.png",
+   "group": "Card art",
+   "subject": "Arena Roar: Gladiator roaring, crowd drones and banners. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred, key detail in the middle 70%",
+   "anchor": "centre crop (UI crops to ~1:1)",
+   "states": [
+    "base"
+   ],
+   "variants": [
+    "upgraded (later, UI tint only)"
+   ],
+   "priority": "P1",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Shown ≈ 180 px at 1080p."
+  },
+  {
+   "key": "card.medicus.scalpel",
+   "file": "cards/medicus.scalpel.png",
+   "group": "Card art",
+   "subject": "Scalpel: Robotic surgical tool with a bloody laser scalpel. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred, key detail in the middle 70%",
+   "anchor": "centre crop (UI crops to ~1:1)",
+   "states": [
+    "base"
+   ],
+   "variants": [
+    "upgraded (later, UI tint only)"
+   ],
+   "priority": "P1",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Shown ≈ 180 px at 1080p."
+  },
+  {
+   "key": "card.medicus.patch",
+   "file": "cards/medicus.patch.png",
+   "group": "Card art",
+   "subject": "Patch: Prosthetic fingers applying a smart-patch to a wound. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred, key detail in the middle 70%",
+   "anchor": "centre crop (UI crops to ~1:1)",
+   "states": [
+    "base"
+   ],
+   "variants": [
+    "upgraded (later, UI tint only)"
+   ],
+   "priority": "P1",
+   "status": "placeholder",
+   "placeholder": "placeholders/cards/medicus.patch.webp",
+   "notes": "Placeholder is the v0.1 card study: re-generate with the v0.2 tech ratio."
+  },
+  {
+   "key": "card.medicus.stabilize",
+   "file": "cards/medicus.stabilize.png",
+   "group": "Card art",
+   "subject": "Stabilize: Defibrillator paddles on a fallen fighter's chest, sulfur arc. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred, key detail in the middle 70%",
+   "anchor": "centre crop (UI crops to ~1:1)",
+   "states": [
+    "base"
+   ],
+   "variants": [
+    "upgraded (later, UI tint only)"
+   ],
+   "priority": "P1",
+   "status": "placeholder",
+   "placeholder": "placeholders/cards/medicus.stabilize.webp",
+   "notes": "Placeholder is the v0.1 card study: re-generate with the v0.2 tech ratio."
+  },
+  {
+   "key": "card.medicus.triage",
+   "file": "cards/medicus.triage.png",
+   "group": "Card art",
+   "subject": "Triage: Spine-mounted tools tending three bodies at once. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred, key detail in the middle 70%",
+   "anchor": "centre crop (UI crops to ~1:1)",
+   "states": [
+    "base"
+   ],
+   "variants": [
+    "upgraded (later, UI tint only)"
+   ],
+   "priority": "P1",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Shown ≈ 180 px at 1080p."
+  },
+  {
+   "key": "card.augur.terminus",
+   "file": "cards/augur.terminus.png",
+   "group": "Card art",
+   "subject": "Terminus. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "In the starter decks, drawn after the scripted opening hand."
+  },
+  {
+   "key": "card.augur.janus-gate",
+   "file": "cards/augur.janus-gate.png",
+   "group": "Card art",
+   "subject": "Janus Gate. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "In the starter decks, drawn after the scripted opening hand."
+  },
+  {
+   "key": "card.gladiator.retiarius-net",
+   "file": "cards/gladiator.retiarius-net.png",
+   "group": "Card art",
+   "subject": "Retiarius Net. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "placeholder",
+   "placeholder": "placeholders/cards/gladiator.retiarius-net.webp",
+   "notes": "In the starter decks, drawn after the scripted opening hand."
+  },
+  {
+   "key": "card.gladiator.blood-for-the-crowd",
+   "file": "cards/gladiator.blood-for-the-crowd.png",
+   "group": "Card art",
+   "subject": "Blood for the Crowd. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "In the starter decks, drawn after the scripted opening hand."
+  },
+  {
+   "key": "card.medicus.stim-dart",
+   "file": "cards/medicus.stim-dart.png",
+   "group": "Card art",
+   "subject": "Stim Dart. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "In the starter decks, drawn after the scripted opening hand."
+  },
+  {
+   "key": "card.medicus.anaesthetic",
+   "file": "cards/medicus.anaesthetic.png",
+   "group": "Card art",
+   "subject": "Anaesthetic. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "In the starter decks, drawn after the scripted opening hand."
+  },
+  {
+   "key": "card.medicus.cauterize",
+   "file": "cards/medicus.cauterize.png",
+   "group": "Card art",
+   "subject": "Cauterize. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "In the starter decks, drawn after the scripted opening hand."
+  },
+  {
+   "key": "card.glitch.static",
+   "file": "cards/glitch.static.png",
+   "group": "Card art",
+   "subject": "Static (Glitch). No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "In the starter decks, drawn after the scripted opening hand."
+  },
+  {
+   "key": "card.augur.lethe",
+   "file": "cards/augur.lethe.png",
+   "group": "Card art",
+   "subject": "Lethe. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P3",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Rare/loadout, not in the first fight decks."
+  },
+  {
+   "key": "card.augur.libitina",
+   "file": "cards/augur.libitina.png",
+   "group": "Card art",
+   "subject": "Libitina. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P3",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Rare/loadout, not in the first fight decks."
+  },
+  {
+   "key": "card.gladiator.thumbs-down",
+   "file": "cards/gladiator.thumbs-down.png",
+   "group": "Card art",
+   "subject": "Thumbs Down. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P3",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Rare/loadout, not in the first fight decks."
+  },
+  {
+   "key": "card.gladiator.mantis-burst",
+   "file": "cards/gladiator.mantis-burst.png",
+   "group": "Card art",
+   "subject": "Mantis Burst. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P3",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Rare/loadout, not in the first fight decks."
+  },
+  {
+   "key": "card.medicus.pharmakon-overdose",
+   "file": "cards/medicus.pharmakon-overdose.png",
+   "group": "Card art",
+   "subject": "Pharmakon Overdose. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P3",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Rare/loadout, not in the first fight decks."
+  },
+  {
+   "key": "icon.tempo",
+   "file": "icons/tempo.svg",
+   "group": "Icon",
+   "subject": "Tempo (hourglass/clepsydra + circuit)",
+   "size": [
+    24,
+    24
+   ],
+   "ratio": "1:1 viewBox",
+   "format": "SVG, single colour (currentColor)",
+   "alpha": true,
+   "orientation": "—",
+   "anchor": "centre",
+   "states": [
+    "default"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "code",
+   "placeholder": null,
+   "notes": "A code placeholder exists in src/app/src/components/icons.tsx. Must read at 16 px; never rely on colour alone."
+  },
+  {
+   "key": "icon.hp",
+   "file": "icons/hp.svg",
+   "group": "Icon",
+   "subject": "HP",
+   "size": [
+    24,
+    24
+   ],
+   "ratio": "1:1 viewBox",
+   "format": "SVG, single colour (currentColor)",
+   "alpha": true,
+   "orientation": "—",
+   "anchor": "centre",
+   "states": [
+    "default"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "code",
+   "placeholder": null,
+   "notes": "A code placeholder exists in src/app/src/components/icons.tsx. Must read at 16 px; never rely on colour alone."
+  },
+  {
+   "key": "icon.block",
+   "file": "icons/block.svg",
+   "group": "Icon",
+   "subject": "Block (scutum)",
+   "size": [
+    24,
+    24
+   ],
+   "ratio": "1:1 viewBox",
+   "format": "SVG, single colour (currentColor)",
+   "alpha": true,
+   "orientation": "—",
+   "anchor": "centre",
+   "states": [
+    "default"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "code",
+   "placeholder": null,
+   "notes": "A code placeholder exists in src/app/src/components/icons.tsx. Must read at 16 px; never rely on colour alone."
+  },
+  {
+   "key": "icon.stress",
+   "file": "icons/stress.svg",
+   "group": "Icon",
+   "subject": "Stress",
+   "size": [
+    24,
+    24
+   ],
+   "ratio": "1:1 viewBox",
+   "format": "SVG, single colour (currentColor)",
+   "alpha": true,
+   "orientation": "—",
+   "anchor": "centre",
+   "states": [
+    "default"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "code",
+   "placeholder": null,
+   "notes": "A code placeholder exists in src/app/src/components/icons.tsx. Must read at 16 px; never rely on colour alone."
+  },
+  {
+   "key": "icon.heavy",
+   "file": "icons/heavy.svg",
+   "group": "Icon",
+   "subject": "Heavy intent",
+   "size": [
+    24,
+    24
+   ],
+   "ratio": "1:1 viewBox",
+   "format": "SVG, single colour (currentColor)",
+   "alpha": true,
+   "orientation": "—",
+   "anchor": "centre",
+   "states": [
+    "default"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "code",
+   "placeholder": null,
+   "notes": "A code placeholder exists in src/app/src/components/icons.tsx. Must read at 16 px; never rely on colour alone."
+  },
+  {
+   "key": "icon.marked",
+   "file": "icons/marked.svg",
+   "group": "Icon",
+   "subject": "Marked (reticle)",
+   "size": [
+    24,
+    24
+   ],
+   "ratio": "1:1 viewBox",
+   "format": "SVG, single colour (currentColor)",
+   "alpha": true,
+   "orientation": "—",
+   "anchor": "centre",
+   "states": [
+    "default"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "code",
+   "placeholder": null,
+   "notes": "A code placeholder exists in src/app/src/components/icons.tsx. Must read at 16 px; never rely on colour alone."
+  },
+  {
+   "key": "icon.bleed",
+   "file": "icons/bleed.svg",
+   "group": "Icon",
+   "subject": "Bleed",
+   "size": [
+    24,
+    24
+   ],
+   "ratio": "1:1 viewBox",
+   "format": "SVG, single colour (currentColor)",
+   "alpha": true,
+   "orientation": "—",
+   "anchor": "centre",
+   "states": [
+    "default"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "code",
+   "placeholder": null,
+   "notes": "A code placeholder exists in src/app/src/components/icons.tsx. Must read at 16 px; never rely on colour alone."
+  },
+  {
+   "key": "icon.delay",
+   "file": "icons/delay.svg",
+   "group": "Icon",
+   "subject": "Delay",
+   "size": [
+    24,
+    24
+   ],
+   "ratio": "1:1 viewBox",
+   "format": "SVG, single colour (currentColor)",
+   "alpha": true,
+   "orientation": "—",
+   "anchor": "centre",
+   "states": [
+    "default"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "code",
+   "placeholder": null,
+   "notes": "A code placeholder exists in src/app/src/components/icons.tsx. Must read at 16 px; never rely on colour alone."
+  },
+  {
+   "key": "icon.interrupt",
+   "file": "icons/interrupt.svg",
+   "group": "Icon",
+   "subject": "Interrupt",
+   "size": [
+    24,
+    24
+   ],
+   "ratio": "1:1 viewBox",
+   "format": "SVG, single colour (currentColor)",
+   "alpha": true,
+   "orientation": "—",
+   "anchor": "centre",
+   "states": [
+    "default"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "code",
+   "placeholder": null,
+   "notes": "A code placeholder exists in src/app/src/components/icons.tsx. Must read at 16 px; never rely on colour alone."
+  },
+  {
+   "key": "icon.toll",
+   "file": "icons/toll.svg",
+   "group": "Icon",
+   "subject": "Toll (Charon coin)",
+   "size": [
+    24,
+    24
+   ],
+   "ratio": "1:1 viewBox",
+   "format": "SVG, single colour (currentColor)",
+   "alpha": true,
+   "orientation": "—",
+   "anchor": "centre",
+   "states": [
+    "default"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "code",
+   "placeholder": null,
+   "notes": "A code placeholder exists in src/app/src/components/icons.tsx. Must read at 16 px; never rely on colour alone."
+  },
+  {
+   "key": "icon.corrupt",
+   "file": "icons/corrupt.svg",
+   "group": "Icon",
+   "subject": "Corrupt",
+   "size": [
+    24,
+    24
+   ],
+   "ratio": "1:1 viewBox",
+   "format": "SVG, single colour (currentColor)",
+   "alpha": true,
+   "orientation": "—",
+   "anchor": "centre",
+   "states": [
+    "default"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "code",
+   "placeholder": null,
+   "notes": "Code placeholder exists."
+  },
+  {
+   "key": "icon.overclocked",
+   "file": "icons/overclocked.svg",
+   "group": "Icon",
+   "subject": "Overclocked",
+   "size": [
+    24,
+    24
+   ],
+   "ratio": "1:1 viewBox",
+   "format": "SVG, single colour (currentColor)",
+   "alpha": true,
+   "orientation": "—",
+   "anchor": "centre",
+   "states": [
+    "default"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "code",
+   "placeholder": null,
+   "notes": "Code placeholder exists."
+  },
+  {
+   "key": "icon.taunt",
+   "file": "icons/taunt.svg",
+   "group": "Icon",
+   "subject": "Taunt",
+   "size": [
+    24,
+    24
+   ],
+   "ratio": "1:1 viewBox",
+   "format": "SVG, single colour (currentColor)",
+   "alpha": true,
+   "orientation": "—",
+   "anchor": "centre",
+   "states": [
+    "default"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "code",
+   "placeholder": null,
+   "notes": "Code placeholder exists."
+  },
+  {
+   "key": "icon.weak",
+   "file": "icons/weak.svg",
+   "group": "Icon",
+   "subject": "Weak",
+   "size": [
+    24,
+    24
+   ],
+   "ratio": "1:1 viewBox",
+   "format": "SVG, single colour (currentColor)",
+   "alpha": true,
+   "orientation": "—",
+   "anchor": "centre",
+   "states": [
+    "default"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "code",
+   "placeholder": null,
+   "notes": "Code placeholder exists."
+  },
+  {
+   "key": "icon.exposed",
+   "file": "icons/exposed.svg",
+   "group": "Icon",
+   "subject": "Exposed",
+   "size": [
+    24,
+    24
+   ],
+   "ratio": "1:1 viewBox",
+   "format": "SVG, single colour (currentColor)",
+   "alpha": true,
+   "orientation": "—",
+   "anchor": "centre",
+   "states": [
+    "default"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "code",
+   "placeholder": null,
+   "notes": "Code placeholder exists."
+  },
+  {
+   "key": "icon.empowered",
+   "file": "icons/empowered.svg",
+   "group": "Icon",
+   "subject": "Empowered",
+   "size": [
+    24,
+    24
+   ],
+   "ratio": "1:1 viewBox",
+   "format": "SVG, single colour (currentColor)",
+   "alpha": true,
+   "orientation": "—",
+   "anchor": "centre",
+   "states": [
+    "default"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "code",
+   "placeholder": null,
+   "notes": "Code placeholder exists."
+  },
+  {
+   "key": "icon.accelerate",
+   "file": "icons/accelerate.svg",
+   "group": "Icon",
+   "subject": "Accelerate",
+   "size": [
+    24,
+    24
+   ],
+   "ratio": "1:1 viewBox",
+   "format": "SVG, single colour (currentColor)",
+   "alpha": true,
+   "orientation": "—",
+   "anchor": "centre",
+   "states": [
+    "default"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "code",
+   "placeholder": null,
+   "notes": "Code placeholder exists."
+  },
+  {
+   "key": "icon.sync",
+   "file": "icons/sync.svg",
+   "group": "Icon",
+   "subject": "Sync",
+   "size": [
+    24,
+    24
+   ],
+   "ratio": "1:1 viewBox",
+   "format": "SVG, single colour (currentColor)",
+   "alpha": true,
+   "orientation": "—",
+   "anchor": "centre",
+   "states": [
+    "default"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "code",
+   "placeholder": null,
+   "notes": "Code placeholder exists."
+  },
+  {
+   "key": "icon.numen",
+   "file": "icons/numen.svg",
+   "group": "Icon",
+   "subject": "Numen",
+   "size": [
+    24,
+    24
+   ],
+   "ratio": "1:1 viewBox",
+   "format": "SVG, single colour (currentColor)",
+   "alpha": true,
+   "orientation": "—",
+   "anchor": "centre",
+   "states": [
+    "default"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "code",
+   "placeholder": null,
+   "notes": "Code placeholder exists."
+  },
+  {
+   "key": "fx.impact",
+   "file": "effects/impact.png",
+   "group": "Effect",
+   "subject": "Hit impact burst, ink + sulfur sparks",
+   "size": [
+    4096,
+    512
+   ],
+   "ratio": "8 frames of 512×512",
+   "format": "PNG-32 sprite sheet",
+   "alpha": true,
+   "orientation": "—",
+   "anchor": "centre of frame on the target's chest (unit 50%, 55%)",
+   "states": [
+    "animated",
+    "static (reduced motion: frame 4 only)"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "CSS fallbacks exist (shake, glitch text, number pop)."
+  },
+  {
+   "key": "fx.sync",
+   "file": "effects/sync.png",
+   "group": "Effect",
+   "subject": "Sync link between two allies",
+   "size": [
+    4096,
+    512
+   ],
+   "ratio": "8 frames of 512×512",
+   "format": "PNG-32 sprite sheet",
+   "alpha": true,
+   "orientation": "—",
+   "anchor": "centre of frame on the target's chest (unit 50%, 55%)",
+   "states": [
+    "animated",
+    "static (reduced motion: frame 4 only)"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "CSS fallbacks exist (shake, glitch text, number pop)."
+  },
+  {
+   "key": "fx.interrupt",
+   "file": "effects/interrupt.png",
+   "group": "Effect",
+   "subject": "Intent shattering",
+   "size": [
+    4096,
+    512
+   ],
+   "ratio": "8 frames of 512×512",
+   "format": "PNG-32 sprite sheet",
+   "alpha": true,
+   "orientation": "—",
+   "anchor": "centre of frame on the target's chest (unit 50%, 55%)",
+   "states": [
+    "animated",
+    "static (reduced motion: frame 4 only)"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "CSS fallbacks exist (shake, glitch text, number pop)."
+  },
+  {
+   "key": "fx.flatline",
+   "file": "effects/flatline.png",
+   "group": "Effect",
+   "subject": "Flatline: monitor line + desaturation sweep",
+   "size": [
+    4096,
+    512
+   ],
+   "ratio": "8 frames of 512×512",
+   "format": "PNG-32 sprite sheet",
+   "alpha": true,
+   "orientation": "—",
+   "anchor": "centre of frame on the target's chest (unit 50%, 55%)",
+   "states": [
+    "animated",
+    "static (reduced motion: frame 4 only)"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "CSS fallbacks exist (shake, glitch text, number pop)."
+  },
+  {
+   "key": "unit.junkie",
+   "file": "characters/junkie-idle.png",
+   "group": "Unit",
+   "subject": "Garum Junkie (4-enemy UI test only)",
+   "size": [
+    960,
+    1280
+   ],
+   "ratio": "3:4 canvas",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "faces left",
+   "anchor": "bottom-centre at the feet",
+   "states": [
+    "idle"
+   ],
+   "variants": [],
+   "priority": "P3",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Code silhouette fallback.",
+   "runtime": "junkie.idle"
+  },
+  {
+   "key": "unit.drone",
+   "file": "characters/drone-idle.png",
+   "group": "Unit",
+   "subject": "Spectacast Drone (4-enemy UI test only)",
+   "size": [
+    960,
+    1280
+   ],
+   "ratio": "3:4 canvas",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "faces left",
+   "anchor": "bottom-centre at the feet",
+   "states": [
+    "idle"
+   ],
+   "variants": [],
+   "priority": "P3",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Code silhouette fallback.",
+   "runtime": "drone.idle"
+  },
+  {
+   "key": "ui.grain",
+   "file": "ui/paper-grain.png",
+   "group": "UI texture",
+   "subject": "Tileable paper grain + faint ink hatching",
+   "size": [
+    512,
+    512
+   ],
+   "ratio": "1:1 tileable",
+   "format": "PNG greyscale",
+   "alpha": false,
+   "orientation": "—",
+   "anchor": "tiled",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Overlay at 6–10% on panels and cards. CSS noise is used meanwhile."
+  },
+  {
+   "key": "font.signature",
+   "file": "fonts/signature.woff2",
+   "group": "Font",
+   "subject": "Custom signature face: mutilated monospace / Roman capitals (GDD §14.1)",
+   "size": null,
+   "ratio": "—",
+   "format": "WOFF2",
+   "alpha": false,
+   "orientation": "—",
+   "anchor": "—",
+   "states": [
+    "regular",
+    "bold"
+   ],
+   "variants": [],
+   "priority": "P3",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Barlow Condensed, DM Mono and Inter are bundled locally via @fontsource (OFL) meanwhile."
+  }
+ ]
+}

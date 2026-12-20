@@ -1,0 +1,22 @@
+[
+  { "id": "gladiator.gladius-thrust", "name": "Gladius Thrust", "classId": "gladiator", "type": "attack", "cost": 1, "target": "enemy", "tags": ["blade"], "rarity": "common", "source": "core", "keywords": [],
+    "effects": [{ "op": "damage", "amount": 5 }], "text": "Deal 5 damage.", "art": "card.gladiator.gladius-thrust" },
+  { "id": "gladiator.shield-bash", "name": "Shield Bash", "classId": "gladiator", "type": "attack", "cost": 1, "target": "enemy", "tags": [], "rarity": "common", "source": "core", "keywords": [],
+    "effects": [{ "op": "damage", "amount": 4 }, { "op": "status", "status": "weak", "stacks": 1, "duration": 4 }], "text": "Deal 4 damage. Weak for 4 ticks.", "art": "card.gladiator.shield-bash" },
+  { "id": "gladiator.scutum-up", "name": "Scutum Up", "classId": "gladiator", "type": "skill", "cost": 1, "target": "self", "tags": [], "rarity": "common", "source": "core", "keywords": [],
+    "effects": [{ "op": "block", "amount": 5 }], "text": "Gain 5 Block.", "art": "card.gladiator.scutum-up" },
+  { "id": "gladiator.execute", "name": "Execute", "classId": "gladiator", "type": "attack", "cost": 2, "target": "enemy", "tags": ["blade"], "rarity": "common", "source": "core", "keywords": [],
+    "effects": [{ "op": "damage", "amount": 9 }], "sync": { "tag": "net", "withinTicks": 6, "bonus": [{ "op": "damage", "amount": 4 }] },
+    "text": "Deal 9 damage. Sync Net: +4.", "art": "card.gladiator.execute" },
+  { "id": "gladiator.arena-roar", "name": "Arena Roar", "classId": "gladiator", "type": "skill", "cost": 1, "target": "self", "tags": ["crowd"], "rarity": "common", "source": "loadout", "keywords": [],
+    "effects": [{ "op": "block", "amount": 4 }, { "op": "status", "status": "taunt", "stacks": 1, "duration": 6 }, { "op": "stress", "amount": -5 }],
+    "text": "Gain 4 Block. Taunt for 6 ticks. Lose 5 Stress.", "art": "card.gladiator.arena-roar" },
+  { "id": "gladiator.retiarius-net", "name": "Retiarius Net", "classId": "gladiator", "type": "attack", "cost": 2, "target": "enemy", "tags": [], "rarity": "common", "source": "loadout", "keywords": [],
+    "effects": [{ "op": "damage", "amount": 4 }, { "op": "delay", "ticks": 3 }], "text": "Deal 4 damage. Delay 3.", "art": "card.gladiator.retiarius-net" },
+  { "id": "gladiator.thumbs-down", "name": "Thumbs Down", "classId": "gladiator", "type": "attack", "cost": 3, "target": "enemy", "tags": ["blade"], "rarity": "rare", "source": "loadout", "keywords": [], "strain": 4,
+    "effects": [{ "op": "damage", "amount": 16, "killBelowPct": 30 }], "text": "Deal 16 damage. Below 30% HP, it dies. Strain 4.", "art": "card.gladiator.thumbs-down" },
+  { "id": "gladiator.blood-for-the-crowd", "name": "Blood for the Crowd", "classId": "gladiator", "type": "skill", "cost": 1, "target": "self", "tags": ["crowd"], "rarity": "common", "source": "loadout", "keywords": [], "strain": 4,
+    "effects": [{ "op": "loseHp", "amount": 4 }, { "op": "draw", "count": 2 }], "text": "Lose 4 HP. Draw 2. Strain 4.", "art": "card.gladiator.blood-for-the-crowd" },
+  { "id": "gladiator.mantis-burst", "name": "Mantis Burst", "classId": "gladiator", "type": "implant", "cost": 3, "target": "enemy", "tags": ["blade"], "rarity": "uncommon", "source": "implant", "implantId": "mantis-blades", "keywords": ["overheat"],
+    "effects": [{ "op": "damage", "amount": 4, "hits": 3 }], "text": "Deal 4 damage 3 times. Overheat.", "art": "card.gladiator.mantis-burst" }
+]

@@ -1,0 +1,133 @@
+import {
+  alliesOf,
+  enemiesOf,
+  isUp,
+  type Catalog,
+  type CombatAction,
+  type CombatState,
+  type createEngine,
+} from '@aes/engine';
+import { nextFloat } from './rand';
+
+type Eng = ReturnType<typeof createEngine>;
+export type Bot = (s: CombatState, eng: Eng, rand: () => number) => CombatAction;
+
+interface Option {
+  cardId: string;
+  defId: string;
+  cost: number;
+  targets: string[];
+  needsTarget: boolean;
+}
+
+function options(s: CombatState, eng: Eng): Option[] {
+  const a = s.active;
+  if (!a) return [];
+  const u = s.units[a.unitId]!;
+  return (u.deck?.hand ?? []).flatMap((cardId) => {
+    const p = eng.playability(s, cardId);
+    if (!p.playable) return [];
+    return [{ cardId, defId: s.cards[cardId]!.defId, cost: p.cost, targets: p.targets, needsTarget: p.needsTarget }];
+  });
+}
+
+function act(o: Option, targetId?: string): CombatAction {
+  return { type: 'playCard', cardId: o.cardId, ...(o.needsTarget && targetId ? { targetId } : {}) };
+}
+
+/** Any Medicus holding Stabilize can save a flatlined ally out of turn. */
+function reactionIfNeeded(s: CombatState, eng: Eng): CombatAction | undefined {
+  const down = alliesOf(s).find((a) => a.flatline && !a.dead);
+  if (!down) return undefined;
+  for (const ally of alliesOf(s).filter(isUp)) {
+    for (const cardId of ally.deck?.hand ?? []) {
+      const def = eng.catalog.cards[s.cards[cardId]!.defId]!;
+      if (def.type !== 'reaction') continue;
+      const p = eng.playability(s, cardId, { asReaction: true, unitId: ally.id });
+      if (p.playable && p.targets.includes(down.id)) {
+        return s.active?.unitId === ally.id
+          ? { type: 'playCard', cardId, targetId: down.id }
+          : { type: 'playReaction', unitId: ally.id, cardId, targetId: down.id };
+      }
+    }
+  }
+  return undefined;
+}
+
+export const randomBot: Bot = (s, eng, rand) => {
+  const r = reactionIfNeeded(s, eng);
+  if (r && rand() < 0.5) return r;
+  const opts = options(s, eng);
+  if (!opts.length || rand() < 0.2) return { type: 'endTurn' };
+  const o = opts[Math.floor(rand() * opts.length)]!;
+  return act(o, o.targets[Math.floor(rand() * o.targets.length)]);
+};
+
+function expectedDamage(cat: Catalog, defId: string): number {
+  return cat.cards[defId]!.effects.reduce((sum, e) => {
+    if (e.op === 'damage') return sum + e.amount * (e.hits ?? 1);
+    if (e.op === 'status' && (e.status === 'bleed' || e.status === 'corrupt')) return sum + (e.stacks * (e.stacks + 1)) / 2;
+    return sum;
+  }, 0);
+}
+
+function weakestEnemy(s: CombatState, ids: string[]): string | undefined {
+  return ids.slice().sort((a, b) => s.units[a]!.hp - s.units[b]!.hp)[0];
+}
+
+/** Maximises damage per Tempo, ignores everything else. */
+export const greedyBot: Bot = (s, eng) => {
+  const r = reactionIfNeeded(s, eng);
+  if (r) return r;
+  const attacks = options(s, eng)
+    .map((o) => ({ o, dpt: expectedDamage(eng.catalog, o.defId) / Math.max(1, o.cost) }))
+    .filter((x) => x.dpt > 0)
+    .sort((a, b) => b.dpt - a.dpt);
+  const best = attacks[0];
+  if (!best) return { type: 'endTurn' };
+  return act(best.o, weakestEnemy(s, best.o.targets));
+};
+
+/** Uses Interrupt on heavy intents, Marked before big hits, heals and blocks when threatened. */
+export const heuristicBot: Bot = (s, eng) => {
+  const r = reactionIfNeeded(s, eng);
+  if (r) return r;
+  const cat = eng.catalog;
+  const opts = options(s, eng);
+  const me = s.units[s.active!.unitId]!;
+  const enemies = enemiesOf(s).filter(isUp);
+  const heavy = enemies.find((e) => e.intent && cat.intents[e.intent.intentId]?.heavy);
+  const byDef = (id: string) => opts.find((o) => o.defId === id);
+
+  const somnus = byDef('augur.somnus');
+  if (somnus && heavy && somnus.targets.includes(heavy.id)) return act(somnus, heavy.id);
+
+  const hurt = alliesOf(s)
+    .filter(isUp)
+    .filter((a) => a.hp / a.maxHp < 0.5)
+    .sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
+  const triage = byDef('medicus.triage');
+  if (hurt && triage) return act(triage);
+  const patch = byDef('medicus.patch');
+  if (hurt && patch) return act(patch, hurt.id);
+
+  const ping = byDef('augur.ping');
+  const focus = weakestEnemy(s, enemies.map((e) => e.id));
+  if (ping && focus) return act(ping, focus);
+
+  const threatened = enemies.some((e) => e.intent?.targetId === me.id && e.nextAt < me.nextAt + 6);
+  const block = opts.find((o) => cat.cards[o.defId]!.effects.some((e) => e.op === 'block') && cat.cards[o.defId]!.target === 'self');
+  if (threatened && block && s.active!.tempoLeft >= 2) return act(block);
+
+  const attacks = opts
+    .filter((o) => expectedDamage(cat, o.defId) > 0)
+    .sort((a, b) => expectedDamage(cat, b.defId) / Math.max(1, b.cost) - expectedDamage(cat, a.defId) / Math.max(1, a.cost));
+  const atk = attacks[0];
+  // Keep 1-2 Tempo unspent sometimes to come back sooner.
+  if (atk && s.active!.tempoSpent < 5) return act(atk, weakestEnemy(s, atk.targets));
+  return { type: 'endTurn' };
+};
+
+export const BOTS = { random: randomBot, greedy: greedyBot, heuristic: heuristicBot } as const;
+export type BotName = keyof typeof BOTS;
+export { nextFloat };

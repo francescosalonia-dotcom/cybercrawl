@@ -1,0 +1,31 @@
+{
+  "name": "aes-alienum",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "pnpm --filter @aes/app dev",
+    "build": "pnpm --filter @aes/app build",
+    "build:single": "pnpm --filter @aes/app build:single && cp src/app/dist-single/index.html AES-ALIENUM.html",
+    "preview": "pnpm --filter @aes/app preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p src/app/tsconfig.json --noEmit",
+    "sim": "tsx src/sim/src/cli.ts",
+    "replay": "tsx src/sim/src/replay-cli.ts",
+    "validate:content": "tsx src/content/src/validate-cli.ts",
+    "screenshots": "tsx tools/screenshots.ts",
+    "screenshots:ui": "tsx tools/shots-ui.ts",
+    "assets": "tsx tools/asset-inventory.ts"
+  },
+  "devDependencies": {
+    "@aes/content": "workspace:*",
+    "@aes/engine": "workspace:*",
+    "@aes/sim": "workspace:*",
+    "@types/node": "^26.6.12",
+    "playwright-core": "^1.66.1",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  },
+  "packageManager": "pnpm@10.28.0"
+}

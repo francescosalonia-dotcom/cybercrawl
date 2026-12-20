@@ -1,0 +1,4 @@
+[
+  { "id": "terminus", "name": "Terminus", "onAllyTurnStart": [{ "op": "block", "amount": 3 }] },
+  { "id": "janus-gate", "name": "Janus Gate", "firstEnemyHitReduction": 6 }
+]
