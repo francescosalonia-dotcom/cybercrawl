@@ -1,0 +1,16 @@
+{
+  "chosen": "02-sigillo",
+  "tool": "ImageGen",
+  "horizontal_native": [
+    1672,
+    941
+  ],
+  "horizontal_source": "exec-f885a240-65be-42cf-8dad-587629b65071.png",
+  "vertical_source": "exec-b9fc389b-b9cc-46cd-81e6-e7c53b748341.png",
+  "vertical_native": [
+    941,
+    1672
+  ],
+  "vertical_prompt": "Recompose this approved game cover into a tall vertical 9:16 promotional poster. Preserve exactly the same woman's face, expression, signet-ring fist near lips, wet black braided hair, bronze porcelain cybernetic laurel implant, sulfur yellow disc behind head, fine engraved Italian graphic novel style. Upper two thirds are the woman's profile facing left. Bottom third is miniature cyber-Rome Colosseum data centre with yellow arches and three clients (white robed shaved female Augur, armored male Gladiator, female Medicus with articulated rig) crossing bridge. Extend rain and deep navy shadows naturally, dynamically recompose, do not squash or crop face, no black bars. Desaturated blue-grey ink and bone, sole bright acid yellow. Absolutely no text letters numbers logos or borders. One finished portrait orientation illustration.",
+  "exports": "Lanczos to 3840x2160 WebP Q95, 7680x4320 PNG master, 2160x3840 PNG portrait. Dimensions are resampled, not native. Original prompt in art/title-concepts/production.json."
+}

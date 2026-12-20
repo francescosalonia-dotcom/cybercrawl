@@ -213,6 +213,10 @@ export const RULES = {
   /** Comitia I (GDD §9.2): the patron who buys the debt charges this rate, and the alliance it brings. */
   comitiaRate: 0.015,
   comitiaAlliance: 20,
+  /** PROVISIONAL (Interlude I3): extra Components per Upgrade once Gallus has gone blind. */
+  gallusBlindComponents: 1,
+  /** PROVISIONAL (Interlude I3): extra alliance at Comitia I for the patron whose Opus the house finished. */
+  comitiaOpusAlliance: 10,
   comitiaPatrons: ['flavia', 'cornelia', 'claudia', 'collegia'] as const,
   /** Sync memory, longer than any Sync window in the catalogue. */
   recentPlaysWindow: 12,
