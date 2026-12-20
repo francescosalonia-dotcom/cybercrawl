@@ -7,7 +7,7 @@
  * (no classes, functions or cycles) so it can go through JSON.stringify.
  */
 
-import type { MunusDef, RewardDef, EventCardDef, LocationDef, ClockDef } from './meta';
+import type { MunusDef, RewardDef, EventCardDef, LocationDef, ClockDef, CurioDef } from './meta';
 
 export type Id = string;
 export type Tick = number;
@@ -187,6 +187,8 @@ export interface Catalog {
   clocks: Record<Id, ClockDef>;
   /** Backpack items by id (GDD §7.5, §11.5; campaign L6). */
   items: Record<Id, ItemDef>;
+  /** Curios by id (GDD §7.7; campaign L7). */
+  curios: Record<Id, CurioDef>;
 }
 
 /** When a Votive acts (campaign L6): at munus start, at each fight's start, on the first attack of a fight. */

@@ -328,6 +328,36 @@ try {
   if ((await reachable.count()) !== 1) fail(`Lockdown: ${await reachable.count()} nodes open, expected the Target only`);
   await page.screenshot({ path: `${OUT}/34-lockdown.png` });
   await setAlert(0);
+  // L7: a curio on the current map (set in the save): one client tries it, the result shows, the run goes on.
+  const saved = await page.evaluate(async () => {
+    const req = indexedDB.open('aes-alienum');
+    const db: IDBDatabase = await new Promise((res) => (req.onsuccess = () => res(req.result)));
+    const store = db.transaction('saves', 'readwrite').objectStore('saves');
+    const row: any = await new Promise((res) => {
+      const g = store.get('auto');
+      g.onsuccess = () => res(g.result);
+    });
+    const before = JSON.stringify(row);
+    row.file.game.run.phase = { kind: 'curio', nodeId: row.file.game.run.map.nodes[0].id, curioId: 'street-shrine' };
+    await new Promise((res) => (store.put(row).onsuccess = res));
+    return before;
+  });
+  await page.reload();
+  await page.getByRole('heading', { name: 'Street Shrine' }).waitFor();
+  await page.screenshot({ path: `${OUT}/37-curio.png` });
+  await page.getByRole('list', { name: 'Who tries it' }).getByRole('button').first().click();
+  const go = page.getByRole('button', { name: 'MOVE ON' });
+  await go.waitFor();
+  await page.screenshot({ path: `${OUT}/38-curio-result.png` });
+  await go.click();
+  await page.getByRole('list', { name: 'Acts' }).waitFor();
+  console.log('✓ curio: Street Shrine tried by one client, result shown, back on the map');
+  await page.evaluate(async (before) => {
+    const req = indexedDB.open('aes-alienum');
+    const db: IDBDatabase = await new Promise((res) => (req.onsuccess = () => res(req.result)));
+    const store = db.transaction('saves', 'readwrite').objectStore('saves');
+    await new Promise((res) => (store.put(JSON.parse(before)).onsuccess = res));
+  }, saved);
   // L6: a backpack with two Stim Injectors and a Votive shows on the map and in the fight.
   await page.evaluate(async () => {
     const req = indexedDB.open('aes-alienum');

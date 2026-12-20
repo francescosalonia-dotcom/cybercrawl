@@ -47,6 +47,7 @@ Stati: `open` → `in progress` → `delivered` → `verified`. Priorità: P1 = 
 | REQ-023 | `icon.alert.30`, `icon.alert.60`, `icon.alert.90`, `icon.alert.lockdown` | `icons/alert-<id>.png` | Badge delle soglie del Vigiles Alert accanto al misuratore (mappa e rifugio, campagna L4). Ora tacche sul misuratore. | P3 | open | Claude, 2026-12-20 |
 | REQ-024 | `card.<id>` dei 12 Prototype nuovi (vedi dettagli) | `cards/<id>.png` | Illustrazioni delle carte dei pool di ricompensa per rarità (campagna L5). Ora riquadro segnaposto. | P2 | open | Claude, 2026-12-20 |
 | REQ-025 | `item.<id>` (4 consumabili, 8 Votive, 2 shard) e `item.components` | `items/<id>.png` | Icone dello zaino (campagna L6). Ora iniziali in un riquadro tratteggiato. | P2 | open | Claude, 2026-12-20 |
+| REQ-026 | `bg.curio.terminal`, `bg.curio.crate`, `bg.curio.room` | `environments/curio-<id>.webp` | Fondali dei Curio (campagna L7), condivisi da più Curio. Ora carta scura col nome. | P3 | open | Claude, 2026-12-20 |
 
 ### Dettagli
 
@@ -115,3 +116,8 @@ Stati: `open` → `in progress` → `delivered` → `verified`. Priorità: P1 = 
 - `item.data-shard`: scheggia di dati in vetro opaco.
 - `item.dataurum-shard`: scheggia di dati dorata, rara.
 - `item.components`: manciata di componenti di recupero (viti, chip incrinato, bobina di rame).
+
+**REQ-026 · Fondali dei Curio.** 1920×1080, opachi, nessuna figura né scritta, terzo destro quieto per il testo.
+- `bg.curio.terminal`: terminale sigillato dell'acquedotto, ceralacca su una serratura giano, tubi che gocciolano, schermo spento. Rome/cyber ≈ 35/65.
+- `bg.curio.crate`: cassa da carico incatenata su una banchina bagnata, bio-serratura economica che lampeggia, nastro dei Vigiles. Rome/cyber ≈ 40/60.
+- `bg.curio.room`: angolo della Subura con un lararium all'incrocio, lampada accesa, macerie di un'insula e un arco murato. Rome/cyber ≈ 45/55.

@@ -2628,6 +2628,75 @@
    "status": "missing",
    "placeholder": null,
    "notes": "Components row in the backpack (campaign L6)."
+  },
+  {
+   "key": "bg.curio.terminal",
+   "file": "environments/curio-terminal.webp",
+   "group": "Background",
+   "subject": "A sealed water-board terminal in an aqueduct arch: wax seals over a janus lock, dripping pipes, a dead screen. Empty, no figures. Rome/cyber ≈ 35/65.",
+   "size": [
+    1920,
+    1080
+   ],
+   "ratio": "16:9",
+   "format": "WebP or PNG, opaque",
+   "alpha": false,
+   "orientation": "Landscape; quiet right third for the curio text",
+   "anchor": "centre",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P3",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Curio screen backdrop (campaign L7), shared by several curios. Until delivered the screen is plain dark paper with the curio name."
+  },
+  {
+   "key": "bg.curio.crate",
+   "file": "environments/curio-crate.webp",
+   "group": "Background",
+   "subject": "A chained cargo crate on a wet quay or side street, cheap bio-lock blinking, Vigiles seal tape. Empty, no figures. Rome/cyber ≈ 40/60.",
+   "size": [
+    1920,
+    1080
+   ],
+   "ratio": "16:9",
+   "format": "WebP or PNG, opaque",
+   "alpha": false,
+   "orientation": "Landscape; quiet right third for the curio text",
+   "anchor": "centre",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P3",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Curio screen backdrop (campaign L7), shared by several curios. Until delivered the screen is plain dark paper with the curio name."
+  },
+  {
+   "key": "bg.curio.room",
+   "file": "environments/curio-room.webp",
+   "group": "Background",
+   "subject": "A dim Subura nook: a crossroads lararium with a lit lamp, rubble of a collapsed insula, a bricked-up arch. Empty, no figures. Rome/cyber ≈ 45/55.",
+   "size": [
+    1920,
+    1080
+   ],
+   "ratio": "16:9",
+   "format": "WebP or PNG, opaque",
+   "alpha": false,
+   "orientation": "Landscape; quiet right third for the curio text",
+   "anchor": "centre",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P3",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Curio screen backdrop (campaign L7), shared by several curios. Until delivered the screen is plain dark paper with the curio name."
   }
  ]
 }

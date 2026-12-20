@@ -59,6 +59,20 @@ export function playRun(
       case 'stub':
         step({ type: 'continue' });
         break;
+      case 'curio': {
+        // Policy: the living client with the best stat tries it while a tessera is left; then move on.
+        if (run.phase.result) {
+          step({ type: 'continue' });
+          break;
+        }
+        const def = cat.curios[run.phase.curioId]!;
+        const free = run.party.filter((m) => !m.dead && !run.curioUsed?.includes(m.characterId));
+        const best = free
+          .map((m) => game.domus.roster.find((c) => c.id === m.characterId)!)
+          .sort((a, b) => b.stats[def.stat] - a.stats[def.stat])[0];
+        step(best ? { type: 'tryCurio', characterId: best.id } : { type: 'leaveCurio' });
+        break;
+      }
       case 'items':
         // Policy: a full backpack keeps what it has.
         step({ type: 'leaveItem' });
