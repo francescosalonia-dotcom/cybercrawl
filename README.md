@@ -31,7 +31,7 @@ pnpm install
 pnpm dev          # apri http://localhost:5173
 ```
 
-Parametri URL utili: `?encounter=subura-crowd` (4 nemici, test di leggibilità), `?seed=123`, `?motion=reduced`.
+Parametri URL utili: `?encounter=vigiles-optio` (scontro élite), `?encounter=subura-crowd` (4 nemici, test di leggibilità), `?seed=123`, `?motion=reduced`.
 
 ### Comandi
 

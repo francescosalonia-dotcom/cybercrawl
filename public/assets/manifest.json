@@ -139,6 +139,34 @@
    "runtime": "cutter.idle"
   },
   {
+   "key": "unit.lookout",
+   "file": "characters/lookout-idle.png",
+   "group": "Unit",
+   "subject": "Subura Lookout: wiry teenage Cutter apprentice, oversized patched hood, cheap chrome fingers, shiv. Rome/cyber ≈ 35/65.",
+   "size": [
+    960,
+    1280
+   ],
+   "ratio": "3:4 canvas",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "faces left (toward party)",
+   "anchor": "bottom-centre at the feet (x 50%, y 100%); feet touch the bottom edge; same scale for all units (adult human ≈ 1150 px tall)",
+   "states": [
+    "idle (P1)",
+    "attack (P2)",
+    "hit (P2)",
+    "flatline/down (P2)"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "missing",
+   "placeholder": "placeholders/units/cutter.webp",
+   "notes": "Request REQ-001 in art/REQUESTS.md. Ship art/*.runtime.json entry \"lookout.idle\"; the game switches automatically.",
+   "runtime": "lookout.idle",
+   "standIn": "cutter.idle"
+  },
+  {
    "key": "unit.enforcer",
    "file": "characters/enforcer-idle.png",
    "group": "Unit",
@@ -164,6 +192,34 @@
    "placeholder": "placeholders/units/enforcer.webp",
    "notes": "Rendered ≈ 480 px tall at 1080p (960 at 4K). No contact shadow in the PNG: the UI draws it. Keep face, dominant hand and scale identical across poses.",
    "runtime": "enforcer.idle"
+  },
+  {
+   "key": "unit.optio",
+   "file": "characters/optio-idle.png",
+   "group": "Unit",
+   "subject": "Vigiles Optio (elite): officer in heavier powered lorica, crested helmet with sulfur visor, long shock staff, cape of cable mesh. Rome/cyber ≈ 35/65.",
+   "size": [
+    960,
+    1280
+   ],
+   "ratio": "3:4 canvas",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "faces left (toward party)",
+   "anchor": "bottom-centre at the feet (x 50%, y 100%); feet touch the bottom edge; same scale for all units (adult human ≈ 1150 px tall)",
+   "states": [
+    "idle (P1)",
+    "attack (P2)",
+    "hit (P2)",
+    "flatline/down (P2)"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "missing",
+   "placeholder": "placeholders/units/enforcer.webp",
+   "notes": "Request REQ-002 in art/REQUESTS.md. Elite: must read bigger than the Enforcer. Ship runtime entry \"optio.idle\"; the game switches automatically.",
+   "runtime": "optio.idle",
+   "standIn": "enforcer.idle"
   },
   {
    "key": "portrait.augur",
@@ -433,7 +489,7 @@
    "priority": "P1",
    "status": "missing",
    "placeholder": null,
-   "notes": "Shown ≈ 180 px at 1080p."
+   "notes": "Request REQ-004 in art/REQUESTS.md. In every Gladiator starter deck."
   },
   {
    "key": "card.gladiator.gladius-thrust",
@@ -651,10 +707,10 @@
     "base"
    ],
    "variants": [],
-   "priority": "P2",
+   "priority": "P1",
    "status": "missing",
    "placeholder": null,
-   "notes": "In the starter decks, drawn after the scripted opening hand."
+   "notes": "Request REQ-005 in art/REQUESTS.md. In the opening Augur deck."
   },
   {
    "key": "card.gladiator.retiarius-net",
@@ -1446,7 +1502,7 @@
    "key": "unit.junkie",
    "file": "characters/junkie-idle.png",
    "group": "Unit",
-   "subject": "Garum Junkie (4-enemy UI test only)",
+   "subject": "Garum Junkie: gaunt Subura addict in a soaked patched tunic, cheap neck injector with an amber stim vial, twitching chrome fingers, broken bottle. Rome/cyber ≈ 40/60.",
    "size": [
     960,
     1280
@@ -1457,13 +1513,16 @@
    "orientation": "faces left",
    "anchor": "bottom-centre at the feet",
    "states": [
-    "idle"
+    "idle",
+    "attack (P2)",
+    "hit (P2)",
+    "flatline/down (P2)"
    ],
    "variants": [],
-   "priority": "P3",
+   "priority": "P1",
    "status": "missing",
    "placeholder": null,
-   "notes": "Code silhouette fallback.",
+   "notes": "Request REQ-003 in art/REQUESTS.md. Now a reinforcement in the opening fight. Ship runtime entry \"junkie.idle\".",
    "runtime": "junkie.idle"
   },
   {

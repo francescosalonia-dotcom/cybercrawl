@@ -16,5 +16,11 @@
   { "id": "drone.flash", "name": "Flash", "label": "Flash · Exposed 4", "kind": "debuff", "target": "randomAlly", "delay": 3,
     "effects": [{ "op": "status", "status": "exposed", "stacks": 1, "duration": 4 }] },
   { "id": "drone.broadcast", "name": "Broadcast", "label": "Broadcast · Heal 4 all", "kind": "defend", "target": "allEnemies", "delay": 4,
-    "effects": [{ "op": "heal", "amount": 4 }] }
+    "effects": [{ "op": "heal", "amount": 4 }] },
+  { "id": "optio.lash", "name": "Shock Lash", "label": "Shock Lash 14 + Exposed", "kind": "attack", "target": "lowestHpAlly", "delay": 4,
+    "effects": [{ "op": "damage", "amount": 14 }, { "op": "status", "status": "exposed", "stacks": 1, "duration": 4 }] },
+  { "id": "optio.cleave", "name": "Cleave", "label": "Cleave 12 all", "kind": "attack", "target": "allAllies", "delay": 5, "heavy": true,
+    "effects": [{ "op": "damage", "amount": 12 }] },
+  { "id": "optio.brace", "name": "Brace", "label": "Brace · Block 14", "kind": "defend", "target": "self", "delay": 3,
+    "effects": [{ "op": "block", "amount": 14 }] }
 ]

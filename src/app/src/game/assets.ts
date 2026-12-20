@@ -7,6 +7,8 @@ interface Entry {
   placeholder: string | null;
   /** Key in an art runtime file (art/*.runtime.json), e.g. "medicus.idle". */
   runtime?: string;
+  /** Runtime key shown until `runtime` is delivered (e.g. unit.lookout borrows "cutter.idle"). */
+  standIn?: string;
 }
 
 /** Entry of an art runtime file produced by the art pipeline (see docs/asset-contract.md). */
@@ -48,13 +50,17 @@ for (const table of Object.values(runtimeFiles)) for (const [k, v] of Object.ent
 
 const byKey = new Map<string, Entry>((manifest.assets as Entry[]).map((a) => [a.key, a]));
 
-function fromRuntime(e: Entry): ArtMeta | undefined {
-  // An art runtime entry matches the manifest's `runtime` field, or the manifest key itself (cards.runtime.json).
-  const r = runtime.get(e.runtime ?? e.key);
+function runtimeMeta(rtKey: string | undefined): ArtMeta | undefined {
+  const r = rtKey ? runtime.get(rtKey) : undefined;
   if (!r) return undefined;
   const url = urlByPath.get(r.src.replace(/^\/?assets\//, ''));
   if (!url) return undefined;
   return { url, ...(r.width ? { width: r.width } : {}), ...(r.height ? { height: r.height } : {}), ...(r.pivot ? { pivot: r.pivot } : {}), ...(r.facing ? { facing: r.facing } : {}) };
+}
+
+/** An art runtime entry matches the manifest's `runtime` field, or the manifest key itself (cards.runtime.json). */
+function fromRuntime(e: Entry): ArtMeta | undefined {
+  return runtimeMeta(e.runtime ?? e.key);
 }
 
 /**
@@ -70,6 +76,9 @@ export function artMeta(key: string | undefined): ArtMeta | undefined {
   if (rt) return rt;
   const fileUrl = urlByPath.get(e.file);
   if ((e.status === 'final' || e.status === 'available') && fileUrl) return { url: fileUrl };
+  // Stand-in sprite from another unit until the art request in art/REQUESTS.md is delivered.
+  const standIn = runtimeMeta(e.standIn);
+  if (standIn) return standIn;
   if (e.placeholder) {
     const url = urlByPath.get(e.placeholder);
     if (url) return { url };

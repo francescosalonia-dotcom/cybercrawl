@@ -2,5 +2,7 @@
   {"id": "subura-cutter", "name": "Subura Cutter", "faction": "collegia", "hp": 30, "pattern": ["cutter.slash", "cutter.slash", "cutter.shiv"], "xp": 10, "lootTable": "street-common", "art": "unit.cutter", "shortName": "Cutter"},
   {"id": "vigiles-enforcer", "name": "Vigiles Enforcer", "faction": "vigiles", "hp": 44, "pattern": ["enforcer.riot-baton", "enforcer.shock-net", "enforcer.riot-baton", "enforcer.alert-call"], "xp": 16, "lootTable": "vigs-common", "art": "unit.enforcer", "shortName": "Enforcer"},
   {"id": "garum-junkie", "name": "Garum Junkie", "faction": "street", "hp": 26, "pattern": ["junkie.frenzy", "junkie.wail"], "xp": 8, "lootTable": "street-common", "art": "unit.junkie", "shortName": "Junkie"},
-  {"id": "spectacast-drone", "name": "Spectacast Drone", "faction": "flavia", "hp": 18, "pattern": ["drone.flash", "drone.broadcast"], "xp": 8, "lootTable": "flavia-common", "art": "unit.drone", "shortName": "Drone"}
+  {"id": "spectacast-drone", "name": "Spectacast Drone", "faction": "flavia", "hp": 18, "pattern": ["drone.flash", "drone.broadcast"], "xp": 8, "lootTable": "flavia-common", "art": "unit.drone", "shortName": "Drone"},
+  {"id": "subura-lookout", "name": "Subura Lookout", "faction": "collegia", "hp": 18, "pattern": ["cutter.shiv", "cutter.slash"], "xp": 6, "lootTable": "street-common", "art": "unit.lookout", "shortName": "Lookout"},
+  {"id": "vigiles-optio", "name": "Vigiles Optio", "faction": "vigiles", "hp": 170, "pattern": ["optio.lash", "optio.cleave", "optio.brace", "optio.lash", "optio.cleave"], "xp": 40, "lootTable": "vigs-elite", "art": "unit.optio", "shortName": "Optio", "elite": true}
 ]

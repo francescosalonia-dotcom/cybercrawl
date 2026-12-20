@@ -123,6 +123,7 @@ function UnitView({ u, x, compact, stagger }: { u: UnitVM; x: number; compact: b
     stagger ? 'unit--stagger' : '',
     u.active ? 'unit--active' : '',
     u.targetable ? 'unit--targetable' : '',
+    u.elite ? 'unit--elite' : '',
     canInspect ? 'unit--inspectable' : '',
     inspected ? 'unit--inspected' : '',
     u.targeted ? 'unit--targeted' : '',
@@ -163,6 +164,7 @@ function UnitView({ u, x, compact, stagger }: { u: UnitVM; x: number; compact: b
           <span className="plate__name" title={u.name}>
             {u.shortName.toUpperCase()}
           </span>
+          {u.elite ? <span className="plate__elite">ELITE</span> : null}
           <span className="plate__hp">
             {u.preview?.hp !== undefined ? (
               <>

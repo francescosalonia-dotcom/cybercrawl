@@ -74,6 +74,7 @@ button { font: inherit; color: inherit; }
 .unit--compact .unit__hit { height: 330px; }
 .unit__hit:enabled { cursor: crosshair; }
 .unit__art, .unit__fallback {
+  pointer-events: none; /* the button box is the hit area; wide sprites must not steal clicks from neighbours */
   position: absolute; left: 50%; bottom: 0; height: 100%; max-width: 150%; transform: translateX(-50%);
   object-fit: contain; object-position: bottom center; transition: filter var(--aes-motion), opacity var(--aes-motion);
 }
@@ -336,3 +337,9 @@ button { font: inherit; color: inherit; }
 .end__actions .aes-action { cursor: pointer; }
 
 .aes-icon { flex: none; }
+
+/* Elite enemies read bigger than regulars (GDD §5.9). */
+.unit--elite .unit__hit { height: 452px; }
+.unit--elite .unit__art { filter: contrast(1.15) brightness(.92); }
+.unit--elite .plate { border-left-color: var(--aes-sulfur); }
+.plate__elite { margin-left: -2px; margin-right: auto; padding: 1px 6px; background: var(--aes-sulfur); color: var(--aes-ink); font: 700 14px/1.3 var(--aes-title); letter-spacing: .04em; }

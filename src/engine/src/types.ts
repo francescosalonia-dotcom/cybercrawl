@@ -121,6 +121,8 @@ export interface EnemyDef {
   name: string;
   /** Short label for tight UI (timeline). */
   shortName?: string;
+  /** Presentation + run layer: elite enemy (GDD §5.9 elite band). */
+  elite?: boolean;
   faction: Faction | 'street' | 'numinet';
   hp: number;
   startBlock?: number;
