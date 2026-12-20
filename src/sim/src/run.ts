@@ -187,6 +187,12 @@ export function playInterlude(cat: Catalog, start: GameState): { game: GameState
     if (r.events[0]?.type !== 'ActionRejected') game = r.state;
     return r.events[0]?.type !== 'ActionRejected';
   };
+  // Campaign L10 policy: answer Domus cards on the side that costs fewer denars.
+  for (let guard = 0; guard < 6 && game.domus.interlude?.events?.length; guard++) {
+    const def = cat.events[game.domus.interlude.events[0]!]!;
+    const cost = (side: 'left' | 'right') => def[side].effects.reduce((n, e) => n + (e.op === 'denars' ? -e.amount : 0), 0);
+    step({ type: 'chooseDomusEvent', side: cost('left') <= cost('right') ? 'left' : 'right' });
+  }
   const active = () => game.domus.roster.filter((c) => c.status === 'active');
   const best = (stat: 'craft' | 'voice') => [...active()].sort((a, b) => b.stats[stat] - a.stats[stat])[0];
   for (let guard = 0; guard < 20 && game.domus.interlude; guard++) {

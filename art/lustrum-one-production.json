@@ -1,0 +1,444 @@
+{
+  "date": "2026-12-20",
+  "branch": "art/lustrum-one-combat",
+  "tool": "image_gen (built-in)",
+  "manifest_source": "main",
+  "manifest_blob": "01e386850f5030019f76a2adf5c9a37330cfb0fe",
+  "direction": [
+    "docs/ART.md",
+    "art/art-bible/AES_ALIENUM_Art_Bible_v1.1_web.pdf"
+  ],
+  "source_directory": "$CODEX_HOME/generated_images/01a2935d-fea6-7e72-ab06-b49313a02f61",
+  "palette_note": "Muted brass, desaturated skin and Lanista's requested scarlet cloth are material colors; sulfur #D5EB19 is the sole bright saturated accent.",
+  "scope": "REQ-028 idle P1 only. Attack/hit/down remain future P2. REQ-029 both backdrops.",
+  "assets": [
+    {
+      "id": "legionary",
+      "request": "REQ-028",
+      "key": "unit.legionary",
+      "runtime": "legionary.idle",
+      "kind": "unit",
+      "file": "public/assets/characters/legionary-idle.png",
+      "figure_height": 1150,
+      "prompt": "Use case: stylized-concept. Production enemy IDLE sprite for AES ALIENUM Rome 2111. Reference is STYLE/material/scale guide only, create a distinct new individual. Refined Italian graphic-novel fine ink, engraved crosshatching, stippling, grain on figure, naturally desaturated skin, battered Ferro steel #697C8D, pale silver #C1CAD1, blue-black #141E2B, ivory #F3F2EC and muted brass. #D5EB19 the ONLY bright saturated accent, used for functional contacts, not an aura. Roman silhouette plus structurally functional cybernetics readable at 120 px even in grayscale. Exactly ONE full-body character in a three-quarter standing idle stance FACING PAGE LEFT, head/eyes and boots toward left. Whole head, feet, clothing and all equipment inside generous safe margins, portrait 3:4 canvas. Both feet grounded on the same invisible plane near x50% y98%; adult human body about 1150px on 960x1280 reference canvas. Keep weapon tips and trailing cables ABOVE the soles and inside frame. No attack swing. Actual transparent background, no scenery, rain layer, floor, contact shadow, reflection, glow cloud, text, letters, labels, numerals, UI, border, watermark, cyan or purple. COHORT LEGIONARY, Vigiles ordinary line trooper. Leaner and less bulky than reference Enforcer: segmented powered Roman lorica transfers load through exposed shoulder and hip actuator rails, rounded uncrested helmet with narrow sulfur visor slit, tall cable-ribbed rectangular scutum braced in front, short shock-tip PILUM held at rest diagonally across body with tip below crown level. Shield is a wired load-bearing defensive machine, no letters or rank text, only a simple laurel motif. Both armored boots visible. No raised baton, no elite crest. Rome/cyber 35/65.",
+      "reference_images": [
+        "public/assets/characters/enforcer-idle.png"
+      ],
+      "source": "exec-f32dbad6-46b8-4db4-bc30-2f44eb8b69f5.png",
+      "source_size": [
+        1086,
+        1448
+      ],
+      "source_bounds": [
+        228,
+        45,
+        957,
+        1388
+      ],
+      "exported_figure_size": [
+        624,
+        1150
+      ],
+      "export_size": [
+        960,
+        1280
+      ],
+      "pivot": [
+        0.41563,
+        0.97969
+      ],
+      "export": "Bounds from alpha >16; preserve source alpha, proportional Lanczos fit to figure_height and max width 912; bottom at y1254 on transparent 960x1280 canvas. Pivot = midpoint of both boots in lowest 64px band. No shadow or background masking."
+    },
+    {
+      "id": "janus",
+      "request": "REQ-028",
+      "key": "unit.janus",
+      "runtime": "janus.idle",
+      "kind": "unit",
+      "file": "public/assets/characters/janus-idle.png",
+      "figure_height": 1100,
+      "prompt": "Use case: stylized-concept. Production enemy IDLE sprite for AES ALIENUM Rome 2111. Reference is STYLE/material/scale guide only, create a distinct new individual. Refined Italian graphic-novel fine ink, engraved crosshatching, stippling, grain on figure, naturally desaturated skin, battered Ferro steel #697C8D, pale silver #C1CAD1, blue-black #141E2B, ivory #F3F2EC and muted brass. #D5EB19 the ONLY bright saturated accent, used for functional contacts, not an aura. Roman silhouette plus structurally functional cybernetics readable at 120 px even in grayscale. Exactly ONE full-body character in a three-quarter standing idle stance FACING PAGE LEFT, head/eyes and boots toward left. Whole head, feet, clothing and all equipment inside generous safe margins, portrait 3:4 canvas. Both feet grounded on the same invisible plane near x50% y98%; adult human body about 1150px on 960x1280 reference canvas. Keep weapon tips and trailing cables ABOVE the soles and inside frame. No attack swing. Actual transparent background, no scenery, rain layer, floor, contact shadow, reflection, glow cloud, text, letters, labels, numerals, UI, border, watermark, cyan or purple. ROGUE JANUS, feral net daemon occupying an adult courier body. One lean hunched body in a stripped and torn courier harness with modest dark underlayers, exposed mechanical spinal rails and trailing loose ribbed data cables. ONE HEAD bears exactly TWO cracked mirror-glass faces joined back-to-back on one cranial base: primary profile looks left, secondary opposite profile visible at rear right of the same head. No second head or extra body. Reflective fractured ceramic-glass face planes, dark sockets, tiny sulfur neural contacts. Hands open in a tense feral idle pose, five articulated fingers each, no knife. No horns, feathers, wings, fantasy magic, gore or nakedness. Cables lifted clear of feet. Rome/cyber 25/75.",
+      "reference_images": [
+        "public/assets/characters/cutter-idle.png"
+      ],
+      "source": "exec-c4a46530-928f-4bce-b8b2-7ee849a74894.png",
+      "source_size": [
+        1086,
+        1448
+      ],
+      "source_bounds": [
+        140,
+        14,
+        980,
+        1431
+      ],
+      "exported_figure_size": [
+        652,
+        1100
+      ],
+      "export_size": [
+        960,
+        1280
+      ],
+      "pivot": [
+        0.46406,
+        0.97969
+      ],
+      "export": "Bounds from alpha >16; preserve source alpha, proportional Lanczos fit to figure_height and max width 912; bottom at y1254 on transparent 960x1280 canvas. Pivot = midpoint of both boots in lowest 64px band. No shadow or background masking."
+    },
+    {
+      "id": "dockhand",
+      "request": "REQ-028",
+      "key": "unit.dockhand",
+      "runtime": "dockhand.idle",
+      "kind": "unit",
+      "file": "public/assets/characters/dockhand-idle.png",
+      "figure_height": 1150,
+      "prompt": "Use case: stylized-concept. Production enemy IDLE sprite for AES ALIENUM Rome 2111. Reference is STYLE/material/scale guide only, create a distinct new individual. Refined Italian graphic-novel fine ink, engraved crosshatching, stippling, grain on figure, naturally desaturated skin, battered Ferro steel #697C8D, pale silver #C1CAD1, blue-black #141E2B, ivory #F3F2EC and muted brass. #D5EB19 the ONLY bright saturated accent, used for functional contacts, not an aura. Roman silhouette plus structurally functional cybernetics readable at 120 px even in grayscale. Exactly ONE full-body character in a three-quarter standing idle stance FACING PAGE LEFT, head/eyes and boots toward left. Whole head, feet, clothing and all equipment inside generous safe margins, portrait 3:4 canvas. Both feet grounded on the same invisible plane near x50% y98%; adult human body about 1150px on 960x1280 reference canvas. Keep weapon tips and trailing cables ABOVE the soles and inside frame. No attack swing. Actual transparent background, no scenery, rain layer, floor, contact shadow, reflection, glow cloud, text, letters, labels, numerals, UI, border, watermark, cyan or purple. COLLEGIA DOCKHAND, broad adult Ostia stevedore with weathered face, close-cropped dark hair, heavy salt/oil-stained oilskin apron over a patched short Roman work tunic, heavy work boots. A substantial hydraulic forearm BRACE with exposed pistons transmits lifting load into a repaired shoulder/back harness. Holds a short cargo hook on a heavy chain in the braced hand, relaxed but threatening. Other hand human. Small geometric crossed hammer/hook guild tattoo on neck, no letters. This is a dock worker, not a helmeted soldier: no scutum, helmet, baton or full lorica. Human face visible, stocky working silhouette, chain hook hangs above ankle level. Rome/cyber 40/60.",
+      "reference_images": [
+        "public/assets/characters/enforcer-idle.png"
+      ],
+      "source": "exec-24f6f2cb-1a55-415b-9272-1c4859a25aec.png",
+      "source_size": [
+        1086,
+        1448
+      ],
+      "source_bounds": [
+        153,
+        27,
+        886,
+        1424
+      ],
+      "exported_figure_size": [
+        603,
+        1150
+      ],
+      "export_size": [
+        960,
+        1280
+      ],
+      "pivot": [
+        0.45677,
+        0.97969
+      ],
+      "export": "Bounds from alpha >16; preserve source alpha, proportional Lanczos fit to figure_height and max width 912; bottom at y1254 on transparent 960x1280 canvas. Pivot = midpoint of both boots in lowest 64px band. No shadow or background masking."
+    },
+    {
+      "id": "bestiarius",
+      "request": "REQ-028",
+      "key": "unit.bestiarius",
+      "runtime": "bestiarius.idle",
+      "kind": "unit",
+      "file": "public/assets/characters/bestiarius-idle.png",
+      "figure_height": 1150,
+      "prompt": "Use case: stylized-concept. Production enemy IDLE sprite for AES ALIENUM Rome 2111. Reference is STYLE/material/scale guide only, create a distinct new individual. Refined Italian graphic-novel fine ink, engraved crosshatching, stippling, grain on figure, naturally desaturated skin, battered Ferro steel #697C8D, pale silver #C1CAD1, blue-black #141E2B, ivory #F3F2EC and muted brass. #D5EB19 the ONLY bright saturated accent, used for functional contacts, not an aura. Roman silhouette plus structurally functional cybernetics readable at 120 px even in grayscale. Exactly ONE full-body character in a three-quarter standing idle stance FACING PAGE LEFT, head/eyes and boots toward left. Whole head, feet, clothing and all equipment inside generous safe margins, portrait 3:4 canvas. Both feet grounded on the same invisible plane near x50% y98%; adult human body about 1150px on 960x1280 reference canvas. Keep weapon tips and trailing cables ABOVE the soles and inside frame. No attack swing. Actual transparent background, no scenery, rain layer, floor, contact shadow, reflection, glow cloud, text, letters, labels, numerals, UI, border, watermark, cyan or purple. FLAVIA BESTIARIUS, arena beast hunter. Adult athletic body in studded dark leather with repaired load-bearing metal arm/shoulder harness; camera-lens helmet encloses face with a prominent single optical broadcast lens, physical iris and cabled rear mount, no ordinary Vigiles visor. A weighted net with visible metal sinkers bundled on one forearm, venator spear with small sulfur-lit shock tip held at rest inside silhouette and no higher than a little above helmet. Spears are mechanical tools with visible power coupling, not wooden ancient gear with a LED. Worn leather skirt tabs, guarded knees, sturdy boots. No animal, prey, blood or attack pose. Rome/cyber 40/60.",
+      "reference_images": [
+        "public/assets/characters/cutter-idle.png"
+      ],
+      "source": "exec-53cbf932-7346-4cf4-89b0-976d606f70f4.png",
+      "source_size": [
+        1086,
+        1448
+      ],
+      "source_bounds": [
+        150,
+        22,
+        910,
+        1420
+      ],
+      "exported_figure_size": [
+        625,
+        1150
+      ],
+      "export_size": [
+        960,
+        1280
+      ],
+      "pivot": [
+        0.49375,
+        0.97969
+      ],
+      "export": "Bounds from alpha >16; preserve source alpha, proportional Lanczos fit to figure_height and max width 912; bottom at y1254 on transparent 960x1280 canvas. Pivot = midpoint of both boots in lowest 64px band. No shadow or background masking."
+    },
+    {
+      "id": "smuggler",
+      "request": "REQ-028",
+      "key": "unit.smuggler",
+      "runtime": "smuggler.idle",
+      "kind": "unit",
+      "file": "public/assets/characters/smuggler-idle.png",
+      "figure_height": 1120,
+      "prompt": "undefinedOSTIA SMUGGLER, lean adult dock runner, distinct from reference Cutter. Salt-stained pale gray hooded cloak patched at shoulders, narrow face with stubble, one cheap protruding optical implant over an eye, its repaired temple mount and thick data conduit visible down the neck. A bandolier of exactly three battered smoke canisters crosses the torso, no labels. One curved dock knife held low at rest, other hand catches cloak edge. Exposed repaired forearm cable tendons and functional ankle braces support a light runner stance, much lighter than a Vigiles. No armored jaw, sprung Cutter shins, second knife, smoke effect or explosion. Hood and cloak inside margins, boots visible. Rome/cyber 40/60.",
+      "reference_images": [
+        "public/assets/characters/cutter-idle.png"
+      ],
+      "source": "exec-94c1a2e4-7288-41b5-8d29-177eddb99ded.png",
+      "draft_source": "exec-995e3057-4ab4-4424-b8c7-b9407655b40a.png",
+      "refinements": [
+        {
+          "prompt": "Use case: background-extraction. Edit target: the supplied Smuggler. Preserve this exact character, face, cloak, three grenades, knife, materials and left-facing pose. Remove ALL scenery, smoke, gray haze, floor and ground shadow. Isolate the complete character with genuinely transparent background and clean alpha, including between legs and cloak. Portrait 3:4 canvas, full figure and equipment safely inside margins. No smoke, floor, gradient, text or new objects.",
+          "reference_images": [
+            "exec-995e3057-4ab4-4424-b8c7-b9407655b40a.png"
+          ],
+          "source": "exec-94c1a2e4-7288-41b5-8d29-177eddb99ded.png"
+        }
+      ],
+      "source_size": [
+        1086,
+        1448
+      ],
+      "source_bounds": [
+        13,
+        49,
+        1081,
+        1402
+      ],
+      "exported_figure_size": [
+        884,
+        1120
+      ],
+      "export_size": [
+        960,
+        1280
+      ],
+      "pivot": [
+        0.50104,
+        0.97969
+      ],
+      "export": "Bounds from alpha >16; preserve source alpha, proportional Lanczos fit to figure_height and max width 912; bottom at y1254 on transparent 960x1280 canvas. Pivot = midpoint of both boots in lowest 64px band. No shadow or background masking."
+    },
+    {
+      "id": "leech",
+      "request": "REQ-028",
+      "key": "unit.leech",
+      "runtime": "leech.idle",
+      "kind": "unit",
+      "file": "public/assets/characters/leech-idle.png",
+      "figure_height": 1080,
+      "prompt": "Use case: stylized-concept. Production enemy IDLE sprite for AES ALIENUM Rome 2111. Reference is STYLE/material/scale guide only, create a distinct new individual. Refined Italian graphic-novel fine ink, engraved crosshatching, stippling, grain on figure, naturally desaturated skin, battered Ferro steel #697C8D, pale silver #C1CAD1, blue-black #141E2B, ivory #F3F2EC and muted brass. #D5EB19 the ONLY bright saturated accent, used for functional contacts, not an aura. Roman silhouette plus structurally functional cybernetics readable at 120 px even in grayscale. Exactly ONE full-body character in a three-quarter standing idle stance FACING PAGE LEFT, head/eyes and boots toward left. Whole head, feet, clothing and all equipment inside generous safe margins, portrait 3:4 canvas. Both feet grounded on the same invisible plane near x50% y98%; adult human body about 1150px on 960x1280 reference canvas. Keep weapon tips and trailing cables ABOVE the soles and inside frame. No attack swing. Actual transparent background, no scenery, rain layer, floor, contact shadow, reflection, glow cloud, text, letters, labels, numerals, UI, border, watermark, cyan or purple. NUMINET LEECH, hunched adult data addict, distinct from Garum Junkie reference. Gaunt shaved-patch scalp with physical neural ports, hollow cheeks, ragged dark tunic and trousers. A bulky salvaged SERVER BACKPACK is physically bolted to a supportive mechanical spine; exposed modules, fans and patched power cables weigh the shoulders down. Several closed IV-like tubes filled with restrained sulfur fluid connect server, neck ports and forearm couplers; no puncture close-up or gore. Chrome fingers are fused by connector tendons to ONE cracked handheld slate held across abdomen, no readable screen text. Knees bent in a hunched standing idle, both worn boots visible. No bottle, knife, hood or floating effects. Technology forces the posture. Rome/cyber 25/75.",
+      "reference_images": [
+        "public/assets/characters/junkie-idle.png"
+      ],
+      "source": "exec-6821c916-6263-445f-a5a7-2f23d14da197.png",
+      "source_size": [
+        1086,
+        1448
+      ],
+      "source_bounds": [
+        213,
+        73,
+        920,
+        1416
+      ],
+      "exported_figure_size": [
+        569,
+        1080
+      ],
+      "export_size": [
+        960,
+        1280
+      ],
+      "pivot": [
+        0.47604,
+        0.97969
+      ],
+      "export": "Bounds from alpha >16; preserve source alpha, proportional Lanczos fit to figure_height and max width 912; bottom at y1254 on transparent 960x1280 canvas. Pivot = midpoint of both boots in lowest 64px band. No shadow or background masking."
+    },
+    {
+      "id": "barker",
+      "request": "REQ-028",
+      "key": "unit.barker",
+      "runtime": "barker.idle",
+      "kind": "unit",
+      "file": "public/assets/characters/barker-idle.png",
+      "figure_height": 1150,
+      "prompt": "undefinedARENA BARKER, loud Flavia crowd-warmer, a new middle-aged stocky showman with receding hair and broad lively face, mouth open mid-call. Gaudy PATCHED ROMAN TOGA in mismatched desaturated ivory, charcoal and muted brass-toned fabric, one faded sulfur cloth strip that does not glow. Large surgically integrated THROAT AMPLIFIER ring with visible speaker cone and cervical cabling feeds a brass-and-cable megaphone horn held in one hand at chest height; mouth and amplifier remain visible. A plain battered bottle in the other hand. Industrial neck and torso coupling supports the horn and links to repaired chest ports. Sturdy sandals/boots, both feet planted. No armor suit, gladius, text, crowd or audio-wave graphics. Rome/cyber 45/55.",
+      "reference_images": [
+        "public/assets/characters/gladiator-idle.png"
+      ],
+      "source": "exec-ae53f45e-d195-411d-ad39-d3d3dc2f243f.png",
+      "draft_source": "exec-9cc5a616-a41e-4486-a3f8-b77fe323dc8f.png",
+      "refinements": [
+        {
+          "prompt": "Use case: precise-object-edit. Edit target: supplied barker sprite. Change orientation so the character's head, face, eyes and stance face PAGE LEFT (toward the left edge). Preserve the character identity, design, materials, outfit and equipment, patched toga, throat implant, bottle and brass megaphone. Remove the entire ground/contact shadow. Genuine transparent background, including beneath and between soles; full body and all equipment entirely inside generous portrait 3:4 margins. No floor, shadow, smoke, new objects, text or UI. Refined graphic novel ink and hatching, desaturated materials and sole bright sulfur accent.",
+          "reference_images": [
+            "exec-9cc5a616-a41e-4486-a3f8-b77fe323dc8f.png"
+          ],
+          "source": "exec-ae53f45e-d195-411d-ad39-d3d3dc2f243f.png"
+        }
+      ],
+      "source_size": [
+        1086,
+        1448
+      ],
+      "source_bounds": [
+        28,
+        48,
+        1049,
+        1409
+      ],
+      "exported_figure_size": [
+        863,
+        1150
+      ],
+      "export_size": [
+        960,
+        1280
+      ],
+      "pivot": [
+        0.56719,
+        0.97969
+      ],
+      "export": "Bounds from alpha >16; preserve source alpha, proportional Lanczos fit to figure_height and max width 912; bottom at y1254 on transparent 960x1280 canvas. Pivot = midpoint of both boots in lowest 64px band. No shadow or background masking."
+    },
+    {
+      "id": "foreman",
+      "request": "REQ-028",
+      "key": "unit.foreman",
+      "runtime": "foreman.idle",
+      "kind": "unit",
+      "file": "public/assets/characters/foreman-idle.png",
+      "figure_height": 1240,
+      "prompt": "undefinedCOLLEGIA FOREMAN, huge elite Ostia dock boss, create a dock worker not an armored Roman officer. Weathered thickset adult with shaved head and coarse beard, oilskin work apron and heavy guild CHAIN OF OFFICE with an unlettered hammer/hook medallion. Massive LOADER EXO-FRAME transfers load from back shoulder rails through hydraulic hip and leg braces to broad boots. Anatomical RIGHT ARM replaced by one large articulated CRANE HOOK with visible drive bearings, left hand human. A whistle hangs on a short cable at neck. Open human face looking left, authoritative braced idle. Must read substantially broader and bigger than ordinary Dockhand: large loader shoulders and reinforced industrial frame, about 1220px total silhouette on 960x1280 canvas. Frame remains below/small margin above crown, hook held above ankles, no floor cables. No helmet, crest, scutum, spear or baton. Reference only for rendering and elite scale. Rome/cyber 35/65.",
+      "reference_images": [
+        "public/assets/characters/optio-idle.png"
+      ],
+      "source": "exec-b9162a57-e631-443d-bef5-e19abf40e5ad.png",
+      "source_size": [
+        1086,
+        1448
+      ],
+      "source_bounds": [
+        39,
+        11,
+        1039,
+        1424
+      ],
+      "exported_figure_size": [
+        878,
+        1240
+      ],
+      "export_size": [
+        960,
+        1280
+      ],
+      "pivot": [
+        0.52708,
+        0.97969
+      ],
+      "export": "Bounds from alpha >16; preserve source alpha, proportional Lanczos fit to figure_height and max width 912; bottom at y1254 on transparent 960x1280 canvas. Pivot = midpoint of both boots in lowest 64px band. No shadow or background masking."
+    },
+    {
+      "id": "lanista",
+      "request": "REQ-028",
+      "key": "unit.lanista",
+      "runtime": "lanista.idle",
+      "kind": "unit",
+      "file": "public/assets/characters/lanista-idle.png",
+      "figure_height": 1220,
+      "prompt": "undefinedFLAVIA LANISTA, elite gladiator-school master, a new tall commanding adult with slicked-back dark graying hair, thin mustache, broad showman's grin. Long weathered SCARLET COAT over an exposed structurally mechanical CHROME RIB CAGE and spinal braces, no exposed organs or injury. Coat is desaturated dark oxblood/scarlet cloth, not neon red; sulfur is the only bright saturated accent. One electrified WHIP held loosely coiled at rest beside the body, entirely above the soles, tiny sulfur contacts along its conductor; other hand opens in a theatrical command gesture. Exactly TWO small broadcast camera drones hover near shoulder level on either side, below crown height, physically designed with lenses and tiny rotor housings, no orbit lines or glow trails. Both boots grounded, elite wider presence than Bestiarius but not bulky like Foreman. Whole coat, whip and drones inside frame. No gladius, scutum or crowd. Rome/cyber 40/60.",
+      "reference_images": [
+        "public/assets/characters/gladiator-idle.png"
+      ],
+      "source": "exec-f2550c35-3f98-40ca-8401-f53cdc16a371.png",
+      "draft_source": "exec-c2745f29-5077-4215-883b-e750aa6423df.png",
+      "refinements": [
+        {
+          "prompt": "Use case: precise-object-edit. Edit target: supplied lanista sprite. Change orientation so the character's head, face, eyes and stance face PAGE LEFT (toward the left edge). Preserve the character identity, design, materials, outfit and equipment, exactly two hovering shoulder-level broadcast drones, scarlet coat, chrome ribs and coiled whip. Remove the entire ground/contact shadow. Genuine transparent background, including beneath and between soles; full body and all equipment entirely inside generous portrait 3:4 margins. No floor, shadow, smoke, new objects, text or UI. Refined graphic novel ink and hatching, desaturated materials and sole bright sulfur accent.",
+          "reference_images": [
+            "exec-c2745f29-5077-4215-883b-e750aa6423df.png"
+          ],
+          "source": "exec-f2550c35-3f98-40ca-8401-f53cdc16a371.png"
+        }
+      ],
+      "source_size": [
+        1086,
+        1448
+      ],
+      "source_bounds": [
+        28,
+        38,
+        1062,
+        1408
+      ],
+      "exported_figure_size": [
+        912,
+        1208
+      ],
+      "export_size": [
+        960,
+        1280
+      ],
+      "pivot": [
+        0.51042,
+        0.97969
+      ],
+      "export": "Bounds from alpha >16; preserve source alpha, proportional Lanczos fit to figure_height and max width 912; bottom at y1254 on transparent 960x1280 canvas. Pivot = midpoint of both boots in lowest 64px band. No shadow or background masking."
+    },
+    {
+      "id": "ostia-docks",
+      "request": "REQ-029",
+      "key": "bg.ostia-docks",
+      "runtime": "bg.ostia-docks",
+      "kind": "background",
+      "file": "public/assets/environments/ostia-docks.webp",
+      "prompt": "Use case: stylized-concept. Production panoramic EMPTY combat backdrop for AES ALIENUM Rome 2111. Reference Subura environment is authority for exact fine-ink Italian graphic-novel style, engraved hatching, stippling, grain, cool palette and camera/perspective. Same horizon and floor/contact plane as reference: character feet plane about 82% of image height, lower 18% continuous flat walkable wet foreground. Wide 2.4:1 panorama, requested export 3840x1600. Leave a quiet open center third and unobstructed actor staging across left and right; no close dark pillar or machinery in front of the units. Cool #F3F2EC #C1CAD1 #697C8D #141E2B, muted worn materials; #D5EB19 the ONLY bright saturated light accent. Night, rain and diffuse cold mist, detailed side architecture receding into a pale center gap. OPAQUE full bleed. No people, human silhouettes, humanoid robots, animals, bodies or actor reflections; no readable text, numbers, labels, signs, UI, frame, watermark, cyan, purple or holograms. OSTIA DOCKS. Stacked rusted cargo containers along a TRAVERTINE QUAY at night, one industrial gantry crane with exposed actuators and data conduits spanning the background, wet reflections and a single restrained sulfur work-light. Roman arches integrated into load-bearing container support pylons and automated cable-operated cargo infrastructure, Rome/cyber 35/65. Containers are completely free of writing, shipping codes and numbers. Their ONLY guild marks are small unlettered crossed HAMMER-AND-CARGO-HOOK pictograms: reference 2 supplies that symbol only, do NOT put a wax medallion into the environment. Container stacks and crane legs hug the outer thirds; the center misty cargo lane stays open. No active workers, vessels with crews or figures in cabin windows. No bright rust-orange lighting.",
+      "reference_images": [
+        "public/assets/environments/subura.png",
+        "public/assets/icons/patron-collegia.png"
+      ],
+      "source": "exec-fff8084e-9e40-4693-995c-b29e06ddcaf0.png",
+      "draft_source": "exec-740ee020-b700-4517-b873-a36af0d11bde.png",
+      "refinements": [
+        {
+          "prompt": "Use case: precise-object-edit. Edit target: supplied AES ALIENUM ostia-docks combat background. Keep EXACT panorama aspect ratio, camera, architectural perspective, horizon, empty center and fine Italian graphic-novel ink/hatching style. Correct the ground and lighting: lower 30% is CLEARLY SOLID WALKABLE TRAVERTINE PAVING, with visible slab joints and only shallow scattered rain puddles, NOT a river, lake, canal or flooded floor. Keep the staging area at y82% level, continuous and free of objects. Set the scene at NIGHT under a deep cool gray blue sky with soft mist, retaining readable stone and silhouettes. Keep container stacks with crossed hammer-and-hook pictograms and gantry crane. Only ONE sulfur worklight, near upper-left; other lamps unlit. Quay paving extends continuously across the entire foreground, water of harbor outside frame. No people, figures, lettering, numerals, sign text, frame or UI. Do not add any structure or object on the actor floor. Opaque full-bleed panorama, cool #141E2B #697C8D #C1CAD1 #F3F2EC, only bright accent #D5EB19.",
+          "reference_images": [
+            "exec-740ee020-b700-4517-b873-a36af0d11bde.png"
+          ],
+          "source": "exec-fff8084e-9e40-4693-995c-b29e06ddcaf0.png"
+        }
+      ],
+      "source_size": [
+        1944,
+        809
+      ],
+      "export_size": [
+        3840,
+        1600
+      ],
+      "export": "Opaque WebP quality 95, Lanczos resampling from generated 1944x809. Export resolution is not native generation resolution."
+    },
+    {
+      "id": "subura-market",
+      "request": "REQ-029",
+      "key": "bg.subura-market",
+      "runtime": "bg.subura-market",
+      "kind": "background",
+      "file": "public/assets/environments/subura-market.webp",
+      "prompt": "Use case: stylized-concept. Production panoramic EMPTY combat backdrop for AES ALIENUM Rome 2111. Reference Subura environment is authority for exact fine-ink Italian graphic-novel style, engraved hatching, stippling, grain, cool palette and camera/perspective. Same horizon and floor/contact plane as reference: character feet plane about 82% of image height, lower 18% continuous flat walkable wet foreground. Wide 2.4:1 panorama, requested export 3840x1600. Leave a quiet open center third and unobstructed actor staging across left and right; no close dark pillar or machinery in front of the units. Cool #F3F2EC #C1CAD1 #697C8D #141E2B, muted worn materials; #D5EB19 the ONLY bright saturated light accent. Night, rain and diffuse cold mist, detailed side architecture receding into a pale center gap. OPAQUE full bleed. No people, human silhouettes, humanoid robots, animals, bodies or actor reflections; no readable text, numbers, labels, signs, UI, frame, watermark, cyan, purple or holograms. SUBURA MARKET. Wide empty night-market street, patched cloth awnings and unattended stalls lining both sides: trays of salvaged chips and ordinary desaturated street food, physical cable rails and hacked service conduits supporting the stalls. One broken travertine arch above the back third carries several completely powered-OFF black spectacast screens, no faces or lettering on screens. Puddles and damp stone street, quiet pale center lane, all stall clutter confined to the sides. Rome/cyber 40/60, visible structural technological retrofits through the Roman insula architecture. No neon advertisements or handwritten menus, no vendor or customer, no bright saturated food colors. Preserve reference floor line and horizontal stage space rather than narrowing the walkway to a cramped alley.",
+      "reference_images": [
+        "public/assets/environments/subura.png"
+      ],
+      "source": "exec-d2bdfd73-9a56-4322-a8b5-c2cbab229184.png",
+      "draft_source": "exec-f11f7524-f72d-42d5-8988-1808ad62a9f4.png",
+      "refinements": [
+        {
+          "prompt": "Use case: precise-object-edit. Edit target: supplied AES ALIENUM subura-market combat background. Keep EXACT panorama aspect ratio, camera, architectural perspective, horizon, empty center and fine Italian graphic-novel ink/hatching style. Correct the ground and lighting: lower 30% is CLEARLY SOLID WALKABLE TRAVERTINE PAVING, with visible slab joints and only shallow scattered rain puddles, NOT a river, lake, canal or flooded floor. Keep the staging area at y82% level, continuous and free of objects. Set the scene at NIGHT under a deep cool gray blue sky with soft mist, retaining readable stone and silhouettes. Keep patched side awnings, empty chip and food stalls, broken rear arch with powered-OFF black spectacast screens. Restrained sulfur stall lighting only. No people, figures, lettering, numerals, sign text, frame or UI. Do not add any structure or object on the actor floor. Opaque full-bleed panorama, cool #141E2B #697C8D #C1CAD1 #F3F2EC, only bright accent #D5EB19.",
+          "reference_images": [
+            "exec-f11f7524-f72d-42d5-8988-1808ad62a9f4.png"
+          ],
+          "source": "exec-d2bdfd73-9a56-4322-a8b5-c2cbab229184.png"
+        }
+      ],
+      "source_size": [
+        1944,
+        809
+      ],
+      "export_size": [
+        3840,
+        1600
+      ],
+      "export": "Opaque WebP quality 95, Lanczos resampling from generated 1944x809. Export resolution is not native generation resolution."
+    }
+  ]
+}

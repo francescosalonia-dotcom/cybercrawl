@@ -2,8 +2,11 @@
  * Event cards (GDD §9.3, §12.6; plan §4.3): conditions and effects as pure functions over GameState.
  * Callers pass a state they own (already cloned); applyEffects mutates it in place.
  */
-import type { Condition, EventCardDef, EventEffect, GameState, Gauges } from './meta';
+import { advanceClock } from './clocks';
+import { gainItem } from './items';
+import type { Character, Condition, EventCardDef, EventEffect, GameState, Gauges } from './meta';
 import { nextInt } from './rng';
+import { RULES } from './rules';
 import type { Catalog, GameEvent } from './types';
 
 /** Read a dotted path in the game state; only numbers and booleans count. */
@@ -55,9 +58,16 @@ const clamp = (v: number, [lo, hi]: [number, number]) => Math.max(lo, Math.min(h
 
 /** Apply effects in order to `game` (mutated). Returns one EffectApplied event per effect, with the real change. */
 export function applyEffects(cat: Catalog, game: GameState, effects: readonly EventEffect[]): GameEvent[] {
-  void cat;
   const out: GameEvent[] = [];
   const living = () => game.run?.party.filter((m) => !m.dead) ?? [];
+  const rng = game.run?.rng ?? game.domus.rng;
+  /** One client at random: the living crew in a run, the active roster at home. */
+  const randomClient = (): Character | undefined => {
+    const ids = game.run ? living().map((m) => m.characterId) : game.domus.roster.filter((c) => c.status === 'active').map((c) => c.id);
+    if (!ids.length) return undefined;
+    const id = ids[nextInt(rng, ids.length)]!;
+    return game.domus.roster.find((c) => c.id === id);
+  };
   const pickTargets = (target: 'party' | 'random') => {
     const alive = living();
     if (target === 'party' || alive.length === 0 || !game.run) return alive;
@@ -80,6 +90,19 @@ export function applyEffects(cat: Catalog, game: GameState, effects: readonly Ev
         break;
       case 'stress':
       case 'hp':
+        // At home (campaign L10) Stress lands on what the clients carry into the next munus; HP heals between munera anyway.
+        if (!game.run) {
+          if (e.op === 'stress') {
+            const active = game.domus.roster.filter((c) => c.status === 'active');
+            const targets = e.target === 'party' || !active.length ? active : [active[nextInt(rng, active.length)]!];
+            for (const c of targets) {
+              const before = c.stressCarry;
+              c.stressCarry = clamp(c.stressCarry + e.amount, [0, 100]);
+              out.push({ type: 'StressChanged', payload: { characterId: c.id, delta: c.stressCarry - before } });
+            }
+          }
+          break;
+        }
         for (const m of pickTargets(e.target)) {
           if (e.op === 'stress') {
             const before = m.stress;
@@ -105,6 +128,60 @@ export function applyEffects(cat: Catalog, game: GameState, effects: readonly Ev
         if (line) line.principal = Math.max(0, line.principal + e.delta);
         else if (e.delta > 0) game.domus.debt.push({ creditor: e.creditor, principal: e.delta, rate: 0.02, missed: 0 });
         out.push({ type: 'DebtChanged', payload: { creditor: e.creditor, delta: e.delta } });
+        break;
+      }
+      case 'alliance': {
+        const before = game.domus.alliances[e.faction] ?? 0;
+        game.domus.alliances[e.faction] = clamp(before + e.delta, [-100, 100]);
+        out.push({ type: 'AllianceChanged', payload: { faction: e.faction, delta: game.domus.alliances[e.faction]! - before } });
+        break;
+      }
+      case 'clock':
+        out.push(...advanceClock(game, e.clock, e.delta));
+        break;
+      case 'item':
+        if (game.run) out.push(...gainItem(cat, game, game.run, e.itemId));
+        else {
+          game.domus.stash = [...(game.domus.stash ?? []), e.itemId];
+          out.push({ type: 'ItemStashed', payload: { itemId: e.itemId } });
+        }
+        break;
+      case 'trait':
+      case 'scar': {
+        const ch = randomClient();
+        if (!ch) break;
+        const list = e.op === 'trait' ? ch.traits : ch.scars;
+        const id = e.op === 'trait' ? e.trait : e.scar;
+        if (!list.includes(id)) list.push(id);
+        // In a run the crew carries its own copy of the Scars.
+        const mem = game.run?.party.find((m) => m.characterId === ch.id);
+        if (e.op === 'scar' && mem && !mem.scars.includes(id)) mem.scars.push(id);
+        out.push({ type: e.op === 'trait' ? 'TraitGained' : 'ScarGained', payload: { characterId: ch.id, id } });
+        break;
+      }
+      case 'recruit': {
+        const cls = cat.classes[e.classId];
+        if (!cls) break;
+        const base = e.name.toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '');
+        let id = base;
+        for (let n = 2; game.domus.roster.some((c) => c.id === id); n++) id = `${base}-${n}`;
+        const level = e.level ?? 1;
+        game.domus.roster.push({
+          id,
+          name: e.name,
+          classId: e.classId,
+          level,
+          xp: RULES.levelXp[level - 1] ?? 0,
+          stats: { ...cls.stats },
+          traits: e.trait ? [e.trait] : [],
+          scars: [],
+          baseDeck: [...cls.starterDeck],
+          status: 'active',
+          origin: e.origin ?? 'nexus',
+          stressCarry: 0,
+          afflictions: [],
+        });
+        out.push({ type: 'ClientRecruited', payload: { characterId: id, classId: e.classId } });
         break;
       }
     }

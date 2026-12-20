@@ -10,6 +10,12 @@ const ok = (g: GameState, a: Parameters<typeof reduceGame>[2]) => {
   return r;
 };
 
+/** These tests are about the Kalends, not Domus cards: drop the cards drawn for the Interlude (campaign L10). */
+function quiet(g: GameState): GameState {
+  if (g.domus.interlude?.events) delete g.domus.interlude.events;
+  return g;
+}
+
 function lustrumHouse(seed = 2111): GameState {
   const g = newGame(catalog, loadNewGame(catalog), seed);
   g.profile.flags.munusZeroDone = true;
@@ -24,7 +30,7 @@ function playContract(g0: GameState, outcome: 'success' | 'failed'): GameState {
   const s = structuredClone(g);
   s.run!.phase = { kind: 'debrief', outcome };
   if (outcome === 'failed') for (const m of s.run!.party) m.dead = true;
-  g = ok(s, { type: 'closeRun' }).state;
+  g = quiet(ok(s, { type: "closeRun" }).state);
   return g;
 }
 
@@ -75,7 +81,7 @@ describe('Lustrum cycle (campaign L3)', () => {
     g = reduceGame(catalog, g, { type: 'startRun', munusId: 'munus-zero', seed: 1 }).state;
     g = ok(g, { type: 'setOut' }).state;
     g.run!.phase = { kind: 'debrief', outcome: 'failed' };
-    g = ok(g, { type: 'closeRun' }).state;
+    g = quiet(ok(g, { type: "closeRun" }).state);
     expect(ok(g, { type: 'missKalends' }).state.domus.cursus.ended).toBeUndefined();
   });
 

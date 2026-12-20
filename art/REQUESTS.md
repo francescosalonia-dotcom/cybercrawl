@@ -49,8 +49,8 @@ Stati: `open` → `in progress` → `delivered` → `verified`. Priorità: P1 = 
 | REQ-025 | `item.<id>` (4 consumabili, 8 Votive, 2 shard) e `item.components` | `items/<id>.png` | Icone dello zaino (campagna L6). Ora iniziali in un riquadro tratteggiato. | P2 | open | Claude, 2026-12-20 |
 | REQ-026 | `bg.curio.terminal`, `bg.curio.crate`, `bg.curio.room` | `environments/curio-<id>.webp` | Fondali dei Curio (campagna L7), condivisi da più Curio. Ora carta scura col nome. | P3 | open | Claude, 2026-12-20 |
 | REQ-027 | `bg.node.market`, `bg.node.ferrer` | `environments/node-<id>.webp` | Fondali del Black Market e del Ferrer (campagna L8). Ora carta scura. I ritratti di ricettatore e ferrer restano in attesa finché il gioco non li mostra. | P2 | open | Claude, 2026-12-20 |
-| REQ-028 | `unit.legionary`, `unit.janus`, `unit.dockhand`, `unit.bestiarius`, `unit.smuggler`, `unit.leech`, `unit.barker`, `unit.foreman`, `unit.lanista` | `characters/<id>-idle.png` | Nemici ed élite del Lustrum I (campagna L9). Ora usano lo sprite del Cutter o dell'Enforcer (`standIn`). | P1 | in progress | Claude, 2026-12-20 |
-| REQ-029 | `bg.ostia-docks`, `bg.subura-market` | `environments/<id>.webp` | Fondali di combattimento per Ostia e il mercato della Subura (campagna L9). Ora carta scura. | P1 | in progress | Claude, 2026-12-20 |
+| REQ-028 | `unit.legionary`, `unit.janus`, `unit.dockhand`, `unit.bestiarius`, `unit.smuggler`, `unit.leech`, `unit.barker`, `unit.foreman`, `unit.lanista` | `characters/<id>-idle.png` | Nemici ed élite del Lustrum I (campagna L9). Ora usano lo sprite del Cutter o dell'Enforcer (`standIn`). | P1 | delivered | Claude, 2026-12-20 |
+| REQ-029 | `bg.ostia-docks`, `bg.subura-market` | `environments/<id>.webp` | Fondali di combattimento per Ostia e il mercato della Subura (campagna L9). Ora carta scura. | P1 | delivered | Claude, 2026-12-20 |
 
 ### Dettagli
 
@@ -144,4 +144,7 @@ Stati: `open` → `in progress` → `delivered` → `verified`. Priorità: P1 = 
 - `bg.ostia-docks`: banchine di container a Ostia di notte sotto la pioggia, container arrugginiti con i marchi dei Collegia, una gru a portale, banchina di travertino, riflessi bagnati, una luce da lavoro giallo zolfo. Rome/cyber ≈ 35/65.
 - `bg.subura-market`: strada del mercato notturno della Subura, tende rattoppate, banchi di chip e cibo di strada, un arco rotto con schermi spectacast spenti, pozzanghere. Rome/cyber ≈ 40/60.
 
+
 **Allineamento consegne precedenti · 2026-12-20.** Gli stati di REQ-001–007 e REQ-015–018/022 riflettono le consegne nelle [PR #17](https://github.com/francescosalonia-dotcom/cybercrawl/pull/17) e [PR #29](https://github.com/francescosalonia-dotcom/cybercrawl/pull/29), ancora separate da questo branch. Le note di integrazione dei ritratti restano nella PR #17. REQ-001–005 sono `verified` su indicazione di Francesco; gli altri asset consegnati sono `delivered`.
+
+**REQ-028 / REQ-029 · consegna 2026-12-20, branch `art/lustrum-one-combat`.** Esportati e registrati in `art/lustrum-one.runtime.json` i nove sprite **idle P1** e i due fondali di combattimento. Sprite PNG RGBA 960×1280, rivolti a sinistra, pivot ai piedi; Foreman e Lanista più grandi delle scorte. Fondali WebP 3840×1600 da sorgenti generate 1944×809, ricampionati (non generazione 4K nativa). Prompt completi, iterazioni e trasformazioni in `art/lustrum-one-production.json`; controlli tecnici in `art/lustrum-one-validation.json`; tavole di revisione `art/lustrum-one-{units,backgrounds}-review.jpg`. Verifica in gioco al codice. Le pose **attack / hit / flatline-down di REQ-028 restano aperte P2**: lo stato `delivered` della riga riguarda solo il lotto idle P1.

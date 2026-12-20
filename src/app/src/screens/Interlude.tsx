@@ -123,6 +123,27 @@ export function InterludeScreen() {
             </button>
           ))}
         </div>
+        {tessera ? (
+          <div className="il__nudge" role="group" aria-label="Change the die">
+            <span>FORTUNA</span>
+            <button type="button" className="kit__chip" disabled={!vm.fortuna} onClick={() => void act({ type: 'fortuna', tesseraId: tessera.id, mode: 'reroll' })}>
+              Reroll
+            </button>
+            <button type="button" className="kit__chip" disabled={!vm.fortuna} onClick={() => void act({ type: 'fortuna', tesseraId: tessera.id, mode: 'up' })}>
+              +1
+            </button>
+            <button type="button" className="kit__chip" disabled={!vm.fortuna} onClick={() => void act({ type: 'fortuna', tesseraId: tessera.id, mode: 'down' })}>
+              −1
+            </button>
+            <span>BURN</span>
+            <button type="button" className="kit__chip" onClick={() => void act({ type: 'burnTessera', tesseraId: tessera.id, pay: 'denars', dir: 1 })}>
+              +1 · {vm.burn.denars} denars
+            </button>
+            <button type="button" className="kit__chip" onClick={() => void act({ type: 'burnTessera', tesseraId: tessera.id, pay: 'mens', dir: 1 })}>
+              +1 · {vm.burn.mens} Mens
+            </button>
+          </div>
+        ) : null}
         {tessera?.ownerId === 'domus' ? (
           <div className="il__who" role="group" aria-label="Who uses the house tessera">
             <span>House tessera: who acts?</span>

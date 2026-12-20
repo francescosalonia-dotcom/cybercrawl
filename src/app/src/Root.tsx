@@ -23,6 +23,7 @@ function GameRoot() {
   const status = useMeta((s) => s.status);
   const phase = useMeta((s) => s.game?.run?.phase.kind);
   const interlude = useMeta((s) => !!s.game?.domus.interlude);
+  const homeEvent = useMeta((s) => !s.game?.run && !!s.game?.domus.interlude?.events?.length);
   const finale = useMeta((s) => s.finale);
   const lustrum = useMeta((s) => s.game?.domus.lustrum ?? 0);
   const fallen = useMeta((s) => !!s.game?.domus.cursus.ended);
@@ -63,6 +64,8 @@ function GameRoot() {
         <DebriefScreen />
       ) : finale ? (
         <FinaleScreen kind={finale} lustrum={lustrum} onClose={closeFinale} />
+      ) : homeEvent ? (
+        <EventScreen />
       ) : interlude ? (
         <InterludeScreen />
       ) : (

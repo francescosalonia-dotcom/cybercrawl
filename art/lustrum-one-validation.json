@@ -1,0 +1,193 @@
+{
+  "date": "2026-12-20",
+  "requests": [
+    "REQ-028 idle P1",
+    "REQ-029"
+  ],
+  "manifest_blob": "01e386850f5030019f76a2adf5c9a37330cfb0fe",
+  "automated": "11 assets: dimensions, encoding, alpha, runtime keys/paths, pivot range, clear borders and runtime-key uniqueness passed.",
+  "visual": "Reviewed full figures, left-facing heads/poses, complete equipment, Janus two faces on one head, Foreman hook/exoframe, Lanista two drones, light/dark compositing, 120px grayscale and background floor staging. Guides exist only in review sheets.",
+  "limitations": [
+    "Runtime art contract checked against current main manifest; no gameplay verification in this environment.",
+    "pnpm test/typecheck unavailable: workspace dependencies are absent and registry resolution failed; no code was changed.",
+    "Backgrounds are resampled exports, not native 3840x1600 generations; source sizes are recorded in production metadata."
+  ],
+  "assets": [
+    {
+      "key": "unit.legionary",
+      "runtime": "legionary.idle",
+      "file": "public/assets/characters/legionary-idle.png",
+      "size": [
+        960,
+        1280
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "bytes": 1279118,
+      "result": "pass"
+    },
+    {
+      "key": "unit.janus",
+      "runtime": "janus.idle",
+      "file": "public/assets/characters/janus-idle.png",
+      "size": [
+        960,
+        1280
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "bytes": 1205932,
+      "result": "pass"
+    },
+    {
+      "key": "unit.dockhand",
+      "runtime": "dockhand.idle",
+      "file": "public/assets/characters/dockhand-idle.png",
+      "size": [
+        960,
+        1280
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "bytes": 1382255,
+      "result": "pass"
+    },
+    {
+      "key": "unit.bestiarius",
+      "runtime": "bestiarius.idle",
+      "file": "public/assets/characters/bestiarius-idle.png",
+      "size": [
+        960,
+        1280
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "bytes": 1160995,
+      "result": "pass"
+    },
+    {
+      "key": "unit.smuggler",
+      "runtime": "smuggler.idle",
+      "file": "public/assets/characters/smuggler-idle.png",
+      "size": [
+        960,
+        1280
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "bytes": 1496988,
+      "result": "pass"
+    },
+    {
+      "key": "unit.leech",
+      "runtime": "leech.idle",
+      "file": "public/assets/characters/leech-idle.png",
+      "size": [
+        960,
+        1280
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "bytes": 1173727,
+      "result": "pass"
+    },
+    {
+      "key": "unit.barker",
+      "runtime": "barker.idle",
+      "file": "public/assets/characters/barker-idle.png",
+      "size": [
+        960,
+        1280
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "bytes": 1585298,
+      "result": "pass"
+    },
+    {
+      "key": "unit.foreman",
+      "runtime": "foreman.idle",
+      "file": "public/assets/characters/foreman-idle.png",
+      "size": [
+        960,
+        1280
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "bytes": 2086928,
+      "result": "pass"
+    },
+    {
+      "key": "unit.lanista",
+      "runtime": "lanista.idle",
+      "file": "public/assets/characters/lanista-idle.png",
+      "size": [
+        960,
+        1280
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "bytes": 1832821,
+      "result": "pass"
+    },
+    {
+      "key": "bg.ostia-docks",
+      "runtime": "bg.ostia-docks",
+      "file": "public/assets/environments/ostia-docks.webp",
+      "size": [
+        3840,
+        1600
+      ],
+      "mode": "RGB",
+      "alpha_extrema": [
+        255,
+        255
+      ],
+      "bytes": 1658034,
+      "result": "pass"
+    },
+    {
+      "key": "bg.subura-market",
+      "runtime": "bg.subura-market",
+      "file": "public/assets/environments/subura-market.webp",
+      "size": [
+        3840,
+        1600
+      ],
+      "mode": "RGB",
+      "alpha_extrema": [
+        255,
+        255
+      ],
+      "bytes": 1759028,
+      "result": "pass"
+    }
+  ]
+}

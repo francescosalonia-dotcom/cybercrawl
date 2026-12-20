@@ -4,10 +4,10 @@
  */
 import { advanceClock, CLOCK } from './clocks';
 import { damnatioReason, MUNERA_PER_LUSTRUM } from './cursus';
-import { applyEffects } from './events';
+import { applyEffects, eventAvailable } from './events';
 import { kalendsDue } from './game';
 import type { Character, GameAction, GameState, InterludeEffect, InterludeState, LocationActionDef, Tessera, TesseraBand } from './meta';
-import { rollD6 } from './rng';
+import { nextFloat, nextInt, rollD6 } from './rng';
 import { RULES } from './rules';
 import type { Catalog, ClassId, GameEvent, Id } from './types';
 
@@ -46,6 +46,29 @@ export function startInterlude(game: GameState, newScars: Id[]): { interlude: In
     interlude: { tesserae, done: [], kalends: 'due', deferred: [] },
     events: [{ type: 'InterludeStarted', payload: { tesserae: tesserae.map((t) => ({ ownerId: t.ownerId, value: t.value, quality: t.quality })) } }],
   };
+}
+
+/**
+ * Campaign L10 (§9.3): Domus event cards for this Interlude, weighted, filtered by conditions and `once`.
+ * One, a second on a coin flip, one more while Mens is below 40. Not in the Munus Zero.
+ */
+export function drawDomusEvents(cat: Catalog, s: GameState): GameEvent[] {
+  const il = s.domus.interlude;
+  if (!il || s.domus.lustrum === 0) return [];
+  const d = s.domus;
+  let count = 1 + (nextInt(d.rng, 100) < RULES.domusEventSecondPct ? 1 : 0) + (d.gauges.mens < RULES.domusEventMensBelow ? 1 : 0);
+  const picked: Id[] = [];
+  while (count-- > 0) {
+    const deck = Object.values(cat.events).filter((e) => e.scope === 'domus' && !picked.includes(e.id) && eventAvailable(s, e));
+    const total = deck.reduce((n, e) => n + e.weight, 0);
+    if (total <= 0) break;
+    let roll = nextFloat(d.rng) * total;
+    const card = deck.find((e) => (roll -= e.weight) < 0) ?? deck[deck.length - 1]!;
+    picked.push(card.id);
+  }
+  if (!picked.length) return [];
+  il.events = picked;
+  return [{ type: 'DomusEventsDrawn', payload: { events: picked } }];
 }
 
 export function locationAction(cat: Catalog, actionId: Id): LocationActionDef | undefined {
@@ -133,7 +156,47 @@ function rollDeferred(s: GameState): void {
 export function reduceDomus(cat: Catalog, game: GameState, action: GameAction): DomusReduceResult {
   const il = game.domus.interlude;
   if (!il) return reject(game, 'No Interlude under way');
+  if (il.events?.length && action.type !== 'chooseDomusEvent') return reject(game, 'The house needs an answer first');
   switch (action.type) {
+    case 'chooseDomusEvent': {
+      const id = il.events?.[0];
+      const def = id ? cat.events[id] : undefined;
+      if (!def) return reject(game, 'No card on the table');
+      const s = structuredClone(game);
+      const sil = s.domus.interlude!;
+      sil.events = sil.events!.slice(1);
+      if (!sil.events.length) delete sil.events;
+      if (!s.domus.seenEvents.includes(def.id)) s.domus.seenEvents.push(def.id);
+      const choice = def[action.side];
+      const applied = applyEffects(cat, s, choice.effects);
+      return { state: s, events: [{ type: 'EventChosen', payload: { eventId: def.id, side: action.side, label: choice.label } }, ...applied, ...fall(s)] };
+    }
+    case 'fortuna':
+    case 'burnTessera': {
+      const t = il.tesserae.find((x) => x.id === action.tesseraId);
+      if (!t) return reject(game, 'No such tessera');
+      if (t.used) return reject(game, 'That tessera is spent');
+      if (t.quality === 'burned') return reject(game, 'That tessera is burned');
+      if (action.type === 'fortuna' && il.fortunaUsed) return reject(game, 'Fortuna has turned away until the next Interlude');
+      if (action.type === 'burnTessera') {
+        if (action.pay === 'denars' && game.domus.gauges.denars < RULES.burnDenars) return reject(game, `Burning costs ${RULES.burnDenars} denars`);
+        if (action.pay === 'mens' && game.domus.gauges.mens < RULES.burnMens) return reject(game, `Burning costs ${RULES.burnMens} Mens`);
+      }
+      const s = structuredClone(game);
+      const st = s.domus.interlude!.tesserae.find((x) => x.id === t.id)!;
+      const before = st.value;
+      // A cracked die never shows more than 4 (§8.1).
+      const cap = st.quality === 'cracked' ? 4 : 6;
+      if (action.type === 'fortuna') {
+        s.domus.interlude!.fortunaUsed = true;
+        st.value = action.mode === 'reroll' ? Math.min(cap, rollD6(s.domus.rng)) : Math.max(1, Math.min(cap, st.value + (action.mode === 'up' ? 1 : -1)));
+      } else {
+        if (action.pay === 'denars') s.domus.gauges.denars -= RULES.burnDenars;
+        else s.domus.gauges.mens -= RULES.burnMens;
+        st.value = Math.max(1, Math.min(cap, st.value + action.dir));
+      }
+      return { state: s, events: [{ type: 'TesseraNudged', payload: { tesseraId: t.id, from: before, to: st.value, by: action.type === 'fortuna' ? 'fortuna' : action.pay } }] };
+    }
     case 'assignTessera': {
       const t = il.tesserae.find((x) => x.id === action.tesseraId);
       if (!t) return reject(game, 'No such tessera');
