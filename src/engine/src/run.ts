@@ -4,6 +4,7 @@
  * return the same object with an ActionRejected event (DECISIONS C4).
  */
 import { createCombat, reduce as reduceCombat } from './combat';
+import { kitSwapProblem, ownerOf, takeProblem } from './deck';
 import { characterMaxHp } from './game';
 import type { GameAction, GameState, MunusDef, NodeDef, RunMember, RunState } from './meta';
 import { pick } from './rng';
@@ -151,14 +152,22 @@ export function startRun(cat: Catalog, game: GameState, munusId: Id, seed: numbe
     .filter((c) => c && c.status === 'active');
   if (members.length === 0) return reject(game, 'No client can go');
   const s = structuredClone(game);
+  const preset = m.kind === 'tutorial' && m.deckPreset && game.profile.lifetime.munusZeroAttempts === 0 ? m.deckPreset : undefined;
   s.run = {
     munusId,
     seed: seed >>> 0,
-    phase: { kind: 'map' },
+    phase: { kind: 'setup' },
+    offers: [],
+    ...(preset ? { presetKit: true } : {}),
     visited: [],
     alert: 0,
     party: members.map((c) => {
       const maxHp = characterMaxHp(cat, c!);
+      const deck = c!.baseDeck.slice();
+      for (const sw of preset?.[c!.id] ?? []) {
+        const i = deck.indexOf(sw.replace);
+        if (i >= 0) deck[i] = sw.with;
+      }
       return {
         characterId: c!.id,
         hp: maxHp,
@@ -166,7 +175,7 @@ export function startRun(cat: Catalog, game: GameState, munusId: Id, seed: numbe
         stress: c!.stressCarry,
         scars: [...c!.scars],
         afflictions: [],
-        deck: c!.baseDeck.map((defId) => ({ defId, origin: 'base' as const })),
+        deck: deck.map((defId) => ({ defId, origin: 'base' as const })),
         xpEarned: 0,
       };
     }),
@@ -221,15 +230,69 @@ export function reduceGame(cat: Catalog, game: GameState, action: GameAction): G
       delete r.combat;
       const events: GameEvent[] = [{ type: 'CombatCollected', payload: { nodeId: node.id, result } }];
       if (result === 'defeat') r.phase = { kind: 'debrief', outcome: 'failed' };
-      else if (node.type === 'target' || node.next.length === 0) r.phase = { kind: 'debrief', outcome: 'success' };
-      else r.phase = { kind: 'map' };
+      else {
+        const reward = node.reward ? cat.rewards[node.reward] : undefined;
+        const cards = (reward?.cards ?? []).filter((id) => ownerOf(cat, s, id));
+        if (cards.length) {
+          r.offers.push({ nodeId: node.id, cards });
+          r.phase = { kind: 'reward', nodeId: node.id };
+        } else r.phase = afterNode(node);
+      }
+      return { state: s, events };
+    }
+
+    case 'configureDeck': {
+      if (run.phase.kind !== 'setup') return reject(game, 'The crew has already set out');
+      if (run.presetKit) return reject(game, 'The Lares set the kit this time');
+      const ch = game.domus.roster.find((c) => c.id === action.characterId);
+      if (!ch || !run.party.some((p) => p.characterId === ch.id)) return reject(game, 'Not in this crew');
+      const problem = kitSwapProblem(cat, game, ch, action.index, action.cardId);
+      if (problem) return reject(game, problem);
+      const s = structuredClone(game);
+      const sch = s.domus.roster.find((c) => c.id === ch.id)!;
+      sch.baseDeck[action.index] = action.cardId;
+      const mem = s.run!.party.find((p) => p.characterId === ch.id)!;
+      mem.deck = sch.baseDeck.map((defId) => ({ defId, origin: 'base' as const }));
+      return { state: s, events: [{ type: 'KitConfigured', payload: { characterId: ch.id, index: action.index, cardId: action.cardId } }] };
+    }
+
+    case 'setOut': {
+      if (run.phase.kind !== 'setup') return reject(game, 'The crew has already set out');
+      return { state: { ...game, run: { ...run, phase: { kind: 'map' } } }, events: [{ type: 'SetOut', payload: {} }] };
+    }
+
+    case 'takeCard':
+    case 'skipCard': {
+      if (run.phase.kind !== 'reward' || !run.offers[0]) return reject(game, 'Nothing on offer');
+      const offer = run.offers[0];
+      const s = structuredClone(game);
+      const r = s.run!;
+      const events: GameEvent[] = [];
+      if (action.type === 'takeCard') {
+        if (!offer.cards.includes(action.cardId)) return reject(game, 'Not on offer');
+        const owner = ownerOf(cat, game, action.cardId);
+        if (!owner) return reject(game, 'Nobody in the crew can use it');
+        const problem = takeProblem(cat, owner, action.cardId, action.mode, action.replaceIndex);
+        if (problem) return reject(game, problem);
+        const mem = r.party.find((p) => p.characterId === owner.characterId)!;
+        const card = { defId: action.cardId, origin: 'run' as const, gainedAt: offer.nodeId };
+        let replaced: Id | undefined;
+        if (action.mode === 'add') mem.deck.push(card);
+        else {
+          replaced = mem.deck[action.replaceIndex!]!.defId;
+          mem.deck[action.replaceIndex!] = card;
+        }
+        events.push({ type: 'CardGained', payload: { characterId: mem.characterId, cardId: action.cardId, mode: action.mode, replaced } });
+      } else events.push({ type: 'CardLeft', payload: { cards: offer.cards } });
+      r.offers.shift();
+      if (r.offers.length === 0) r.phase = afterNode(nodeOf(m, run.phase.nodeId)!);
       return { state: s, events };
     }
 
     case 'continue': {
       if (run.phase.kind !== 'stub') return reject(game, 'Nothing to leave');
       const node = nodeOf(m, run.phase.nodeId)!;
-      const phase: RunState['phase'] = node.next.length === 0 ? { kind: 'debrief', outcome: 'success' } : { kind: 'map' };
+      const phase = afterNode(node);
       return { state: { ...game, run: { ...run, phase } }, events: [{ type: 'NodeLeft', payload: { nodeId: node.id } }] };
     }
 
@@ -238,6 +301,11 @@ export function reduceGame(cat: Catalog, game: GameState, action: GameAction): G
       return closeRun(cat, game, run.phase.outcome);
     }
   }
+}
+
+/** Where the run goes once a node is done. */
+function afterNode(node: NodeDef): RunState['phase'] {
+  return node.type === 'target' || node.next.length === 0 ? { kind: 'debrief', outcome: 'success' } : { kind: 'map' };
 }
 
 /** §6.8 party wiped: what the house loses. PROVISIONAL values from the GDD table. */

@@ -18,5 +18,7 @@
   { "id": "gladiator.blood-for-the-crowd", "name": "Blood for the Crowd", "classId": "gladiator", "type": "skill", "cost": 1, "target": "self", "tags": ["crowd"], "rarity": "common", "source": "loadout", "keywords": [], "strain": 4,
     "effects": [{ "op": "loseHp", "amount": 4 }, { "op": "draw", "count": 2 }], "text": "Lose 4 HP. Draw 2. Strain 4.", "art": "card.gladiator.blood-for-the-crowd" },
   { "id": "gladiator.mantis-burst", "name": "Mantis Burst", "classId": "gladiator", "type": "implant", "cost": 3, "target": "enemy", "tags": ["blade"], "rarity": "uncommon", "source": "implant", "implantId": "mantis-blades", "keywords": ["overheat"],
-    "effects": [{ "op": "damage", "amount": 4, "hits": 3 }], "text": "Deal 4 damage 3 times. Overheat.", "art": "card.gladiator.mantis-burst" }
+    "effects": [{ "op": "damage", "amount": 4, "hits": 3 }], "text": "Deal 4 damage 3 times. Overheat.", "art": "card.gladiator.mantis-burst" },
+  {"id": "gladiator.rusted-trident", "name": "Rusted Trident", "classId": "gladiator", "type": "attack", "cost": 2, "target": "enemy", "tags": ["blade"], "rarity": "common", "source": "prototype", "keywords": [], "effects": [{"op": "damage", "amount": 6}, {"op": "delay", "ticks": 2}], "text": "Deal 6 damage. Delay 2.", "art": "card.gladiator.rusted-trident"},
+  {"id": "gladiator.crowd-pleaser", "name": "Crowd Pleaser", "classId": "gladiator", "type": "skill", "cost": 1, "target": "self", "tags": ["crowd"], "rarity": "common", "source": "prototype", "keywords": [], "effects": [{"op": "block", "amount": 6}, {"op": "stress", "amount": -6}], "text": "Gain 6 Block. Lose 6 Stress.", "art": "card.gladiator.crowd-pleaser"}
 ]

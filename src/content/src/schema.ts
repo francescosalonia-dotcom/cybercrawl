@@ -176,6 +176,7 @@ export const munusSchema = z.object({
   party: z.array(z.string()),
   contract: z.object({ denars: z.number().int().min(0), xp: z.number().int().min(0) }),
   background: z.string().optional(),
+  deckPreset: z.record(z.string(), z.array(z.object({ replace: z.string(), with: z.string() }))).optional(),
   nodes: z
     .array(
       z.object({
@@ -188,6 +189,7 @@ export const munusSchema = z.object({
         seed: z.number().int(),
         encounter: z.string().optional(),
         event: z.string().optional(),
+        reward: z.string().optional(),
         sealed: z.boolean().optional(),
         label: z.string().max(24).optional(),
       }),

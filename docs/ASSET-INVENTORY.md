@@ -10,7 +10,7 @@ Stage di riferimento 1920 × 1080, scalato fino a 3840 × 2160. Tutte le dimensi
 | Segnaposto temporaneo in uso | 5 |
 | Sprite di un'altra unità in uso (STAND-IN) | 2 |
 | Disegnato in codice, da sostituire | 19 |
-| Da produrre (fallback in codice) | 21 |
+| Da produrre (fallback in codice) | 27 |
 
 Le richieste aperte all'arte stanno in `art/REQUESTS.md`. Per sostituire un asset: salva il file nel percorso indicato sotto `public/assets/`, imposta `"status": "final"` nel manifest, rilancia `pnpm assets`. Il motore non cambia.
 
@@ -82,6 +82,12 @@ Le richieste aperte all'arte stanno in `art/REQUESTS.md`. Per sostituire un asse
 | TO PRODUCE | `fx.interrupt` | `effects/interrupt.png` | Intent shattering | 4096×512 · 8 frames of 512×512 | PNG-32 sprite sheet · sì | — · centre of frame on the target's chest (unit 50%, 55%) | animated, static (reduced motion: frame 4 only) | CSS fallbacks exist (shake, glitch text, number pop). |
 | TO PRODUCE | `fx.flatline` | `effects/flatline.png` | Flatline: monitor line + desaturation sweep | 4096×512 · 8 frames of 512×512 | PNG-32 sprite sheet · sì | — · centre of frame on the target's chest (unit 50%, 55%) | animated, static (reduced motion: frame 4 only) | CSS fallbacks exist (shake, glitch text, number pop). |
 | TO PRODUCE | `ui.grain` | `ui/paper-grain.png` | Tileable paper grain + faint ink hatching | 512×512 · 1:1 tileable | PNG greyscale · no | — · tiled | base | Overlay at 6–10% on panels and cards. CSS noise is used meanwhile. |
+| TO PRODUCE | `card.gladiator.rusted-trident` | `cards/gladiator.rusted-trident.png` | Rusted Trident. No text, no frame. | 768×768 · 1:1 | PNG or WebP, opaque · no | subject centred · centre crop | base | Prototype (run card) offered in the Munus Zero rewards. |
+| TO PRODUCE | `card.gladiator.crowd-pleaser` | `cards/gladiator.crowd-pleaser.png` | Crowd Pleaser. No text, no frame. | 768×768 · 1:1 | PNG or WebP, opaque · no | subject centred · centre crop | base | Prototype (run card) offered in the Munus Zero rewards. |
+| TO PRODUCE | `card.augur.echo-shard` | `cards/augur.echo-shard.png` | Echo Shard. No text, no frame. | 768×768 · 1:1 | PNG or WebP, opaque · no | subject centred · centre crop | base | Prototype (run card) offered in the Munus Zero rewards. |
+| TO PRODUCE | `card.augur.hush-daemon` | `cards/augur.hush-daemon.png` | Hush Daemon. No text, no frame. | 768×768 · 1:1 | PNG or WebP, opaque · no | subject centred · centre crop | base | Prototype (run card) offered in the Munus Zero rewards. |
+| TO PRODUCE | `card.medicus.back-alley-suture` | `cards/medicus.back-alley-suture.png` | Back-alley Suture. No text, no frame. | 768×768 · 1:1 | PNG or WebP, opaque · no | subject centred · centre crop | base | Prototype (run card) offered in the Munus Zero rewards. |
+| TO PRODUCE | `card.medicus.sedative-mist` | `cards/medicus.sedative-mist.png` | Sedative Mist. No text, no frame. | 768×768 · 1:1 | PNG or WebP, opaque · no | subject centred · centre crop | base | Prototype (run card) offered in the Munus Zero rewards. |
 
 ## P3
 

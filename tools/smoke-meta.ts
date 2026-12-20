@@ -71,6 +71,11 @@ try {
 
   // S1: begin the Munus Zero, walk the map, fight node 1 with the keyboard, back on the map.
   await page.getByRole('button', { name: 'BEGIN MUNUS ZERO' }).click();
+  await page.getByRole('heading', { name: 'The kit' }).waitFor();
+  await page.getByText(/Lares: Arena Roar for Shield Bash/).waitFor();
+  await page.screenshot({ path: `${OUT}/23-kit.png` });
+  await page.getByRole('button', { name: 'SET OUT' }).click();
+  console.log('✓ kit: Lares preset shown, set out');
   await page.getByRole('button', { name: /^FIGHT: Causeway Steps/ }).waitFor();
   if (!(await page.getByRole('button', { name: /^FIGHT: Subura Causeway/ }).isDisabled())) fail('node 2 reachable before node 1');
   await page.waitForLoadState('networkidle');
@@ -90,6 +95,30 @@ try {
   await page.reload();
   await page.getByRole('button', { name: /^FIGHT: Subura Causeway/ }).waitFor();
   console.log('✓ reload on the map keeps the run');
+
+  // S2: node 2, then the card offer.
+  await page.getByRole('button', { name: /^FIGHT: Subura Causeway/ }).click();
+  await page.locator('.hand .card').first().waitFor();
+  await playFight(page);
+  if (await page.locator('.end__title--defeat').count()) fail('lost node 2 in the smoke run');
+  await page.getByRole('button', { name: 'CONTINUE' }).click();
+  await page.getByRole('heading', { name: 'Take one card' }).waitFor();
+  await page.locator('.reward__pick').nth(1).click();
+  await page.waitForLoadState('networkidle');
+  await page.screenshot({ path: `${OUT}/24-reward.png` });
+  await page.getByRole('button', { name: /^ADD ECHO SHARD/ }).click();
+  await page.getByRole('button', { name: /^REFUGE: Cellar Refuge/ }).waitFor();
+  const deck = await page.evaluate(async () => {
+    const req = indexedDB.open('aes-alienum');
+    const db: IDBDatabase = await new Promise((res) => (req.onsuccess = () => res(req.result)));
+    const row: any = await new Promise((res) => {
+      const g = db.transaction('saves').objectStore('saves').get('auto');
+      g.onsuccess = () => res(g.result);
+    });
+    return row.file.game.run.party[1].deck.map((c: any) => c.defId) as string[];
+  });
+  if (!deck.includes('augur.echo-shard') || deck.length !== 9) fail(`Echo Shard not in Iunia's saved deck: ${deck}`);
+  console.log('✓ reward: Echo Shard added to Iunia (saved run deck has 9 cards)');
 
   await page.getByRole('button', { name: 'NEW HOUSE' }).click().catch(() => undefined);
   await page.goto(`${BASE}?motion=reduced`);

@@ -14,6 +14,7 @@ import mzCutter from './data/encounters/mz-cutter.json';
 import mzFlatline from './data/encounters/mz-flatline.json';
 import mzTarget from './data/encounters/mz-target.json';
 import munusZero from './data/munera/munus-zero.json';
+import rewards from './data/rewards.json';
 import intents from './data/intents.json';
 import programs from './data/programs.json';
 import glossaryData from './data/glossary.json';
@@ -46,6 +47,7 @@ function byId<T extends { id: string }>(items: T[], kind: string): Record<string
 
 /** Parse + cross-reference every content file. Throws with a readable message on the first problem. */
 export function buildCatalog(): Catalog {
+  const problems0: string[] = [];
   const cards = byId(z.array(cardSchema).parse([...gladiatorCards, ...augurCards, ...medicusCards, ...systemCards]), 'card');
   const cat: Catalog = {
     cards: cards as Catalog['cards'],
@@ -57,8 +59,11 @@ export function buildCatalog(): Catalog {
     scars: z.array(z.string()).parse(scars),
     encounters: {},
     munera: {},
+    rewards: byId(z.array(z.object({ id: z.string(), cards: z.array(z.string()).min(1).max(4) })).parse(rewards), 'reward'),
   };
-  const problems: string[] = [];
+  for (const r of Object.values(cat.rewards))
+    for (const id of r.cards) if (!cat.cards[id]) problems0.push(`reward ${r.id}: unknown card ${id}`);
+  const problems: string[] = [...problems0];
   for (const e of Object.values(cat.enemies))
     for (const p of e.pattern) if (!cat.intents[p]) problems.push(`enemy ${e.id}: unknown intent ${p}`);
   for (const c of Object.values(cat.classes))
@@ -80,6 +85,7 @@ export function buildCatalog(): Catalog {
     if (!ids.has(m.start)) throw new Error(`munus ${m.id}: unknown start ${m.start}`);
     for (const n of m.nodes) {
       for (const nx of n.next) if (!ids.has(nx)) throw new Error(`munus ${m.id}: node ${n.id} → unknown ${nx}`);
+      if (n.reward && !cat.rewards[n.reward]) throw new Error(`munus ${m.id}: node ${n.id} unknown reward ${n.reward}`);
       if (n.encounter && !cat.encounters[n.encounter]) throw new Error(`munus ${m.id}: node ${n.id} unknown encounter ${n.encounter}`);
       if (!n.sealed && ['combat', 'elite', 'target'].includes(n.type) && !n.encounter)
         throw new Error(`munus ${m.id}: combat node ${n.id} has no encounter`);

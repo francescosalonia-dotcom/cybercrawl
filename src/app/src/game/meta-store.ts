@@ -15,6 +15,8 @@ interface MetaStore {
   game?: GameState;
   savedAt?: string;
   error?: string;
+  /** Why the last action was refused (shown by the screen, cleared on the next success). */
+  notice?: string;
   boot(): Promise<void>;
   newGame(seed?: number): Promise<void>;
   /** Replace the state and save it (every meta action goes through here). */
@@ -64,9 +66,10 @@ export const useMeta = create<MetaStore>((set, get) => ({
     if (!game) return false;
     const { state, events } = reduceGame(catalog, game, action);
     if (events[0]?.type === 'ActionRejected') {
-      console.warn('Rejected:', events[0].payload);
+      set({ notice: String(events[0].payload.reason ?? 'Not possible') });
       return false;
     }
+    set({ notice: undefined });
     await get().commit(state);
     return true;
   },

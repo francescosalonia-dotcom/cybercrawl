@@ -1,6 +1,6 @@
 # Piano tecnico · Fase 2, Munus Zero
 
-Stato: **domande D1–D15 decise da Francesco** (2026-12-20, vedi §7), **S0 e S1 fatte** (C21–C27). Prossima: S2. Nessun codice ancora. Fonti: GDD §4, §6.4, §6.6, §7, §8, §9, §12.4–12.7, §15.2; `docs/DECISIONS.md` (in particolare la sezione E sul mazzo); codice su `main` dopo le PR 4 e 5.
+Stato: **domande D1–D15 decise da Francesco** (2026-12-20, vedi §7), **S0, S1 e S2 fatte** (C21–C29). Prossima: S3. Nessun codice ancora. Fonti: GDD §4, §6.4, §6.6, §7, §8, §9, §12.4–12.7, §15.2; `docs/DECISIONS.md` (in particolare la sezione E sul mazzo); codice su `main` dopo le PR 4 e 5.
 
 Il Gate 1 (un combattimento) è chiuso. Questa fase porta il gioco dal singolo combattimento alla **prima run guidata completa**: sette nodi, un Interlude nella Domus e la prima Kalends. Alla fine si deve poter giocare dall'inizio della run fino al pagamento degli interessi senza ricaricare la pagina, con salvataggio a ogni nodo.
 
@@ -291,7 +291,7 @@ Effetti nuovi per la Fabrica: `{ op: 'stabilize'; flaw?: 'strain+1' }` e `{ op: 
 | `munera/lares.json` | Battute della Lares (≤ 14 parole, una per idea) |
 | `characters/starting-roster.json` | I tre clienti del Munus Zero (Varro Nine, Iunia Vex, Aemilia Thread, nomi provvisori) con statistiche e tratti |
 
-Proposta di Prototype (testo e numeri provvisori, da rivedere con i bot):
+Proposta di Prototype (testo e numeri provvisori, da rivedere con i bot). **In S2 sono state fatte con effetti già esistenti, vedi DECISIONS C29:** Rusted Trident "Deal 6 damage. Delay 2.", Crowd Pleaser "Gain 6 Block. Lose 6 Stress.", Echo Shard "Deal 2 damage. Marked 3. Draw 1. Strain 2.", Hush Daemon "Program, 8 ticks: allies lose 3 Stress at turn start. Strain 3.", Back-alley Suture "Heal 8. +4 Stress to them.", Sedative Mist "All allies lose 8 Stress. Delay 1 to all enemies." La tabella sotto è la proposta originale.
 
 | Carta | Classe | Costo | Testo |
 |---|---|---|---|

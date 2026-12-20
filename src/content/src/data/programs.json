@@ -1,4 +1,5 @@
 [
-  { "id": "terminus", "name": "Terminus", "onAllyTurnStart": [{ "op": "block", "amount": 3 }] },
-  { "id": "janus-gate", "name": "Janus Gate", "firstEnemyHitReduction": 6 }
+  {"id": "terminus", "name": "Terminus", "onAllyTurnStart": [{"op": "block", "amount": 3}]},
+  {"id": "janus-gate", "name": "Janus Gate", "firstEnemyHitReduction": 6},
+  {"id": "hush-daemon", "name": "Hush Daemon", "onAllyTurnStart": [{"op": "stress", "amount": -3}]}
 ]

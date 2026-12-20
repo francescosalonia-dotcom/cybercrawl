@@ -102,6 +102,8 @@ export interface NodeDef {
   seed: number;
   encounter?: Id;
   event?: Id;
+  /** Card offer after the fight (rewards.json). */
+  reward?: Id;
   /** Decorative node that cannot be reached (Munus Zero, plan D6). */
   sealed?: boolean;
   /** Short English label under the node. */
@@ -118,10 +120,27 @@ export interface MunusDef {
   party: Id[];
   contract: { denars: number; xp: number };
   background?: string;
+  /** Kit the Lares sets on the first attempt (Munus Zero): swaps applied to the run deck only. */
+  deckPreset?: Record<Id, Array<{ replace: Id; with: Id }>>;
+}
+
+/** A fixed card offer (later: pools by rarity, §7.6). */
+export interface RewardDef {
+  id: Id;
+  cards: Id[];
+}
+
+export interface CardOffer {
+  nodeId: Id;
+  cards: Id[];
 }
 
 export type RunPhase =
+  /** Before the first node: run-start deck configuration (DECISIONS E, D2). */
+  | { kind: 'setup' }
   | { kind: 'map' }
+  /** Card offers after a fight: add, replace or leave (D3). */
+  | { kind: 'reward'; nodeId: Id }
   | { kind: 'combat'; nodeId: Id }
   /** Node type not built yet: shown as a stub, then back to the map. */
   | { kind: 'stub'; nodeId: Id }
@@ -156,6 +175,10 @@ export interface RunState {
   alert: number;
   party: RunMember[];
   denars: number;
+  /** Pending card offers, first one shown. */
+  offers: CardOffer[];
+  /** The Lares preset the kit (first Munus Zero attempt): no configuration this run. */
+  presetKit?: boolean;
   combat?: CombatState;
   rng: RngState;
 }
@@ -166,6 +189,14 @@ export type GameAction =
   | { type: 'combat'; action: CombatAction }
   /** After a combat ends: fold its outcome back into the run. */
   | { type: 'collect' }
+  /** Setup: put a card in a client's base kit at `index` (persists on the character). */
+  | { type: 'configureDeck'; characterId: Id; index: number; cardId: Id }
+  /** Setup done: on to the map. */
+  | { type: 'setOut' }
+  /** Reward: take a card from the current offer into its owner's run deck. */
+  | { type: 'takeCard'; cardId: Id; mode: 'add' | 'replace'; replaceIndex?: number }
+  /** Reward: leave the current offer. */
+  | { type: 'skipCard' }
   /** Leave a stub node. */
   | { type: 'continue' }
   /** From the debrief back to the Domus. */
