@@ -316,6 +316,7 @@ const interludeEffectSchema = z.union([
   z.object({ op: z.literal('treatScar') }),
   z.object({ op: z.literal('clientScar') }),
   z.object({ op: z.literal('clientStress'), delta: z.number().int() }),
+  z.object({ op: z.literal('memoria'), delta: z.number().int() }),
 ]);
 
 export const locationSchema = z.object({
@@ -394,6 +395,36 @@ export const curioSchema = z.object({
 });
 
 /* Implants (GDD §6.5, campaign L12) */
+const unitMods = {
+  maxHp: z.number().int().optional(),
+  startBlock: z.number().int().optional(),
+  startAccelerate: z.number().int().optional(),
+  bladeBonus: z.number().int().optional(),
+  numenSlots: z.object({ amount: z.number().int().min(1), classes: z.array(classId) }).optional(),
+  programStrainMult: z.number().positive().optional(),
+  itemStressMult: z.number().min(0).optional(),
+  sight: z.number().int().optional(),
+};
+
+/* Talents (GDD §6.3, campaign L13) */
+export const talentSchema = z.object({
+  id: z.string().regex(/^[a-z]+\.[a-z0-9-]+$/),
+  name: z.string().min(1).max(24),
+  classId,
+  level: z.union([z.literal(2), z.literal(4)]),
+  text: z.string().min(1),
+  stats: z.partialRecord(z.enum(['brawn', 'craft', 'voice', 'streets', 'resolve']), z.number().int()).optional(),
+  ...unitMods,
+});
+
+export const imagoSchema = z.object({
+  id: z.string().regex(/^[a-z][a-z0-9-]*$/),
+  name: z.string().min(1).max(24),
+  branch: z.enum(['gens', 'arma', 'mens']),
+  cost: z.number().int().min(1),
+  text: z.string().min(1).max(60),
+});
+
 export const implantSchema = z.object({
   id: z.string().regex(/^[a-z][a-z0-9-]*$/),
   name: z.string().min(1).max(24),

@@ -758,3 +758,19 @@ a.link:hover, .link:hover { color: var(--aes-sulfur); }
 .il__nudge span { margin-left: 6px; }
 
 .intent__ahead { font: 500 12px var(--aes-data); color: var(--aes-mist); letter-spacing: .04em; margin-top: 2px; }
+/* Campaign L13: Imagines, talents, Lararium */
+.il__sub { font: 600 16px var(--aes-data); letter-spacing: .12em; margin: 14px 0 6px; }
+.il__sub small { color: var(--aes-mist); margin-left: 8px; }
+.il__imagines, .il__manes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.imago { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: var(--aes-ink); padding: 6px 10px; font: 400 14px var(--aes-body); }
+.imago small { color: var(--aes-mist); letter-spacing: .1em; }
+.imago--owned { border-left: 3px solid var(--aes-sulfur); }
+.imago em { font: 600 12px var(--aes-data); color: var(--aes-sulfur); letter-spacing: .12em; }
+.il__talents { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
+.il__talent { display: flex; flex-direction: column; gap: 4px; border: 1px solid var(--aes-sulfur); padding: 8px; }
+.il__talent .kit__chip { text-align: left; }
+.il__manes li { background: var(--aes-ink); padding: 6px 10px; font: 400 15px var(--aes-body); }
+.il__manes small { color: var(--aes-mist); }
+.il__manes q { display: block; font-style: italic; color: var(--aes-mist); }
+.il__engrams { font: 400 14px var(--aes-body); color: var(--aes-mist); }
+.imago .kit__chip { white-space: nowrap; flex: 0 0 auto; }

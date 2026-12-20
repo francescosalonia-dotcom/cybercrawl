@@ -3,6 +3,7 @@
  * Pure like the other reducers: the input state is never mutated; invalid actions are rejected.
  */
 import { fitImplant, implantProblem, removeImplant, repossessPledges, setScars } from './chrome';
+import { effectiveRate, hasImago, imagoProblem, talentChoices } from './legacy';
 import { drawScene, hire, hireProblem, householdUpkeep, rollRecruits, settleHousehold } from './atrium';
 import { advanceClock, CLOCK } from './clocks';
 import { damnatioReason, MUNERA_PER_LUSTRUM } from './cursus';
@@ -81,11 +82,33 @@ export function locationAction(cat: Catalog, actionId: Id): LocationActionDef | 
   return undefined;
 }
 
+/** Lararium (L13): the Poet Imago adds half again to the offering; a Devout client finds peace (§6.9, §8.6). */
+function larariumExtras(s: GameState, before: GameState, characterId: Id, effects: readonly InterludeEffect[]): GameEvent[] {
+  const out: GameEvent[] = [];
+  if (hasImago(before, 'poet')) {
+    for (const e of effects) {
+      if (e.op !== 'gauge' || e.delta <= 0) continue;
+      const extra = Math.round(e.delta * (RULES.poetMult - 1));
+      const g = s.domus.gauges;
+      g[e.gauge] = Math.min(100, g[e.gauge] + extra);
+      out.push({ type: 'GaugeChanged', payload: { gauge: e.gauge, delta: extra, cause: 'poet' } });
+    }
+  }
+  const ch = s.domus.roster.find((c) => c.id === characterId);
+  if (ch?.traits.includes('devout')) {
+    const was = ch.stressCarry;
+    ch.stressCarry = Math.max(0, ch.stressCarry - RULES.devoutLarariumStress);
+    out.push({ type: 'StressChanged', payload: { characterId: ch.id, delta: ch.stressCarry - was, cause: 'devout' } });
+  }
+  return out;
+}
+
 /** Why a location action cannot be used now (data `closed`, or the Atrium before Lustrum I), or undefined. */
 export function actionClosed(game: GameState, a: LocationActionDef): string | undefined {
   if (a.closed) return a.closed;
   if (a.id.startsWith('atrium.') && game.domus.lustrum === 0) return 'The Atrium opens with Lustrum I.';
   if (a.id.startsWith('valetudinarium.') && game.domus.lustrum === 0) return 'The Valetudinarium opens with Lustrum I.';
+  if (a.id === 'lararium.consult' && !game.profile.engrams?.length) return 'No Engram to consult yet.';
   return undefined;
 }
 
@@ -97,7 +120,7 @@ function biggestLine(game: GameState) {
 /** Interest still to pay at this Kalends (deferred lines excluded). */
 export function kalendsToPay(game: GameState): number {
   const deferred = game.domus.interlude?.deferred ?? [];
-  return game.domus.debt.filter((l) => !deferred.includes(l.creditor)).reduce((n, l) => n + Math.round(l.principal * l.rate), 0) + householdUpkeep(game);
+  return game.domus.debt.filter((l) => !deferred.includes(l.creditor)).reduce((n, l) => n + Math.round(l.principal * effectiveRate(game, l.rate)), 0) + householdUpkeep(game);
 }
 
 interface ActionTarget {
@@ -183,6 +206,10 @@ function applyInterludeEffects(cat: Catalog, s: GameState, effects: readonly Int
         out.push({ type: 'StressChanged', payload: { characterId: who.id, delta: who.stressCarry - before } });
         break;
       }
+      case 'memoria':
+        s.profile.memoria = Math.max(0, s.profile.memoria + e.delta);
+        out.push({ type: 'MemoriaChanged', payload: { delta: e.delta, value: s.profile.memoria } });
+        break;
       case 'recruits':
         out.push(...rollRecruits(cat, s, e.count, e.discount));
         break;
@@ -199,7 +226,7 @@ function applyInterludeEffects(cat: Catalog, s: GameState, effects: readonly Int
 /** Interest of deferred lines goes onto their principal (no missed payment). */
 function rollDeferred(s: GameState): void {
   const d = s.domus;
-  for (const l of d.debt) if (d.interlude!.deferred.includes(l.creditor)) l.principal += Math.round(l.principal * l.rate);
+  for (const l of d.debt) if (d.interlude!.deferred.includes(l.creditor)) l.principal += Math.round(l.principal * effectiveRate(s, l.rate));
 }
 
 export function reduceDomus(cat: Catalog, game: GameState, action: GameAction): DomusReduceResult {
@@ -207,6 +234,28 @@ export function reduceDomus(cat: Catalog, game: GameState, action: GameAction): 
   if (!il) return reject(game, 'No Interlude under way');
   if (il.events?.length && action.type !== 'chooseDomusEvent') return reject(game, 'The house needs an answer first');
   switch (action.type) {
+    case 'buyImago': {
+      const problem = imagoProblem(cat, game, action.imagoId);
+      if (problem) return reject(game, problem);
+      const def = cat.imagines[action.imagoId]!;
+      const s = structuredClone(game);
+      s.profile.memoria -= def.cost;
+      (s.profile.imagines ??= []).push(def.id);
+      return { state: s, events: [{ type: 'ImagoRaised', payload: { imagoId: def.id, memoria: s.profile.memoria } }] };
+    }
+    case 'chooseTalent': {
+      const ch = game.domus.roster.find((c) => c.id === action.characterId && c.status !== 'dead' && c.status !== 'gone');
+      if (!ch) return reject(game, 'No such client');
+      if (!talentChoices(cat, ch).includes(action.talentId)) return reject(game, 'Not a talent this client can take now');
+      const s = structuredClone(game);
+      const sc = s.domus.roster.find((c) => c.id === ch.id)!;
+      (sc.talents ??= []).push(action.talentId);
+      for (const [k, v] of Object.entries(cat.talents[action.talentId]!.stats ?? {})) {
+        const key = k as keyof Character['stats'];
+        sc.stats[key] = Math.max(0, sc.stats[key] + (v ?? 0));
+      }
+      return { state: s, events: [{ type: 'TalentChosen', payload: { characterId: ch.id, talentId: action.talentId } }] };
+    }
     case 'hire': {
       const problem = hireProblem(game, il.recruits?.[action.index]);
       if (problem) return reject(game, problem);
@@ -243,7 +292,9 @@ export function reduceDomus(cat: Catalog, game: GameState, action: GameAction): 
       // A cracked die never shows more than 4 (§8.1).
       const cap = st.quality === 'cracked' ? 4 : 6;
       if (action.type === 'fortuna') {
-        s.domus.interlude!.fortunaUsed = true;
+        // Gambler Imago (§8.6, L13): the first reroll of each Interlude is free (Fortuna stays).
+        if (action.mode === 'reroll' && hasImago(game, 'gambler') && !il.fortunaFree) s.domus.interlude!.fortunaFree = true;
+        else s.domus.interlude!.fortunaUsed = true;
         st.value = action.mode === 'reroll' ? Math.min(cap, rollD6(s.domus.rng)) : Math.max(1, Math.min(cap, st.value + (action.mode === 'up' ? 1 : -1)));
       } else {
         if (action.pay === 'denars') s.domus.gauges.denars -= RULES.burnDenars;
@@ -302,6 +353,7 @@ export function reduceDomus(cat: Catalog, game: GameState, action: GameAction): 
           scarId: action.scarId,
         }),
       );
+      if (a.id === 'lararium.offer') events.push(...larariumExtras(s, game, ch.id, a.outcomes[band]));
       return { state: s, events };
     }
     case 'payKalends': {
@@ -321,7 +373,7 @@ export function reduceDomus(cat: Catalog, game: GameState, action: GameAction): 
       const s = structuredClone(game);
       // §9.2: unpaid interest goes onto the principal and the line counts a missed Kalends.
       for (const l of s.domus.debt) {
-        l.principal += Math.round(l.principal * l.rate);
+        l.principal += Math.round(l.principal * effectiveRate(game, l.rate));
         if (!s.domus.interlude!.deferred.includes(l.creditor)) l.missed += 1;
       }
       // L11: unpaid wages and Debtor interest go onto the loudest creditor's line.
