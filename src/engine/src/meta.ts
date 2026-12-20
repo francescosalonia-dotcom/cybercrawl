@@ -353,6 +353,8 @@ export type RunPhase =
   | { kind: 'event'; nodeId: Id; eventId: Id }
   /** Refuge: one choice (Rest or Calm), or Extract to leave the munus (plan §2, S4). */
   | { kind: 'latibulum'; nodeId: Id }
+  /** Backpack full (campaign L6): take the found item (after dropping something) or leave it. */
+  | { kind: 'items'; nodeId: Id }
   | { kind: 'debrief'; outcome: 'success' | 'extracted' | 'failed' };
 
 export type LatibulumChoice = 'rest' | 'calm' | 'refine' | 'extract';
@@ -401,6 +403,12 @@ export interface RunState {
   alert: number;
   /** Normal fights the Vigiles turned into patrols (elite fight, loot +20%, §7.4 at 60). */
   patrols?: Id[];
+  /** Shared backpack (GDD §7.5, campaign L6): 12 slots; Components also take room (10 per slot). */
+  backpack?: Array<{ itemId: Id; qty: number }>;
+  /** Votives found this munus: passive until it ends (0 slots). */
+  votives?: Id[];
+  /** Items found with the backpack full, waiting for a choice (first one shown). */
+  itemOffers?: Id[];
   party: RunMember[];
   /** Loot carried: lost if the party is wiped (§6.8), kept on Extract. */
   denars: number;
@@ -437,6 +445,11 @@ export type GameAction =
   | { type: 'latibulum'; choice: LatibulumChoice }
   /** Leave a stub node. */
   | { type: 'continue' }
+  /** Backpack (campaign L6): throw one item away (on the map, in a refuge, or with the backpack full). */
+  | { type: 'dropItem'; itemId: Id }
+  /** Backpack full: take the first found item now that there is room, or leave it. */
+  | { type: 'takeItem' }
+  | { type: 'leaveItem' }
   /** From the debrief back to the Domus (opens the Interlude). */
   | { type: 'closeRun' }
   /** Interlude: use a tessera on a location action; `characterId` for the house tessera, `prototypeIndex` for the Fabrica. */

@@ -1,4 +1,4 @@
-import type { Catalog, ClockDef, EncounterDef, EventCardDef, LocationDef, MunusDef, NewGameDef } from '@aes/engine';
+import type { Catalog, ClockDef, EncounterDef, ItemDef, EventCardDef, LocationDef, MunusDef, NewGameDef } from '@aes/engine';
 import { z } from 'zod';
 import augurCards from './data/cards/augur.json';
 import gladiatorCards from './data/cards/gladiator.json';
@@ -18,6 +18,7 @@ import streetJob from './data/munera/street-job.json';
 import ostiaRetrieval from './data/munera/ostia-retrieval.json';
 import suburaCulling from './data/munera/subura-culling.json';
 import ludusGate from './data/munera/ludus-gate.json';
+import itemsData from './data/items.json';
 import rewards from './data/rewards.json';
 import runEvents from './data/events/run.json';
 import locationsData from './data/domus/locations.json';
@@ -33,6 +34,7 @@ import startingRoster from './data/characters/starting-roster.json';
 import {
   cardSchema,
   clockSchema,
+  itemSchema,
   characterSeedSchema,
   newGameSchema,
   classSchema,
@@ -75,6 +77,7 @@ export function buildCatalog(): Catalog {
     events: byId(z.array(eventCardSchema).parse(runEvents) as EventCardDef[], 'event'),
     locations: byId(z.array(locationSchema).parse(locationsData) as LocationDef[], 'location'),
     clocks: byId(z.array(clockSchema).parse(clocksData) as ClockDef[], 'clock'),
+    items: byId(z.array(itemSchema).parse(itemsData) as ItemDef[], 'item'),
   };
   for (const r of Object.values(cat.rewards))
     for (const id of r.cards) if (!cat.cards[id]) problems0.push(`reward ${r.id}: unknown card ${id}`);

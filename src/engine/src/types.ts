@@ -64,6 +64,8 @@ export type Effect = (
   | { op: 'addGlitch'; glitch: Id; count: number }
   | { op: 'clearStatuses' }
   | { op: 'alert'; amount: number }
+  /** Remove every Glitch card from the target's deck, hand and discard for this fight (Cooling Gel, §11.5). */
+  | { op: 'purgeGlitches' }
 ) & { to?: EffectTo };
 
 export interface SyncClause {
@@ -183,6 +185,28 @@ export interface Catalog {
   locations: Record<Id, LocationDef>;
   /** World clocks by id (GDD §8.4). */
   clocks: Record<Id, ClockDef>;
+  /** Backpack items by id (GDD §7.5, §11.5; campaign L6). */
+  items: Record<Id, ItemDef>;
+}
+
+/** When a Votive acts (campaign L6): at munus start, at each fight's start, on the first attack of a fight. */
+export type VotiveTrigger = 'munusStart' | 'combatStart' | 'firstAttack';
+
+/** A backpack item (GDD §7.5, §11.5). Consumables are used in fights for Tempo; Votives act on their own. */
+export interface ItemDef {
+  id: Id;
+  name: string;
+  kind: 'consumable' | 'votive' | 'shard';
+  text: string;
+  art?: string;
+  /** How many fit in one slot (consumables 3, shards 1; Votives take no slot). */
+  stack: number;
+  /** Shards: denars when the crew brings them home. */
+  value?: number;
+  /** Consumables: used in the acting ally's turn. */
+  use?: { target: CardTarget; tempo: number; effects: Effect[] };
+  /** Votives: what they do and when. Effects use the same ops as cards; `stress`/`heal` hit the whole crew at munusStart. */
+  votive?: { trigger: VotiveTrigger; effects: Effect[]; alert?: number; invidia?: number };
 }
 
 /* ------------------------------------------------------------------ */
@@ -238,6 +262,9 @@ export interface EncounterDef {
   background?: string;
   /** The first Scar of this fight is this one instead of a roll (Munus Zero node 5, plan §3.4). */
   scriptedScar?: Id;
+  /** Run layer (L6): consumables carried in and Votives in effect. */
+  items?: Array<{ itemId: Id; qty: number }>;
+  votives?: Id[];
 }
 
 /* ------------------------------------------------------------------ */
@@ -346,12 +373,20 @@ export interface CombatState {
   turn: number;
   /** Scripted Scar not yet given (EncounterDef.scriptedScar). */
   scriptedScar?: Id;
+  /** Consumables carried in the backpack (campaign L6): used with `useItem`, handed back to the run after the fight. */
+  items?: Array<{ itemId: Id; qty: number }>;
+  /** Votives active in this fight (their combat triggers). */
+  votives?: Id[];
+  /** Allies that already made their first attack this fight (Votive firstAttack). */
+  attacked?: Id[];
 }
 
 export type CombatAction =
   | { type: 'playCard'; cardId: Id; targetId?: Id }
   | { type: 'playReaction'; unitId: Id; cardId: Id; targetId?: Id }
   | { type: 'endTurn' }
+  /** Use a consumable from the backpack in the acting ally's turn (campaign L6). */
+  | { type: 'useItem'; itemId: Id; targetId?: Id }
   /** Resolve the next non-player timeline entry (enemy intent or Toll). Extension, see DECISIONS. */
   | { type: 'advance' };
 

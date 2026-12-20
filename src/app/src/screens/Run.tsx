@@ -3,6 +3,8 @@ import { App } from '../App';
 import { artUrl } from '../game/assets';
 import { catalog } from '../game/engine';
 import { useMeta } from '../game/meta-store';
+import { buildBackpack } from '../game/present-items';
+import { BackpackPanel } from './Backpack';
 import { buildDebrief, buildMapView, buildRefuge, stubNode, type PartyVM } from '../game/present-run';
 import { useGame } from '../game/store';
 
@@ -70,6 +72,7 @@ export function MapScreen() {
   const game = useMeta((s) => s.game)!;
   const act = useMeta((s) => s.act);
   const vm = useMemo(() => buildMapView(catalog, game), [game]);
+  const bp = useMemo(() => buildBackpack(catalog, game), [game]);
   const bg = artUrl(vm.background);
   return (
     <main className={`map ${vm.wide ? 'map--wide' : ''}`} style={bg ? { backgroundImage: `linear-gradient(rgba(20,30,43,.86), rgba(20,30,43,.94)), url(${bg})` } : undefined}>
@@ -122,6 +125,7 @@ export function MapScreen() {
           </li>
         ))}
       </ol>
+      {bp && game.run?.map ? <BackpackPanel vm={bp} compact /> : null}
       <footer className="map__foot">
         <PartyStrip party={vm.party} />
       </footer>
@@ -164,6 +168,7 @@ export function RefugeScreen() {
   const act = useMeta((s) => s.act);
   const notice = useMeta((s) => s.notice);
   const vm = useMemo(() => buildRefuge(catalog, game), [game]);
+  const bp = useMemo(() => buildBackpack(catalog, game), [game]);
   const [leaving, setLeaving] = useState(false);
   if (!vm) return null;
   const bg = artUrl('bg.latibulum');
@@ -220,6 +225,7 @@ export function RefugeScreen() {
           </li>
         ))}
       </ul>
+      {bp && game.run?.map ? <BackpackPanel vm={bp} compact /> : null}
       <footer className="map__foot">
         <PartyStrip party={vm.party} />
       </footer>

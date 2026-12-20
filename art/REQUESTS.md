@@ -46,6 +46,7 @@ Stati: `open` → `in progress` → `delivered` → `verified`. Priorità: P1 = 
 | REQ-022 | `bg.damnatio` | `environments/damnatio.webp` | Schermata di Damnatio Memoriae, fine della casata (campagna L3). Ora carta scura senza immagine. | P2 | open | Claude, 2026-12-20 |
 | REQ-023 | `icon.alert.30`, `icon.alert.60`, `icon.alert.90`, `icon.alert.lockdown` | `icons/alert-<id>.png` | Badge delle soglie del Vigiles Alert accanto al misuratore (mappa e rifugio, campagna L4). Ora tacche sul misuratore. | P3 | open | Claude, 2026-12-20 |
 | REQ-024 | `card.<id>` dei 12 Prototype nuovi (vedi dettagli) | `cards/<id>.png` | Illustrazioni delle carte dei pool di ricompensa per rarità (campagna L5). Ora riquadro segnaposto. | P2 | open | Claude, 2026-12-20 |
+| REQ-025 | `item.<id>` (4 consumabili, 8 Votive, 2 shard) e `item.components` | `items/<id>.png` | Icone dello zaino (campagna L6). Ora iniziali in un riquadro tratteggiato. | P2 | open | Claude, 2026-12-20 |
 
 ### Dettagli
 
@@ -97,3 +98,20 @@ Stati: `open` → `in progress` → `delivered` → `verified`. Priorità: P1 = 
 - `card.medicus.bone-saw`: una sega chirurgica a batteria, schizzi scuri, luce fredda.
 - `card.medicus.adrenal-spike`: un autoiniettore piantato nel collo, vene che si illuminano di giallo acido.
 - `card.medicus.lazarus-rig`: un telaio medico portatile con tre cavi che corrono verso tre clienti feriti (rara).
+
+**REQ-025 · Oggetti dello zaino.** Icone 256×256 con trasparenza, leggibili a 28 px, oggetto singolo di tre quarti, nessuna scritta. Rome/cyber ≈ 40/60.
+- `item.stim-injector`: autoiniettore economico con fiala ambrata.
+- `item.crash-kit`: kit di rianimazione in una scatola di latta ammaccata, piastre e cavi.
+- `item.mulse-tab`: pastiglia color miele in un blister strappato.
+- `item.cooling-gel`: tubetto di gel refrigerante che fuma freddo.
+- `item.tiber-water-vial`: fiala di vetro con acqua torbida del Tevere e un tappo di cera.
+- `item.pretz-badge`: distintivo dei Pretoriani ammaccato con un chip.
+- `item.cracked-gladius`: gladio spezzato con la lama incrinata, avvolto in nastro.
+- `item.mars-ex-voto`: ex-voto di bronzo a forma di elmo di Marte con un circuito.
+- `item.gilded-fibula-pin`: fibula dorata con un piccolo connettore.
+- `item.saints-knucklebone`: astragalo d'osso legato con filo di rame.
+- `item.bronze-lar`: statuetta di Lar in bronzo con occhi a LED spenti.
+- `item.ostia-shell`: conchiglia di Ostia forata con un cavo come cordino.
+- `item.data-shard`: scheggia di dati in vetro opaco.
+- `item.dataurum-shard`: scheggia di dati dorata, rara.
+- `item.components`: manciata di componenti di recupero (viti, chip incrinato, bobina di rame).

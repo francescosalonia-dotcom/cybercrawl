@@ -24,6 +24,7 @@ export const effectSchema = z.discriminatedUnion('op', [
   z.object({ op: z.literal('addGlitch'), glitch: z.string(), count: z.number().int().min(1), ...effectBase }),
   z.object({ op: z.literal('clearStatuses'), ...effectBase }),
   z.object({ op: z.literal('alert'), amount: z.number().int(), ...effectBase }),
+  z.object({ op: z.literal('purgeGlitches'), ...effectBase }),
 ]);
 
 const classId = z.enum(['gladiator', 'augur', 'medicus', 'faber', 'mimus', 'speculator']);
@@ -317,4 +318,21 @@ export const clockSchema = z.object({
   kind: z.enum(['story', 'threat']),
   lustrum: z.union([z.literal(1), z.literal(2), z.literal(3)]),
   text: z.string().refine((t) => t.split(/\s+/).length <= 14, 'clock text: at most 14 words'),
+});
+
+/** Backpack items (GDD §7.5, §11.5; campaign L6). */
+export const itemSchema = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  name: z.string().min(1).max(24),
+  kind: z.enum(['consumable', 'votive', 'shard']),
+  text: z.string().min(1).max(90),
+  art: z.string().optional(),
+  stack: z.number().int().min(0).max(10),
+  value: z.number().int().min(0).optional(),
+  use: z
+    .object({ target: z.enum(['self', 'ally', 'allyFlatlined', 'enemy', 'allEnemies', 'allAllies', 'none']), tempo: z.number().int().min(0).max(3), effects: z.array(effectSchema).min(1) })
+    .optional(),
+  votive: z
+    .object({ trigger: z.enum(['munusStart', 'combatStart', 'firstAttack']), effects: z.array(effectSchema), alert: z.number().int().optional(), invidia: z.number().int().optional() })
+    .optional(),
 });

@@ -1,3 +1,4 @@
+import { ItemBar } from './components/Items';
 import type { EncounterKey } from '@aes/content';
 import { useEffect, useMemo, useState } from 'react';
 import { STAGE_H, STAGE_W, useStageScale } from './components/Stage';
@@ -205,6 +206,7 @@ export function App() {
         <Battlefield vm={vm} {...(background ? { background } : {})} />
         <ReactionBar vm={vm} onContinue={() => dispatch({ type: 'advance' })} />
         <Feed />
+        <ItemBar />
         <SquadTabs vm={vm} inspectId={inspectVm?.unitId} />
         <section className={`dock ${inspectVm ? 'dock--inspect' : ''}`}>
           <ActivePanel vm={vm} inspect={inspectVm} />

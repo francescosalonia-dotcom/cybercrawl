@@ -328,11 +328,31 @@ try {
   if ((await reachable.count()) !== 1) fail(`Lockdown: ${await reachable.count()} nodes open, expected the Target only`);
   await page.screenshot({ path: `${OUT}/34-lockdown.png` });
   await setAlert(0);
+  // L6: a backpack with two Stim Injectors and a Votive shows on the map and in the fight.
+  await page.evaluate(async () => {
+    const req = indexedDB.open('aes-alienum');
+    const db: IDBDatabase = await new Promise((res) => (req.onsuccess = () => res(req.result)));
+    const store = db.transaction('saves', 'readwrite').objectStore('saves');
+    const row: any = await new Promise((res) => {
+      const g = store.get('auto');
+      g.onsuccess = () => res(g.result);
+    });
+    row.file.game.run.backpack = [{ itemId: 'stim-injector', qty: 2 }];
+    row.file.game.run.votives = ['cracked-gladius'];
+    await new Promise((res) => (store.put(row).onsuccess = res));
+  });
   await page.reload();
   await page.getByRole('list', { name: 'Acts' }).waitFor();
   console.log('✓ Lockdown at Alert 100: only the Target open, meter says LOCKDOWN');
+  if (!(await page.getByText('1 / 12 SLOTS').count())) fail('backpack slots not shown on the map');
+  if (!(await page.getByRole('list', { name: 'Votives' }).getByText('Cracked Gladius').count())) fail('Votive not shown');
+  await page.screenshot({ path: `${OUT}/35-backpack-map.png` });
   await reachable.first().click();
   await page.locator('.hand .card').first().waitFor();
+  const stim = page.getByRole('group', { name: 'Backpack' }).getByRole('button', { name: /Stim Injector ×2/ });
+  await stim.waitFor();
+  await page.screenshot({ path: `${OUT}/36-backpack-fight.png` });
+  console.log('✓ backpack: 1 of 12 slots and a Votive on the map, Stim Injector ×2 in the fight');
   console.log(`✓ contract board: 3 offers, "${firstTitle}" signed; generated map, ${open} ways in, ${hidden} stops hidden, same map after reload, first fight opens`);
   await page.goto(`${BASE}?motion=reduced`);
   await page.evaluate(() => indexedDB.deleteDatabase('aes-alienum'));
