@@ -311,6 +311,12 @@ const interludeEffectSchema = z.union([
   z.object({ op: z.literal('deferKalends') }),
   z.object({ op: z.literal('recruits'), count: z.number().int().min(1).max(3), discount: z.number().min(0).max(0.5).optional() }),
   z.object({ op: z.literal('scene') }),
+  z.object({ op: z.literal('fitImplant') }),
+  z.object({ op: z.literal('removeImplant') }),
+  z.object({ op: z.literal('treatScar') }),
+  z.object({ op: z.literal('clientScar') }),
+  z.object({ op: z.literal('clientStress'), delta: z.number().int() }),
+  z.object({ op: z.literal('memoria'), delta: z.number().int() }),
 ]);
 
 export const locationSchema = z.object({
@@ -323,7 +329,7 @@ export const locationSchema = z.object({
       text: z.string().max(90),
       stat: z.enum(['brawn', 'craft', 'voice', 'streets', 'resolve']).optional(),
       cost: z.object({ components: z.number().int().min(0).optional(), denars: z.number().int().min(0).optional() }).optional(),
-      target: z.enum(['prototype', 'card']).optional(),
+      target: z.enum(['prototype', 'card', 'implant', 'fitted', 'scar']).optional(),
       closed: z.string().optional(),
       bandText: z.object({ complication: z.string().max(48), costly: z.string().max(48), success: z.string().max(48), exceptional: z.string().max(48) }).optional(),
       outcomes: z
@@ -386,4 +392,55 @@ export const curioSchema = z.object({
   complication: curioOutcome,
   costly: curioOutcome,
   success: curioOutcome,
+});
+
+/* Implants (GDD §6.5, campaign L12) */
+const unitMods = {
+  maxHp: z.number().int().optional(),
+  startBlock: z.number().int().optional(),
+  startAccelerate: z.number().int().optional(),
+  bladeBonus: z.number().int().optional(),
+  numenSlots: z.object({ amount: z.number().int().min(1), classes: z.array(classId) }).optional(),
+  programStrainMult: z.number().positive().optional(),
+  itemStressMult: z.number().min(0).optional(),
+  sight: z.number().int().optional(),
+};
+
+/* Talents (GDD §6.3, campaign L13) */
+export const talentSchema = z.object({
+  id: z.string().regex(/^[a-z]+\.[a-z0-9-]+$/),
+  name: z.string().min(1).max(24),
+  classId,
+  level: z.union([z.literal(2), z.literal(4)]),
+  text: z.string().min(1),
+  stats: z.partialRecord(z.enum(['brawn', 'craft', 'voice', 'streets', 'resolve']), z.number().int()).optional(),
+  ...unitMods,
+});
+
+export const imagoSchema = z.object({
+  id: z.string().regex(/^[a-z][a-z0-9-]*$/),
+  name: z.string().min(1).max(24),
+  branch: z.enum(['gens', 'arma', 'mens']),
+  cost: z.number().int().min(1),
+  text: z.string().min(1).max(60),
+});
+
+export const implantSchema = z.object({
+  id: z.string().regex(/^[a-z][a-z0-9-]*$/),
+  name: z.string().min(1).max(24),
+  slot: z.enum(['eyes', 'arms', 'nerves', 'skin', 'legs', 'organs']),
+  kind: z.enum(['ferro', 'aurum']),
+  load: z.number().int().min(1).max(5),
+  price: z.number().int().min(0),
+  text: z.string().min(1),
+  cards: z.array(z.string()).optional(),
+  dignitas: z.number().int().optional(),
+  maxHp: z.number().int().optional(),
+  startBlock: z.number().int().optional(),
+  startAccelerate: z.number().int().optional(),
+  bladeBonus: z.number().int().optional(),
+  numenSlots: z.object({ amount: z.number().int().min(1), classes: z.array(classId) }).optional(),
+  programStrainMult: z.number().positive().optional(),
+  itemStressMult: z.number().min(0).optional(),
+  sight: z.number().int().optional(),
 });

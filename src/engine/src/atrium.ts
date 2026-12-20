@@ -2,6 +2,7 @@
  * Atrium (campaign plan L11, GDD §6.4, §6.9): recruits, audiences, the household bill at the Kalends
  * and the traits that act outside combat. Pure functions over clones; randomness on domus.rng.
  */
+import { aurumUpkeep } from './chrome';
 import { addClient, eventAvailable } from './events';
 import type { Character, GameState, RecruitOffer } from './meta';
 import { nextFloat, nextInt } from './rng';
@@ -122,7 +123,8 @@ export function drawScene(cat: Catalog, s: GameState): GameEvent[] {
 
 /** What the household costs at the Kalends on top of interest: Auctorati wages and Debtor interest (§6.9). */
 export function householdUpkeep(game: GameState): number {
-  return livingClients(game).reduce(
+  // Campaign L12: Aurum implants cost their upkeep too (§6.5).
+  return aurumUpkeep(game) + livingClients(game).reduce(
     (n, c) => n + (c.origin === 'auctoratus' ? RULES.auctoratusUpkeep : 0) + (c.traits.includes('debtor') ? RULES.traitDebtorInterest : 0),
     0,
   );

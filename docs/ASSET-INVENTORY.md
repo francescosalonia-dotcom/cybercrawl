@@ -10,7 +10,7 @@ Stage di riferimento 1920 × 1080, scalato fino a 3840 × 2160. Tutte le dimensi
 | Segnaposto temporaneo in uso | 5 |
 | Sprite di un'altra unità in uso (STAND-IN) | 11 |
 | Disegnato in codice, da sostituire | 19 |
-| Da produrre (fallback in codice) | 73 |
+| Da produrre (fallback in codice) | 75 |
 
 Le richieste aperte all'arte stanno in `art/REQUESTS.md`. Per sostituire un asset: salva il file nel percorso indicato sotto `public/assets/`, imposta `"status": "final"` nel manifest, rilancia `pnpm assets`. Il motore non cambia.
 
@@ -135,6 +135,8 @@ Le richieste aperte all'arte stanno in `art/REQUESTS.md`. Per sostituire un asse
 | TO PRODUCE | `item.dataurum-shard` | `items/dataurum-shard.png` | Dataurum Shard: Gilded data. Worth 200 denars, and questions. Rome/cyber ≈ 40/60. No text. | 256×256 · 1:1 | PNG-32 with alpha · sì | front, centred · centre | default | Backpack shard (campaign L6), shown at 28–64 px. Until delivered the backpack shows the item's initials in a dashed box. |
 | TO PRODUCE | `bg.node.market` | `environments/node-market.webp` | A fence's stall under a Subura arch: a tarp, a hanging lamp, crates of stims and salvaged chips, a cheap card reader. Empty, no figures. Rome/cyber ≈ 40/60. | 1920×1080 · 16:9 | WebP or PNG, opaque · no | Landscape; quiet upper band for the title, stock laid over the lower half · centre | base | Black Market screen (campaign L8). Until delivered the screen is plain dark paper. |
 | TO PRODUCE | `bg.node.ferrer` | `environments/node-ferrer.webp` | A back-room surgery behind a butcher's: a dentist chair with cables, a tray of rusty tools and new implants, a bare bulb and a drain in the floor. Empty, no figures. Rome/cyber ≈ 35/65. | 1920×1080 · 16:9 | WebP or PNG, opaque · no | Landscape; quiet upper band for the title, stock laid over the lower half · centre | base | Ferrer screen (campaign L8). Until delivered the screen is plain dark paper. |
+| TO PRODUCE | `card.implant.mantis-burst` | `cards/implant.mantis-burst.png` | Mantis Burst: twin forearm blades springing out of a chrome sheath, rain flicking off the edges. No text, no frame. | 768×768 · 1:1 | PNG or WebP, opaque · no | subject centred · centre crop | base | Implant card from Mantis Blades (campaign L12). |
+| TO PRODUCE | `card.implant.cut-down` | `cards/implant.cut-down.png` | Cut Down: one long downward slash of a mantis blade, sulfur spark at the edge. No text, no frame. | 768×768 · 1:1 | PNG or WebP, opaque · no | subject centred · centre crop | base | Implant card from Mantis Blades (campaign L12). |
 
 ## P3
 

@@ -1,0 +1,10 @@
+[
+  { "id": "gambler", "name": "The Gambler", "branch": "gens", "cost": 3, "text": "The first reroll of each Interlude is free." },
+  { "id": "quaestor", "name": "The Quaestor", "branch": "gens", "cost": 4, "text": "Interest −0.25% on every line." },
+  { "id": "spy", "name": "The Spy", "branch": "gens", "cost": 5, "text": "One node type shown in each later act." },
+  { "id": "legate", "name": "The Legate", "branch": "arma", "cost": 4, "text": "First fight of each munus: +1 Tempo." },
+  { "id": "gladiator", "name": "The Gladiator", "branch": "arma", "cost": 5, "text": "First Flatline of each munus: Toll +3." },
+  { "id": "physician", "name": "The Physician", "branch": "arma", "cost": 5, "text": "One Stabilize per munus costs 0." },
+  { "id": "vestal", "name": "The Vestal", "branch": "mens", "cost": 3, "text": "Clients set out with −10 Stress." },
+  { "id": "poet", "name": "The Poet", "branch": "mens", "cost": 5, "text": "Lararium offerings give 50% more." }
+]

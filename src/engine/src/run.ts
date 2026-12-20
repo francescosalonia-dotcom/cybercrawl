@@ -17,8 +17,10 @@ import { characterMaxHp } from './game';
 import type { Character, GameAction, GameState, MapDef, MunusDef, NodeDef, RunMember, RunPhase, RunState } from './meta';
 import { generateMap } from './mapgen';
 import { nextInt, pick } from './rng';
+import { chromeLoad, setScars } from './chrome';
+import { echoCards, hasImago, memoriaFor, mourn } from './legacy';
 import { RULES } from './rules';
-import type { Catalog, CombatState, EncounterAlly, EncounterDef, GameEvent, Id } from './types';
+import type { Catalog, CombatBoons, CombatState, EncounterAlly, EncounterDef, GameEvent, Id } from './types';
 
 export interface GameReduceResult {
   state: GameState;
@@ -100,12 +102,17 @@ export function encounterFromRun(cat: Catalog, game: GameState, enc: EncounterDe
       stress: m.stress,
       scars: [...m.scars],
       afflictions: [...m.afflictions],
-      deck: m.deck.map((c) => playedId(cat, game, c)),
+      // Campaign L12: implant cards join every fight, outside the deck limit; Load lowers the Resolve threshold.
+      deck: [...m.deck.map((c) => playedId(cat, game, c)), ...(ch.implants ?? []).flatMap((f) => cat.implants[f.id]?.cards ?? [])],
       ...(flawed(m).length ? { flawed: flawed(m) } : {}),
       resolve: ch.stats.resolve,
+      ...(ch.implants?.length ? { implants: ch.implants.map((f) => f.id), chromeLoad: chromeLoad(cat, ch) } : {}),
       ...(ch.traits.includes('cold') ? { traits: ['cold'] } : {}),
+      ...(ch.talents?.length ? { talents: [...ch.talents] } : {}),
+      ...(echo.length ? { echo } : {}),
     };
   };
+  const echo = echoCards(game);
   const flawed = (m: RunMember) => Object.keys(game.profile.flawed ?? {}).filter((id) => m.deck.some((c) => c.defId === id));
   for (const a of enc.allies) {
     const m = alive.find((x) => !used.has(x.characterId) && game.domus.roster.find((c) => c.id === x.characterId)?.classId === a.classId);
@@ -127,9 +134,17 @@ export function encounterFromRun(cat: Catalog, game: GameState, enc: EncounterDe
     allies.push(toAlly(m, { slot, nextAt: slot }));
   }
   const items = consumablesOf(cat, run);
+  // Imago boons (§8.6, L13): once per munus each.
+  const used0 = run.boonsUsed ?? {};
+  const boons: CombatBoons = {
+    ...(hasImago(game, 'legate') && !used0.legate ? { tempo: RULES.legateTempo } : {}),
+    ...(hasImago(game, 'gladiator') && !used0.toll ? { toll: RULES.gladiatorToll } : {}),
+    ...(hasImago(game, 'physician') && !used0.stabilize ? { freeStabilize: true } : {}),
+  };
   return {
     ...enc,
     seed,
+    ...(Object.keys(boons).length ? { boons } : {}),
     ...(items.length ? { items } : {}),
     ...(run.votives?.length ? { votives: [...run.votives] } : {}),
     allies,
@@ -138,7 +153,12 @@ export function encounterFromRun(cat: Catalog, game: GameState, enc: EncounterDe
 }
 
 /** Fold a finished combat back into the run (HP, Stress, scars, afflictions, deaths, Alert, XP). */
-function harvestCombat(cat: Catalog, run: RunState, combat: CombatState): void {
+function harvestCombat(cat: Catalog, run: RunState, combat: CombatState, game: GameState): void {
+  // Imago boons spent in this fight (L13): Legate's is the first fight; the others when used.
+  const usedB = (run.boonsUsed ??= {});
+  if (hasImago(game, 'legate')) usedB.legate = true;
+  if (hasImago(game, 'gladiator') && !combat.boons?.toll) usedB.toll = true;
+  if (hasImago(game, 'physician') && !combat.boons?.freeStabilize) usedB.stabilize = true;
   const xp = Object.values(combat.units)
     .filter((u) => u.side === 'enemy' && (u.dead || u.hp <= 0))
     .reduce((n, u) => n + (cat.enemies[u.defId]?.xp ?? 0), 0);
@@ -149,6 +169,7 @@ function harvestCombat(cat: Catalog, run: RunState, combat: CombatState): void {
     m.scars = [...u.scars];
     m.afflictions = [...u.afflictions];
     m.maxHp = u.maxHp;
+    for (const [id, n] of Object.entries(u.plays ?? {})) (m.plays ??= {})[id] = (m.plays[id] ?? 0) + n;
     if (u.dead || combat.result === 'defeat') {
       m.dead = true;
       m.hp = 0;
@@ -182,7 +203,9 @@ function harvestCombat(cat: Catalog, run: RunState, combat: CombatState): void {
 /* ------------------------------------------------------------------ */
 
 /** A client as they set out: full HP, Stress carried, base kit (with the Lares' preset on the first attempt). */
-function newMember(cat: Catalog, c: Character, preset: MunusDef['deckPreset']): RunMember {
+function newMember(cat: Catalog, c: Character, preset: MunusDef['deckPreset'], game?: GameState): RunMember {
+  // Vestal Imago (§8.6, L13): clients set out calmer.
+  const calm = game && hasImago(game, 'vestal') ? RULES.vestalStress : 0;
   const maxHp = characterMaxHp(cat, c);
   const deck = c.baseDeck.slice();
   for (const sw of preset?.[c.id] ?? []) {
@@ -194,7 +217,7 @@ function newMember(cat: Catalog, c: Character, preset: MunusDef['deckPreset']): 
     hp: maxHp,
     maxHp,
     // Night Terrors (§6.6): every munus starts with more Stress.
-    stress: Math.min(RULES.stressMax, c.stressCarry + (c.scars.includes('night-terrors') ? RULES.scarNightTerrorsStress : 0)),
+    stress: Math.max(0, Math.min(RULES.stressMax, c.stressCarry + (c.scars.includes('night-terrors') ? RULES.scarNightTerrorsStress : 0) - calm)),
     scars: [...c.scars],
     afflictions: [],
     deck: deck.map((defId) => ({ defId, origin: 'base' as const })),
@@ -227,7 +250,7 @@ export function startRun(cat: Catalog, game: GameState, munusId: Id, seed: numbe
     ...(preset ? { presetKit: true } : {}),
     visited: [],
     alert: startingAlert(game, m),
-    party: members.map((c) => newMember(cat, c!, preset)),
+    party: members.map((c) => newMember(cat, c!, preset, game)),
     denars: 0,
     components: 0,
     rng: { seed: mix(seed, 0x52554e), cursor: 0 },
@@ -260,7 +283,9 @@ export function reduceGame(cat: Catalog, game: GameState, action: GameAction): G
     action.type === 'chooseDomusEvent' ||
     action.type === 'fortuna' ||
     action.type === 'burnTessera' ||
-    action.type === 'hire'
+    action.type === 'hire' ||
+    action.type === 'buyImago' ||
+    action.type === 'chooseTalent'
   )
     return reduceDomus(cat, game, action);
   const run = game.run;
@@ -328,7 +353,7 @@ export function reduceGame(cat: Catalog, game: GameState, action: GameAction): G
       const node = nodeOf(map, (run.phase as { nodeId: Id }).nodeId)!;
       const result = run.combat.result;
       returnConsumables(cat, r, r.combat!.items);
-      harvestCombat(cat, r, r.combat!);
+      harvestCombat(cat, r, r.combat!, game);
       delete r.combat;
       const events: GameEvent[] = [{ type: 'CombatCollected', payload: { nodeId: node.id, result } }];
       if (result === 'defeat') r.phase = { kind: 'debrief', outcome: 'failed' };
@@ -395,12 +420,24 @@ export function reduceGame(cat: Catalog, game: GameState, action: GameAction): G
       const devout = run.contract?.patron === 'cults' ? chosen.find((c) => c!.traits.includes('devout')) : undefined;
       if (devout) return reject(game, `${devout.name} will not work for the Cults`);
       const s = structuredClone(game);
-      s.run!.party = chosen.map((c) => newMember(cat, c!, undefined));
+      s.run!.party = chosen.map((c) => newMember(cat, c!, undefined, game));
       return { state: s, events: [{ type: 'PartyPicked', payload: { party: ids } }] };
     }
 
     case 'setOut': {
       if (run.phase.kind !== 'setup') return reject(game, 'The crew has already set out');
+      // Spy Imago (§8.6, L13): one node type known in each later act.
+      if (hasImago(game, 'spy') && run.map && !run.revealed) {
+        const s0 = structuredClone(game);
+        const r0 = s0.run!;
+        r0.revealed = [];
+        for (const { act } of r0.map!.acts) {
+          if (act === 1) continue;
+          const pool = r0.map!.nodes.filter((n) => n.act === act && n.type !== 'latibulum' && n.type !== 'target');
+          for (let k = 0; k < RULES.spyRevealsPerAct && pool.length; k++) r0.revealed.push(pool.splice(nextInt(r0.rng, pool.length), 1)[0]!.id);
+        }
+        return reduceGame(cat, s0, action);
+      }
       if (!game.domus.stash?.length) return { state: { ...game, run: { ...run, phase: { kind: 'map' } } }, events: [{ type: 'SetOut', payload: {} }] };
       // Campaign L10: what the house found between munera goes in the backpack (Votives at once; no room, it stays home).
       const s = structuredClone(game);
@@ -673,6 +710,7 @@ function closeRun(cat: Catalog, game: GameState, outcome: 'success' | 'extracted
   const m = munusOf(cat, run);
   const d = s.domus;
   const events: GameEvent[] = [];
+  const fallen: number[] = [];
   const newScars: Id[] = [];
   for (const mem of run.party) {
     const ch = d.roster.find((c) => c.id === mem.characterId);
@@ -681,10 +719,14 @@ function closeRun(cat: Catalog, game: GameState, outcome: 'success' | 'extracted
     if (mem.dead) {
       ch.status = 'dead';
       s.profile.lifetime.deaths += 1;
+      // §6.7: Manes, Engram and mourning; the fallen's level counts in Memoria.
+      fallen.push(ch.level);
+      events.push(...mourn(cat, s, ch, mem, run.rng));
       continue;
     }
     ch.stressCarry = mem.stress;
-    ch.scars = [...mem.scars];
+    // L12: Scar stat effects, and the fourth Scar breaks the client (§6.6).
+    events.push(...setScars(ch, mem.scars));
     ch.afflictions = [];
     const cl = pay.clients.find((x) => x.characterId === ch.id)!;
     ch.xp += cl.xp;
@@ -713,6 +755,12 @@ function closeRun(cat: Catalog, game: GameState, outcome: 'success' | 'extracted
     d.gauges.mens = clampGauge(d.gauges.mens + WIPE.mens, 0, 100);
     d.gauges.invidia = clampGauge(d.gauges.invidia + WIPE.invidia, 0, 100);
   }
+  // §6.7: mourning, Fides −8 for each death; Memoria for the munus (§8.6).
+  // A wipe's own Fides hit (§6.8) already carries the grief: mourning does not stack on it (C58).
+  if (fallen.length && outcome !== 'failed') d.gauges.fides = clampGauge(d.gauges.fides + RULES.mourningFides * fallen.length, 0, 100);
+  const memoria = memoriaFor(outcome, m.kind === 'boss', fallen);
+  s.profile.memoria += memoria;
+  events.push({ type: 'MemoriaGained', payload: { memoria, total: s.profile.memoria } });
   // Snitch (§6.9): someone in the crew talks; the Vigiles hear of it.
   const snitchEvents: GameEvent[] = [];
   for (const mem of run.party) {

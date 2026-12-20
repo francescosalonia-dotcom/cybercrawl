@@ -1,0 +1,14 @@
+[
+  { "id": "mantis-blades", "name": "Mantis Blades", "slot": "arms", "kind": "ferro", "load": 3, "price": 500, "cards": ["implant.mantis-burst", "implant.cut-down"], "bladeBonus": 1,
+    "text": "Two Implant cards in every fight. Blade cards deal +1 damage." },
+  { "id": "argus-optics", "name": "Argus Optics", "slot": "eyes", "kind": "aurum", "load": 2, "price": 700, "sight": 2, "dignitas": 3,
+    "text": "See two more intents for every enemy. Dignitas +3." },
+  { "id": "pythia-fibula", "name": "Pythia Fibula Mk IV", "slot": "nerves", "kind": "ferro", "load": 3, "price": 450, "numenSlots": { "amount": 1, "classes": ["augur"] }, "programStrainMult": 1.5,
+    "text": "One more Numen slot (Augur). Program Strain ×1.5." },
+  { "id": "subdermal-lorica", "name": "Subdermal Lorica", "slot": "skin", "kind": "ferro", "load": 2, "price": 400, "maxHp": 10, "startBlock": 4,
+    "text": "+10 max HP. Every fight starts with 4 Block." },
+  { "id": "mercurial-calves", "name": "Mercurial Calves", "slot": "legs", "kind": "aurum", "load": 2, "price": 600, "startAccelerate": 1, "dignitas": 2,
+    "text": "Accelerate 1 at the start of every fight. Dignitas +2." },
+  { "id": "garum-filter", "name": "Garum Filter", "slot": "organs", "kind": "ferro", "load": 1, "price": 250, "itemStressMult": 0.5,
+    "text": "Stress from consumables is halved." }
+]

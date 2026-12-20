@@ -45,12 +45,13 @@ Stati: `open` → `in progress` → `delivered` → `verified`. Priorità: P1 = 
 | REQ-018 | `icon.patron.cornelia`, `icon.patron.claudia`, `icon.patron.flavia`, `icon.patron.collegia`, `icon.patron.augurum` | `icons/patron-<id>.png` | Sigilli dei patroni sulla bacheca dei contratti del Tablinum (Lustrum I). Ora iniziali in un cerchio tratteggiato. | P2 | delivered | Claude, 2026-12-20 |
 | REQ-022 | `bg.damnatio` | `environments/damnatio.webp` | Schermata di Damnatio Memoriae, fine della casata (campagna L3). Ora carta scura senza immagine. | P2 | delivered | Claude, 2026-12-20 |
 | REQ-023 | `icon.alert.30`, `icon.alert.60`, `icon.alert.90`, `icon.alert.lockdown` | `icons/alert-<id>.png` | Badge delle soglie del Vigiles Alert accanto al misuratore (mappa e rifugio, campagna L4). Ora tacche sul misuratore. | P3 | open | Claude, 2026-12-20 |
-| REQ-024 | `card.<id>` dei 12 Prototype nuovi (vedi dettagli) | `cards/<id>.png` | Illustrazioni delle carte dei pool di ricompensa per rarità (campagna L5). Ora riquadro segnaposto. | P2 | in progress | Claude, 2026-12-20 |
-| REQ-025 | `item.<id>` (4 consumabili, 8 Votive, 2 shard) e `item.components` | `items/<id>.png` | Icone dello zaino (campagna L6). Ora iniziali in un riquadro tratteggiato. | P2 | in progress | Claude, 2026-12-20 |
+| REQ-024 | `card.<id>` dei 12 Prototype nuovi (vedi dettagli) | `cards/<id>.png` | Illustrazioni delle carte dei pool di ricompensa per rarità (campagna L5). Ora riquadro segnaposto. | P2 | delivered | Claude, 2026-12-20 |
+| REQ-025 | `item.<id>` (4 consumabili, 8 Votive, 2 shard) e `item.components` | `items/<id>.png` | Icone dello zaino (campagna L6). Ora iniziali in un riquadro tratteggiato. | P2 | delivered | Claude, 2026-12-20 |
 | REQ-026 | `bg.curio.terminal`, `bg.curio.crate`, `bg.curio.room` | `environments/curio-<id>.webp` | Fondali dei Curio (campagna L7), condivisi da più Curio. Ora carta scura col nome. | P3 | open | Claude, 2026-12-20 |
-| REQ-027 | `bg.node.market`, `bg.node.ferrer` | `environments/node-<id>.webp` | Fondali del Black Market e del Ferrer (campagna L8). Ora carta scura. I ritratti di ricettatore e ferrer restano in attesa finché il gioco non li mostra. | P2 | in progress | Claude, 2026-12-20 |
+| REQ-027 | `bg.node.market`, `bg.node.ferrer` | `environments/node-<id>.webp` | Fondali del Black Market e del Ferrer (campagna L8). Ora carta scura. I ritratti di ricettatore e ferrer restano in attesa finché il gioco non li mostra. | P2 | delivered | Claude, 2026-12-20 |
 | REQ-028 | `unit.legionary`, `unit.janus`, `unit.dockhand`, `unit.bestiarius`, `unit.smuggler`, `unit.leech`, `unit.barker`, `unit.foreman`, `unit.lanista` | `characters/<id>-idle.png` | Nemici ed élite del Lustrum I (campagna L9). Ora usano lo sprite del Cutter o dell'Enforcer (`standIn`). | P1 | delivered | Claude, 2026-12-20 |
 | REQ-029 | `bg.ostia-docks`, `bg.subura-market` | `environments/<id>.webp` | Fondali di combattimento per Ostia e il mercato della Subura (campagna L9). Ora carta scura. | P1 | delivered | Claude, 2026-12-20 |
+| REQ-030 | `card.implant.mantis-burst`, `card.implant.cut-down` | `cards/<id>.png` | Carte Implant delle Mantis Blades (campagna L12). Ora riquadro segnaposto. | P2 | open | Claude, 2026-12-20 |
 
 ### Dettagli
 
@@ -144,5 +145,11 @@ Stati: `open` → `in progress` → `delivered` → `verified`. Priorità: P1 = 
 - `bg.ostia-docks`: banchine di container a Ostia di notte sotto la pioggia, container arrugginiti con i marchi dei Collegia, una gru a portale, banchina di travertino, riflessi bagnati, una luce da lavoro giallo zolfo. Rome/cyber ≈ 35/65.
 - `bg.subura-market`: strada del mercato notturno della Subura, tende rattoppate, banchi di chip e cibo di strada, un arco rotto con schermi spectacast spenti, pozzanghere. Rome/cyber ≈ 40/60.
 
+**REQ-030 · Carte Implant.** 768×768, opache, nessuna scritta né cornice, Rome/cyber ≈ 25/75 (cromo in primo piano).
+- `card.implant.mantis-burst`: due lame da avambraccio che scattano fuori da una guaina cromata, la pioggia schizza dai fili.
+- `card.implant.cut-down`: un unico fendente verso il basso di una lama mantide, scintilla giallo zolfo sul filo.
+
 
 **Allineamento consegne precedenti · 2026-12-20.** Gli stati di REQ-001–007 e REQ-015–018/022/028/029 riflettono le consegne nelle [PR #17](https://github.com/francescosalonia-dotcom/cybercrawl/pull/17), [PR #29](https://github.com/francescosalonia-dotcom/cybercrawl/pull/29) e [PR #32](https://github.com/francescosalonia-dotcom/cybercrawl/pull/32), ancora separate da questo branch. REQ-001–005 sono `verified` su indicazione di Francesco; gli altri asset consegnati sono `delivered`. Per REQ-028 è consegnato solo l'idle P1: attack/hit/flatline-down restano aperti P2. Le note di integrazione dei ritratti sono nella PR #17.
+
+**REQ-024 / REQ-025 / REQ-027 · consegna 2026-12-20, branch `art/campaign-rewards-inventory-nodes`.** Esportate e registrate in `art/campaign-rewards.runtime.json` le 12 carte Prototype (PNG opachi 768×768), le 15 icone dello zaino inclusi i componenti (PNG RGBA 256×256) e i 2 fondali Black Market / Ferrer (WebP opachi 1920×1080). Fondali ricampionati da sorgenti generate 1672×941. Prompt esatti, riferimenti, correzioni e trasformazioni in `art/campaign-rewards-production.json`; controlli tecnici 29/29 in `art/campaign-rewards-validation.json`; tavole `art/campaign-rewards-{cards,items,backgrounds}-review.jpg`. Revisione carte a 120 px/in grigio e icone a 28 px su fondo chiaro/scuro completata; verifica in gioco al codice. REQ-030, aggiunta durante la produzione, resta aperta P2.

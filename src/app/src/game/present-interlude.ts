@@ -1,5 +1,5 @@
 /** Adapter: Interlude state → view model (tesserae, locations, Prototypes, Kalends). Pure; no rules here. */
-import { actionClosed, bandFor, hireProblem, householdUpkeep, kalendsToPay, livingClients, RULES, standInsDue, upgradableInCollection, type Catalog, type GameState, type Stats, type TesseraBand } from '@aes/engine';
+import { chromeLoad, imagoProblem, talentChoices, implantProblem, actionClosed, bandFor, hireProblem, householdUpkeep, kalendsToPay, livingClients, RULES, standInsDue, upgradableInCollection, type Catalog, type GameState, type Stats, type TesseraBand } from '@aes/engine';
 import { GAUGE_LABEL } from './present-event';
 
 export const BAND_LABEL: Record<TesseraBand, string> = {
@@ -28,6 +28,8 @@ export interface ActionVM {
   closed?: string;
   needsPrototype: boolean;
   needsCard: boolean;
+  /** Campaign L12: needs an implant from the catalogue, one fitted on the client, or one of their Scars. */
+  needs?: 'implant' | 'fitted' | 'scar';
   free: boolean;
   bands?: Array<{ band: TesseraBand; range: string; text: string }>;
   times: number;
@@ -37,7 +39,18 @@ export interface InterludeVM {
   gauges: Array<{ key: string; label: string; value: number }>;
   components: number;
   tesserae: TesseraVM[];
-  clients: Array<{ id: string; name: string; stats: Stats }>;
+  clients: Array<{
+    id: string;
+    name: string;
+    stats: Stats;
+    load: number;
+    implants: Array<{ id: string; name: string; pegged: boolean }>;
+    scars: Array<{ id: string; name: string }>;
+    /** Implants this client could take now, with the reason when not. */
+    fit: Record<string, string | undefined>;
+  }>;
+  /** Campaign L12: the Valetudinarium's catalogue. */
+  implants: Array<{ id: string; name: string; slot: string; kind: 'ferro' | 'aurum'; load: number; price: number; text: string }>;
   locations: Array<{ id: string; name: string; actions: ActionVM[] }>;
   prototypes: Array<{ index: number; name: string; owner: string; text: string }>;
   /** Campaign L10: Fortuna token left this Interlude, and what burning costs. */
@@ -48,6 +61,15 @@ export interface InterludeVM {
     roster: string;
     recruits: Array<{ index: number; name: string; className: string; origin: string; level: number; traits: Array<{ name: string; text: string; good: boolean }>; hook: string; price: number; upkeep?: number; blocked?: string }>;
   };
+  /** Lararium (campaign L13): the fallen, their Engrams, Memoria and the Imagines. */
+  lararium: {
+    memoria: number;
+    manes: Array<{ name: string; className: string; level: number; lastWords: string }>;
+    engrams: Array<{ name: string; card: string }>;
+    imagines: Array<{ id: string; name: string; branch: string; cost: number; text: string; owned: boolean; blocked?: string }>;
+  };
+  /** Talents waiting to be chosen, per client (levels 2 and 4). */
+  talents: Array<{ clientId: string; client: string; choices: Array<{ id: string; name: string; text: string }> }>;
   /** Collection cards the Fabrica can upgrade for good (campaign L8). */
   upgradable: Array<{ id: string; name: string; upText: string }>;
   kalends: { state: 'due' | 'paid' | 'missed'; toPay: number; upkeep: number; canPay: boolean; deferred: string[]; missedInARow: number; exactores: string };
@@ -83,7 +105,18 @@ export function buildInterlude(cat: Catalog, g: GameState): InterludeVM | undefi
     gauges: (Object.keys(GAUGE_LABEL) as Array<keyof typeof GAUGE_LABEL>).map((key) => ({ key, label: GAUGE_LABEL[key], value: g.domus.gauges[key] })),
     components: g.domus.components,
     tesserae: il.tesserae.map((t) => ({ id: t.id, ownerId: t.ownerId, owner: first(t.ownerId), value: t.value, quality: t.quality, used: t.used })),
-    clients: g.domus.roster.filter((c) => c.status === 'active').map((c) => ({ id: c.id, name: c.name.split(' ')[0] ?? c.name, stats: c.stats })),
+    clients: g.domus.roster
+      .filter((c) => c.status === 'active')
+      .map((c) => ({
+        id: c.id,
+        name: c.name.split(' ')[0] ?? c.name,
+        stats: c.stats,
+        load: chromeLoad(cat, c),
+        implants: (c.implants ?? []).map((f) => ({ id: f.id, name: cat.implants[f.id]?.name ?? f.id, pegged: !!f.pegged })),
+        scars: c.scars.map((id) => ({ id, name: id.replace(/-/g, ' ').replace(/\b\w/g, (m) => m.toUpperCase()) })),
+        fit: Object.fromEntries(Object.keys(cat.implants).map((id) => [id, implantProblem(cat, c, id)])),
+      })),
+    implants: Object.values(cat.implants).map((i) => ({ id: i.id, name: i.name, slot: i.slot.toUpperCase(), kind: i.kind, load: i.load, price: i.price, text: i.text })),
     locations: Object.values(cat.locations).map((l) => ({
       id: l.id,
       name: l.name,
@@ -96,6 +129,7 @@ export function buildInterlude(cat: Catalog, g: GameState): InterludeVM | undefi
         ...(actionClosed(g, a) ? { closed: actionClosed(g, a)! } : {}),
         needsPrototype: a.target === 'prototype',
         needsCard: a.target === 'card',
+        ...(a.target === 'implant' || a.target === 'fitted' || a.target === 'scar' ? { needs: a.target } : {}),
         free: !a.stat && !actionClosed(g, a),
         ...(a.bandText ? { bands: (['complication', 'costly', 'success', 'exceptional'] as const).map((b) => ({ band: b, range: RANGES[b], text: a.bandText![b] })) } : {}),
         times: il.done.filter((d) => d === a.id).length,
@@ -119,6 +153,19 @@ export function buildInterlude(cat: Catalog, g: GameState): InterludeVM | undefi
         };
       }),
     },
+    lararium: {
+      memoria: g.profile.memoria,
+      manes: (g.domus.manes ?? []).map((m) => ({ name: m.name, className: cat.classes[m.classId]?.name ?? m.classId, level: m.level, lastWords: m.lastWords })),
+      engrams: (g.profile.engrams ?? []).map((e) => ({ name: e.characterName, card: `${cat.cards[e.cardId]?.name ?? e.cardId}+` })),
+      imagines: Object.values(cat.imagines).map((i) => {
+        const owned = !!g.profile.imagines?.includes(i.id);
+        const blocked = owned ? undefined : imagoProblem(cat, g, i.id);
+        return { id: i.id, name: i.name, branch: i.branch.toUpperCase(), cost: i.cost, text: i.text, owned, ...(blocked ? { blocked } : {}) };
+      }),
+    },
+    talents: livingClients(g)
+      .map((c) => ({ clientId: c.id, client: c.name.split(' ')[0] ?? c.name, choices: talentChoices(cat, c).map((id) => ({ id, name: cat.talents[id]?.name ?? id, text: cat.talents[id]?.text ?? '' })) }))
+      .filter((t) => t.choices.length > 0),
     fortuna: !il.fortunaUsed,
     burn: { denars: RULES.burnDenars, mens: RULES.burnMens },
     upgradable: upgradableInCollection(cat, g).map((id) => ({ id, name: cat.cards[id]?.name ?? id, upText: cat.cards[`${id}+`]?.text ?? '' })),

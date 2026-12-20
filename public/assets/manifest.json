@@ -3041,6 +3041,52 @@
    "status": "missing",
    "placeholder": null,
    "notes": "Combat backdrop for a district (campaign L9, REQ-029). Until delivered the fight uses plain dark paper."
+  },
+  {
+   "key": "card.implant.mantis-burst",
+   "file": "cards/implant.mantis-burst.png",
+   "group": "Card art",
+   "subject": "Mantis Burst: twin forearm blades springing out of a chrome sheath, rain flicking off the edges. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Implant card from Mantis Blades (campaign L12)."
+  },
+  {
+   "key": "card.implant.cut-down",
+   "file": "cards/implant.cut-down.png",
+   "group": "Card art",
+   "subject": "Cut Down: one long downward slash of a mantis blade, sulfur spark at the edge. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Implant card from Mantis Blades (campaign L12)."
   }
  ]
 }

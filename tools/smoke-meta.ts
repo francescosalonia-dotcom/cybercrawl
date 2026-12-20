@@ -485,6 +485,35 @@ try {
     await atrium.getByText('ROSTER 4 / 5').waitFor();
     console.log('✓ Atrium: Recruit roll, a recruit hired, roster 4 / 5');
   } else console.log('✓ Atrium: Recruit roll shows recruits (none affordable this time)');
+
+  // L12: the Valetudinarium: pick an implant (its text shows), then a Detox on the client on the table.
+  const vale = page.getByRole('region', { name: 'Valetudinarium' });
+  await vale.scrollIntoViewIfNeeded();
+  await dice.locator('button:not([disabled])[aria-pressed="false"]').filter({ hasNotText: 'House' }).first().click();
+  await vale.getByText('On the table:').waitFor();
+  await vale.getByLabel('Implant to fit').selectOption('subdermal-lorica');
+  await vale.getByText('+10 max HP').waitFor();
+  await page.screenshot({ path: `${OUT}/45-valetudinarium.png` });
+  await vale.locator('.act').filter({ hasText: 'Detox' }).getByRole('button').click();
+  await page.getByText(/Detox: .*Stress/).first().waitFor();
+  console.log('✓ Valetudinarium: implant catalogue on the table, Detox resolved');
+
+  // L13: the Imagines hang in the Atrium; the Lararium takes an offering.
+  const masks = atrium.getByRole('list', { name: 'Imagines' }).getByRole('listitem');
+  if ((await masks.count()) !== 8) fail(`Imagines: ${await masks.count()} masks`);
+  const raise = atrium.getByRole('button', { name: /^RAISE/ }).and(page.locator(':not([disabled])')).first();
+  const raised = (await raise.count()) > 0;
+  if (raised) {
+    await raise.click();
+    await atrium.getByText('RAISED').first().waitFor();
+  }
+  const lar = page.getByRole('region', { name: 'Lararium' });
+  await lar.scrollIntoViewIfNeeded();
+  await dice.locator('button:not([disabled])[aria-pressed="false"]').filter({ hasNotText: 'House' }).first().click();
+  await lar.locator('.act').filter({ hasText: 'Offer to the Manes' }).getByRole('button').click();
+  await page.getByText(/Offer to the Manes: /).first().waitFor();
+  await page.screenshot({ path: `${OUT}/46-lararium.png` });
+  console.log(`✓ Lararium: offering resolved; 8 Imagines in the Atrium${raised ? ', one raised with Memoria' : ''}`);
   await page.goto(`${BASE}?motion=reduced`);
   await page.evaluate(() => indexedDB.deleteDatabase('aes-alienum'));
 

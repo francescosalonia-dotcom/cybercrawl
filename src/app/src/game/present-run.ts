@@ -106,13 +106,16 @@ export function buildMapView(cat: Catalog, g: GameState): MapVM {
   const dy = wide ? 165 : DY;
   // Cursus D5: node types show only in the current act (the act of the last node entered).
   const currentAct = nodeOf(map, run.position)?.act ?? 1;
+  // Spy Imago (L13): revealed nodes show their type ahead of time.
+  const revealed = new Set(run.revealed ?? []);
+  const veiled = (n: (typeof map.nodes)[number]) => wide && n.act > currentAct && n.type !== 'latibulum' && n.type !== 'target' && !revealed.has(n.id);
   const nodes: MapNodeVM[] = map.nodes.map((n) => ({
     id: n.id,
     x: x0 + (n.col - 1) * dx,
     y: y0 + n.lane * dy,
     type: n.type,
-    kind: wide && n.act > currentAct && n.type !== 'latibulum' && n.type !== 'target' ? '?' : NODE_LABEL[n.type],
-    ...(wide && n.act > currentAct && n.type !== 'latibulum' && n.type !== 'target' ? { hidden: true } : {}),
+    kind: veiled(n) ? '?' : NODE_LABEL[n.type],
+    ...(veiled(n) ? { hidden: true } : {}),
     ...(n.label ? { label: n.label } : {}),
     state: n.sealed
       ? 'sealed'

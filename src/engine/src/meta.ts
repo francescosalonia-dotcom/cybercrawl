@@ -50,6 +50,10 @@ export interface Character {
   afflictions: Id[];
   /** One-line hook shown in the roster (English). */
   hook?: string;
+  /** Campaign L13: talents chosen at levels 2 and 4 (§6.3). */
+  talents?: Id[];
+  /** Campaign L12: implants fitted (§6.5); `pegged` = on the Claudia's pledge, taken back at a missed Kalends. */
+  implants?: Array<{ id: Id; kind: 'ferro' | 'aurum'; pegged?: boolean }>;
 }
 
 export interface Profile {
@@ -60,6 +64,10 @@ export interface Profile {
   /** Cards whose `+` version is unlocked for good (Fabrica Upgrade, or an upgraded Prototype stabilized). */
   upgraded?: Record<Id, boolean>;
   memoria: number;
+  /** Campaign L13: Imagines bought with Memoria (§8.6), kept across houses. */
+  imagines?: Id[];
+  /** Campaign L13: Engrams of the fallen (§6.7): their card plays as + with the Echo flaw. */
+  engrams?: Array<{ characterName: string; classId: ClassId; cardId: Id; trait?: Id }>;
   flags: Record<string, boolean | number>;
   lifetime: { munera: number; deaths: number; munusZeroAttempts: number; houses?: number; damnatio?: number };
 }
@@ -83,6 +91,8 @@ export interface DomusState {
   clocks: Clock[];
   /** Standing with each force, 0–10 (§10.3). Missing = 0. */
   alliances: Partial<Record<Faction, number>>;
+  /** Campaign L13: the fallen, remembered in the Lararium (§6.7). */
+  manes?: Array<{ characterId: Id; name: string; classId: ClassId; level: number; lastWords: string; lustrum: number }>;
   /** Campaign L10: items found at home, packed into the next munus's backpack. */
   stash?: Id[];
   /** Irreversible choices at the end of each Lustrum (§4, §10). */
@@ -154,6 +164,8 @@ export interface InterludeState {
   events?: Id[];
   /** Campaign L10: the Fortuna token is spent (one per Interlude). */
   fortunaUsed?: boolean;
+  /** Campaign L13: the Gambler Imago's free first reroll is spent. */
+  fortunaFree?: boolean;
   /** Campaign L11: recruits waiting in the Atrium after a Recruit roll, until hired or the Interlude ends. */
   recruits?: RecruitOffer[];
 }
@@ -188,7 +200,7 @@ export interface LocationActionDef {
   stat?: keyof Stats;
   cost?: { components?: number; denars?: number };
   /** Needs a pending Prototype (Stabilize) or a collection card (Upgrade) as target (Fabrica). */
-  target?: 'prototype' | 'card';
+  target?: 'prototype' | 'card' | 'implant' | 'fitted' | 'scar';
   /** Shown but closed in this build, with the reason. */
   closed?: string;
   /** One line per band for the screen. */
@@ -210,7 +222,19 @@ export type InterludeEffect =
   /** Atrium (campaign L11): this many recruits wait to be hired, optionally at a discount (0.2 = 20% off). */
   | { op: 'recruits'; count: number; discount?: number }
   /** Atrium (campaign L11): someone asks to be heard; a scene card joins the Interlude's table. */
-  | { op: 'scene' };
+  | { op: 'scene' }
+  /** Valetudinarium (campaign L12): fit the chosen implant on the acting client. */
+  | { op: 'fitImplant' }
+  /** Valetudinarium: take the chosen implant out of the acting client. */
+  | { op: 'removeImplant' }
+  /** Valetudinarium: heal the chosen Scar of the acting client. */
+  | { op: 'treatScar' }
+  /** The acting client gains a random Scar (a botched operation). */
+  | { op: 'clientScar' }
+  /** The acting client's carried Stress changes. */
+  | { op: 'clientStress'; delta: number }
+  /** Lararium (campaign L13): Memoria for the house (§8.6). */
+  | { op: 'memoria'; delta: number };
 
 export interface GameState {
   /** Shape version of GameState itself (save migrations are keyed on SaveFile.version). */
@@ -439,6 +463,8 @@ export interface RunMember {
   /** Run deck: copy of the base kit plus cards gained in the run (DECISIONS E). */
   deck: RunCard[];
   xpEarned: number;
+  /** Campaign L13: cards played in this munus, by base id (the Engram takes the most played). */
+  plays?: Record<Id, number>;
 }
 
 /** One contract on the Tablinum board (campaign L2): a template with its patron, district and fee rolled. */
@@ -457,6 +483,10 @@ export interface RunState {
   seed: number;
   phase: RunPhase;
   /** The contract signed in the Tablinum (fee, patron); absent for the Munus Zero. */
+  /** Campaign L13: Imago boons already spent this munus (Legate's first fight, Gladiator's Toll, Physician's Stabilize). */
+  boonsUsed?: { legate?: boolean; toll?: boolean; stabilize?: boolean };
+  /** Campaign L13: nodes whose type the Spy Imago revealed in later acts. */
+  revealed?: Id[];
   contract?: ContractOffer;
   /** Generated map, saved with the run (absent for authored munera such as the Munus Zero). */
   map?: MapDef;
@@ -494,6 +524,10 @@ export type GameAction =
   | { type: 'pickParty'; characterIds: Id[] }
   /** Atrium (campaign L11): hire one of the recruits waiting. */
   | { type: 'hire'; index: number }
+  /** Atrium (campaign L13): buy an Imago with Memoria. */
+  | { type: 'buyImago'; imagoId: Id }
+  /** Campaign L13: pick a talent for a client who reached its level. */
+  | { type: 'chooseTalent'; characterId: Id; talentId: Id }
   | { type: 'enterNode'; nodeId: Id }
   | { type: 'combat'; action: CombatAction }
   /** After a combat ends: fold its outcome back into the run. */
@@ -533,7 +567,7 @@ export type GameAction =
   /** Campaign L10: burn denars or Mens to move a tessera by one. */
   | { type: 'burnTessera'; tesseraId: Id; pay: 'denars' | 'mens'; dir: 1 | -1 }
   /** Interlude: use a tessera on a location action; `characterId` for the house tessera, `prototypeIndex` for the Fabrica. */
-  | { type: 'assignTessera'; tesseraId: Id; actionId: Id; characterId?: Id; prototypeIndex?: number; cardId?: Id }
+  | { type: 'assignTessera'; tesseraId: Id; actionId: Id; characterId?: Id; prototypeIndex?: number; cardId?: Id; implantId?: Id; pegged?: boolean; scarId?: Id }
   | { type: 'payKalends' }
   | { type: 'missKalends' }
   | { type: 'endInterlude' };

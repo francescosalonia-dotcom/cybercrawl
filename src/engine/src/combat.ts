@@ -3,6 +3,8 @@ import { nextFloat, pick, rollD6, shuffle } from './rng';
 import { RULES } from './rules';
 import type {
   CardDef,
+  ClassId,
+  UnitMods,
   ItemDef,
   Catalog,
   CombatAction,
@@ -106,6 +108,7 @@ export function createCombat(cat: Catalog, enc: EncounterDef): ReduceResult {
     serial: 0,
     turn: 0,
     ...(enc.scriptedScar ? { scriptedScar: enc.scriptedScar } : {}),
+    ...(enc.boons ? { boons: { ...enc.boons } } : {}),
     ...(enc.items?.length ? { items: enc.items.map((i) => ({ ...i })) } : {}),
     ...(enc.votives?.length ? { votives: [...enc.votives] } : {}),
   };
@@ -141,10 +144,12 @@ export function createCombat(cat: Catalog, enc: EncounterDef): ReduceResult {
       slot: a.slot,
       hp: a.hp ?? a.maxHp ?? cls.hp,
       maxHp: a.maxHp ?? cls.hp,
-      block: 0,
+      // Subdermal Lorica (§6.5, L12): every fight starts with Block.
+      block: modSum(cat, a, 'startBlock'),
       stress: a.stress ?? 0,
       statuses: [],
-      nextAt: a.nextAt,
+      // Mercurial Calves (§6.5, L12): Accelerate on itself at combat start.
+      nextAt: Math.max(0, a.nextAt - modSum(cat, a, 'startAccelerate')),
       level: a.level ?? 1,
       chromeLoad: a.chromeLoad ?? 0,
       resolveStat: a.resolve ?? cls.stats.resolve,
@@ -153,6 +158,9 @@ export function createCombat(cat: Catalog, enc: EncounterDef): ReduceResult {
       scars: [...(a.scars ?? [])],
       ...(a.flawed?.length ? { flawed: [...a.flawed] } : {}),
       ...(a.traits?.length ? { traits: [...a.traits] } : {}),
+      ...(a.implants?.length ? { implants: [...a.implants] } : {}),
+      ...(a.talents?.length ? { talents: [...a.talents] } : {}),
+      ...(a.echo?.length ? { echo: [...a.echo] } : {}),
       resolveStepsCrossed: 0,
       reactionDebt: 0,
       deck: { draw: stackTop(s, shuffle(s.rng, pool), a.drawOrder), hand, discard: [], exhausted: [] },
@@ -371,7 +379,8 @@ function startAllyTurn(c: Ctx, u: Unit): void {
   if (u.virtues.includes('iron')) gainBlock(c, u, RULES.ironBlock);
 
   const cls = c.cat.classes[u.defId];
-  const base = cls?.tempo ?? RULES.baseTempo;
+  // Legate Imago (§8.6, L13): the first fight of each munus gives +Tempo.
+  const base = (cls?.tempo ?? RULES.baseTempo) + (c.s.boons?.tempo ?? 0);
   const tempoMax = u.reactionDebt > 0 ? Math.max(RULES.reactionMinBudget, base - u.reactionDebt) : base;
   u.reactionDebt = 0;
   c.s.active = { unitId: u.id, tempoMax, tempoLeft: tempoMax, tempoSpent: 0, selfAccelerate: 0, cardsPlayed: 0 };
@@ -564,10 +573,11 @@ function validTargets(s: CombatState, caster: Unit, def: CardDef): { needsTarget
 
 export function effectiveCost(s: CombatState, caster: Unit, def: CardDef): number {
   if (caster.virtues.includes('surge')) return 0;
+  // Physician Imago (§8.6, L13): one Stabilize per munus costs nothing.
+  if (s.boons?.freeStabilize && (def.baseId ?? def.id) === 'medicus.stabilize') return 0;
   let cost = def.cost;
   if (hasStatus(caster, 'overclocked')) cost -= 1;
   if (caster.afflictions.includes('reckless')) cost -= 1;
-  void s;
   return Math.max(0, cost);
 }
 
@@ -630,7 +640,7 @@ function useItemInternal(c: Ctx, itemId: Id, targetId: Id | undefined): void {
   const pseudo = itemCard(def);
   for (const eff of pseudo.effects) {
     if (c.s.result) break;
-    applyEffectTo(c, u, resolveEffectTargets(c, u, targetId, pseudo, eff), eff, { isAttack: false, furor: false });
+    applyEffectTo(c, u, resolveEffectTargets(c, u, targetId, pseudo, eff), eff, { isAttack: false, furor: false, fromItem: true });
   }
 }
 
@@ -673,7 +683,9 @@ export function cardPlayability(
   if (caster.afflictions.includes('fatalist') && givesBlock(def)) return no('Fatalist: no Block cards', cost);
   const install = def.effects.find((e) => e.op === 'install');
   if (install) {
-    const slots = cat.classes[caster.defId]?.numenSlots ?? 0;
+    // Pythia Fibula (§6.5, L12): one more Numen slot for the classes it fits.
+    const extra = modsOf(cat, caster).reduce((n, m) => n + (m.numenSlots && m.numenSlots.classes.includes(caster.defId as ClassId) ? m.numenSlots.amount : 0), 0);
+    const slots = (cat.classes[caster.defId]?.numenSlots ?? 0) + extra;
     const used = s.programs.filter((p) => p.ownerId === caster.id).length;
     if (slots === 0) return no('No Numen slots', cost);
     if (used >= slots) return no(`Numen slots full (${used}/${slots})`, cost);
@@ -751,8 +763,12 @@ function playCardInternal(
   });
 
   // Burned Fibula (§6.6): Net cards give 1 more Strain.
+  // Pythia Fibula (L12): Program Strain ×1.5, rounded up.
+  const progMult = def.type === 'program' ? modsOf(c.cat, u).reduce((m, x) => m * (x.programStrainMult ?? 1), 1) : 1;
   const strain =
-    (def.strain ?? 0) + (def.tags.includes('net') && u.scars.includes('burned-fibula') ? 1 : 0) + (u.flawed?.includes(def.baseId ?? def.id) ? 1 : 0);
+    Math.ceil((def.strain ?? 0) * progMult) +
+    (def.tags.includes('net') && u.scars.includes('burned-fibula') ? 1 : 0) +
+    (u.flawed?.includes(def.baseId ?? def.id) ? 1 : 0);
   if (strain) changeStress(c, u, strain, 'strain');
 
   // Sync (§5.3): another ally played a card with the tag within the window.
@@ -793,11 +809,20 @@ function playCardInternal(
       applyEffectTo(c, u, targets, eff, {
         isAttack: def.type === 'attack',
         furor: !!u.furor,
+        tags: def.tags,
       });
     }
   }
 
   c.s.recentPlays.push({ unitId, cardId: def.id, tick: c.s.tick, tags: def.tags.slice() });
+  // Campaign L13: count plays by base card for the Engram; the free Stabilize is spent.
+  if (u.side === 'ally') (u.plays ??= {})[def.baseId ?? def.id] = (u.plays[def.baseId ?? def.id] ?? 0) + 1;
+  if (c.s.boons?.freeStabilize && (def.baseId ?? def.id) === 'medicus.stabilize') delete c.s.boons.freeStabilize;
+  // Echo (§6.7, L13): an Engram card may drag a Glitch in after it.
+  if (u.echo?.includes(def.baseId ?? def.id) && nextFloat(c.s.rng) * 100 < RULES.echoGlitchPct) {
+    emit(c, 'EchoGlitch', { unitId, cardId: def.id });
+    addGlitch(c, u, 'glitch.static', 1);
+  }
 
   // Card destination.
   if (u.deck) {
@@ -886,6 +911,10 @@ interface EffectMeta {
   fromEnemy?: boolean;
   isAttack?: boolean;
   furor?: boolean;
+  /** Campaign L12: the card's tags (Mantis Blades on blade cards). */
+  tags?: string[];
+  /** Campaign L12: a consumable is the source (Garum Filter). */
+  fromItem?: boolean;
 }
 
 function applyEffectTo(c: Ctx, src: Unit | undefined, targets: Unit[], eff: Effect, meta: EffectMeta): void {
@@ -943,7 +972,12 @@ function applyEffectTo(c: Ctx, src: Unit | undefined, targets: Unit[], eff: Effe
       for (const t of targets) drawCards(c, t, eff.count);
       break;
     case 'stress':
-      for (const t of targets) if (!t.dead) changeStress(c, t, eff.amount, 'effect');
+      for (const t of targets) {
+        if (t.dead) continue;
+        // Garum Filter (§6.5, L12): Stress from consumables is halved.
+        const mult = meta.fromItem && eff.amount > 0 ? modsOf(c.cat, t).reduce((m, x) => m * (x.itemStressMult ?? 1), 1) : 1;
+        changeStress(c, t, Math.floor(eff.amount * mult), 'effect');
+      }
       break;
     case 'loseHp':
       for (const t of targets) if (isUp(t)) applyRawDamage(c, src, t, eff.amount, { ignoreBlock: true, cause: 'self' });
@@ -998,6 +1032,8 @@ function gainBlock(c: Ctx, t: Unit, amount: number): void {
  */
 function dealHit(c: Ctx, src: Unit | undefined, t: Unit, base: number, meta: EffectMeta): void {
   let dmg = base;
+  // Mantis Blades (§6.5, L12): blade cards hit harder.
+  if (src && meta.tags?.includes('blade')) dmg += modSum(c.cat, src, 'bladeBonus');
   if (src?.virtues.includes('focused')) dmg += RULES.focusedBonus;
   const marked = getStatus(t, 'marked');
   if (marked && marked.stacks > 0) {
@@ -1072,7 +1108,10 @@ function flatline(c: Ctx, u: Unit): void {
   u.hp = 0;
   u.block = 0;
   u.statuses = [];
-  u.flatline = { tollAt: c.s.tick + RULES.tollBase + bonus };
+  // Gladiator Imago (§8.6, L13): the first Flatline of the munus holds on longer.
+  const boon = c.s.boons?.toll ?? 0;
+  if (boon) delete c.s.boons!.toll;
+  u.flatline = { tollAt: c.s.tick + RULES.tollBase + bonus + boon };
   if (u.deck) {
     u.deck.discard.push(...u.deck.hand);
     u.deck.hand = [];
@@ -1289,4 +1328,34 @@ function checkEnd(c: Ctx): void {
     c.s.active = undefined;
     emit(c, 'CombatEnded', { result });
   }
+}
+
+/** Combat mods of a unit: its implants (L12) and talents (L13). */
+function modsOf(cat: Catalog, u: { implants?: readonly Id[]; talents?: readonly Id[] }): UnitMods[] {
+  const all: Array<UnitMods | undefined> = [...(u.implants ?? []).map((id) => cat.implants[id]), ...(u.talents ?? []).map((id) => cat.talents[id])];
+  return all.filter((m): m is UnitMods => !!m);
+}
+
+/** Sum of a numeric mod field over a unit's implants and talents. */
+function modSum(cat: Catalog, u: { implants?: readonly Id[]; talents?: readonly Id[] }, key: 'startBlock' | 'startAccelerate' | 'bladeBonus' | 'sight'): number {
+  return modsOf(cat, u).reduce((n, m) => n + (m[key] ?? 0), 0);
+}
+
+/** The next `n` intents of an enemy's pattern after the current one (Argus Optics, L12). Deterministic. */
+export function upcomingIntents(cat: Catalog, s: CombatState, unitId: Id, n: number): Id[] {
+  const u = s.units[unitId];
+  const def = u ? cat.enemies[u.defId] : undefined;
+  if (!u?.intent || !def || n <= 0) return [];
+  const out: Id[] = [];
+  for (let k = 1; k <= n; k++) out.push(def.pattern[(u.intent.patternIndex + k) % def.pattern.length]!);
+  return out;
+}
+
+/** How far ahead the crew sees (Argus Optics) and whether a Blind Eye hides the farthest enemy (§6.5–6.6, L12). */
+export function crewSight(cat: Catalog, s: CombatState): { ahead: number; hideFar: boolean } {
+  const allies = Object.values(s.units).filter((u) => u.side === 'ally' && !u.dead);
+  return {
+    ahead: Math.max(0, ...allies.map((u) => modSum(cat, u, 'sight'))),
+    hideFar: allies.some((u) => u.scars.includes('blind-eye')),
+  };
 }

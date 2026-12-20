@@ -237,5 +237,286 @@
         }
       }
     ]
+  },
+  {
+    "id": "valetudinarium",
+    "name": "Valetudinarium",
+    "actions": [
+      {
+        "id": "valetudinarium.fit",
+        "name": "Fit an implant",
+        "text": "Licensed hands, steel on the table. Paid up front.",
+        "stat": "craft",
+        "target": "implant",
+        "outcomes": {
+          "complication": [
+            {
+              "op": "clientScar"
+            }
+          ],
+          "costly": [
+            {
+              "op": "fitImplant"
+            },
+            {
+              "op": "clientStress",
+              "delta": 15
+            }
+          ],
+          "success": [
+            {
+              "op": "fitImplant"
+            }
+          ],
+          "exceptional": [
+            {
+              "op": "fitImplant"
+            },
+            {
+              "op": "clientStress",
+              "delta": -10
+            }
+          ]
+        },
+        "bandText": {
+          "complication": "It goes wrong: a Scar, no implant.",
+          "costly": "It takes, and it hurts: +15 Stress.",
+          "success": "It takes.",
+          "exceptional": "Clean work: −10 Stress."
+        }
+      },
+      {
+        "id": "valetudinarium.remove",
+        "name": "Remove an implant",
+        "text": "Steel out, skin closed. 150 denars.",
+        "stat": "craft",
+        "target": "fitted",
+        "cost": {
+          "denars": 150
+        },
+        "outcomes": {
+          "complication": [
+            {
+              "op": "removeImplant"
+            },
+            {
+              "op": "clientScar"
+            }
+          ],
+          "costly": [
+            {
+              "op": "removeImplant"
+            },
+            {
+              "op": "clientStress",
+              "delta": 10
+            }
+          ],
+          "success": [
+            {
+              "op": "removeImplant"
+            }
+          ],
+          "exceptional": [
+            {
+              "op": "removeImplant"
+            }
+          ]
+        },
+        "bandText": {
+          "complication": "Out, but it leaves a Scar.",
+          "costly": "Out, and it hurts: +10 Stress.",
+          "success": "Out, clean.",
+          "exceptional": "Out, clean."
+        }
+      },
+      {
+        "id": "valetudinarium.treat",
+        "name": "Treat a Scar",
+        "text": "The surgeon can undo some damage. 600 denars.",
+        "stat": "craft",
+        "target": "scar",
+        "cost": {
+          "denars": 600
+        },
+        "outcomes": {
+          "complication": [],
+          "costly": [
+            {
+              "op": "treatScar"
+            },
+            {
+              "op": "clientStress",
+              "delta": 10
+            }
+          ],
+          "success": [
+            {
+              "op": "treatScar"
+            }
+          ],
+          "exceptional": [
+            {
+              "op": "treatScar"
+            },
+            {
+              "op": "denars",
+              "amount": 150
+            }
+          ]
+        },
+        "bandText": {
+          "complication": "Money gone. The Scar stays.",
+          "costly": "Healed, at a cost: +10 Stress.",
+          "success": "The Scar is gone.",
+          "exceptional": "Gone, and 150 back."
+        }
+      },
+      {
+        "id": "valetudinarium.detox",
+        "name": "Detox",
+        "text": "Sleep, drip, silence. The client sheds Stress.",
+        "stat": "resolve",
+        "outcomes": {
+          "complication": [
+            {
+              "op": "clientStress",
+              "delta": -10
+            }
+          ],
+          "costly": [
+            {
+              "op": "clientStress",
+              "delta": -20
+            }
+          ],
+          "success": [
+            {
+              "op": "clientStress",
+              "delta": -30
+            }
+          ],
+          "exceptional": [
+            {
+              "op": "clientStress",
+              "delta": -30
+            },
+            {
+              "op": "gauge",
+              "gauge": "mens",
+              "delta": 3
+            }
+          ]
+        },
+        "bandText": {
+          "complication": "Barely rested: −10 Stress.",
+          "costly": "Some rest: −20 Stress.",
+          "success": "Rested: −30 Stress.",
+          "exceptional": "Rested, and the house calms: Mens up."
+        }
+      }
+    ]
+  },
+  {
+    "id": "lararium",
+    "name": "Lararium",
+    "actions": [
+      {
+        "id": "lararium.offer",
+        "name": "Offer to the Manes",
+        "text": "Lamp, salt, a name said aloud. The house steadies.",
+        "stat": "resolve",
+        "outcomes": {
+          "complication": [
+            {
+              "op": "gauge",
+              "gauge": "mens",
+              "delta": 2
+            }
+          ],
+          "costly": [
+            {
+              "op": "gauge",
+              "gauge": "mens",
+              "delta": 4
+            }
+          ],
+          "success": [
+            {
+              "op": "gauge",
+              "gauge": "mens",
+              "delta": 6
+            },
+            {
+              "op": "gauge",
+              "gauge": "fides",
+              "delta": 3
+            }
+          ],
+          "exceptional": [
+            {
+              "op": "gauge",
+              "gauge": "mens",
+              "delta": 8
+            },
+            {
+              "op": "gauge",
+              "gauge": "fides",
+              "delta": 5
+            }
+          ]
+        },
+        "bandText": {
+          "complication": "The lamp gutters: Mens up a little.",
+          "costly": "A quiet hour: Mens up.",
+          "success": "The house breathes: Mens and Fides up.",
+          "exceptional": "Ancestors close by: Mens, Fides up more."
+        }
+      },
+      {
+        "id": "lararium.consult",
+        "name": "Consult an Engram",
+        "text": "Plug into what is left of the fallen. Learn.",
+        "stat": "craft",
+        "outcomes": {
+          "complication": [
+            {
+              "op": "gauge",
+              "gauge": "mens",
+              "delta": -3
+            }
+          ],
+          "costly": [
+            {
+              "op": "memoria",
+              "delta": 1
+            }
+          ],
+          "success": [
+            {
+              "op": "memoria",
+              "delta": 2
+            }
+          ],
+          "exceptional": [
+            {
+              "op": "memoria",
+              "delta": 2
+            },
+            {
+              "op": "clock",
+              "clock": "fathers-ledger",
+              "delta": 1
+            }
+          ]
+        },
+        "bandText": {
+          "complication": "Static and grief: Mens down.",
+          "costly": "A fragment: Memoria +1.",
+          "success": "A clear memory: Memoria +2.",
+          "exceptional": "Memoria +2, and a name from the ledger."
+        }
+      }
+    ]
   }
 ]
