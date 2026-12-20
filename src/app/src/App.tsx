@@ -67,7 +67,8 @@ function Menu() {
           start(k, encounterFor(k).seed);
         }}
       >
-        <option value="subura-opening">Opening · Cutter + Enforcer</option>
+        <option value="subura-opening">Opening · Cutter, Enforcer + reinforcements</option>
+        <option value="vigiles-optio">Elite · Vigiles Optio + Enforcer</option>
         <option value="subura-crowd">Crowd · 4 enemies (UI test)</option>
       </select>
       <button type="button" className="link" onClick={() => start(undefined, seed)} title="Deterministic restart">

@@ -260,6 +260,8 @@ describe('Flatline and Toll (§5.7)', () => {
     const c = structuredClone(startOpening().state);
     c.units.cutter!.hp = 2;
     c.units.enforcer!.hp = 3;
+    // Reinforcements (junkie, lookout) are out of this test: they never entered the fight.
+    for (const id of ['junkie', 'lookout']) if (c.units[id]) c.units[id]!.dead = true;
     let s = play(c, 'augur', 'Ping', 'cutter');
     s = play(s, 'augur', 'Vulcanus', 'enforcer');
     s = endTurn(s);

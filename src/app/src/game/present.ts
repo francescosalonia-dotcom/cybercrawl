@@ -51,6 +51,7 @@ export interface UnitVM {
   side: 'ally' | 'enemy';
   name: string;
   shortName: string;
+  elite: boolean;
   art?: string;
   hp: number;
   maxHp: number;
@@ -288,6 +289,7 @@ export function buildView(eng: Engine, s: CombatState, sel: Selection, hoverCard
       side: u.side,
       name: u.name,
       shortName: shortName(cat, s, u.id),
+      elite: u.side === 'enemy' && !!cat.enemies[u.defId]?.elite,
       art: u.side === 'ally' ? cat.classes[u.defId]?.art : cat.enemies[u.defId]?.art,
       hp: u.hp,
       maxHp: u.maxHp,

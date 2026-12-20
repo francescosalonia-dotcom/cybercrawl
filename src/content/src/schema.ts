@@ -64,6 +64,7 @@ export const enemySchema = z.object({
   id: z.string(),
   name: z.string(),
   shortName: z.string().max(12).optional(),
+  elite: z.boolean().optional(),
   faction: z.enum(['cornelia', 'claudia', 'flavia', 'curia', 'legio', 'collegia', 'augurum', 'cults', 'vigiles', 'street', 'numinet']),
   hp: z.number().int().min(1),
   startBlock: z.number().int().min(0).optional(),

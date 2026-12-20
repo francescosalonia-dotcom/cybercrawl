@@ -6,7 +6,7 @@ const cat = buildCatalog();
 
 describe('simulation bots', () => {
   it('every bot finishes 100 combats of each encounter without stalling', () => {
-    for (const key of ['subura-opening', 'subura-crowd'] as const) {
+    for (const key of ['subura-opening', 'vigiles-optio', 'subura-crowd'] as const) {
       const enc = loadEncounter(key, cat);
       for (const bot of ['random', 'greedy', 'heuristic'] as const) {
         const agg = simulate(cat, enc, bot, 100);
@@ -17,5 +17,28 @@ describe('simulation bots', () => {
   it('a replay with the same seeds gives the same report', () => {
     const enc = loadEncounter('subura-crowd', cat);
     expect(runCombat(cat, enc, 'random', 42)).toEqual(runCombat(cat, enc, 'random', 42));
+  });
+});
+
+describe('GDD §5.9 balance bands (mean of greedy and heuristic bots, 200 runs)', () => {
+  const band = (key: 'subura-opening' | 'vigiles-optio') => {
+    const cat = buildCatalog();
+    const enc = loadEncounter(key, cat);
+    const rows = (['greedy', 'heuristic'] as const).map((b) => simulate(cat, enc, b, 200));
+    return { ticks: (rows[0]!.avgTicks + rows[1]!.avgTicks) / 2, hp: (rows[0]!.avgHpLossPct + rows[1]!.avgHpLossPct) / 2 };
+  };
+  it('opening is a normal fight: 14–20 ticks, 25–35% HP lost (±2 tolerance)', () => {
+    const r = band('subura-opening');
+    expect(r.ticks).toBeGreaterThanOrEqual(14);
+    expect(r.ticks).toBeLessThanOrEqual(21);
+    expect(r.hp).toBeGreaterThanOrEqual(23);
+    expect(r.hp).toBeLessThanOrEqual(37);
+  });
+  it('Vigiles Optio is an elite fight: 24–30 ticks, 45–60% HP lost (±2 tolerance)', () => {
+    const r = band('vigiles-optio');
+    expect(r.ticks).toBeGreaterThanOrEqual(23);
+    expect(r.ticks).toBeLessThanOrEqual(31);
+    expect(r.hp).toBeGreaterThanOrEqual(43);
+    expect(r.hp).toBeLessThanOrEqual(62);
   });
 });

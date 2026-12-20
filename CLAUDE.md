@@ -5,14 +5,14 @@ Deckbuilding roguelite tattico, Roma cyberpunk 2111. Il giocatore è il capofami
 ## Stato
 
 - **Fase corrente:** Gate 1. Un solo combattimento giocabile (Augur, Gladiator, Medicus contro Subura Cutter e Vigiles Enforcer). Non estendere a mappa, Domus, debito o campagna prima che il design approvi questo combattimento.
-- v0.2 (2026-12-20): tooltip parole chiave, mano a ventaglio oltre 4 carte, vista pianificazione delle mani (DECISIONS C13–C16); pesca della mano successiva a fine turno (C18); decisioni A1–A4, A9, A11 applicate (Shield Bash, mazzi da 8, fazione Vigiles, Strain dei Program).
-- Test: 53 verdi. Smoke test Playwright verde. Asset: sfondo Subura, 5 sprite e 13 carte dall'arte (branch art/subura-idle e art/opening-cards uniti); il resto segnaposto (vedi `docs/ASSET-INVENTORY.md`).
+- v0.2 (2026-12-20): tooltip parole chiave, mano a ventaglio oltre 4 carte, vista pianificazione delle mani (DECISIONS C13–C16); pesca della mano successiva a fine turno (C18); decisioni A1–A4, A9, A11 applicate (Shield Bash, mazzi da 8, fazione Vigiles, Strain dei Program); bilanciamento Gate 1: apertura con 2 rinforzi e scontro élite `vigiles-optio` nelle fasce §5.9 (C19).
+- Test: 55 verdi (comprese le fasce di bilanciamento §5.9). Smoke test Playwright verde. Asset: sfondo Subura, 5 sprite e 13 carte dall'arte (branch art/subura-idle e art/opening-cards uniti); il resto segnaposto (vedi `docs/ASSET-INVENTORY.md`).
 
 ## Comandi
 
 ```bash
 pnpm install
-pnpm dev                 # http://localhost:5173  (?encounter=subura-crowd · ?seed=N · ?motion=reduced)
+pnpm dev                 # http://localhost:5173  (?encounter=vigiles-optio|subura-crowd · ?seed=N · ?motion=reduced)
 pnpm test                # vitest: regressione opening.json, parole chiave, bot
 pnpm typecheck           # motore/contenuti/sim + app
 pnpm sim --runs=1000 [--bot=heuristic] [--encounter=subura-crowd]

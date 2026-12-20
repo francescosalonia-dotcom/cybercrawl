@@ -64,21 +64,25 @@ Ogni regola che il GDD v0.1 non fissa, o fissa in modo contraddittorio, è decis
 | C16 | Vista pianificazione: clic su un alleato non di turno (o sulle schede SQUAD sopra il dock, o tasto `I`) mostra in sola lettura la sua mano, il mazzo di pesca (composizione ordinata per nome: l'ordine di pesca resta nascosto), gli scarti, il Tempo del prossimo turno e quando agisce. `Esc` torna all'unità di turno; il cambio di turno chiude la vista. Da C18 la mano successiva è già pescata, quindi la vista mostra le carte che l'alleato giocherà; il mazzo resta visibile per composizione. | Permette di pianificare senza rivelare informazioni nascoste. |
 | C17 | Repository `cybercrawl`: i pacchetti stanno in `src/{engine,content,sim,app}` (workspace pnpm), l'arte runtime in `public/assets/` con le cartelle del contratto (`environments`, `characters`, `cards`, `icons`, `effects`), i segnaposto in `public/assets/placeholders/`. Il gioco legge da solo `art/*.runtime.json` (pivot normalizzato e `facing`) tramite la chiave `runtime` del manifest. Verificato con gli sprite del branch `art/subura-idle` e le carte di `art/opening-cards` (in `art/cards.runtime.json` la chiave coincide con quella del manifest): entrano senza modifiche al codice. | Rispetta la struttura decisa per il repo e rende l'arte di GPT plug-and-play. |
 | C18 | (richiesta Francesco 2026-12-20) A fine turno la mano non trattenuta si scarta e si **ripesca subito** (4 carte, ±1 con Rattled/Lucid valutati in quel momento). All'inizio del turno non si pesca, salvo mano vuota (es. ritorno dalla Flatline). Senza mano di apertura scriptata, ogni alleato pesca la prima mano all'inizio del combattimento. La mano successiva è quindi informazione pubblica e si vede nella vista pianificazione; l'ordine del mazzo di pesca resta nascosto. Simulazioni invariate (apertura heuristic 100%, 10,9 tick, 2% PS; folla 100%, 19,9 tick, 21% PS). | Pianificare con le carte che il personaggio avrà davvero quando agirà. |
+| C19 | (Gate 1, bilanciamento 2026-12-20) **Apertura:** al Cutter e all'Enforcer dello scenario §5.8 si aggiungono due rinforzi che entrano dopo l'apertura scriptata: Garum Junkie (18 PS, tick 6) e Subura Lookout (nuovo nemico, 14 PS, tick 7). I primi 5 tick e `tests/scenarios/opening.json` restano identici. **Élite:** nuovo incontro `vigiles-optio` con il Vigiles Optio (élite, 170 PS: Shock Lash 14 + Exposed sul più ferito, Cleave 12 a tutti HEAVY, Brace 14 Block) più un Enforcer. Il target §5.9 si misura sulla media dei bot greedy ed euristico, perché il bot random sbaglia troppo e l'euristico gioca quasi perfetto: apertura 20,0 tick e 28% PS persi; élite 26,1 tick e 50% PS persi (Flatline frequente col greedy, rara con l'euristico). Un test in `src/sim/test` verifica che i valori restino nelle fasce. Lookout e Optio usano per ora gli sprite di Cutter ed Enforcer (manifest `runtime`); l'élite si riconosce da taglia maggiore e targhetta ELITE. | Il GDD chiede 14–20 tick e 25–35% per uno scontro normale, 24–30 tick e 45–60% per un'élite; prima l'apertura durava 12 tick con il 2–12% di PS persi. |
 
 ## D. Simulazioni (1.000 combattimenti per bot, `pnpm sim`)
 
 | Incontro | Bot | Vittorie | Tick medi | PS persi | Flatline |
 |---|---|---|---|---|---|
-| Apertura (Cutter + Enforcer) | random | 100% | 19,8 | 6,1% | 0% |
-| | greedy | 100% | 11,6 | 12,0% | 0% |
-| | heuristic | 100% | 12,1 | 1,9% | 0% |
+| Apertura (Cutter + Enforcer + 2 rinforzi) | random | 99,5% | 29,4 | 19,1% | 14,9% |
+| | greedy | 100% | 19,0 | 37,2% | 2,8% |
+| | heuristic | 100% | 20,9 | 18,9% | 0% |
+| Élite Vigiles Optio + Enforcer | random | 94,2% | 42,3 | 35,9% | 59,7% |
+| | greedy | 100% | 24,9 | 67,8% | 99,2% |
+| | heuristic | 100% | 27,2 | 33,1% | 12% |
 | Folla (4 nemici, 500 run) | random | 98,8% | 30,7 | 21,6% | 14,2% |
 | | greedy | 100% | 18,0 | 41,3% | 7,8% |
 | | heuristic | 100% | 18,8 | 20,6% | 0% |
 
-_Aggiornate il 2026-12-20 dopo C18 (pesca a fine turno) e le decisioni A1, A2, A11 (mazzi da 8 Core, Shield Bash, Strain dei Program)._
+_Aggiornate il 2026-12-20 dopo C18, A1, A2, A11 e il bilanciamento C19. Fascia §5.9 valutata sulla media greedy + euristico._
 
-Target §5.9 per un combattimento normale: 14–20 tick, 25–35% di PS persi. L'apertura è sotto target (accettabile per un incontro guidato); la folla da 4 è vicina al target.
+Target §5.9: normale 14–20 tick e 25–35% PS; élite 24–30 tick e 45–60%. Media greedy + euristico: apertura 20,0 tick / 28%; élite 26,1 tick / 50%. Entrambe nelle fasce.
 
 ## E. Sistema del mazzo nella run (deciso da Francesco il 2026-12-20, da implementare dopo il Gate 1)
 

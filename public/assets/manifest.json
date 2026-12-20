@@ -139,6 +139,33 @@
    "runtime": "cutter.idle"
   },
   {
+   "key": "unit.lookout",
+   "file": "characters/lookout-idle.png",
+   "group": "Unit",
+   "subject": "Subura Lookout: wiry teenage Cutter apprentice, oversized patched hood, cheap chrome fingers, shiv. Rome/cyber ≈ 35/65.",
+   "size": [
+    960,
+    1280
+   ],
+   "ratio": "3:4 canvas",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "faces left (toward party)",
+   "anchor": "bottom-centre at the feet (x 50%, y 100%); feet touch the bottom edge; same scale for all units (adult human ≈ 1150 px tall)",
+   "states": [
+    "idle (P1)",
+    "attack (P2)",
+    "hit (P2)",
+    "flatline/down (P2)"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "missing",
+   "placeholder": "placeholders/units/cutter.webp",
+   "notes": "STAND-IN: until its own sprite exists the game shows the Cutter sprite (runtime cutter.idle). When lookout.idle is exported, set \"runtime\": \"lookout.idle\".",
+   "runtime": "cutter.idle"
+  },
+  {
    "key": "unit.enforcer",
    "file": "characters/enforcer-idle.png",
    "group": "Unit",
@@ -163,6 +190,33 @@
    "status": "placeholder",
    "placeholder": "placeholders/units/enforcer.webp",
    "notes": "Rendered ≈ 480 px tall at 1080p (960 at 4K). No contact shadow in the PNG: the UI draws it. Keep face, dominant hand and scale identical across poses.",
+   "runtime": "enforcer.idle"
+  },
+  {
+   "key": "unit.optio",
+   "file": "characters/optio-idle.png",
+   "group": "Unit",
+   "subject": "Vigiles Optio (elite): officer in heavier powered lorica, crested helmet with sulfur visor, long shock staff, cape of cable mesh. Rome/cyber ≈ 35/65.",
+   "size": [
+    960,
+    1280
+   ],
+   "ratio": "3:4 canvas",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "faces left (toward party)",
+   "anchor": "bottom-centre at the feet (x 50%, y 100%); feet touch the bottom edge; same scale for all units (adult human ≈ 1150 px tall)",
+   "states": [
+    "idle (P1)",
+    "attack (P2)",
+    "hit (P2)",
+    "flatline/down (P2)"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "missing",
+   "placeholder": "placeholders/units/enforcer.webp",
+   "notes": "STAND-IN: until its own sprite exists the game shows the Enforcer sprite (runtime enforcer.idle). When optio.idle is exported, set \"runtime\": \"optio.idle\". Elite: must read bigger than the Enforcer.",
    "runtime": "enforcer.idle"
   },
   {

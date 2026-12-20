@@ -9,6 +9,7 @@ import conditions from './data/conditions.json';
 import enemies from './data/enemies.json';
 import suburaCrowd from './data/encounters/subura-crowd.json';
 import suburaOpening from './data/encounters/subura-opening.json';
+import vigilesOptio from './data/encounters/vigiles-optio.json';
 import intents from './data/intents.json';
 import programs from './data/programs.json';
 import glossaryData from './data/glossary.json';
@@ -71,7 +72,7 @@ export function parseEncounter(raw: unknown, cat: Catalog): EncounterDef {
   return enc;
 }
 
-export const rawEncounters = { 'subura-opening': suburaOpening, 'subura-crowd': suburaCrowd } as const;
+export const rawEncounters = { 'subura-opening': suburaOpening, 'vigiles-optio': vigilesOptio, 'subura-crowd': suburaCrowd } as const;
 export type EncounterKey = keyof typeof rawEncounters;
 
 export function loadEncounter(key: EncounterKey, cat: Catalog): EncounterDef {
