@@ -196,6 +196,8 @@ export interface EncounterAlly {
   deck?: Id[];
   /** Card def ids for the first hand (scripted openings). */
   openingHand?: Id[];
+  /** Card def ids put on top of the draw pile, in this order (piloted fights); the rest is shuffled. */
+  drawOrder?: Id[];
   /** Run layer: display name, max HP, scars and afflictions carried from the run. */
   name?: string;
   maxHp?: number;

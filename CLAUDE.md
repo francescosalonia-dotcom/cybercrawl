@@ -4,9 +4,9 @@ Deckbuilding roguelite tattico, Roma cyberpunk 2111. Il giocatore è il capofami
 
 ## Stato
 
-- **Fase corrente:** Fase 2, **Munus Zero** (piano: `docs/MUNUS-ZERO-PLAN.md`, fette S0–S9, decisioni D1–D15). Gate 1 chiuso. Fatto: S0 (stato di gioco e salvataggio IndexedDB, C21–C24), S1 (run, mappa del Munus Zero, combattimenti che portano PS e Stress da un nodo all'altro, debrief, C25–C27), S2 (kit a inizio run, preset della Lares, carte della run con aggiungi/sostituisci/lascia, 6 Prototype, C28–C29). Prossima: S3 (nodi 1–2 pilotati e Lares). Le PR delle fette le unisce Claude quando sono verdi (Francesco, 2026-12-20).
+- **Fase corrente:** Fase 2, **Munus Zero** (piano: `docs/MUNUS-ZERO-PLAN.md`, fette S0–S9, decisioni D1–D15). Gate 1 chiuso. Fatto: S0 (stato di gioco e salvataggio IndexedDB, C21–C24), S1 (run, mappa del Munus Zero, combattimenti che portano PS e Stress da un nodo all'altro, debrief, C25–C27), S2 (kit a inizio run, preset della Lares, carte della run con aggiungi/sostituisci/lascia, 6 Prototype, C28–C29), S3 (mani pilotate al primo tentativo, battute della Lares, salvataggio v2, C30–C32). Prossima: S4 (Latibulum e Stress fra i nodi). Le PR delle fette le unisce Claude quando sono verdi (Francesco, 2026-12-20).
 - v0.2 (2026-12-20): tooltip parole chiave, mano a ventaglio oltre 4 carte, vista pianificazione delle mani (DECISIONS C13–C16); pesca della mano successiva a fine turno (C18); decisioni A1–A4, A9, A11 applicate (Shield Bash, mazzi da 8, fazione Vigiles, Strain dei Program); bilanciamento Gate 1: apertura con 2 rinforzi e scontro élite `vigiles-optio` nelle fasce §5.9 (C19).
-- Test: 70 verdi (comprese le fasce di bilanciamento §5.9, stato di gioco, salvataggio e run). Smoke test Playwright verdi (combattimento e meta). Asset: sfondo Subura, 5 sprite e 13 carte dall'arte (branch art/subura-idle e art/opening-cards uniti); il resto segnaposto (vedi `docs/ASSET-INVENTORY.md`).
+- Test: 85 verdi (fasce §5.9, stato di gioco, salvataggio, run, mazzi, pilotaggio e Lares). Smoke test Playwright verdi (combattimento e meta). Asset: sfondo Subura, 5 sprite e 13 carte dall'arte (branch art/subura-idle e art/opening-cards uniti); il resto segnaposto (vedi `docs/ASSET-INVENTORY.md`).
 
 ## Comandi
 

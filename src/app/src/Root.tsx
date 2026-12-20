@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { App } from './App';
+import { LaresBar } from './components/Lares';
 import { Stage } from './components/Stage';
 import { useMeta } from './game/meta-store';
 import { DomusScreen } from './screens/Domus';
@@ -38,6 +39,7 @@ function GameRoot() {
       ) : (
         <DomusScreen />
       )}
+      <LaresBar />
     </Stage>
   );
 }

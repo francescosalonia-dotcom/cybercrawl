@@ -118,6 +118,7 @@ export const encounterSchema = z.object({
         chromeLoad: z.number().int().optional(),
         deck: z.array(z.string()).optional(),
         openingHand: z.array(z.string()).optional(),
+        drawOrder: z.array(z.string()).optional(),
         name: z.string().optional(),
         maxHp: z.number().int().min(1).optional(),
         scars: z.array(z.string()).optional(),
