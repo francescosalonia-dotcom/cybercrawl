@@ -103,6 +103,12 @@ export function playRun(
         // Policy (plan §3.9): Calm when mean Stress of the living is above 40, otherwise Rest.
         const alive = run.party.filter((p) => !p.dead);
         const meanStress = alive.reduce((n, p) => n + p.stress, 0) / Math.max(1, alive.length);
+        // Campaign L17 policy: under contract, a broken party takes the 40% and goes home.
+        const hpShare = alive.reduce((n, p) => n + p.hp, 0) / Math.max(1, run.party.reduce((n, p) => n + p.maxHp, 0));
+        if (run.contract && hpShare < RULES.botExtractHpShare) {
+          step({ type: 'latibulum', choice: 'extract' });
+          break;
+        }
         step({ type: 'latibulum', choice: meanStress > 40 ? 'calm' : 'rest' });
         break;
       }
