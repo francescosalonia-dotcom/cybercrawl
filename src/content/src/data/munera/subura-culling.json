@@ -33,12 +33,12 @@
       3
     ],
     "weights": {
-      "combat": 56,
+      "combat": 42,
       "elite": 8,
       "event": 12,
       "curio": 8,
-      "market": 0,
-      "ferrer": 0,
+      "market": 8,
+      "ferrer": 6,
       "latibulum": 8
     },
     "pools": [

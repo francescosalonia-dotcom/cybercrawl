@@ -1,6 +1,6 @@
 /** Adapter: run state → map, stub and debrief view models. Pure; no rules here. */
 import { scarTexts } from '@aes/content';
-import { RULES, alertTier, lockdown, mapOf, munusOf, nodeOf, reachableNodes, reduceGame, runPayout, type Catalog, type GameState, type LatibulumChoice, type NodeType } from '@aes/engine';
+import { RULES, alertTier, lockdown, mapOf, munusOf, nodeOf, reachableNodes, reduceGame, runPayout, type Catalog, type GameState, type LatibulumChoice, type NodeType, refinable, upgradedId } from '@aes/engine';
 
 export const NODE_LABEL: Record<NodeType, string> = {
   combat: 'FIGHT',
@@ -183,6 +183,18 @@ export interface RefugeVM {
   options: RefugeOptionVM[];
   party: PartyVM[];
   denars: number;
+  /** Run cards a Refine can improve (campaign L8), with the `+` text. */
+  refine: RefineCardVM[];
+}
+
+export interface RefineCardVM {
+  characterId: string;
+  cardIndex: number;
+  owner: string;
+  name: string;
+  text: string;
+  upName: string;
+  upText: string;
 }
 
 /** Refuge choices with their outcome previewed by the engine (rule 6: preview on a copy). */
@@ -204,21 +216,37 @@ export function buildRefuge(cat: Catalog, g: GameState): RefugeVM | undefined {
     if (choice === 'calm') out.push({ id: 'alert', text: `Alert ${after.alert - run.alert}` });
     return out;
   };
-  const refine = reduceGame(cat, g, { type: 'latibulum', choice: 'refine' });
-  const refineClosed = refine.events[0]?.type === 'ActionRejected' ? String(refine.events[0].payload.reason) : undefined;
+  const refineCards: RefineCardVM[] = run.party
+    .filter((p) => !p.dead)
+    .flatMap((p) => {
+      const owner = g.domus.roster.find((c) => c.id === p.characterId)?.name.split(' ')[0] ?? p.characterId;
+      return p.deck.flatMap((c, cardIndex) => {
+        if (!refinable(cat, g, c)) return [];
+        const base = cat.cards[c.defId]!;
+        const up = cat.cards[upgradedId(cat, c.defId)!]!;
+        return [{ characterId: p.characterId, cardIndex, owner, name: base.name, text: base.text, upName: up.name, upText: up.text }];
+      });
+    })
+    // One line per card kind per client: copies refine the same way.
+    .filter((c, i, all) => all.findIndex((x) => x.characterId === c.characterId && x.name === c.name) === i);
+  const first = refineCards[0];
+  const refine = reduceGame(cat, g, first ? { type: 'latibulum', choice: 'refine', characterId: first.characterId, cardIndex: first.cardIndex } : { type: 'latibulum', choice: 'refine' });
+  const refineClosed =
+    refine.events[0]?.type === 'ActionRejected' ? (first ? String(refine.events[0].payload.reason) : 'Nothing left to refine') : undefined;
   return {
     label: node.label ?? NODE_LABEL.latibulum,
     alert: run.alert,
     alertNote: alertNote(run.alert),
     denars: run.denars,
     party: buildParty(cat, g),
+    refine: refineClosed ? [] : refineCards,
     options: [
       { choice: 'rest', title: 'REST', line: 'Sleep on the cots. Wounds close a little.', effects: effects('rest') },
       { choice: 'calm', title: 'CALM', line: 'Lamp low, door barred. Heads clear, the street forgets.', effects: effects('calm') },
       {
         choice: 'refine',
         title: 'REFINE',
-        line: 'Rework a card at the bench.',
+        line: 'Rework one card at the bench. It plays as + until the munus ends.',
         effects: [],
         ...(refineClosed ? { closed: refineClosed } : {}),
       },

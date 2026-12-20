@@ -73,6 +73,24 @@ export function playRun(
         step(best ? { type: 'tryCurio', characterId: best.id } : { type: 'leaveCurio' });
         break;
       }
+      case 'market': {
+        // Policy (L8): buy the cheapest Prototype it can afford, once; then leave.
+        const i = run.phase.stock
+          .map((o, k) => ({ o, k }))
+          .filter(({ o }) => o.kind === 'card' && !o.sold && o.price <= run.denars)
+          .sort((x, y) => x.o.price - y.o.price)[0]?.k;
+        if (i !== undefined && !run.phase.stock.some((o) => o.sold)) step({ type: 'buy', index: i });
+        else step({ type: 'leaveShop' });
+        break;
+      }
+      case 'ferrer': {
+        // Policy (L8): patch the most hurt client below half HP, if affordable; then leave.
+        const served = run.phase.served;
+        const hurt = run.party.filter((m) => !m.dead && !served.includes(m.characterId) && m.hp < m.maxHp / 2).sort((x, y) => x.hp / x.maxHp - y.hp / y.maxHp)[0];
+        const r = hurt ? step({ type: 'ferrer', service: 'patch', characterId: hurt.characterId }) : undefined;
+        if (!r || r.events[0]?.type === 'ActionRejected') step({ type: 'leaveShop' });
+        break;
+      }
       case 'items':
         // Policy: a full backpack keeps what it has.
         step({ type: 'leaveItem' });

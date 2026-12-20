@@ -93,7 +93,7 @@ describe('Prototype rarity (campaign L5, GDD §7.6)', () => {
 
   it('each class has six Prototypes: three common, two uncommon, one rare', () => {
     for (const cls of ['gladiator', 'augur', 'medicus']) {
-      const protos = Object.values(catalog.cards).filter((c) => c.classId === cls && c.source === 'prototype');
+      const protos = Object.values(catalog.cards).filter((c) => !c.baseId && c.classId === cls && c.source === 'prototype');
       expect(protos.map((c) => c.rarity).sort()).toEqual(['common', 'common', 'common', 'rare', 'uncommon', 'uncommon']);
     }
   });

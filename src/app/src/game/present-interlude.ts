@@ -1,5 +1,5 @@
 /** Adapter: Interlude state → view model (tesserae, locations, Prototypes, Kalends). Pure; no rules here. */
-import { bandFor, kalendsToPay, RULES, standInsDue, type Catalog, type GameState, type Stats, type TesseraBand } from '@aes/engine';
+import { bandFor, kalendsToPay, RULES, standInsDue, upgradableInCollection, type Catalog, type GameState, type Stats, type TesseraBand } from '@aes/engine';
 import { GAUGE_LABEL } from './present-event';
 
 export const BAND_LABEL: Record<TesseraBand, string> = {
@@ -27,6 +27,7 @@ export interface ActionVM {
   cost?: string;
   closed?: string;
   needsPrototype: boolean;
+  needsCard: boolean;
   free: boolean;
   bands?: Array<{ band: TesseraBand; range: string; text: string }>;
   times: number;
@@ -39,6 +40,8 @@ export interface InterludeVM {
   clients: Array<{ id: string; name: string; stats: Stats }>;
   locations: Array<{ id: string; name: string; actions: ActionVM[] }>;
   prototypes: Array<{ index: number; name: string; owner: string; text: string }>;
+  /** Collection cards the Fabrica can upgrade for good (campaign L8). */
+  upgradable: Array<{ id: string; name: string; upText: string }>;
   kalends: { state: 'due' | 'paid' | 'missed'; toPay: number; canPay: boolean; deferred: string[]; missedInARow: number; exactores: string };
   last?: string;
   /** Munus Zero: who the Publican will send on credit for the dead (plan §2.1). */
@@ -82,11 +85,13 @@ export function buildInterlude(cat: Catalog, g: GameState): InterludeVM | undefi
         ...(a.cost?.components ? { cost: `${a.cost.components} Component${a.cost.components > 1 ? 's' : ''}` } : {}),
         ...(a.closed ? { closed: a.closed } : {}),
         needsPrototype: a.target === 'prototype',
+        needsCard: a.target === 'card',
         free: !a.stat && !a.closed,
         ...(a.bandText ? { bands: (['complication', 'costly', 'success', 'exceptional'] as const).map((b) => ({ band: b, range: RANGES[b], text: a.bandText![b] })) } : {}),
         times: il.done.filter((d) => d === a.id).length,
       })),
     })),
+    upgradable: upgradableInCollection(cat, g).map((id) => ({ id, name: cat.cards[id]?.name ?? id, upText: cat.cards[`${id}+`]?.text ?? '' })),
     prototypes: g.domus.prototypes.map((p, index) => ({
       index,
       name: cat.cards[p.cardId]?.name ?? p.cardId,

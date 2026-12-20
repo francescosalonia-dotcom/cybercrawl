@@ -11,6 +11,7 @@ import { ALERT, alertLootMult, lockdown, patrolEncounter, reinforce, startingAle
 import { contractOffers } from './cursus';
 import { drawOffer, offersFor } from './rewards';
 import { curioTesters, resolveCurio } from './curio';
+import { ferrerPrice, playedId, refinable, rollMarket, upgradedId } from './nodes';
 import { addItem, componentRoom, consumablesOf, dropOne, gainItem, hasRoomFor, returnConsumables, rollDrops, shardValue } from './items';
 import { characterMaxHp } from './game';
 import type { Character, GameAction, GameState, MapDef, MunusDef, NodeDef, RunMember, RunPhase, RunState } from './meta';
@@ -99,7 +100,7 @@ export function encounterFromRun(cat: Catalog, game: GameState, enc: EncounterDe
       stress: m.stress,
       scars: [...m.scars],
       afflictions: [...m.afflictions],
-      deck: m.deck.map((c) => c.defId),
+      deck: m.deck.map((c) => playedId(cat, game, c)),
       ...(flawed(m).length ? { flawed: flawed(m) } : {}),
     };
   };
@@ -291,6 +292,11 @@ export function reduceGame(cat: Catalog, game: GameState, action: GameAction): G
         events.push({ type: 'CurioShown', payload: { nodeId: node.id, curioId: node.curio } });
       } else if (node.type === 'latibulum') {
         r.phase = { kind: 'latibulum', nodeId: node.id };
+      } else if (node.type === 'market' && m.kind !== 'tutorial') {
+        r.phase = { kind: 'market', nodeId: node.id, stock: rollMarket(cat, s, r) };
+        events.push({ type: 'MarketOpened', payload: { nodeId: node.id } });
+      } else if (node.type === 'ferrer' && m.kind !== 'tutorial') {
+        r.phase = { kind: 'ferrer', nodeId: node.id, served: [] };
       } else {
         r.phase = { kind: 'stub', nodeId: node.id };
       }
@@ -432,7 +438,13 @@ export function reduceGame(cat: Catalog, game: GameState, action: GameAction): G
       if (run.phase.kind !== 'latibulum') return reject(game, 'No refuge here');
       const node = nodeOf(map, run.phase.nodeId)!;
       const choice = action.choice;
-      if (choice === 'refine') return reject(game, m.kind === 'tutorial' ? 'No workbench down here yet' : 'Refine is not built yet');
+      if (choice === 'refine') {
+        if (m.kind === 'tutorial') return reject(game, 'No workbench down here yet');
+        const mem = run.party.find((x) => x.characterId === action.characterId && !x.dead);
+        const card = mem && action.cardIndex !== undefined ? mem.deck[action.cardIndex] : undefined;
+        if (!card) return reject(game, 'Pick a card to refine');
+        if (!refinable(cat, game, card)) return reject(game, 'That card cannot be refined further');
+      }
       if (choice === 'extract') {
         if (lockdown(run)) return reject(game, 'Lockdown: the Vigiles hold every exit');
         return {
@@ -445,6 +457,16 @@ export function reduceGame(cat: Catalog, game: GameState, action: GameAction): G
       // §7.7: a night in a refuge recharges every client's Curio tessera.
       delete r.curioUsed;
       const changes: Array<{ characterId: Id; hp: number; stress: number }> = [];
+      if (choice === 'refine') {
+        // §7.7 (L8): Refine takes the night; one card plays as its `+` for the rest of the run.
+        const card = r.party.find((x) => x.characterId === action.characterId)!.deck[action.cardIndex!]!;
+        card.upgraded = true;
+        r.phase = afterNode(node);
+        return {
+          state: s,
+          events: [{ type: 'CardRefined', payload: { nodeId: node.id, characterId: action.characterId, cardId: card.defId, upgradedId: upgradedId(cat, card.defId) } }],
+        };
+      }
       for (const mem of r.party) {
         if (mem.dead) continue;
         const before = { hp: mem.hp, stress: mem.stress };
@@ -476,8 +498,57 @@ export function reduceGame(cat: Catalog, game: GameState, action: GameAction): G
       return { state: s, events };
     }
 
+    case 'buy': {
+      if (run.phase.kind !== 'market') return reject(game, 'No market here');
+      const offer = run.phase.stock[action.index];
+      if (!offer || offer.sold) return reject(game, 'Not for sale');
+      if (offer.price > run.denars) return reject(game, `Not enough denars: ${offer.price} asked`);
+      if (offer.kind === 'item' && !hasRoomFor(cat, run, offer.itemId)) return reject(game, 'No room in the backpack');
+      if (offer.kind === 'components' && componentRoom(cat, run) < offer.qty) return reject(game, 'No room in the backpack');
+      if (offer.kind === 'card' && !run.party.some((x) => x.characterId === offer.ownerId && !x.dead)) return reject(game, 'Nobody to carry it');
+      const s = structuredClone(game);
+      const r = s.run!;
+      const ph = r.phase as Extract<RunState['phase'], { kind: 'market' }>;
+      ph.stock[action.index]!.sold = true;
+      r.denars -= offer.price;
+      if (offer.kind === 'card') r.party.find((x) => x.characterId === offer.ownerId)!.deck.push({ defId: offer.cardId, origin: 'run', gainedAt: ph.nodeId });
+      else if (offer.kind === 'item') addItem(r, offer.itemId);
+      else r.components += offer.qty;
+      return { state: s, events: [{ type: 'Bought', payload: { nodeId: ph.nodeId, index: action.index, price: offer.price, kind: offer.kind } }] };
+    }
+
+    case 'ferrer': {
+      if (run.phase.kind !== 'ferrer') return reject(game, 'No ferrer here');
+      const mem = run.party.find((x) => x.characterId === action.characterId && !x.dead);
+      if (!mem) return reject(game, 'That client cannot be patched');
+      if (run.phase.served.includes(mem.characterId)) return reject(game, 'One job per client');
+      const price = ferrerPrice(game, action.service);
+      if (price > run.denars) return reject(game, `Not enough denars: ${price} asked`);
+      const s = structuredClone(game);
+      const r = s.run!;
+      const ph = r.phase as Extract<RunState['phase'], { kind: 'ferrer' }>;
+      const sm = r.party.find((x) => x.characterId === mem.characterId)!;
+      const before = { hp: sm.hp, stress: sm.stress };
+      if (action.service === 'patch') sm.hp = Math.min(sm.maxHp, sm.hp + Math.ceil(sm.maxHp * RULES.ferrerPatchPct));
+      else sm.stress = Math.max(0, sm.stress - RULES.ferrerCalmStress);
+      ph.served.push(sm.characterId);
+      r.denars -= price;
+      return {
+        state: s,
+        events: [
+          { type: 'FerrerServed', payload: { characterId: sm.characterId, service: action.service, price, hp: sm.hp - before.hp, stress: sm.stress - before.stress } },
+        ],
+      };
+    }
+
+    case 'leaveShop': {
+      if (run.phase.kind !== 'market' && run.phase.kind !== 'ferrer') return reject(game, 'Nothing to leave');
+      const node = nodeOf(map, run.phase.nodeId)!;
+      return { state: { ...game, run: { ...run, phase: afterNode(node) } }, events: [{ type: 'NodeLeft', payload: { nodeId: node.id } }] };
+    }
+
     case 'dropItem': {
-      if (!['map', 'latibulum', 'items', 'reward'].includes(run.phase.kind)) return reject(game, 'Not now');
+      if (!['map', 'latibulum', 'items', 'reward', 'market'].includes(run.phase.kind)) return reject(game, 'Not now');
       const s = structuredClone(game);
       if (!dropOne(s.run!, action.itemId)) return reject(game, 'Not in the backpack');
       return { state: s, events: [{ type: 'ItemDropped', payload: { itemId: action.itemId } }] };
@@ -533,7 +604,7 @@ export interface RunPayout {
   /** Per living client: XP earned (kills + contract on success) and level after. */
   clients: Array<{ characterId: Id; xp: number; levelBefore: number; levelAfter: number; dead: boolean }>;
   /** Run cards of living clients: they wait in the Fabrica as Prototypes (plan §4.4, D1). */
-  prototypes: Array<{ cardId: Id; ownerId: Id }>;
+  prototypes: Array<{ cardId: Id; ownerId: Id; upgraded?: boolean }>;
 }
 
 export function levelFor(xp: number): number {
@@ -563,7 +634,7 @@ export function runPayout(cat: Catalog, game: GameState): RunPayout | undefined 
       return { characterId: mem.characterId, xp, levelBefore: before, levelAfter: Math.max(before, levelFor((ch?.xp ?? 0) + xp)), dead: !!mem.dead };
     }),
     prototypes: kept
-      ? run.party.filter((mem) => !mem.dead).flatMap((mem) => mem.deck.filter((c) => c.origin === 'run').map((c) => ({ cardId: c.defId, ownerId: mem.characterId })))
+      ? run.party.filter((mem) => !mem.dead).flatMap((mem) => mem.deck.filter((c) => c.origin === 'run').map((c) => ({ cardId: c.defId, ownerId: mem.characterId, ...(c.upgraded ? { upgraded: true } : {}) })))
       : [],
   };
 }

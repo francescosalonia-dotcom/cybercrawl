@@ -26,7 +26,7 @@ export { reduceGame, startRun, encounterFromRun, reachableNodes, munusOf, nodeOf
 export type { GameReduceResult, RunPayout } from './run';
 export { kitSwapProblem, takeProblem, ownerOf, coreCards } from './deck';
 export { checkCondition, eventAvailable, applyEffects, readPath } from './events';
-export { reduceDomus, startInterlude, bandFor, kalendsToPay, locationAction, standInsDue } from './domus';
+export { reduceDomus, startInterlude, bandFor, kalendsToPay, locationAction, standInsDue, upgradableInCollection } from './domus';
 export { advanceClock, clockFull, CLOCK } from './clocks';
 export { generateMap } from './mapgen';
 export { contractOffers, awaitingContract, lustrumTargetNext, damnatioReason, rebuildHouse, MUNERA_PER_LUSTRUM } from './cursus';
@@ -35,3 +35,4 @@ export { rarityWeights, rollRarity, prototypePool, drawOffer, offersFor } from '
 export { slotsUsed, hasRoomFor, componentRoom, gainItem, rollDrops, shardValue } from './items';
 export { itemUsability } from './combat';
 export { curioTesters, resolveCurio, outcomeFor } from './curio';
+export { baseCardId, upgradedId, playedId, refinable, priceOf, rollMarket, ferrerPrice } from './nodes';

@@ -30,7 +30,7 @@ function AlertGauge({ value, note }: { value: number; note: string }) {
   );
 }
 
-function PartyStrip({ party }: { party: PartyVM[] }) {
+export function PartyStrip({ party }: { party: PartyVM[] }) {
   return (
     <ul className="party" aria-label="Party">
       {party.map((p) => (
@@ -170,6 +170,7 @@ export function RefugeScreen() {
   const vm = useMemo(() => buildRefuge(catalog, game), [game]);
   const bp = useMemo(() => buildBackpack(catalog, game), [game]);
   const [leaving, setLeaving] = useState(false);
+  const [refining, setRefining] = useState(false);
   if (!vm) return null;
   const bg = artUrl('bg.latibulum');
   return (
@@ -184,13 +185,33 @@ export function RefugeScreen() {
         </div>
         <AlertGauge value={vm.alert} note={vm.alertNote} />
       </header>
-      <p className="kit__intro">One night here. Choose one.</p>
+      <p className="kit__intro">{refining ? 'Pick one card. It plays as + until the munus ends.' : 'One night here. Choose one.'}</p>
       {notice ? (
         <p className="kit__notice" role="alert">
           {notice}
         </p>
       ) : null}
-      <ul className="refuge__options" aria-label="Refuge choices">
+      {refining ? (
+        <section className="refine" aria-label="Refine a card">
+          <ul className="refine__cards">
+            {vm.refine.map((c) => (
+              <li key={`${c.characterId}-${c.cardIndex}`}>
+                <button type="button" className="refine__card" onClick={() => void act({ type: 'latibulum', choice: 'refine', characterId: c.characterId, cardIndex: c.cardIndex })}>
+                  <span className="refine__owner">{c.owner.toUpperCase()}</span>
+                  <b>{c.name}</b>
+                  <small>{c.text}</small>
+                  <b className="refine__up">{c.upName}</b>
+                  <small>{c.upText}</small>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <button type="button" className="refuge__stay" onClick={() => setRefining(false)}>
+            Back
+          </button>
+        </section>
+      ) : null}
+      <ul className="refuge__options" aria-label="Refuge choices" style={refining ? { display: 'none' } : undefined}>
         {vm.options.map((o) => (
           <li key={o.choice} className={`refuge__opt refuge__opt--${o.choice} ${o.closed ? 'refuge__opt--closed' : ''}`}>
             {o.choice === 'extract' && leaving ? (
@@ -209,7 +230,15 @@ export function RefugeScreen() {
                 type="button"
                 aria-disabled={o.closed ? true : undefined}
                 autoFocus={o.choice === 'rest'}
-                onClick={() => (o.choice === 'extract' ? setLeaving(true) : void act({ type: 'latibulum', choice: o.choice }))}
+                onClick={() =>
+                  o.choice === 'extract'
+                    ? setLeaving(true)
+                    : o.choice === 'refine'
+                      ? o.closed
+                        ? void act({ type: 'latibulum', choice: 'refine' })
+                        : setRefining(true)
+                      : void act({ type: 'latibulum', choice: o.choice })
+                }
               >
                 <span className="refuge__title">{o.title}</span>
                 <span className="refuge__line">{o.closed ?? o.line}</span>
@@ -225,7 +254,7 @@ export function RefugeScreen() {
           </li>
         ))}
       </ul>
-      {bp && game.run?.map ? <BackpackPanel vm={bp} compact /> : null}
+      {bp && game.run?.map && !refining ? <BackpackPanel vm={bp} compact /> : null}
       <footer className="map__foot">
         <PartyStrip party={vm.party} />
       </footer>
