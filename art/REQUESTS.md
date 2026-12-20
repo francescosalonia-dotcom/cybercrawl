@@ -15,7 +15,7 @@ Specifiche complete di ogni chiave: `public/assets/manifest.json` (fonte unica) 
 3. Cambia lo stato della richiesta qui sotto in `delivered`, con data e branch/PR. Il gioco usa l'asset da solo: nessuna modifica al codice.
 4. Il codice verifica in gioco e imposta `verified` (o riapre con una nota).
 
-Stati: `open` → `in progress` → `delivered` → `verified`. Priorità: P1 = visibile nei combattimenti giocabili adesso · P2 = serve presto · P3 = quando c'è tempo.
+Stati: `proposed` (design non ancora approvato: **non lavorarla**) → `open` → `in progress` → `delivered` → `verified`. Priorità: P1 = visibile nei combattimenti giocabili adesso · P2 = serve presto · P3 = quando c'è tempo.
 
 ## Specifiche comuni
 
@@ -53,6 +53,9 @@ Stati: `open` → `in progress` → `delivered` → `verified`. Priorità: P1 = 
 | REQ-029 | `bg.ostia-docks`, `bg.subura-market` | `environments/<id>.webp` | Fondali di combattimento per Ostia e il mercato della Subura (campagna L9). Ora carta scura. | P1 | open | Claude, 2026-12-20 |
 | REQ-030 | `card.implant.mantis-burst`, `card.implant.cut-down` | `cards/<id>.png` | Carte Implant delle Mantis Blades (campagna L12). Ora riquadro segnaposto. | P2 | open | Claude, 2026-12-20 |
 | REQ-041 | `unit.brutus`, `bg.ludus-arena` | `characters/brutus-idle.png`, `environments/ludus-arena.webp` | Brutus Kael, boss del Lustrum I, e l'arena del Ludus (campagna L16). Ora usa lo sprite dell'Enforcer (`standIn`) e carta scura. | P1 | open | Claude, 2026-12-20 |
+| REQ-050 | `bg.domus.city` | `environments/domus-city.webp` | Panorama dell'Interlude: Domus Vettia in sezione + città, con i luoghi come segnaposti (docs/INTERLUDE-REDESIGN.md §6). | P2 | open | Claude, 2026-12-20 |
+| REQ-051 | `bg.place.<luogo>` ×8 | `environments/place-<luogo>.webp` | Fondali dei luoghi della Domus e della città per la vista del luogo (docs/INTERLUDE-REDESIGN.md §6). | P2 | open | Claude, 2026-12-20 |
+| REQ-052 | `portrait.<personaggio>` ×8 | `characters/portrait-<nome>.png` | Ritratti dei personaggi della Domus nella vista del luogo (docs/INTERLUDE-REDESIGN.md §6). | P3 | open | Claude, 2026-12-20 |
 
 ### Dettagli
 
@@ -149,3 +152,22 @@ Stati: `open` → `in progress` → `delivered` → `verified`. Priorità: P1 = 
 **REQ-030 · Carte Implant.** 768×768, opache, nessuna scritta né cornice, Rome/cyber ≈ 25/75 (cromo in primo piano).
 - `card.implant.mantis-burst`: due lame da avambraccio che scattano fuori da una guaina cromata, la pioggia schizza dai fili.
 - `card.implant.cut-down`: un unico fendente verso il basso di una lama mantide, scintilla giallo zolfo sul filo.
+
+**REQ-050 · Panorama dell'Interlude.** `bg.domus.city`, 3840×2160, opaco, nessuna figura né scritta. Rome/cyber ≈ 40/60, notte, pioggia, un solo accento giallo zolfo.
+- Sinistra (≈ 0–35% della larghezza): la Domus Vettia in **sezione**, come una casa di bambole: cinque stanze leggibili, ognuna con un elemento riconoscibile e un punto di luce per il segnaposto. In alto a sinistra **Tablinum** (scrittoio, registri, terminale), in alto a destra **Atrium** (impluvium, maschere di cera alle pareti), in mezzo a sinistra **Lararium** (edicola con lumini e cavi), in mezzo a destra **Valetudinarium** (lettino, lampada chirurgica), in basso **Fabrica** (banco da lavoro, scintille).
+- Centro-basso: la **Subura** che scende, insulae rattoppate, tende, insegne spente.
+- Destra in lontananza: il **Forum** (colonnato e schermi spectacast spenti) e le **Thermae** (cupola), sulla linea dell'orizzonte.
+- Fascia alta centrale (≈ 0–12% dell'altezza) quieta per il vassoio delle tesserae; angoli in basso scuri per la Kalends e il nastro degli orologi.
+- Le coordinate dei segnaposti si tarano nel codice dopo la consegna (`locations.json`, campo `pin`).
+
+**REQ-051 · Fondali dei luoghi.** `bg.place.<luogo>` per tablinum, atrium, lararium, valetudinarium, fabrica, subura, forum, thermae. 3840×2160, opachi, nessuna figura né scritta. Un **punto focale al centro** (≈ 50%, 35%) da cui partono le linee verso le schede; fasce laterali e bassa più scure e quiete. Stessa luce e stessa grana del panorama.
+- tablinum: scrittoio di travertino coperto di registri e un terminale a fosfori gialli, scaffali di rotoli e dischi. 45/55.
+- atrium: impluvium con l'acqua piovana, maschere di cera (Imagines) in nicchie con cavi, panche per i visitatori. 50/50.
+- lararium: edicola dei Lari con statuette, lumini, offerte, un vecchio server che ronza dietro. 40/60.
+- valetudinarium: lettino chirurgico, lampada a bracci, cassetti di impianti, tende di plastica. 30/70.
+- fabrica: banco di Gallus con morsa, saldatore, carte-programma aperte, lente d'ingrandimento. 35/65.
+- subura: taberna sotto un arco, banco bagnato, anfore e lattine, insegna rotta. 40/60. (Fino alla consegna si usa `bg.subura-causeway`.)
+- forum: colonnato con bancarelle e uno schermo spectacast enorme spento. 40/60.
+- thermae: vasca termale con vapore, mosaici, luci soffuse, divani dei Patres. 55/45.
+
+**REQ-052 · Ritratti dei personaggi della Domus.** `portrait.<nome>` per vell, gallus, livia, prisca, sextus, aurelia, quintilla, rufus. 768×1024, PNG-32 con trasparenza, mezzo busto, sguardo verso il centro dello schermo (i ritratti stanno a sinistra), nessuna scritta. Descrizioni in GDD §8.5.
