@@ -55,7 +55,21 @@
           "exceptional": "Rate down, and word gets round: Fides up."
         }
       }
-    ]
+    ],
+    "view": {
+      "pin": [
+        0.1,
+        0.34
+      ],
+      "tagline": "Where the house keeps its debts.",
+      "host": {
+        "id": "vell",
+        "name": "Marcus Vell",
+        "line": "Every line in that ledger has a name. Some still breathe.",
+        "portrait": "portrait.vell"
+      },
+      "art": "bg.place.tablinum"
+    }
   },
   {
     "id": "fabrica",
@@ -142,7 +156,21 @@
           "exceptional": "Clean, and a Component saved."
         }
       }
-    ]
+    ],
+    "view": {
+      "pin": [
+        0.17,
+        0.68
+      ],
+      "tagline": "Gallus's bench, solder and old programs.",
+      "host": {
+        "id": "gallus",
+        "name": "Gallus",
+        "line": "Bring it closer. My eyes aren't what they were.",
+        "portrait": "portrait.gallus"
+      },
+      "art": "bg.place.fabrica"
+    }
   },
   {
     "id": "atrium",
@@ -236,7 +264,21 @@
           "exceptional": "Three come, a Vet among them, 20% off."
         }
       }
-    ]
+    ],
+    "view": {
+      "pin": [
+        0.25,
+        0.34
+      ],
+      "tagline": "The doors, the masks, the visitors.",
+      "host": {
+        "id": "lares",
+        "name": "Lares",
+        "line": "Four generations walked this floor. Mind the wax.",
+        "portrait": "portrait.lares"
+      },
+      "art": "bg.place.atrium"
+    }
   },
   {
     "id": "valetudinarium",
@@ -415,7 +457,21 @@
           "exceptional": "Rested, and the house calms: Mens up."
         }
       }
-    ]
+    ],
+    "view": {
+      "pin": [
+        0.25,
+        0.55
+      ],
+      "tagline": "Steel in, Scars out. For a price.",
+      "host": {
+        "id": "livia",
+        "name": "Livia Torquata",
+        "line": "Lie down. Tell me where it hurts, then lie better.",
+        "portrait": "portrait.livia"
+      },
+      "art": "bg.place.valetudinarium"
+    }
   },
   {
     "id": "lararium",
@@ -517,7 +573,21 @@
           "exceptional": "Memoria +2, and a name from the ledger."
         }
       }
-    ]
+    ],
+    "view": {
+      "pin": [
+        0.1,
+        0.55
+      ],
+      "tagline": "Lamps for the dead, and a server that hums.",
+      "host": {
+        "id": "quintilla",
+        "name": "Quintilla",
+        "line": "The Manes talk in static. I only listen.",
+        "portrait": "portrait.quintilla"
+      },
+      "art": "bg.place.lararium"
+    }
   },
   {
     "id": "subura",
@@ -627,7 +697,22 @@
           "exceptional": "300 denars; the Collegia like it."
         }
       }
-    ]
+    ],
+    "view": {
+      "pin": [
+        0.5,
+        0.7
+      ],
+      "tagline": "The taberna under the arch.",
+      "host": {
+        "id": "sextus",
+        "name": "Sextus",
+        "line": "Protection's cheap. Until it isn't.",
+        "portrait": "portrait.sextus"
+      },
+      "art": "bg.place.subura",
+      "fallback": "bg.subura-causeway"
+    }
   },
   {
     "id": "forum",
@@ -785,7 +870,15 @@
           "exceptional": "320 denars; rivals watch the feed."
         }
       }
-    ]
+    ],
+    "view": {
+      "pin": [
+        0.67,
+        0.3
+      ],
+      "tagline": "Stalls, gossip and the big dark screen.",
+      "art": "bg.place.forum"
+    }
   },
   {
     "id": "thermae",
@@ -846,6 +939,20 @@
           "exceptional": "A friend in the Curia."
         }
       }
-    ]
+    ],
+    "view": {
+      "pin": [
+        0.85,
+        0.38
+      ],
+      "tagline": "Steam, mosaics and the Patres at ease.",
+      "host": {
+        "id": "aurelia",
+        "name": "Aurelia Nerva",
+        "line": "A vote is a favour with a long memory.",
+        "portrait": "portrait.aurelia"
+      },
+      "art": "bg.place.thermae"
+    }
   }
 ]

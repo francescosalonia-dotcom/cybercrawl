@@ -51,7 +51,19 @@ export interface InterludeVM {
   }>;
   /** Campaign L12: the Valetudinarium's catalogue. */
   implants: Array<{ id: string; name: string; slot: string; kind: 'ferro' | 'aurum'; load: number; price: number; text: string }>;
-  locations: Array<{ id: string; name: string; actions: ActionVM[] }>;
+  locations: Array<{
+    id: string;
+    name: string;
+    actions: ActionVM[];
+    /** Redesign I1: pin, art and host (presentation data from locations.json). */
+    view?: { pin: [number, number]; tagline: string; art: string; fallback?: string; host?: { name: string; portrait: string; line: string } };
+    /** Why the whole place is shut (every action closed), or undefined. */
+    shut?: string;
+    /** Something waits there (a Prototype, a recruit, a talent). */
+    waiting: boolean;
+  }>;
+  /** World clocks, threats first (shown on the city ribbon and in their place). */
+  clocks: Array<{ id: string; name: string; text: string; filled: number; segments: number; kind: 'threat' | 'story' }>;
   prototypes: Array<{ index: number; name: string; owner: string; text: string }>;
   /** Campaign L10: Fortuna token left this Interlude, and what burning costs. */
   fortuna: boolean;
@@ -138,6 +150,11 @@ export function buildInterlude(cat: Catalog, g: GameState): InterludeVM | undefi
     locations: Object.values(cat.locations).map((l) => ({
       id: l.id,
       name: l.name,
+      ...(l.view ? { view: l.view } : {}),
+      ...(l.actions.length && l.actions.every((a) => actionClosed(g, a)) ? { shut: actionClosed(g, l.actions[0]!)! } : {}),
+      waiting:
+        (l.id === 'fabrica' && g.domus.prototypes.length > 0) ||
+        (l.id === 'atrium' && ((il.recruits?.length ?? 0) > 0 || livingClients(g).some((c) => talentChoices(cat, c).length > 0))),
       actions: l.actions.map((a) => ({
         id: a.id,
         name: a.name,
@@ -153,6 +170,13 @@ export function buildInterlude(cat: Catalog, g: GameState): InterludeVM | undefi
         times: il.done.filter((d) => d === a.id).length,
       })),
     })),
+    clocks: g.domus.clocks
+      .filter((c) => (cat.clocks[c.id]?.lustrum ?? 1) <= Math.max(1, g.domus.lustrum))
+      .map((c) => {
+        const def = cat.clocks[c.id];
+        return { id: c.id, name: def?.name ?? c.id, text: def?.text ?? '', filled: c.filled, segments: c.segments, kind: (def?.kind === 'threat' ? 'threat' : 'story') as 'threat' | 'story' };
+      })
+      .sort((a, b) => (a.kind === b.kind ? b.filled / b.segments - a.filled / a.segments : a.kind === 'threat' ? -1 : 1)),
     atrium: {
       roster: `${livingClients(g).length} / ${RULES.rosterMax}`,
       recruits: (il.recruits ?? []).map((r, index) => {

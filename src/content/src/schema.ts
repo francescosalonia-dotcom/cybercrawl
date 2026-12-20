@@ -324,9 +324,18 @@ const interludeEffectSchema = z.union([
   z.object({ op: z.literal('clientTrait'), trait: z.string() }),
 ]);
 
+const locationViewSchema = z.object({
+  pin: z.tuple([z.number().min(0).max(1), z.number().min(0).max(1)]),
+  tagline: z.string().max(60),
+  art: z.string(),
+  fallback: z.string().optional(),
+  host: z.object({ id: z.string(), name: z.string(), portrait: z.string(), line: z.string().refine(wordsMax(14), 'host line: at most 14 words') }).optional(),
+});
+
 export const locationSchema = z.object({
   id: z.string().regex(/^[a-z][a-z0-9-]*$/),
   name: z.string(),
+  view: locationViewSchema.optional(),
   actions: z.array(
     z.object({
       id: z.string(),

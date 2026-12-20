@@ -13,7 +13,7 @@ Deckbuilding roguelite tattico, Roma cyberpunk 2111. Il giocatore è il capofami
 
 ```bash
 pnpm install
-pnpm dev                 # http://localhost:5173 = gioco (titolo/Domus) · ?lustrum=1&munus=N[&damnatio=1][&comitia=1][&homeevent=<id>] = casata di prova nel Lustrum (caduta) · ?encounter=subura-opening|vigiles-optio|subura-crowd|ludus-brutus|<id del Lustrum I> = banco di prova del combattimento · ?seed=N · ?motion=reduced
+pnpm dev                 # http://localhost:5173 = gioco (titolo/Domus) · ?lustrum=1&munus=N[&damnatio=1][&comitia=1][&homeevent=<id>][&interlude=1] = casata di prova nel Lustrum (caduta) · ?encounter=subura-opening|vigiles-optio|subura-crowd|ludus-brutus|<id del Lustrum I> = banco di prova del combattimento · ?seed=N · ?motion=reduced
 pnpm test                # vitest: regressione opening.json, parole chiave, bot
 pnpm typecheck           # motore/contenuti/sim + app
 pnpm sim --runs=1000 [--bot=heuristic] [--encounter=subura-crowd]

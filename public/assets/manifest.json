@@ -3138,6 +3138,420 @@
    "status": "missing",
    "placeholder": null,
    "notes": "Request REQ-041 in art/REQUESTS.md (campaign L16): Brutus Kael's fight. Dark paper until delivered."
+  },
+  {
+   "key": "bg.domus.city",
+   "file": "environments/domus-city.webp",
+   "group": "Background",
+   "subject": "Night panorama of Rome 2111 in the rain: the Domus Vettia cut open like a doll's house on the left (Tablinum, Atrium, Lararium, Valetudinarium, Fabrica legible as rooms), the Subura stepping down below, the Forum colonnade and the Thermae dome on the far skyline. Empty, no figures. Rome/cyber ≈ 40/60.",
+   "size": [
+    3840,
+    2160
+   ],
+   "ratio": "16:9",
+   "format": "WebP or PNG, opaque",
+   "alpha": false,
+   "orientation": "Quiet top-centre band for the tesserae tray; dark bottom corners for the clocks and the Kalends",
+   "anchor": "centre",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Interlude city view (REQ-050). Place pins are drawn by the UI at locations.json view.pin. Until delivered the city is a drawn silhouette."
+  },
+  {
+   "key": "bg.place.tablinum",
+   "file": "environments/place-tablinum.webp",
+   "group": "Background",
+   "subject": "A travertine writing desk under ledgers and a phosphor-yellow terminal, shelves of scrolls and data discs. 45/55. Empty, no figures, no text.",
+   "size": [
+    3840,
+    2160
+   ],
+   "ratio": "16:9",
+   "format": "WebP or PNG, opaque",
+   "alpha": false,
+   "orientation": "Focal point at 50%/35%; darker quiet side and bottom bands for the action cards",
+   "anchor": "centre",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Interlude place view (REQ-051). Until delivered the place is dark paper with grain."
+  },
+  {
+   "key": "bg.place.atrium",
+   "file": "environments/place-atrium.webp",
+   "group": "Background",
+   "subject": "An impluvium catching rain, wax ancestor masks in wired niches, benches for visitors. 50/50. Empty, no figures, no text.",
+   "size": [
+    3840,
+    2160
+   ],
+   "ratio": "16:9",
+   "format": "WebP or PNG, opaque",
+   "alpha": false,
+   "orientation": "Focal point at 50%/35%; darker quiet side and bottom bands for the action cards",
+   "anchor": "centre",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Interlude place view (REQ-051). Until delivered the place is dark paper with grain."
+  },
+  {
+   "key": "bg.place.lararium",
+   "file": "environments/place-lararium.webp",
+   "group": "Background",
+   "subject": "A shrine of the Lares with statuettes, oil lamps and offerings, an old server humming behind it. 40/60. Empty, no figures, no text.",
+   "size": [
+    3840,
+    2160
+   ],
+   "ratio": "16:9",
+   "format": "WebP or PNG, opaque",
+   "alpha": false,
+   "orientation": "Focal point at 50%/35%; darker quiet side and bottom bands for the action cards",
+   "anchor": "centre",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Interlude place view (REQ-051). Until delivered the place is dark paper with grain."
+  },
+  {
+   "key": "bg.place.valetudinarium",
+   "file": "environments/place-valetudinarium.webp",
+   "group": "Background",
+   "subject": "A surgical couch, a many-armed lamp, drawers of implants, plastic curtains. 30/70. Empty, no figures, no text.",
+   "size": [
+    3840,
+    2160
+   ],
+   "ratio": "16:9",
+   "format": "WebP or PNG, opaque",
+   "alpha": false,
+   "orientation": "Focal point at 50%/35%; darker quiet side and bottom bands for the action cards",
+   "anchor": "centre",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Interlude place view (REQ-051). Until delivered the place is dark paper with grain."
+  },
+  {
+   "key": "bg.place.fabrica",
+   "file": "environments/place-fabrica.webp",
+   "group": "Background",
+   "subject": "Gallus's workbench: vice, soldering iron, open program cards, a magnifier on an arm. 35/65. Empty, no figures, no text.",
+   "size": [
+    3840,
+    2160
+   ],
+   "ratio": "16:9",
+   "format": "WebP or PNG, opaque",
+   "alpha": false,
+   "orientation": "Focal point at 50%/35%; darker quiet side and bottom bands for the action cards",
+   "anchor": "centre",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Interlude place view (REQ-051). Until delivered the place is dark paper with grain."
+  },
+  {
+   "key": "bg.place.subura",
+   "file": "environments/place-subura.webp",
+   "group": "Background",
+   "subject": "A taberna under an arch: wet counter, amphorae and cans, a broken sign. 40/60. Empty, no figures, no text.",
+   "size": [
+    3840,
+    2160
+   ],
+   "ratio": "16:9",
+   "format": "WebP or PNG, opaque",
+   "alpha": false,
+   "orientation": "Focal point at 50%/35%; darker quiet side and bottom bands for the action cards",
+   "anchor": "centre",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Interlude place view (REQ-051). Until delivered the place is dark paper with grain. The Subura uses bg.subura-causeway meanwhile."
+  },
+  {
+   "key": "bg.place.forum",
+   "file": "environments/place-forum.webp",
+   "group": "Background",
+   "subject": "A colonnade with market stalls and a huge dark spectacast screen. 40/60. Empty, no figures, no text.",
+   "size": [
+    3840,
+    2160
+   ],
+   "ratio": "16:9",
+   "format": "WebP or PNG, opaque",
+   "alpha": false,
+   "orientation": "Focal point at 50%/35%; darker quiet side and bottom bands for the action cards",
+   "anchor": "centre",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Interlude place view (REQ-051). Until delivered the place is dark paper with grain."
+  },
+  {
+   "key": "bg.place.thermae",
+   "file": "environments/place-thermae.webp",
+   "group": "Background",
+   "subject": "A thermal pool in steam, mosaics, soft lights, couches of the Patres. 55/45. Empty, no figures, no text.",
+   "size": [
+    3840,
+    2160
+   ],
+   "ratio": "16:9",
+   "format": "WebP or PNG, opaque",
+   "alpha": false,
+   "orientation": "Focal point at 50%/35%; darker quiet side and bottom bands for the action cards",
+   "anchor": "centre",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Interlude place view (REQ-051). Until delivered the place is dark paper with grain."
+  },
+  {
+   "key": "portrait.vell",
+   "file": "characters/portrait-vell.png",
+   "group": "Portrait",
+   "subject": "Marcus Vell, the Publican: sleek, friendly, ledger implant behind one ear. Half-length, facing right, no text. Rome/cyber ≈ 45/55.",
+   "size": [
+    768,
+    1024
+   ],
+   "ratio": "3:4",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "Half-length bust, facing right (towards screen centre)",
+   "anchor": "bottom-centre",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P3",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Domus character in the Interlude place view (REQ-052). Until delivered: an empty frame with the name."
+  },
+  {
+   "key": "portrait.lares",
+   "file": "characters/portrait-lares.png",
+   "group": "Portrait",
+   "subject": "The Lares, the house voice: an old domestic AI shown as a small bronze household god with a cracked display face. Half-length, facing right, no text. Rome/cyber ≈ 45/55.",
+   "size": [
+    768,
+    1024
+   ],
+   "ratio": "3:4",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "Half-length bust, facing right (towards screen centre)",
+   "anchor": "bottom-centre",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P3",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Domus character in the Interlude place view (REQ-052). Until delivered: an empty frame with the name."
+  },
+  {
+   "key": "portrait.quintilla",
+   "file": "characters/portrait-quintilla.png",
+   "group": "Portrait",
+   "subject": "Quintilla, old Augur: hooded, eyes clouded, cables braided into grey hair. Half-length, facing right, no text. Rome/cyber ≈ 45/55.",
+   "size": [
+    768,
+    1024
+   ],
+   "ratio": "3:4",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "Half-length bust, facing right (towards screen centre)",
+   "anchor": "bottom-centre",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P3",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Domus character in the Interlude place view (REQ-052). Until delivered: an empty frame with the name."
+  },
+  {
+   "key": "portrait.livia",
+   "file": "characters/portrait-livia.png",
+   "group": "Portrait",
+   "subject": "Livia Torquata, Medicus, ex-Claudia: surgical coat over a patched stola, steady hands. Half-length, facing right, no text. Rome/cyber ≈ 45/55.",
+   "size": [
+    768,
+    1024
+   ],
+   "ratio": "3:4",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "Half-length bust, facing right (towards screen centre)",
+   "anchor": "bottom-centre",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P3",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Domus character in the Interlude place view (REQ-052). Until delivered: an empty frame with the name."
+  },
+  {
+   "key": "portrait.gallus",
+   "file": "characters/portrait-gallus.png",
+   "group": "Portrait",
+   "subject": "Gallus, old Faber: leather apron, magnifier lens over a failing eye, burned fingers. Half-length, facing right, no text. Rome/cyber ≈ 45/55.",
+   "size": [
+    768,
+    1024
+   ],
+   "ratio": "3:4",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "Half-length bust, facing right (towards screen centre)",
+   "anchor": "bottom-centre",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P3",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Domus character in the Interlude place view (REQ-052). Until delivered: an empty frame with the name."
+  },
+  {
+   "key": "portrait.sextus",
+   "file": "characters/portrait-sextus.png",
+   "group": "Portrait",
+   "subject": "Sextus, Collegia envoy: broad, smiling, guild chain, rain on his hood. Half-length, facing right, no text. Rome/cyber ≈ 45/55.",
+   "size": [
+    768,
+    1024
+   ],
+   "ratio": "3:4",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "Half-length bust, facing right (towards screen centre)",
+   "anchor": "bottom-centre",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P3",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Domus character in the Interlude place view (REQ-052). Until delivered: an empty frame with the name."
+  },
+  {
+   "key": "portrait.aurelia",
+   "file": "characters/portrait-aurelia.png",
+   "group": "Portrait",
+   "subject": "Aurelia Nerva, Toga of the Curia: immaculate, ambitious, a thin Aurum circlet. Half-length, facing right, no text. Rome/cyber ≈ 45/55.",
+   "size": [
+    768,
+    1024
+   ],
+   "ratio": "3:4",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "Half-length bust, facing right (towards screen centre)",
+   "anchor": "bottom-centre",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P3",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Domus character in the Interlude place view (REQ-052). Until delivered: an empty frame with the name."
+  },
+  {
+   "key": "portrait.prisca",
+   "file": "characters/portrait-prisca.png",
+   "group": "Portrait",
+   "subject": "Dr. Prisca, Claudia agent: clean white, a bio-seal on her wrist. Half-length, facing right, no text. Rome/cyber ≈ 45/55.",
+   "size": [
+    768,
+    1024
+   ],
+   "ratio": "3:4",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "Half-length bust, facing right (towards screen centre)",
+   "anchor": "bottom-centre",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P3",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Domus character in the Interlude place view (REQ-052). Until delivered: an empty frame with the name."
+  },
+  {
+   "key": "portrait.rufus",
+   "file": "characters/portrait-rufus.png",
+   "group": "Portrait",
+   "subject": "Tribune Rufus, Cornelia envoy: veteran's crop, Ferro jaw, military cloak. Half-length, facing right, no text. Rome/cyber ≈ 45/55.",
+   "size": [
+    768,
+    1024
+   ],
+   "ratio": "3:4",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "Half-length bust, facing right (towards screen centre)",
+   "anchor": "bottom-centre",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P3",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Domus character in the Interlude place view (REQ-052). Until delivered: an empty frame with the name."
   }
  ]
 }
