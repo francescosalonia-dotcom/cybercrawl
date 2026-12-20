@@ -303,6 +303,7 @@ export const eventCardSchema = z.object({
   weight: z.number().min(0),
   once: z.boolean().optional(),
   scope: z.enum(['run', 'domus', 'scene']).optional(),
+  due: z.boolean().optional(),
 });
 
 /* Domus locations (GDD §8.3) */
@@ -457,4 +458,29 @@ export const implantSchema = z.object({
   programStrainMult: z.number().positive().optional(),
   itemStressMult: z.number().min(0).optional(),
   sight: z.number().int().optional(),
+});
+
+/* Interlude redesign I2: Opera, multi-success actions (docs/INTERLUDE-REDESIGN.md §3) */
+const bandTextSchema = z.object({ complication: z.string().max(48), costly: z.string().max(48), success: z.string().max(48), exceptional: z.string().max(48) });
+export const opusSchema = z.object({
+  id: z.string().regex(/^[a-z][a-z0-9-]*$/),
+  name: z.string().refine(wordsMax(4), 'opus name: at most 4 words'),
+  place: z.string(),
+  stat: z.enum(['brawn', 'craft', 'voice', 'streets', 'resolve']),
+  text: z.string().max(110),
+  segments: z.number().int().min(3).max(8),
+  deadline: z.number().int().min(1).max(4).optional(),
+  rival: z.object({ name: z.string(), segments: z.number().int().min(2).max(8), perInterlude: z.number().int().min(1).max(3) }).optional(),
+  clock: z.string().optional(),
+  oncePerInterlude: z.boolean().optional(),
+  conditions: z.array(eventConditionSchema),
+  requires: z.object({ opus: z.string(), progress: z.number().int().min(1) }).optional(),
+  excludes: z.array(z.string()).optional(),
+  cost: z.object({ complication: z.array(interludeEffectSchema), costly: z.array(interludeEffectSchema) }),
+  success: z.array(interludeEffectSchema),
+  failure: z.array(interludeEffectSchema),
+  thenCard: z.object({ success: z.string().optional(), failure: z.string().optional() }).optional(),
+  bandText: bandTextSchema,
+  successText: z.string().max(90),
+  failureText: z.string().max(90).optional(),
 });

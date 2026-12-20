@@ -1,4 +1,4 @@
-import type { Catalog, ClockDef, CurioDef, ImplantDef, TalentDef, EncounterDef, ItemDef, EventCardDef, LocationDef, MunusDef, NewGameDef } from '@aes/engine';
+import type { Catalog, ClockDef, OpusDef, CurioDef, ImplantDef, TalentDef, EncounterDef, ItemDef, EventCardDef, LocationDef, MunusDef, NewGameDef } from '@aes/engine';
 import { z } from 'zod';
 import augurCards from './data/cards/augur.json';
 import gladiatorCards from './data/cards/gladiator.json';
@@ -38,6 +38,7 @@ import scenes from './data/events/scenes.json';
 import recruitsData from './data/recruits.json';
 import locationsData from './data/domus/locations.json';
 import clocksData from './data/domus/clocks.json';
+import operaData from './data/domus/opera.json';
 import laresData from './data/munera/lares.json';
 import intents from './data/intents.json';
 import programs from './data/programs.json';
@@ -52,6 +53,7 @@ import {
   talentSchema,
   imagoSchema,
   clockSchema,
+  opusSchema,
   itemSchema,
   curioSchema,
   characterSeedSchema,
@@ -118,6 +120,7 @@ export function buildCatalog(): Catalog {
     recruits: z.object({ names: z.array(z.string()).min(10), hooks: z.record(z.string(), z.array(z.string()).min(1)) }).parse(recruitsData),
     locations: byId(z.array(locationSchema).parse(locationsData) as LocationDef[], 'location'),
     clocks: byId(z.array(clockSchema).parse(clocksData) as ClockDef[], 'clock'),
+    opera: byId(z.array(opusSchema).parse(operaData) as OpusDef[], 'opus'),
     items: byId(z.array(itemSchema).parse(itemsData) as ItemDef[], 'item'),
     curios: byId(z.array(curioSchema).parse(curiosData) as CurioDef[], 'curio'),
     implants: byId(z.array(implantSchema).parse(implantsData) as ImplantDef[], 'implant'),
@@ -125,6 +128,14 @@ export function buildCatalog(): Catalog {
     imagines: byId(z.array(imagoSchema).parse(imaginesData), 'imago'),
     lastWords: z.record(z.string(), z.array(z.string().max(60)).min(1)).parse(lastWordsData),
   };
+  // Redesign I2: every Opus names a place, clocks, Opera and cards that exist.
+  for (const o of Object.values(cat.opera)) {
+    if (!cat.locations[o.place]) problems0.push(`opus ${o.id}: unknown place ${o.place}`);
+    if (o.clock && !cat.clocks[o.clock]) problems0.push(`opus ${o.id}: unknown clock ${o.clock}`);
+    if (o.clock && cat.clocks[o.clock]?.segments !== o.segments) problems0.push(`opus ${o.id}: segments differ from its clock`);
+    for (const x of [...(o.excludes ?? []), ...(o.requires ? [o.requires.opus] : [])]) if (!cat.opera[x]) problems0.push(`opus ${o.id}: unknown opus ${x}`);
+    for (const c of [o.thenCard?.success, o.thenCard?.failure]) if (c && !cat.events[c]) problems0.push(`opus ${o.id}: unknown card ${c}`);
+  }
   // Campaign L10: every event effect names things that exist.
   for (const ev of Object.values(cat.events))
     for (const e of [...ev.left.effects, ...ev.right.effects]) {

@@ -1,0 +1,51 @@
+[
+  {
+    "id": "fathers-ledger",
+    "name": "Your Father's Ledger",
+    "place": "tablinum",
+    "stat": "voice",
+    "text": "Read the old books line by line, and ask the people who signed them.",
+    "segments": 6,
+    "clock": "fathers-ledger",
+    "conditions": [],
+    "cost": {
+      "complication": [{ "op": "gauge", "gauge": "mens", "delta": -3 }],
+      "costly": []
+    },
+    "success": [{ "op": "flag", "key": "fathersLedger", "value": true }, { "op": "memoria", "delta": 2 }],
+    "failure": [],
+    "thenCard": { "success": "crisis-fathers-ledger" },
+    "bandText": {
+      "complication": "Old names, bad nights: Mens −3.",
+      "costly": "A page turns.",
+      "success": "A page turns.",
+      "exceptional": "Two pages turn."
+    },
+    "successText": "The last page is read."
+  },
+  {
+    "id": "vell-offer",
+    "name": "Vell's Offer",
+    "place": "tablinum",
+    "stat": "voice",
+    "text": "Vell will buy the loudest line, if the house looks worth it. He won't wait long.",
+    "segments": 4,
+    "deadline": 2,
+    "conditions": [{ "op": "eq", "path": "domus.lustrum", "value": 1 }, { "op": "gte", "path": "domus.cursus.munus", "value": 1 }],
+    "cost": {
+      "complication": [{ "op": "gauge", "gauge": "invidia", "delta": 2 }],
+      "costly": [{ "op": "denars", "amount": -100 }]
+    },
+    "success": [{ "op": "rate", "delta": -0.01 }, { "op": "flag", "key": "vellAlly", "value": true }],
+    "failure": [{ "op": "rate", "delta": 0.005 }, { "op": "flag", "key": "vellSold", "value": true }],
+    "thenCard": { "success": "vell-consolidates", "failure": "rufus-holds-the-note" },
+    "bandText": {
+      "complication": "He smiles less. Invidia +2.",
+      "costly": "He nods, for a dinner: −100 denars.",
+      "success": "He nods.",
+      "exceptional": "He laughs, and leans in."
+    },
+    "successText": "Vell buys the line: rate −1%.",
+    "failureText": "Vell sold the note to the Cornelia: rate +0.5%."
+  }
+]

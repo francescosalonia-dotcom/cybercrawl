@@ -55,7 +55,7 @@ Stati: `proposed` (design non ancora approvato: **non lavorarla**) → `open` �
 | REQ-041 | `unit.brutus`, `bg.ludus-arena` | `characters/brutus-idle.png`, `environments/ludus-arena.webp` | Brutus Kael, boss del Lustrum I, e l'arena del Ludus (campagna L16). Ora usa lo sprite dell'Enforcer (`standIn`) e carta scura. | P1 | open | Claude, 2026-12-20 |
 | REQ-050 | `bg.domus.city` | `environments/domus-city.webp` | Panorama dell'Interlude: Domus Vettia in sezione + città, con i luoghi come segnaposti (docs/INTERLUDE-REDESIGN.md §6). | P2 | open | Claude, 2026-12-20 |
 | REQ-051 | `bg.place.<luogo>` ×8 | `environments/place-<luogo>.webp` | Fondali dei luoghi della Domus e della città per la vista del luogo (docs/INTERLUDE-REDESIGN.md §6). | P2 | open | Claude, 2026-12-20 |
-| REQ-052 | `portrait.<personaggio>` ×8 | `characters/portrait-<nome>.png` | Ritratti dei personaggi della Domus nella vista del luogo (docs/INTERLUDE-REDESIGN.md §6). | P3 | open | Claude, 2026-12-20 |
+| REQ-052 | `portrait.<personaggio>` ×8 | `characters/portrait-<nome>.png` (Vell: `characters/marcus-vell-portrait.png`) | Ritratti dei personaggi della Domus nella vista del luogo (docs/INTERLUDE-REDESIGN.md §6). | P3 | open | Claude, 2026-12-20 |
 | REQ-053 | `bg.title` | `bg.title` → `environments/title-key-art.webp` | **Key art di copertina** sulla schermata del titolo, la prima che vede chi apre il gioco; anche copertina per pagina dello store e social. Ora fondale della Subura scurito (`standIn`). | P1 | open | Francesco, 2026-12-20 |
 
 ### Dettagli
@@ -181,7 +181,7 @@ Stati: `proposed` (design non ancora approvato: **non lavorarla**) → `open` �
 - forum: colonnato con bancarelle e uno schermo spectacast enorme spento. 40/60.
 - thermae: vasca termale con vapore, mosaici, luci soffuse, divani dei Patres. 55/45.
 
-**REQ-052 · Ritratti dei personaggi della Domus.** `portrait.<nome>` per vell, gallus, livia, prisca, sextus, aurelia, quintilla, rufus. 768×1024, PNG-32 con trasparenza, mezzo busto, sguardo verso il centro dello schermo (i ritratti stanno a sinistra), nessuna scritta. Descrizioni in GDD §8.5.
+**REQ-052 · Ritratti dei personaggi della Domus.** `portrait.<nome>` per marcus-vell (chiave già in manifest), gallus, livia, prisca, sextus, aurelia, quintilla, rufus. 768×1024, PNG-32 con trasparenza, mezzo busto, sguardo verso il centro dello schermo (i ritratti stanno a sinistra), nessuna scritta. Descrizioni in GDD §8.5.
 
 **REQ-053 · Key art di copertina (schermata del titolo).** Richiesta di Francesco: deve essere l'immagine più forte del gioco, quella che lo vende in un colpo d'occhio. È anche la base per copertina dello store, social e trailer.
 - **Formato:** `public/assets/environments/title-key-art.webp`, 3840×2160 (16:9), opaco, WebP qualità ≥ 90. Tieni in `art/` anche il master 7680×4320 PNG e una versione verticale 2160×3840 ricomposta (stesso soggetto) per locandina e store: non serve al gioco, la vuole Francesco per la promozione.

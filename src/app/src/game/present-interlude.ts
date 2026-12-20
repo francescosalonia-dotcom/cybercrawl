@@ -1,5 +1,5 @@
 /** Adapter: Interlude state → view model (tesserae, locations, Prototypes, Kalends). Pure; no rules here. */
-import { activeThresholds, testStat, chromeLoad, imagoProblem, talentChoices, implantProblem, actionClosed, bandFor, hireProblem, householdUpkeep, kalendsToPay, livingClients, RULES, standInsDue, upgradableInCollection, type Catalog, type GameState, type Stats, type TesseraBand } from '@aes/engine';
+import { openOpera, opusProgress, OPUS_STEP, activeThresholds, testStat, chromeLoad, imagoProblem, talentChoices, implantProblem, actionClosed, bandFor, hireProblem, householdUpkeep, kalendsToPay, livingClients, RULES, standInsDue, upgradableInCollection, type Catalog, type GameState, type Stats, type TesseraBand } from '@aes/engine';
 import { GAUGE_LABEL } from './present-event';
 
 export const BAND_LABEL: Record<TesseraBand, string> = {
@@ -17,6 +17,31 @@ export interface TesseraVM {
   quality: 'healthy' | 'cracked' | 'unstable' | 'burned';
   used: boolean;
 }
+
+export interface OpusVM {
+  id: string;
+  place: string;
+  name: string;
+  text: string;
+  stat: keyof Stats;
+  statLabel: string;
+  progress: number;
+  segments: number;
+  /** Interludes left before the deadline, this one included. */
+  left?: number;
+  rival?: { name: string; filled: number; segments: number };
+  once: boolean;
+  investedNow: boolean;
+  started: boolean;
+  /** Names of the Opera that starting this one closes. */
+  closes: string[];
+  bands: Array<{ band: TesseraBand; range: string; text: string; step: number }>;
+  successText: string;
+  failureText?: string;
+}
+
+/** Segments a band adds to an Opus (shown before committing). */
+export const opusStep = (band: TesseraBand) => OPUS_STEP[band];
 
 export interface ActionVM {
   id: string;
@@ -62,6 +87,8 @@ export interface InterludeVM {
     /** Something waits there (a Prototype, a recruit, a talent). */
     waiting: boolean;
   }>;
+  /** Interlude redesign I2: Opera open now (multi-success actions), by place. */
+  opera: OpusVM[];
   /** World clocks, threats first (shown on the city ribbon and in their place). */
   clocks: Array<{ id: string; name: string; text: string; filled: number; segments: number; kind: 'threat' | 'story' }>;
   prototypes: Array<{ index: number; name: string; owner: string; text: string }>;
@@ -129,7 +156,12 @@ export function buildInterlude(cat: Catalog, g: GameState): InterludeVM | undefi
   const standIns = standInsDue(cat, g);
   const trio = g.domus.lustrum > 0 && !g.domus.roster.some((c) => c.status === 'active');
   const last = il.last;
-  const lastAction = last ? Object.values(cat.locations).flatMap((l) => l.actions).find((a) => a.id === last.actionId) : undefined;
+  const lastOpus = last?.actionId.startsWith('opus.') ? cat.opera[last.actionId.slice(5)] : undefined;
+  const lastAction = lastOpus
+    ? { name: lastOpus.name, bandText: lastOpus.bandText }
+    : last
+      ? Object.values(cat.locations).flatMap((l) => l.actions).find((a) => a.id === last.actionId)
+      : undefined;
   return {
     gauges: (Object.keys(GAUGE_LABEL) as Array<keyof typeof GAUGE_LABEL>).map((key) => ({ key, label: GAUGE_LABEL[key], value: g.domus.gauges[key] })),
     components: g.domus.components,
@@ -170,6 +202,28 @@ export function buildInterlude(cat: Catalog, g: GameState): InterludeVM | undefi
         times: il.done.filter((d) => d === a.id).length,
       })),
     })),
+    opera: openOpera(cat, g).map((o) => {
+      const st = g.domus.opera?.[o.id];
+      return {
+        id: o.id,
+        place: o.place,
+        name: o.name,
+        text: o.text,
+        stat: o.stat,
+        statLabel: o.stat.toUpperCase(),
+        progress: opusProgress(g, o),
+        segments: o.segments,
+        ...(o.deadline ? { left: st?.left ?? o.deadline } : {}),
+        ...(o.rival ? { rival: { name: o.rival.name, filled: st?.rival ?? 0, segments: o.rival.segments } } : {}),
+        once: !!o.oncePerInterlude,
+        investedNow: !!st?.investedNow,
+        started: !!st?.started,
+        closes: st?.started ? [] : (o.excludes ?? []).filter((x) => (g.domus.opera?.[x]?.status ?? 'open') === 'open').map((x) => cat.opera[x]?.name ?? x),
+        bands: (['complication', 'costly', 'success', 'exceptional'] as const).map((b) => ({ band: b, range: RANGES[b], text: o.bandText[b], step: OPUS_STEP[b] })),
+        successText: o.successText,
+        ...(o.failureText ? { failureText: o.failureText } : {}),
+      };
+    }),
     clocks: g.domus.clocks
       .filter((c) => (cat.clocks[c.id]?.lustrum ?? 1) <= Math.max(1, g.domus.lustrum))
       .map((c) => {

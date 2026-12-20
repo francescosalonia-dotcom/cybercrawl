@@ -85,6 +85,8 @@ export interface DomusState {
   seenEvents: Id[];
   /** Between munera (§8): open after every debrief until endInterlude. */
   interlude?: InterludeState;
+  /** Interlude redesign I2: Opera (multi-success actions) seen so far, by id. Absent = none yet. */
+  opera?: Record<Id, OpusState>;
   /** Where the house stands in the Lustrum cycle (campaign plan §3.2, L0). */
   cursus: CursusState;
   /** World clocks (§8.4): bars of segments that tick on their own or by the house's choices. */
@@ -153,6 +155,53 @@ export interface Tessera {
   value: number;
   quality: TesseraQuality;
   used: boolean;
+}
+
+/** Interlude redesign I2 (docs/INTERLUDE-REDESIGN.md §3): a multi-success action with a progress clock. */
+export interface OpusDef {
+  id: Id;
+  /** ≤ 4 words. */
+  name: string;
+  /** Location id where its card stands. */
+  place: Id;
+  stat: keyof Stats;
+  /** One or two sentences. */
+  text: string;
+  segments: number;
+  /** Interludes it stays open from when it first appears (counting that one); absent = no deadline. */
+  deadline?: number;
+  /** A threat clock racing it: +perInterlude at each Interlude's end; full = failure. */
+  rival?: { name: string; segments: number; perInterlude: number };
+  /** Progress lives in this world clock instead (Your Father's Ledger). */
+  clock?: Id;
+  /** At most one tessera per Interlude. */
+  oncePerInterlude?: boolean;
+  /** When it appears (Lustrum I on, always). */
+  conditions: Condition[];
+  /** Appears once another Opus has this much progress. */
+  requires?: { opus: Id; progress: number };
+  /** Starting it (first tessera) closes these. */
+  excludes?: Id[];
+  /** Paid on a complication or a costly success. */
+  cost: { complication: InterludeEffect[]; costly: InterludeEffect[] };
+  success: InterludeEffect[];
+  failure: InterludeEffect[];
+  /** Domus card put on the table when it ends this way (now on success; at the next Interlude on failure). */
+  thenCard?: { success?: Id; failure?: Id };
+  bandText: Record<TesseraBand, string>;
+  successText: string;
+  failureText?: string;
+}
+
+export interface OpusState {
+  status: 'open' | 'done' | 'failed' | 'closed';
+  progress: number;
+  /** Interludes left before the deadline (this one included). */
+  left?: number;
+  rival?: number;
+  /** A tessera went in this Interlude. */
+  investedNow?: boolean;
+  started?: boolean;
 }
 
 export interface InterludeState {
@@ -417,6 +466,8 @@ export interface EventCardDef {
   once?: boolean;
   /** Campaign L10: run deck (map event nodes) or Domus deck (drawn at the Interlude). Default run. */
   scope?: 'run' | 'domus' | 'scene';
+  /** Interlude redesign I2: put on the table first whenever available (an Opus's consequence). */
+  due?: boolean;
 }
 
 export interface CardOffer {
@@ -585,6 +636,7 @@ export type GameAction =
   /** Campaign L10: burn denars or Mens to move a tessera by one. */
   | { type: 'burnTessera'; tesseraId: Id; pay: 'denars' | 'mens'; dir: 1 | -1 }
   /** Interlude: use a tessera on a location action; `characterId` for the house tessera, `prototypeIndex` for the Fabrica. */
+  | { type: 'investOpus'; tesseraId: Id; opusId: Id; characterId?: Id }
   | { type: 'assignTessera'; tesseraId: Id; actionId: Id; characterId?: Id; prototypeIndex?: number; cardId?: Id; implantId?: Id; pegged?: boolean; scarId?: Id }
   | { type: 'payKalends' }
   | { type: 'missKalends' }
