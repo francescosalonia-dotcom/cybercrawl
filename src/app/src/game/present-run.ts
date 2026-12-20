@@ -1,6 +1,6 @@
 /** Adapter: run state → map, stub and debrief view models. Pure; no rules here. */
 import { scarTexts } from '@aes/content';
-import { RULES, mapOf, munusOf, nodeOf, reachableNodes, reduceGame, runPayout, type Catalog, type GameState, type LatibulumChoice, type NodeType } from '@aes/engine';
+import { RULES, alertTier, lockdown, mapOf, munusOf, nodeOf, reachableNodes, reduceGame, runPayout, type Catalog, type GameState, type LatibulumChoice, type NodeType } from '@aes/engine';
 
 export const NODE_LABEL: Record<NodeType, string> = {
   combat: 'FIGHT',
@@ -37,9 +37,25 @@ export interface PartyVM {
   afflictions: string[];
 }
 
+/** §7.4 what the current Alert tier does, in a few words (campaign L4). */
+const ALERT_NOTE: Record<number, string> = {
+  0: 'Quiet streets',
+  30: 'Reinforcements join street fights',
+  60: 'Patrols: elites more likely, loot +20%',
+  90: 'Cohorts out: rarer Prototypes',
+  100: 'LOCKDOWN: straight to the Target, no way out',
+};
+
+export function alertNote(alert: number): string {
+  const bonus = Math.floor(alert / 20) * 10;
+  return `${ALERT_NOTE[alertTier(alert)]}${bonus ? ` · loot +${bonus}%` : ''}`;
+}
+
 export interface MapVM {
   name: string;
   alert: number;
+  alertNote: string;
+  lockdown: boolean;
   loot: { denars: number; components: number };
   nodes: MapNodeVM[];
   edges: Array<{ from: MapNodeVM; to: MapNodeVM; dashed: boolean; walked: boolean }>;
@@ -125,6 +141,8 @@ export function buildMapView(cat: Catalog, g: GameState): MapVM {
   return {
     name: m.name,
     alert: run.alert,
+    alertNote: alertNote(run.alert),
+    lockdown: lockdown(run),
     loot: { denars: run.denars, components: run.components },
     nodes,
     edges,
@@ -161,6 +179,7 @@ export interface RefugeOptionVM {
 export interface RefugeVM {
   label: string;
   alert: number;
+  alertNote: string;
   options: RefugeOptionVM[];
   party: PartyVM[];
   denars: number;
@@ -190,6 +209,7 @@ export function buildRefuge(cat: Catalog, g: GameState): RefugeVM | undefined {
   return {
     label: node.label ?? NODE_LABEL.latibulum,
     alert: run.alert,
+    alertNote: alertNote(run.alert),
     denars: run.denars,
     party: buildParty(cat, g),
     options: [
@@ -202,7 +222,7 @@ export function buildRefuge(cat: Catalog, g: GameState): RefugeVM | undefined {
         effects: [],
         ...(refineClosed ? { closed: refineClosed } : {}),
       },
-      { choice: 'extract', title: 'EXTRACT', line: g.run?.contract ? `Go home with what you carry and ${Math.round(g.run.contract.denars * RULES.extractFeePct)} of the fee. The patron will remember.` : 'Go home now with what you carry. No fee.', effects: [] },
+      { choice: 'extract', title: 'EXTRACT', line: g.run?.contract ? `Go home with what you carry and ${Math.round(g.run.contract.denars * RULES.extractFeePct)} of the fee. The patron will remember.` : 'Go home now with what you carry. No fee.', effects: [], ...(lockdown(run) ? { closed: 'Lockdown: the Vigiles hold every exit' } : {}) },
     ],
   };
 }

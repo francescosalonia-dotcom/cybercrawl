@@ -399,6 +399,8 @@ export interface RunState {
   position?: Id;
   visited: Id[];
   alert: number;
+  /** Normal fights the Vigiles turned into patrols (elite fight, loot +20%, §7.4 at 60). */
+  patrols?: Id[];
   party: RunMember[];
   /** Loot carried: lost if the party is wiped (§6.8), kept on Extract. */
   denars: number;

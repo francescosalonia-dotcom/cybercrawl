@@ -7,6 +7,7 @@ import { createCombat, reduce as reduceCombat } from './combat';
 import { kitSwapProblem, ownerOf, takeProblem } from './deck';
 import { applyEffects, eventAvailable } from './events';
 import { reduceDomus, startInterlude } from './domus';
+import { ALERT, alertLootMult, lockdown, patrolEncounter, reinforce, startingAlert } from './alert';
 import { contractOffers } from './cursus';
 import { characterMaxHp } from './game';
 import type { Character, GameAction, GameState, MapDef, MunusDef, NodeDef, RunMember, RunState } from './meta';
@@ -57,6 +58,8 @@ export function reachableNodes(cat: Catalog, run: RunState): Id[] {
   if (run.phase.kind !== 'map') return [];
   const m = mapOf(cat, run);
   const ids = run.position ? (nodeOf(m, run.position)?.next ?? []) : m.start;
+  // §7.4 Lockdown: every road leads to the Target.
+  if (lockdown(run)) return m.nodes.filter((n) => n.type === 'target' && !run.visited.includes(n.id)).map((n) => n.id);
   return ids.filter((id) => {
     const n = nodeOf(m, id);
     return n && !n.sealed && !run.visited.includes(id);
@@ -214,7 +217,7 @@ export function startRun(cat: Catalog, game: GameState, munusId: Id, seed: numbe
     offers: [],
     ...(preset ? { presetKit: true } : {}),
     visited: [],
-    alert: 0,
+    alert: startingAlert(game, m),
     party: members.map((c) => newMember(cat, c!, preset)),
     denars: 0,
     components: 0,
@@ -257,9 +260,20 @@ export function reduceGame(cat: Catalog, game: GameState, action: GameAction): G
       r.visited.push(node.id);
       const events: GameEvent[] = [{ type: 'NodeEntered', payload: { nodeId: node.id, nodeType: node.type } }];
       if ((node.type === 'combat' || node.type === 'elite' || node.type === 'target') && node.encounter) {
-        const enc = cat.encounters[node.encounter];
-        if (!enc) throw new Error(`Node ${node.id}: unknown encounter ${node.encounter}`);
-        const started = createCombat(cat, encounterFromRun(cat, s, enc, mix(r.seed, node.seed)));
+        // §7.4: at 60 a normal fight may be a patrol (elite), at 30 it gets a reinforcement.
+        const patrol = patrolEncounter(m, node, r.alert);
+        const encId = patrol ?? node.encounter;
+        const enc = cat.encounters[encId];
+        if (!enc) throw new Error(`Node ${node.id}: unknown encounter ${encId}`);
+        let def = encounterFromRun(cat, s, enc, mix(r.seed, node.seed));
+        if (patrol) {
+          r.patrols = [...(r.patrols ?? []), node.id];
+          events.push({ type: 'PatrolMet', payload: { nodeId: node.id, encounter: patrol } });
+        } else if (node.type === 'combat' && m.kind !== 'tutorial' && r.alert >= ALERT.reinforce) {
+          def = reinforce(cat, def, node.seed);
+          events.push({ type: 'ReinforcementArrived', payload: { nodeId: node.id } });
+        }
+        const started = createCombat(cat, def);
         r.combat = started.state;
         r.phase = { kind: 'combat', nodeId: node.id };
         events.push(...started.events);
@@ -293,9 +307,13 @@ export function reduceGame(cat: Catalog, game: GameState, action: GameAction): G
       if (result === 'defeat') r.phase = { kind: 'debrief', outcome: 'failed' };
       else {
         if (node.loot) {
-          r.denars += node.loot.denars;
-          r.components += node.loot.components;
-          events.push({ type: 'LootGained', payload: { nodeId: node.id, ...node.loot } });
+          // §7.4: the risk pays, +10% per 20 Alert; a patrol pays +20% more.
+          // The Munus Zero keeps its Gate 2 balance (C49): no Alert bonus there.
+          const mult = m.kind === 'tutorial' ? 1 : alertLootMult(r.alert) * (r.patrols?.includes(node.id) ? RULES.alertPatrolLoot : 1);
+          const loot = { denars: Math.round(node.loot.denars * mult), components: Math.round(node.loot.components * mult) };
+          r.denars += loot.denars;
+          r.components += loot.components;
+          events.push({ type: 'LootGained', payload: { nodeId: node.id, ...loot } });
         }
         const reward = node.reward ? cat.rewards[node.reward] : undefined;
         const cards = (reward?.cards ?? []).filter((id) => ownerOf(cat, s, id));
@@ -391,6 +409,7 @@ export function reduceGame(cat: Catalog, game: GameState, action: GameAction): G
       const choice = action.choice;
       if (choice === 'refine') return reject(game, m.kind === 'tutorial' ? 'No workbench down here yet' : 'Refine is not built yet');
       if (choice === 'extract') {
+        if (lockdown(run)) return reject(game, 'Lockdown: the Vigiles hold every exit');
         return {
           state: { ...game, run: { ...run, phase: { kind: 'debrief', outcome: 'extracted' } } },
           events: [{ type: 'RunExtracted', payload: { nodeId: node.id, denars: run.denars } }],

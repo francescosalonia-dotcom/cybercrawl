@@ -1915,6 +1915,98 @@
    "status": "missing",
    "placeholder": null,
    "notes": "Damnatio Memoriae screen (campaign L3), the end of a house. No text or letters: the erased name is only chisel marks. Until delivered the screen is plain dark paper."
+  },
+  {
+   "key": "icon.alert.30",
+   "file": "icons/alert-30.png",
+   "group": "Icon",
+   "subject": "A single extra Vigiles helmet stepping out of rain behind a street thug: reinforcements. Rome/cyber ≈ 35/65. No text, no numbers.",
+   "size": [
+    128,
+    128
+   ],
+   "ratio": "1:1",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "front, centred",
+   "anchor": "centre",
+   "states": [
+    "default"
+   ],
+   "variants": [],
+   "priority": "P3",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Vigiles Alert threshold badge next to the Alert meter on the map and in refuges (campaign L4), shown at 28 px. Until delivered the meter shows plain tick marks."
+  },
+  {
+   "key": "icon.alert.60",
+   "file": "icons/alert-60.png",
+   "group": "Icon",
+   "subject": "Two crossed shock batons over a patrol drone lamp: patrols. Rome/cyber ≈ 35/65. No text, no numbers.",
+   "size": [
+    128,
+    128
+   ],
+   "ratio": "1:1",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "front, centred",
+   "anchor": "centre",
+   "states": [
+    "default"
+   ],
+   "variants": [],
+   "priority": "P3",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Vigiles Alert threshold badge next to the Alert meter on the map and in refuges (campaign L4), shown at 28 px. Until delivered the meter shows plain tick marks."
+  },
+  {
+   "key": "icon.alert.90",
+   "file": "icons/alert-90.png",
+   "group": "Icon",
+   "subject": "A cohort standard (vexillum) made of riot shields and cables: the cohorts are out. Rome/cyber ≈ 35/65. No text, no numbers.",
+   "size": [
+    128,
+    128
+   ],
+   "ratio": "1:1",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "front, centred",
+   "anchor": "centre",
+   "states": [
+    "default"
+   ],
+   "variants": [],
+   "priority": "P3",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Vigiles Alert threshold badge next to the Alert meter on the map and in refuges (campaign L4), shown at 28 px. Until delivered the meter shows plain tick marks."
+  },
+  {
+   "key": "icon.alert.lockdown",
+   "file": "icons/alert-lockdown.png",
+   "group": "Icon",
+   "subject": "A travertine gate slammed shut with a sulfur-yellow seal bar across it: lockdown. Rome/cyber ≈ 35/65. No text, no numbers.",
+   "size": [
+    128,
+    128
+   ],
+   "ratio": "1:1",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "front, centred",
+   "anchor": "centre",
+   "states": [
+    "default"
+   ],
+   "variants": [],
+   "priority": "P3",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Vigiles Alert threshold badge next to the Alert meter on the map and in refuges (campaign L4), shown at 28 px. Until delivered the meter shows plain tick marks."
   }
  ]
 }

@@ -10,7 +10,7 @@ Stage di riferimento 1920 × 1080, scalato fino a 3840 × 2160. Tutte le dimensi
 | Segnaposto temporaneo in uso | 5 |
 | Sprite di un'altra unità in uso (STAND-IN) | 2 |
 | Disegnato in codice, da sostituire | 19 |
-| Da produrre (fallback in codice) | 35 |
+| Da produrre (fallback in codice) | 39 |
 
 Le richieste aperte all'arte stanno in `art/REQUESTS.md`. Per sostituire un asset: salva il file nel percorso indicato sotto `public/assets/`, imposta `"status": "final"` nel manifest, rilancia `pnpm assets`. Il motore non cambia.
 
@@ -108,4 +108,8 @@ Le richieste aperte all'arte stanno in `art/REQUESTS.md`. Per sostituire un asse
 | TO PRODUCE | `card.medicus.pharmakon-overdose` | `cards/medicus.pharmakon-overdose.png` | Pharmakon Overdose. No text, no frame. | 768×768 · 1:1 | PNG or WebP, opaque · no | subject centred · centre crop | base | Rare/loadout, not in the first fight decks. |
 | TO PRODUCE | `unit.drone` | `characters/drone-idle.png` | Spectacast Drone (4-enemy UI test only) | 960×1280 · 3:4 canvas | PNG-32 with alpha · sì | faces left · bottom-centre at the feet | idle | Code silhouette fallback. |
 | TO PRODUCE | `font.signature` | `fonts/signature.woff2` | Custom signature face: mutilated monospace / Roman capitals (GDD §14.1) | — · — | WOFF2 · no | — · — | regular, bold | Barlow Condensed, DM Mono and Inter are bundled locally via @fontsource (OFL) meanwhile. |
+| TO PRODUCE | `icon.alert.30` | `icons/alert-30.png` | A single extra Vigiles helmet stepping out of rain behind a street thug: reinforcements. Rome/cyber ≈ 35/65. No text, no numbers. | 128×128 · 1:1 | PNG-32 with alpha · sì | front, centred · centre | default | Vigiles Alert threshold badge next to the Alert meter on the map and in refuges (campaign L4), shown at 28 px. Until delivered the meter shows plain tick marks. |
+| TO PRODUCE | `icon.alert.60` | `icons/alert-60.png` | Two crossed shock batons over a patrol drone lamp: patrols. Rome/cyber ≈ 35/65. No text, no numbers. | 128×128 · 1:1 | PNG-32 with alpha · sì | front, centred · centre | default | Vigiles Alert threshold badge next to the Alert meter on the map and in refuges (campaign L4), shown at 28 px. Until delivered the meter shows plain tick marks. |
+| TO PRODUCE | `icon.alert.90` | `icons/alert-90.png` | A cohort standard (vexillum) made of riot shields and cables: the cohorts are out. Rome/cyber ≈ 35/65. No text, no numbers. | 128×128 · 1:1 | PNG-32 with alpha · sì | front, centred · centre | default | Vigiles Alert threshold badge next to the Alert meter on the map and in refuges (campaign L4), shown at 28 px. Until delivered the meter shows plain tick marks. |
+| TO PRODUCE | `icon.alert.lockdown` | `icons/alert-lockdown.png` | A travertine gate slammed shut with a sulfur-yellow seal bar across it: lockdown. Rome/cyber ≈ 35/65. No text, no numbers. | 128×128 · 1:1 | PNG-32 with alpha · sì | front, centred · centre | default | Vigiles Alert threshold badge next to the Alert meter on the map and in refuges (campaign L4), shown at 28 px. Until delivered the meter shows plain tick marks. |
 

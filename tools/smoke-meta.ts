@@ -308,6 +308,29 @@ try {
   await page.goto(`${BASE}?motion=reduced`);
   await page.getByRole('list', { name: 'Acts' }).waitFor();
   if ((await mapOf()) !== before || before === undefined) fail('generated map changed on reload');
+  // L4: Lockdown at Alert 100 (set in the save, then reload): only the Target is open, the meter says so.
+  const setAlert = (alert: number) =>
+    page.evaluate(async (a) => {
+      const req = indexedDB.open('aes-alienum');
+      const db: IDBDatabase = await new Promise((res) => (req.onsuccess = () => res(req.result)));
+      const store = db.transaction('saves', 'readwrite').objectStore('saves');
+      const row: any = await new Promise((res) => {
+        const g = store.get('auto');
+        g.onsuccess = () => res(g.result);
+      });
+      row.file.game.run.alert = a;
+      await new Promise((res) => (store.put(row).onsuccess = res));
+    }, alert);
+  await setAlert(100);
+  await page.reload();
+  await page.getByRole('list', { name: 'Acts' }).waitFor();
+  if (!(await page.getByText('LOCKDOWN', { exact: false }).count())) fail('Lockdown not shown on the Alert meter');
+  if ((await reachable.count()) !== 1) fail(`Lockdown: ${await reachable.count()} nodes open, expected the Target only`);
+  await page.screenshot({ path: `${OUT}/34-lockdown.png` });
+  await setAlert(0);
+  await page.reload();
+  await page.getByRole('list', { name: 'Acts' }).waitFor();
+  console.log('✓ Lockdown at Alert 100: only the Target open, meter says LOCKDOWN');
   await reachable.first().click();
   await page.locator('.hand .card').first().waitFor();
   console.log(`✓ contract board: 3 offers, "${firstTitle}" signed; generated map, ${open} ways in, ${hidden} stops hidden, same map after reload, first fight opens`);
