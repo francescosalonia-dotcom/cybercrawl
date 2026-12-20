@@ -1,0 +1,117 @@
+{
+  "id": "subura-spectacle",
+  "name": "Spectacle · Blood for the Feeds",
+  "kind": "spectacle",
+  "patrons": [
+    "flavia"
+  ],
+  "districts": [
+    "subura"
+  ],
+  "lustra": [
+    1,
+    2,
+    3
+  ],
+  "fee": [
+    1100,
+    1500
+  ],
+  "risk": 2,
+  "pitch": "Flavia wants a street fight worth broadcasting. Make it loud.",
+  "party": [],
+  "contract": {
+    "denars": 1300,
+    "xp": 45
+  },
+  "background": "bg.subura-market",
+  "generate": {
+    "acts": 3,
+    "cols": 3,
+    "lanes": [
+      2,
+      3
+    ],
+    "weights": {
+      "combat": 33,
+      "elite": 16,
+      "event": 12,
+      "curio": 8,
+      "market": 8,
+      "ferrer": 6,
+      "latibulum": 6
+    },
+    "pools": [
+      {
+        "act": 1,
+        "encounters": [
+          "l1-market-crowd",
+          "l1-alley-knives",
+          "l1-garum-den"
+        ],
+        "elites": []
+      },
+      {
+        "act": 2,
+        "encounters": [
+          "l2-broadcast-ambush",
+          "l2-cohort-patrol",
+          "l2-daemon-nest"
+        ],
+        "elites": [
+          "e-lanista",
+          "vigiles-optio"
+        ]
+      },
+      {
+        "act": 3,
+        "encounters": [
+          "l3-ludus-scouts",
+          "l3-cohort-line",
+          "l3-numinet-breach"
+        ],
+        "elites": [
+          "e-lanista",
+          "vigiles-optio"
+        ]
+      }
+    ],
+    "events": [
+      "quiet-tax"
+    ],
+    "rewards": [
+      "mz-n2",
+      "mz-n5",
+      "mz-n6"
+    ],
+    "target": {
+      "encounter": "e-lanista",
+      "reward": "mz-n6",
+      "label": "The Lanista's Pit"
+    },
+    "loot": {
+      "combat": {
+        "denars": 20,
+        "components": 1
+      },
+      "elite": {
+        "denars": 80,
+        "components": 2
+      },
+      "target": {
+        "denars": 150,
+        "components": 3
+      }
+    },
+    "curios": [
+      "sealed-aqueduct-terminal",
+      "vigiles-lockbox",
+      "collapsed-insula",
+      "street-shrine",
+      "fence-in-the-arch",
+      "abandoned-ferry-crate",
+      "numinet-ghost",
+      "gang-toll-gate"
+    ]
+  }
+}

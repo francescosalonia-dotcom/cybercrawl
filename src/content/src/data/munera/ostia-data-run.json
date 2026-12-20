@@ -1,0 +1,117 @@
+{
+  "id": "ostia-data-run",
+  "name": "Data Run · The Ghost Ledger",
+  "kind": "dataRun",
+  "patrons": [
+    "augurum"
+  ],
+  "districts": [
+    "ostia"
+  ],
+  "lustra": [
+    1,
+    2,
+    3
+  ],
+  "fee": [
+    1000,
+    1500
+  ],
+  "risk": 2,
+  "pitch": "The Augurum want a ledger pulled from a dead customs server.",
+  "party": [],
+  "contract": {
+    "denars": 1250,
+    "xp": 45
+  },
+  "background": "bg.ostia-docks",
+  "generate": {
+    "acts": 3,
+    "cols": 3,
+    "lanes": [
+      2,
+      3
+    ],
+    "weights": {
+      "combat": 29,
+      "elite": 12,
+      "event": 12,
+      "curio": 16,
+      "market": 8,
+      "ferrer": 6,
+      "latibulum": 6
+    },
+    "pools": [
+      {
+        "act": 1,
+        "encounters": [
+          "l1-garum-den",
+          "l1-salt-runners",
+          "l1-quay-toll"
+        ],
+        "elites": []
+      },
+      {
+        "act": 2,
+        "encounters": [
+          "l2-daemon-nest",
+          "l2-customs",
+          "l2-warehouse"
+        ],
+        "elites": [
+          "e-dock-foreman",
+          "e-cohort-optio"
+        ]
+      },
+      {
+        "act": 3,
+        "encounters": [
+          "l3-numinet-breach",
+          "l3-night-dock",
+          "l3-guild-muscle"
+        ],
+        "elites": [
+          "e-dock-foreman",
+          "e-cohort-optio"
+        ]
+      }
+    ],
+    "events": [
+      "quiet-tax"
+    ],
+    "rewards": [
+      "mz-n2",
+      "mz-n5",
+      "mz-n6"
+    ],
+    "target": {
+      "encounter": "e-dock-foreman",
+      "reward": "mz-n6",
+      "label": "The Server Warden"
+    },
+    "loot": {
+      "combat": {
+        "denars": 20,
+        "components": 1
+      },
+      "elite": {
+        "denars": 80,
+        "components": 2
+      },
+      "target": {
+        "denars": 150,
+        "components": 3
+      }
+    },
+    "curios": [
+      "sealed-aqueduct-terminal",
+      "vigiles-lockbox",
+      "collapsed-insula",
+      "street-shrine",
+      "fence-in-the-arch",
+      "abandoned-ferry-crate",
+      "numinet-ghost",
+      "gang-toll-gate"
+    ]
+  }
+}
