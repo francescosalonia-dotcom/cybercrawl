@@ -56,6 +56,13 @@ export function playRun(
       case 'stub':
         step({ type: 'continue' });
         break;
+      case 'latibulum': {
+        // Policy (plan §3.9): Calm when mean Stress of the living is above 40, otherwise Rest.
+        const alive = run.party.filter((p) => !p.dead);
+        const meanStress = alive.reduce((n, p) => n + p.stress, 0) / Math.max(1, alive.length);
+        step({ type: 'latibulum', choice: meanStress > 40 ? 'calm' : 'rest' });
+        break;
+      }
       case 'combat': {
         const c = run.combat!;
         if (c.result) {

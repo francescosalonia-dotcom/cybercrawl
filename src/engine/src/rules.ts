@@ -57,6 +57,11 @@ export const RULES = {
   maxCopies: 2,
   /** PROVISIONAL (D2): advanced cards allowed in the base kit at run start. */
   maxKitSwaps: 4,
+  /** Latibulum (plan §2, S4). Rest: heal this share of max HP (rounded down). PROVISIONAL. */
+  latibulumRestPct: 0.4,
+  /** Latibulum Calm: Stress removed from each living client, and Vigiles Alert lowered. PROVISIONAL. */
+  latibulumCalmStress: 25,
+  latibulumCalmAlert: 20,
   /** §5.1 timeline length shown to the player. */
   timelineLength: 10,
   /** Sync memory, longer than any Sync window in the catalogue. */

@@ -441,6 +441,27 @@ a.link:hover, .link:hover { color: var(--aes-sulfur); }
 .debrief__pay b { color: var(--aes-sulfur); }
 .node--target .node__label { top: calc(100% + 26px); }
 
+/* ---------- Refuge (S4) ---------- */
+.refuge { position: absolute; inset: 0; background: var(--aes-ink) center / cover; }
+.refuge__options { list-style: none; margin: 0; padding: 0; position: absolute; top: 240px; left: 56px; right: 56px;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+.refuge__opt > button, .refuge__confirm { width: 100%; height: 400px; display: flex; flex-direction: column; gap: 14px; align-items: flex-start;
+  padding: 26px 24px; background: var(--aes-panel); color: var(--aes-paper); border: 0; border-top: 8px solid var(--aes-sulfur); text-align: left; }
+.refuge__opt > button { cursor: pointer; }
+.refuge__opt > button:hover, .refuge__opt > button:focus-visible { background: var(--aes-paper); color: var(--aes-ink); }
+.refuge__title { font: 700 52px/1 var(--aes-title); letter-spacing: .04em; }
+.refuge__line { font: 400 21px/1.3 var(--aes-body); }
+.refuge__fx { list-style: none; margin: auto 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font: 600 19px var(--aes-data); color: var(--aes-sulfur); }
+.refuge__opt > button:hover .refuge__fx, .refuge__opt > button:focus-visible .refuge__fx { color: var(--aes-ink); }
+.refuge__opt--extract > button { border-top-color: var(--aes-steel); }
+.refuge__opt--closed > button { border-top-color: var(--aes-steel); opacity: .55; cursor: not-allowed; }
+.refuge__opt--closed > button:hover { background: var(--aes-panel); color: var(--aes-paper); }
+.refuge__confirm b { font: 700 40px/1 var(--aes-title); }
+.refuge__confirm span { font: 400 20px var(--aes-body); color: var(--aes-mist); }
+.refuge__confirm .aes-action { margin-top: auto; cursor: pointer; font-size: 26px; padding: .4em 1.2em; }
+.refuge__stay { background: none; border: 0; color: var(--aes-mist); font: 400 19px var(--aes-body); text-decoration: underline; cursor: pointer; padding: 0; }
+.party__afflictions { font: 600 14px var(--aes-body); color: var(--aes-sulfur); text-transform: capitalize; }
+
 /* ---------- Kit and rewards (S2) ---------- */
 .kit { position: absolute; inset: 0; padding: 0 56px; }
 .kit__head .aes-action { cursor: pointer; font-size: 26px; padding: .4em 1.4em; }

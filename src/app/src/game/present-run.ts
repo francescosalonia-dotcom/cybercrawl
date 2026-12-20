@@ -1,5 +1,5 @@
 /** Adapter: run state → map, stub and debrief view models. Pure; no rules here. */
-import { munusOf, nodeOf, reachableNodes, type Catalog, type GameState, type NodeType } from '@aes/engine';
+import { munusOf, nodeOf, reachableNodes, reduceGame, type Catalog, type GameState, type LatibulumChoice, type NodeType } from '@aes/engine';
 
 export const NODE_LABEL: Record<NodeType, string> = {
   combat: 'FIGHT',
@@ -31,6 +31,7 @@ export interface PartyVM {
   stress: number;
   dead: boolean;
   scars: string[];
+  afflictions: string[];
 }
 
 export interface MapVM {
@@ -61,6 +62,7 @@ export function buildParty(cat: Catalog, g: GameState): PartyVM[] {
       stress: m.stress,
       dead: !!m.dead,
       scars: m.scars.map((s) => s.replace(/-/g, ' ')),
+      afflictions: m.afflictions.map((a) => a.replace(/-/g, ' ')),
     };
   });
 }
@@ -115,4 +117,63 @@ export function stubNode(cat: Catalog, g: GameState) {
   if (run.phase.kind !== 'stub') return undefined;
   const n = nodeOf(munusOf(cat, run), run.phase.nodeId)!;
   return { kind: NODE_LABEL[n.type], label: n.label ?? NODE_LABEL[n.type], type: n.type };
+}
+
+export interface RefugeOptionVM {
+  choice: LatibulumChoice;
+  title: string;
+  line: string;
+  /** Per client effect if chosen, from the engine on a copy (e.g. "+19 HP"). */
+  effects: Array<{ id: string; text: string }>;
+  closed?: string;
+}
+
+export interface RefugeVM {
+  label: string;
+  alert: number;
+  options: RefugeOptionVM[];
+  party: PartyVM[];
+  denars: number;
+}
+
+/** Refuge choices with their outcome previewed by the engine (rule 6: preview on a copy). */
+export function buildRefuge(cat: Catalog, g: GameState): RefugeVM | undefined {
+  const run = g.run;
+  if (run?.phase.kind !== 'latibulum') return undefined;
+  const m = munusOf(cat, run);
+  const node = nodeOf(m, run.phase.nodeId)!;
+  const effects = (choice: LatibulumChoice) => {
+    const after = reduceGame(cat, g, { type: 'latibulum', choice }).state.run;
+    if (!after) return [];
+    const out: RefugeOptionVM['effects'] = [];
+    for (const p of run.party) {
+      if (p.dead) continue;
+      const q = after.party.find((x) => x.characterId === p.characterId)!;
+      const name = g.domus.roster.find((c) => c.id === p.characterId)?.name.split(' ')[0] ?? p.characterId;
+      if (choice === 'rest') out.push({ id: p.characterId, text: q.hp > p.hp ? `${name} +${q.hp - p.hp} HP` : `${name} already whole` });
+      if (choice === 'calm') out.push({ id: p.characterId, text: q.stress < p.stress ? `${name} ${q.stress - p.stress} Stress` : `${name} already calm` });
+    }
+    if (choice === 'calm') out.push({ id: 'alert', text: `Alert ${after.alert - run.alert}` });
+    return out;
+  };
+  const refine = reduceGame(cat, g, { type: 'latibulum', choice: 'refine' });
+  const refineClosed = refine.events[0]?.type === 'ActionRejected' ? String(refine.events[0].payload.reason) : undefined;
+  return {
+    label: node.label ?? NODE_LABEL.latibulum,
+    alert: run.alert,
+    denars: run.denars,
+    party: buildParty(cat, g),
+    options: [
+      { choice: 'rest', title: 'REST', line: 'Sleep on the cots. Wounds close a little.', effects: effects('rest') },
+      { choice: 'calm', title: 'CALM', line: 'Lamp low, door barred. Heads clear, the street forgets.', effects: effects('calm') },
+      {
+        choice: 'refine',
+        title: 'REFINE',
+        line: 'Rework a card at the bench.',
+        effects: [],
+        ...(refineClosed ? { closed: refineClosed } : {}),
+      },
+      { choice: 'extract', title: 'EXTRACT', line: 'Go home now with what you carry. No fee.', effects: [] },
+    ],
+  };
 }

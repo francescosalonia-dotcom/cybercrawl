@@ -1,9 +1,9 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { App } from '../App';
 import { artUrl } from '../game/assets';
 import { catalog } from '../game/engine';
 import { useMeta } from '../game/meta-store';
-import { buildMapView, buildParty, stubNode, type PartyVM } from '../game/present-run';
+import { buildMapView, buildParty, buildRefuge, stubNode, type PartyVM } from '../game/present-run';
 import { useGame } from '../game/store';
 
 function PartyStrip({ party }: { party: PartyVM[] }) {
@@ -27,6 +27,7 @@ function PartyStrip({ party }: { party: PartyVM[] }) {
             </span>
           )}
           {p.scars.length ? <span className="party__scars">Scars: {p.scars.join(', ')}</span> : null}
+          {p.afflictions.length ? <span className="party__afflictions">Afflicted: {p.afflictions.join(', ')}</span> : null}
         </li>
       ))}
     </ul>
@@ -110,6 +111,77 @@ export function StubScreen() {
       <button type="button" className="aes-action" autoFocus onClick={() => void act({ type: 'continue' })}>
         MOVE ON
       </button>
+    </main>
+  );
+}
+
+export function RefugeScreen() {
+  const game = useMeta((s) => s.game)!;
+  const act = useMeta((s) => s.act);
+  const notice = useMeta((s) => s.notice);
+  const vm = useMemo(() => buildRefuge(catalog, game), [game]);
+  const [leaving, setLeaving] = useState(false);
+  if (!vm) return null;
+  const bg = artUrl('bg.latibulum');
+  return (
+    <main
+      className="refuge"
+      style={bg ? { backgroundImage: `linear-gradient(rgba(20,30,43,.55), rgba(20,30,43,.92)), url(${bg})` } : undefined}
+    >
+      <header className="map__head">
+        <div>
+          <span className="domus__kicker">REFUGE</span>
+          <h1>{vm.label}</h1>
+        </div>
+        <div className="gauge gauge--alert" title="Vigiles Alert: the city notices you">
+          <span>VIGILES ALERT</span>
+          <b>{vm.alert}</b>
+        </div>
+      </header>
+      <p className="kit__intro">One night here. Choose one.</p>
+      {notice ? (
+        <p className="kit__notice" role="alert">
+          {notice}
+        </p>
+      ) : null}
+      <ul className="refuge__options" aria-label="Refuge choices">
+        {vm.options.map((o) => (
+          <li key={o.choice} className={`refuge__opt refuge__opt--${o.choice} ${o.closed ? 'refuge__opt--closed' : ''}`}>
+            {o.choice === 'extract' && leaving ? (
+              <div className="refuge__confirm">
+                <b>Leave the munus?</b>
+                <span>You keep {vm.denars} denars. No fee, no contract XP.</span>
+                <button type="button" className="aes-action" autoFocus onClick={() => void act({ type: 'latibulum', choice: 'extract' })}>
+                  PULL OUT
+                </button>
+                <button type="button" className="refuge__stay" onClick={() => setLeaving(false)}>
+                  Stay
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                aria-disabled={o.closed ? true : undefined}
+                autoFocus={o.choice === 'rest'}
+                onClick={() => (o.choice === 'extract' ? setLeaving(true) : void act({ type: 'latibulum', choice: o.choice }))}
+              >
+                <span className="refuge__title">{o.title}</span>
+                <span className="refuge__line">{o.closed ?? o.line}</span>
+                {o.effects.length ? (
+                  <ul className="refuge__fx">
+                    {o.effects.map((e) => (
+                      <li key={e.id}>{e.text}</li>
+                    ))}
+                  </ul>
+                ) : null}
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+      <footer className="map__foot">
+        <PartyStrip party={vm.party} />
+      </footer>
     </main>
   );
 }

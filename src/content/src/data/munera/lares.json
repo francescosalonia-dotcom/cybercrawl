@@ -8,5 +8,7 @@
   { "id": "n2-interrupt", "node": "n2", "on": "IntentInterrupted", "text": "Broken. Now his next blow starts from nothing." },
   { "id": "n2-delay", "node": "n2", "on": "Delayed", "match": { "unitId": "enforcer" }, "text": "Pushed back down the line. Time is the only coin here." },
   { "id": "offer", "on": "CardOffered", "text": "Street finds. They stay until the contract ends." },
-  { "id": "flatline", "on": "UnitFlatlined", "text": "Down, not gone. Reach them before the Toll." }
+  { "id": "flatline", "on": "UnitFlatlined", "text": "Down, not gone. Reach them before the Toll." },
+  { "id": "refuge", "on": "NodeEntered", "match": { "nodeType": "latibulum" }, "text": "Rest mends bodies. Calm mends heads and cools the Vigs." },
+  { "id": "refuge-done", "on": "RefugeUsed", "text": "Stress walks home with them. Watch it like blood." }
 ]

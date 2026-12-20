@@ -4,7 +4,7 @@ import { LaresBar } from './components/Lares';
 import { Stage } from './components/Stage';
 import { useMeta } from './game/meta-store';
 import { DomusScreen } from './screens/Domus';
-import { DebriefScreen, MapScreen, RunCombat, StubScreen } from './screens/Run';
+import { DebriefScreen, MapScreen, RefugeScreen, RunCombat, StubScreen } from './screens/Run';
 import { RewardScreen, SetupScreen } from './screens/Kit';
 import { TitleScreen } from './screens/Title';
 
@@ -32,6 +32,8 @@ function GameRoot() {
         <RewardScreen />
       ) : phase === 'map' ? (
         <MapScreen />
+      ) : phase === 'latibulum' ? (
+        <RefugeScreen />
       ) : phase === 'stub' ? (
         <StubScreen />
       ) : phase === 'debrief' ? (
