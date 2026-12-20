@@ -1,0 +1,130 @@
+import { compareEntries, isUp, reduce } from './combat';
+import { RULES } from './rules';
+import type { Catalog, CombatAction, CombatState, GameEvent, Id } from './types';
+
+/**
+ * certainty:
+ *  - now:       the unit acting at this moment
+ *  - scheduled: an existing nextAt / tollAt; only player actions can move it
+ *  - projected: follows from known rules (enemy pattern, active unit ending its turn now)
+ *  - estimate:  depends on choices not yet made (future ally turns assume RULES.forecastAllySpend)
+ */
+export type Certainty = 'now' | 'scheduled' | 'projected' | 'estimate';
+
+export interface TimelineEntry {
+  kind: 'ally' | 'enemy' | 'toll';
+  unitId: Id;
+  tick: number;
+  certainty: Certainty;
+  /** Enemy intent expected at that entry. */
+  intentId?: Id;
+}
+
+interface QItem extends TimelineEntry {
+  slot: number;
+  patternIndex?: number;
+  follow: 'activeReturn' | 'allyEstimate' | 'enemy' | 'none';
+}
+
+/** Ticks at which the active unit returns if it ends the turn now. */
+export function returnTickIfEnd(s: CombatState): number | undefined {
+  const a = s.active;
+  if (!a) return undefined;
+  return Math.max(s.tick + 1, s.tick + RULES.returnBase + a.tempoSpent - a.selfAccelerate);
+}
+
+/** The next `length` timeline entries (§5.1). Pure. */
+export function forecastTimeline(cat: Catalog, s: CombatState, length: number = RULES.timelineLength): TimelineEntry[] {
+  const q: QItem[] = [];
+  for (const u of Object.values(s.units)) {
+    if (u.dead) continue;
+    if (u.flatline) {
+      q.push({ kind: 'toll', unitId: u.id, tick: u.flatline.tollAt, certainty: 'scheduled', slot: u.slot, follow: 'none' });
+      continue;
+    }
+    if (!isUp(u)) continue;
+    if (s.active?.unitId === u.id) {
+      q.push({ kind: 'ally', unitId: u.id, tick: s.tick, certainty: 'now', slot: -1, follow: 'activeReturn' });
+    } else if (u.side === 'ally') {
+      q.push({ kind: 'ally', unitId: u.id, tick: u.nextAt, certainty: 'scheduled', slot: u.slot, follow: 'allyEstimate' });
+    } else if (u.intent) {
+      q.push({
+        kind: 'enemy',
+        unitId: u.id,
+        tick: u.nextAt,
+        certainty: 'scheduled',
+        slot: u.slot,
+        intentId: u.intent.intentId,
+        patternIndex: u.intent.patternIndex,
+        follow: 'enemy',
+      });
+    }
+  }
+  const out: TimelineEntry[] = [];
+  while (out.length < length && q.length) {
+    q.sort(compareEntries);
+    const it = q.shift() as QItem;
+    const entry: TimelineEntry = { kind: it.kind, unitId: it.unitId, tick: it.tick, certainty: it.certainty };
+    if (it.intentId) entry.intentId = it.intentId;
+    out.push(entry);
+    const u = s.units[it.unitId];
+    if (!u) continue;
+    if (it.follow === 'activeReturn') {
+      q.push({
+        kind: 'ally',
+        unitId: u.id,
+        tick: returnTickIfEnd(s) ?? it.tick + RULES.returnBase,
+        certainty: 'projected',
+        slot: u.slot,
+        follow: 'allyEstimate',
+      });
+    } else if (it.follow === 'allyEstimate') {
+      q.push({
+        kind: 'ally',
+        unitId: u.id,
+        tick: it.tick + RULES.returnBase + RULES.forecastAllySpend,
+        certainty: 'estimate',
+        slot: u.slot,
+        follow: 'allyEstimate',
+      });
+    } else if (it.follow === 'enemy' && it.intentId !== undefined && it.patternIndex !== undefined) {
+      const def = cat.intents[it.intentId];
+      const enemy = cat.enemies[u.defId];
+      if (def && enemy) {
+        const idx = (it.patternIndex + 1) % enemy.pattern.length;
+        q.push({
+          kind: 'enemy',
+          unitId: u.id,
+          tick: it.tick + def.delay,
+          certainty: 'projected',
+          slot: u.slot,
+          intentId: enemy.pattern[idx] as Id,
+          patternIndex: idx,
+          follow: 'enemy',
+        });
+      }
+    }
+  }
+  return out;
+}
+
+export interface Preview {
+  ok: boolean;
+  reason?: string;
+  before: CombatState;
+  after: CombatState;
+  events: GameEvent[];
+}
+
+/**
+ * Simulate an action on an immutable copy (INTERFACE.md "Anteprima affidabile").
+ * The real state, including its RNG cursor, is never touched.
+ */
+export function previewAction(cat: Catalog, s: CombatState, action: CombatAction): Preview {
+  const res = reduce(cat, s, action);
+  const rejected = res.events.find((e) => e.type === 'ActionRejected');
+  if (rejected) {
+    return { ok: false, reason: String(rejected.payload.reason), before: s, after: s, events: res.events };
+  }
+  return { ok: true, before: s, after: res.state, events: res.events };
+}

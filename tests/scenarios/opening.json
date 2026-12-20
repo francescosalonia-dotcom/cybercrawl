@@ -1,0 +1,20 @@
+{
+ "source":"GDD 0.1 §5.8",
+ "type":"scenario, not a save file",
+ "initial":{"tick":0,"tempo":6,"units":[
+  {"id":"A","slot":1,"name":"Augur","hp":34,"nextAt":0,"hand":["Ping","Somnus","Mercurius","Vulcanus"]},
+  {"id":"G","slot":2,"name":"Gladiator","hp":48,"nextAt":1,"hand":["Execute","Gladius Thrust","Scutum Up","Arena Roar"]},
+  {"id":"M","slot":3,"name":"Medicus","hp":38,"nextAt":3,"hand":["Scalpel","Patch","Stabilize","Triage"]},
+  {"id":"E1","name":"Subura Cutter","hp":30,"nextAt":2,"intent":"Slash","target":"G"},
+  {"id":"E2","name":"Vigiles Enforcer","hp":44,"nextAt":5,"intent":"Riot Baton","heavy":true}
+ ]},
+ "setup":"Fixed opening hands, no equipment modifiers, zero Stress and Block. Fill remaining draws with legal deterministic cards. Pin Slash target for this replay.",
+ "alternativeFromInitial":{"actor":"A","plays":[["Somnus","E2"]],"endTurn":true,"expect":{"A.nextAt":5,"E2.intent":"Shock Net","E2.nextAt":7}},
+ "sequence":[
+  {"tick":0,"actor":"A","plays":[["Ping","E2"],["Somnus","E2"],["Mercurius","M"]],"endTurn":true,"expect":{"A.tempoSpentBeforeEnd":4,"A.nextAt":7,"A.stress":3,"E2.hp":41,"E2.marked":2,"E2.intent":"Shock Net","E2.nextAt":7,"M.nextAt":1,"nextActor":"G"}},
+  {"tick":1,"actor":"G","plays":[["Execute","E2"],["Gladius Thrust","E2"]],"endTurn":true,"expect":{"E2.hp":15,"G.nextAt":7,"nextActor":"M"}},
+  {"tick":1,"actor":"M","plays":[["Scalpel","E1"]],"endTurn":true,"expectBeforeEnemy":{"E1.hp":26,"E1.bleed":3,"M.nextAt":5}},
+  {"tick":2,"actor":"E1","automatic":"Slash","target":"G","expect":{"G.hp":42,"E1.hp":23,"E1.bleed":2,"E1.nextAt":5,"nextActor":"M","nextTick":5}}
+ ],
+ "note":"E1 at tick 5 follows the Cutter delay of 3 in §11.4. The abbreviated closing line of §5.8 omits it. Bleed follows §5.4. Verify this interpretation with design."
+}

@@ -1,0 +1,4 @@
+[
+  { "id": "glitch.static", "name": "Static", "classId": "neutral", "type": "glitch", "cost": 1, "target": "none", "tags": [], "rarity": "common", "source": "system", "keywords": ["exhaust"],
+    "effects": [], "text": "Junk. Play to purge it. Gone after combat.", "art": "card.glitch.static" }
+]

@@ -1,0 +1,14 @@
+[
+  { "id": "gladiator", "name": "Gladiator", "hp": 48, "tempo": 6, "numenSlots": 0, "art": "unit.gladiator",
+    "stats": { "brawn": 3, "craft": 0, "voice": 1, "streets": 1, "resolve": 1 },
+    "starterDeck": ["gladiator.gladius-thrust", "gladiator.gladius-thrust", "gladiator.gladius-thrust", "gladiator.scutum-up", "gladiator.scutum-up",
+      "gladiator.execute", "gladiator.execute", "gladiator.arena-roar", "gladiator.retiarius-net", "gladiator.blood-for-the-crowd"] },
+  { "id": "augur", "name": "Augur", "hp": 34, "tempo": 6, "numenSlots": 2, "art": "unit.augur",
+    "stats": { "brawn": 0, "craft": 3, "voice": 1, "streets": 1, "resolve": 0 },
+    "starterDeck": ["augur.ping", "augur.ping", "augur.ping", "augur.somnus", "augur.somnus",
+      "augur.mercurius", "augur.mercurius", "augur.vulcanus", "augur.terminus", "augur.janus-gate"] },
+  { "id": "medicus", "name": "Medicus", "hp": 38, "tempo": 6, "numenSlots": 0, "tollBonus": 2, "art": "unit.medicus",
+    "stats": { "brawn": 1, "craft": 2, "voice": 1, "streets": 0, "resolve": 2 },
+    "starterDeck": ["medicus.patch", "medicus.patch", "medicus.scalpel", "medicus.scalpel", "medicus.scalpel",
+      "medicus.stabilize", "medicus.triage", "medicus.stim-dart", "medicus.anaesthetic", "medicus.cauterize"] }
+]

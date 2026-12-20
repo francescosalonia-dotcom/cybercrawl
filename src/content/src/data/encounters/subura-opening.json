@@ -1,0 +1,18 @@
+{
+  "id": "subura-opening",
+  "name": "Subura Causeway",
+  "seed": 2111,
+  "background": "bg.subura-causeway",
+  "allies": [
+    { "unitId": "augur", "classId": "augur", "slot": 1, "nextAt": 0,
+      "openingHand": ["augur.ping", "augur.somnus", "augur.mercurius", "augur.vulcanus"] },
+    { "unitId": "gladiator", "classId": "gladiator", "slot": 2, "nextAt": 1,
+      "openingHand": ["gladiator.execute", "gladiator.gladius-thrust", "gladiator.scutum-up", "gladiator.arena-roar"] },
+    { "unitId": "medicus", "classId": "medicus", "slot": 3, "nextAt": 3,
+      "openingHand": ["medicus.scalpel", "medicus.patch", "medicus.stabilize", "medicus.triage"] }
+  ],
+  "enemies": [
+    { "unitId": "cutter", "enemyId": "subura-cutter", "slot": 1, "nextAt": 2, "firstTarget": "gladiator" },
+    { "unitId": "enforcer", "enemyId": "vigiles-enforcer", "slot": 2, "nextAt": 5 }
+  ]
+}

@@ -1,0 +1,14 @@
+[
+  { "id": "paranoid", "name": "Paranoid", "kind": "affliction", "text": "1 in 3 cards aimed at allies fail." },
+  { "id": "reckless", "name": "Reckless", "kind": "affliction", "text": "Cards cost 1 less. Each attack deals 2 to self." },
+  { "id": "fatalist", "name": "Fatalist", "kind": "affliction", "text": "Can't play Block cards." },
+  { "id": "rattled", "name": "Rattled", "kind": "affliction", "text": "Draws 3 instead of 4." },
+  { "id": "bloodthirsty", "name": "Bloodthirsty", "kind": "affliction", "text": "Must target the weakest enemy." },
+  { "id": "abusive", "name": "Abusive", "kind": "affliction", "text": "Each card played: a random ally gains 5 Stress." },
+  { "id": "surge", "name": "Surge", "kind": "virtue", "text": "Next card costs 0." },
+  { "id": "focused", "name": "Focused", "kind": "virtue", "text": "+2 damage per hit." },
+  { "id": "stoic", "name": "Stoic", "kind": "virtue", "text": "Immune to Stress." },
+  { "id": "inspiring", "name": "Inspiring", "kind": "virtue", "text": "Allies lose 10 Stress (once)." },
+  { "id": "lucid", "name": "Lucid", "kind": "virtue", "text": "Draws 1 extra card." },
+  { "id": "iron", "name": "Iron", "kind": "virtue", "text": "Gains 8 Block at turn start." }
+]

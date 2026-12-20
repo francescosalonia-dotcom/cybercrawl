@@ -1,0 +1,56 @@
+/**
+ * Rule constants. Values come from GDD v0.1 §5 unless marked PROVISIONAL,
+ * in which case the GDD is silent and the value is an assumption logged in
+ * docs/DECISIONS.md. Tune here, never inline in the reducer.
+ */
+export const RULES = {
+  /** §5.2 base Tempo budget per turn. */
+  baseTempo: 6,
+  /** §5.2 nextAt = tick + returnBase + tempoSpent. */
+  returnBase: 3,
+  /** §5.2 cards drawn at the start of a turn. */
+  handSize: 4,
+  /** §5.3 Delay diminishing return window (ticks since previous Delay). */
+  delayDiminishWindow: 8,
+  /** §5.4 Marked bonus per hit. */
+  markedBonus: 4,
+  /** §5.4 Weak / Exposed multipliers. */
+  weakMultiplier: 0.75,
+  exposedMultiplier: 1.25,
+  /** Pharmakon Overdose (§11.3). */
+  empoweredMultiplier: 1.5,
+  /** §5.3 Reaction: next budget is reduced but never below this. */
+  reactionMinBudget: 2,
+  /** §5.6 */
+  stressMax: 100,
+  resolveBase: 60,
+  resolvePerLoad: 3,
+  resolvePerLevel: 2,
+  resolveMin: 20,
+  resolveStep: 20,
+  steadyRelief: 10,
+  furorTurns: 3,
+  furorStressAfter: 60,
+  furorDamageMultiplier: 1.5,
+  furorFriendlyFireChance: 0.2,
+  /** §5.7 */
+  tollBase: 8,
+  flatlineAllyStress: 20,
+  reviveStress: 15,
+  /** PROVISIONAL: a revived unit re-enters the timeline at tick + returnBase. */
+  reviveReturn: 3,
+  /** §5.6 virtues / afflictions */
+  focusedBonus: 2,
+  ironBlock: 8,
+  inspiringRelief: 10,
+  abusiveStress: 5,
+  recklessSelfDamage: 2,
+  /** PROVISIONAL forecast: future ally turns assumed to spend this much Tempo. */
+  forecastAllySpend: 3,
+  /** §5.1 timeline length shown to the player. */
+  timelineLength: 10,
+  /** Sync memory, longer than any Sync window in the catalogue. */
+  recentPlaysWindow: 12,
+} as const;
+
+export type Rules = typeof RULES;

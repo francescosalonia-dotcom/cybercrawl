@@ -1,0 +1,20 @@
+[
+  { "id": "cutter.slash", "name": "Slash", "label": "Slash 6", "kind": "attack", "target": "randomAlly", "delay": 3,
+    "effects": [{ "op": "damage", "amount": 6 }] },
+  { "id": "cutter.shiv", "name": "Shiv", "label": "Shiv 4 + Bleed 2", "kind": "attack", "target": "randomAlly", "delay": 3,
+    "effects": [{ "op": "damage", "amount": 4 }, { "op": "status", "status": "bleed", "stacks": 2 }] },
+  { "id": "enforcer.riot-baton", "name": "Riot Baton", "label": "Riot Baton 12", "kind": "attack", "target": "randomAlly", "delay": 5, "heavy": true,
+    "effects": [{ "op": "damage", "amount": 12 }] },
+  { "id": "enforcer.shock-net", "name": "Shock Net", "label": "Shock Net · Delay 2", "kind": "debuff", "target": "randomAlly", "delay": 4,
+    "effects": [{ "op": "delay", "ticks": 2 }] },
+  { "id": "enforcer.alert-call", "name": "Alert Call", "label": "Alert Call +10", "kind": "special", "target": "self", "delay": 5,
+    "effects": [{ "op": "alert", "amount": 10 }] },
+  { "id": "junkie.frenzy", "name": "Frenzy", "label": "Frenzy 3×3", "kind": "attack", "target": "randomAlly", "delay": 4,
+    "effects": [{ "op": "damage", "amount": 3, "hits": 3 }] },
+  { "id": "junkie.wail", "name": "Wail", "label": "Wail +6 Stress", "kind": "debuff", "target": "randomAlly", "delay": 4,
+    "effects": [{ "op": "stress", "amount": 6 }] },
+  { "id": "drone.flash", "name": "Flash", "label": "Flash · Exposed 4", "kind": "debuff", "target": "randomAlly", "delay": 3,
+    "effects": [{ "op": "status", "status": "exposed", "stacks": 1, "duration": 4 }] },
+  { "id": "drone.broadcast", "name": "Broadcast", "label": "Broadcast · Heal 4 all", "kind": "defend", "target": "allEnemies", "delay": 4,
+    "effects": [{ "op": "heal", "amount": 4 }] }
+]

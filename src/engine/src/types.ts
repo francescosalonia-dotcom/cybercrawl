@@ -1,0 +1,331 @@
+/**
+ * Core types for the AES ALIENUM combat engine.
+ * Derived from GDD v0.1 §12.2–12.3, extended where the prototype needed more
+ * (every extension is listed in docs/DECISIONS.md).
+ *
+ * Rules: everything in CombatState is plain serialisable data
+ * (no classes, functions or cycles) so it can go through JSON.stringify.
+ */
+
+export type Id = string;
+export type Tick = number;
+export type ClassId = 'gladiator' | 'augur' | 'medicus' | 'faber' | 'mimus' | 'speculator';
+export type Tag = 'blade' | 'net' | 'med' | 'crowd';
+export type Rarity = 'common' | 'uncommon' | 'rare' | 'engram';
+/** GDD §5.4 statuses. `empowered` is an extension for Pharmakon Overdose (+50% damage). */
+export type StatusId =
+  | 'marked'
+  | 'bleed'
+  | 'corrupt'
+  | 'overclocked'
+  | 'taunt'
+  | 'weak'
+  | 'exposed'
+  | 'empowered';
+export type Faction = 'cornelia' | 'claudia' | 'flavia' | 'curia' | 'legio' | 'collegia' | 'augurum' | 'cults';
+
+export interface RngState {
+  seed: number;
+  cursor: number;
+}
+
+/** Who a card asks the player to pick. `none` = no choice (self-resolving selectors). */
+export type CardTarget = 'self' | 'ally' | 'allyFlatlined' | 'enemy' | 'allEnemies' | 'allAllies' | 'none';
+
+/**
+ * Optional redirect of a single effect. Default `target` = the chosen target
+ * (or the caster when the card targets `self`).
+ */
+export type EffectTo =
+  | 'target'
+  | 'self'
+  | 'allEnemies'
+  | 'allAllies'
+  | 'otherAllies'
+  | 'lowestHpAlly'
+  | 'alliesExceptLowestHp';
+
+export type Effect = (
+  | { op: 'damage'; amount: number; hits?: number; killBelowPct?: number }
+  | { op: 'block'; amount: number }
+  | { op: 'heal'; amount: number }
+  | { op: 'delay'; ticks: number }
+  | { op: 'accelerate'; ticks: number }
+  | { op: 'interrupt' }
+  | { op: 'status'; status: StatusId; stacks: number; duration?: Tick }
+  | { op: 'removeStatuses'; statuses: StatusId[] }
+  | { op: 'draw'; count: number }
+  | { op: 'stress'; amount: number } // negative = relief
+  | { op: 'loseHp'; amount: number }
+  | { op: 'revive'; hpPct: number }
+  | { op: 'install'; program: Id; duration: Tick }
+  | { op: 'addGlitch'; glitch: Id; count: number }
+  | { op: 'clearStatuses' }
+  | { op: 'alert'; amount: number }
+) & { to?: EffectTo };
+
+export interface SyncClause {
+  tag: Tag;
+  withinTicks: Tick;
+  bonus: Effect[];
+}
+
+export type Keyword = 'retain' | 'exhaust' | 'overheat' | 'aoe';
+
+export interface CardDef {
+  id: Id;
+  name: string;
+  classId: ClassId | 'neutral';
+  type: 'attack' | 'skill' | 'program' | 'implant' | 'reaction' | 'glitch';
+  cost: number;
+  target: CardTarget;
+  tags: Tag[];
+  rarity: Rarity;
+  effects: Effect[];
+  sync?: SyncClause;
+  strain?: number;
+  keywords: Keyword[];
+  duration?: Tick;
+  source: 'core' | 'loadout' | 'implant' | 'prototype' | 'engram' | 'system';
+  implantId?: Id;
+  /** Short rules text shown on the card (English, voice rules §3). */
+  text: string;
+  /** Art key resolved by the asset manifest; never a path. */
+  art?: string;
+  unplayable?: boolean;
+}
+
+export type IntentTargetRule =
+  | 'randomAlly'
+  | 'lowestHpAlly'
+  | 'highestStressAlly'
+  | 'allAllies'
+  | 'self'
+  | 'allEnemies';
+
+export interface IntentDef {
+  id: Id;
+  name: string;
+  kind: 'attack' | 'defend' | 'debuff' | 'summon' | 'special';
+  target: IntentTargetRule;
+  effects: Effect[];
+  /** Ticks until the next intent after this one resolves (GDD §5.5). */
+  delay: Tick;
+  heavy?: boolean;
+  /** Short English label for the intent badge, e.g. "Riot Baton 12". */
+  label: string;
+}
+
+export interface EnemyDef {
+  id: Id;
+  name: string;
+  /** Short label for tight UI (timeline). */
+  shortName?: string;
+  faction: Faction | 'street' | 'numinet';
+  hp: number;
+  startBlock?: number;
+  pattern: Id[];
+  xp: number;
+  lootTable: Id;
+  art?: string;
+}
+
+export interface ProgramDef {
+  id: Id;
+  name: string;
+  /** Effects applied to each ally at the start of that ally's turn. */
+  onAllyTurnStart?: Effect[];
+  /** Damage reduction on the first enemy attack hit against each ally. */
+  firstEnemyHitReduction?: number;
+}
+
+export interface ClassDef {
+  id: ClassId;
+  name: string;
+  hp: number;
+  stats: { brawn: number; craft: number; voice: number; streets: number; resolve: number };
+  tempo: number;
+  numenSlots: number;
+  /** +N ticks to every party Toll while this unit is up (Medicus: Triage Eye). */
+  tollBonus?: number;
+  starterDeck: Id[];
+  art?: string;
+}
+
+export interface AfflictionDef {
+  id: Id;
+  name: string;
+  kind: 'affliction' | 'virtue';
+  text: string;
+}
+
+export interface Catalog {
+  cards: Record<Id, CardDef>;
+  intents: Record<Id, IntentDef>;
+  enemies: Record<Id, EnemyDef>;
+  programs: Record<Id, ProgramDef>;
+  classes: Record<string, ClassDef>;
+  conditions: Record<Id, AfflictionDef>;
+  scars: Id[];
+}
+
+/* ------------------------------------------------------------------ */
+/* Encounter setup                                                    */
+/* ------------------------------------------------------------------ */
+
+export interface EncounterAlly {
+  unitId: Id;
+  classId: ClassId;
+  slot: number;
+  nextAt: Tick;
+  hp?: number;
+  stress?: number;
+  level?: number;
+  chromeLoad?: number;
+  /** Card def ids; overrides the class starter deck. */
+  deck?: Id[];
+  /** Card def ids for the first hand (scripted openings). */
+  openingHand?: Id[];
+}
+
+export interface EncounterEnemy {
+  unitId: Id;
+  enemyId: Id;
+  slot: number;
+  nextAt: Tick;
+  hp?: number;
+  /** Index into the pattern of the first intent. */
+  patternStart?: number;
+  /** Pin the first intent's target (scenario replays). */
+  firstTarget?: Id;
+}
+
+export interface EncounterDef {
+  id: Id;
+  name: string;
+  seed: number;
+  allies: EncounterAlly[];
+  enemies: EncounterEnemy[];
+  background?: string;
+}
+
+/* ------------------------------------------------------------------ */
+/* Combat state (§12.3)                                               */
+/* ------------------------------------------------------------------ */
+
+export interface Status {
+  id: StatusId;
+  stacks: number;
+  expiresAt?: Tick;
+}
+
+export interface DeckState {
+  draw: Id[];
+  hand: Id[];
+  discard: Id[];
+  exhausted: Id[];
+}
+
+export interface CardInstance {
+  id: Id;
+  defId: Id;
+  ownerId: Id;
+}
+
+export interface InstalledProgram {
+  programId: Id;
+  ownerId: Id;
+  expiresAt: Tick;
+  /** Allies already protected once (Janus Gate). */
+  spentOn: Id[];
+}
+
+export interface EnemyIntentState {
+  intentId: Id;
+  patternIndex: number;
+  targetId?: Id;
+}
+
+export interface Unit {
+  id: Id;
+  side: 'ally' | 'enemy';
+  defId: Id; // class id or enemy id
+  name: string;
+  slot: number;
+  hp: number;
+  maxHp: number;
+  block: number;
+  stress: number;
+  statuses: Status[];
+  nextAt: Tick;
+  level: number;
+  chromeLoad: number;
+  resolveStat: number;
+  dead?: boolean;
+  flatline?: { tollAt: Tick };
+  furor?: { turnsLeft: number };
+  afflictions: Id[];
+  virtues: Id[];
+  scars: Id[];
+  /** Resolve thresholds already crossed this combat. */
+  resolveStepsCrossed: number;
+  deck?: DeckState;
+  /** Tempo committed to reactions since this unit's last turn. */
+  reactionDebt: number;
+  intent?: EnemyIntentState;
+  lastDelayedAt?: Tick;
+  /** Scripted opening hand already in place: skip the next turn-start draw. */
+  openingHandPending?: boolean;
+}
+
+export interface PlayRecord {
+  unitId: Id;
+  cardId: Id;
+  tick: Tick;
+  tags: Tag[];
+}
+
+export interface ActiveTurn {
+  unitId: Id;
+  tempoMax: number;
+  tempoLeft: number;
+  tempoSpent: number;
+  /** Accelerate the active unit received during its own turn; applied at end of turn. */
+  selfAccelerate: number;
+  cardsPlayed: number;
+}
+
+export interface CombatState {
+  version: 1;
+  encounterId: Id;
+  tick: Tick;
+  units: Record<Id, Unit>;
+  cards: Record<Id, CardInstance>;
+  programs: InstalledProgram[];
+  active?: ActiveTurn;
+  recentPlays: PlayRecord[];
+  rng: RngState;
+  alert: number;
+  result?: 'victory' | 'defeat';
+  /** Monotonic counter used for new card instance ids (glitches). */
+  serial: number;
+  /** Turn counter for logs/analytics. */
+  turn: number;
+}
+
+export type CombatAction =
+  | { type: 'playCard'; cardId: Id; targetId?: Id }
+  | { type: 'playReaction'; unitId: Id; cardId: Id; targetId?: Id }
+  | { type: 'endTurn' }
+  /** Resolve the next non-player timeline entry (enemy intent or Toll). Extension, see DECISIONS. */
+  | { type: 'advance' };
+
+export interface GameEvent {
+  type: string;
+  payload: Record<string, unknown>;
+}
+
+export interface ReduceResult {
+  state: CombatState;
+  events: GameEvent[];
+}

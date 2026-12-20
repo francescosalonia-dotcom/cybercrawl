@@ -1,0 +1,22 @@
+[
+  { "id": "medicus.patch", "name": "Patch", "classId": "medicus", "type": "skill", "cost": 1, "target": "ally", "tags": ["med"], "rarity": "common", "source": "core", "keywords": [],
+    "effects": [{ "op": "heal", "amount": 6 }], "text": "Heal 6.", "art": "card.medicus.patch" },
+  { "id": "medicus.stabilize", "name": "Stabilize", "classId": "medicus", "type": "reaction", "cost": 1, "target": "allyFlatlined", "tags": ["med"], "rarity": "common", "source": "core", "keywords": [],
+    "effects": [{ "op": "revive", "hpPct": 20 }], "text": "Reaction. Bring an ally back from Flatline at 20% HP. Cancel the Toll. +15 Stress to them.", "art": "card.medicus.stabilize" },
+  { "id": "medicus.scalpel", "name": "Scalpel", "classId": "medicus", "type": "attack", "cost": 1, "target": "enemy", "tags": ["blade"], "rarity": "common", "source": "core", "keywords": [],
+    "effects": [{ "op": "damage", "amount": 4 }, { "op": "status", "status": "bleed", "stacks": 3 }], "text": "Deal 4 damage. Bleed 3.", "art": "card.medicus.scalpel" },
+  { "id": "medicus.triage", "name": "Triage", "classId": "medicus", "type": "skill", "cost": 2, "target": "allAllies", "tags": ["med"], "rarity": "common", "source": "core", "keywords": [],
+    "effects": [{ "op": "heal", "amount": 12, "to": "lowestHpAlly" }, { "op": "heal", "amount": 3, "to": "alliesExceptLowestHp" }],
+    "text": "Heal 12 to the most hurt ally, 3 to the others.", "art": "card.medicus.triage" },
+  { "id": "medicus.stim-dart", "name": "Stim Dart", "classId": "medicus", "type": "skill", "cost": 1, "target": "ally", "tags": ["med"], "rarity": "common", "source": "loadout", "keywords": [],
+    "effects": [{ "op": "accelerate", "ticks": 2 }, { "op": "status", "status": "overclocked", "stacks": 1 }, { "op": "stress", "amount": 6 }],
+    "text": "Accelerate 2. Overclocked. +6 Stress to them.", "art": "card.medicus.stim-dart" },
+  { "id": "medicus.anaesthetic", "name": "Anaesthetic", "classId": "medicus", "type": "skill", "cost": 1, "target": "ally", "tags": ["med"], "rarity": "common", "source": "loadout", "keywords": [],
+    "effects": [{ "op": "stress", "amount": -12 }], "text": "An ally loses 12 Stress.", "art": "card.medicus.anaesthetic" },
+  { "id": "medicus.cauterize", "name": "Cauterize", "classId": "medicus", "type": "skill", "cost": 2, "target": "ally", "tags": ["med"], "rarity": "common", "source": "loadout", "keywords": [],
+    "effects": [{ "op": "removeStatuses", "statuses": ["bleed", "corrupt"] }, { "op": "heal", "amount": 4 }, { "op": "block", "amount": 5 }],
+    "text": "Remove Bleed and Corrupt. Heal 4. Gain 5 Block.", "art": "card.medicus.cauterize" },
+  { "id": "medicus.pharmakon-overdose", "name": "Pharmakon Overdose", "classId": "medicus", "type": "skill", "cost": 3, "target": "ally", "tags": ["med"], "rarity": "rare", "source": "loadout", "keywords": [],
+    "effects": [{ "op": "status", "status": "empowered", "stacks": 1, "duration": 8 }, { "op": "stress", "amount": 20 }],
+    "text": "+50% damage for 8 ticks. +20 Stress to them.", "art": "card.medicus.pharmakon-overdose" }
+]

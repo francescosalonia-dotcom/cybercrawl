@@ -1,0 +1,138 @@
+import { z } from 'zod';
+
+const tag = z.enum(['blade', 'net', 'med', 'crowd']);
+const statusId = z.enum(['marked', 'bleed', 'corrupt', 'overclocked', 'taunt', 'weak', 'exposed', 'empowered']);
+const effectTo = z
+  .enum(['target', 'self', 'allEnemies', 'allAllies', 'otherAllies', 'lowestHpAlly', 'alliesExceptLowestHp'])
+  .optional();
+
+const effectBase = { to: effectTo };
+export const effectSchema = z.discriminatedUnion('op', [
+  z.object({ op: z.literal('damage'), amount: z.number().int().min(0), hits: z.number().int().min(1).optional(), killBelowPct: z.number().min(0).max(100).optional(), ...effectBase }),
+  z.object({ op: z.literal('block'), amount: z.number().int().min(0), ...effectBase }),
+  z.object({ op: z.literal('heal'), amount: z.number().int().min(0), ...effectBase }),
+  z.object({ op: z.literal('delay'), ticks: z.number().int().min(0), ...effectBase }),
+  z.object({ op: z.literal('accelerate'), ticks: z.number().int().min(0), ...effectBase }),
+  z.object({ op: z.literal('interrupt'), ...effectBase }),
+  z.object({ op: z.literal('status'), status: statusId, stacks: z.number().int().min(1), duration: z.number().int().min(1).optional(), ...effectBase }),
+  z.object({ op: z.literal('removeStatuses'), statuses: z.array(statusId).min(1), ...effectBase }),
+  z.object({ op: z.literal('draw'), count: z.number().int().min(1), ...effectBase }),
+  z.object({ op: z.literal('stress'), amount: z.number().int(), ...effectBase }),
+  z.object({ op: z.literal('loseHp'), amount: z.number().int().min(0), ...effectBase }),
+  z.object({ op: z.literal('revive'), hpPct: z.number().min(1).max(100), ...effectBase }),
+  z.object({ op: z.literal('install'), program: z.string(), duration: z.number().int().min(1), ...effectBase }),
+  z.object({ op: z.literal('addGlitch'), glitch: z.string(), count: z.number().int().min(1), ...effectBase }),
+  z.object({ op: z.literal('clearStatuses'), ...effectBase }),
+  z.object({ op: z.literal('alert'), amount: z.number().int(), ...effectBase }),
+]);
+
+const classId = z.enum(['gladiator', 'augur', 'medicus', 'faber', 'mimus', 'speculator']);
+
+export const cardSchema = z.object({
+  id: z.string().regex(/^[a-z]+\.[a-z0-9-]+$/),
+  name: z.string().min(1).max(24),
+  classId: z.union([classId, z.literal('neutral')]),
+  type: z.enum(['attack', 'skill', 'program', 'implant', 'reaction', 'glitch']),
+  cost: z.number().int().min(0).max(4),
+  target: z.enum(['self', 'ally', 'allyFlatlined', 'enemy', 'allEnemies', 'allAllies', 'none']),
+  tags: z.array(tag),
+  rarity: z.enum(['common', 'uncommon', 'rare', 'engram']),
+  effects: z.array(effectSchema),
+  sync: z.object({ tag, withinTicks: z.number().int().min(1), bonus: z.array(effectSchema) }).optional(),
+  strain: z.number().int().min(0).optional(),
+  keywords: z.array(z.enum(['retain', 'exhaust', 'overheat', 'aoe'])),
+  duration: z.number().int().min(1).optional(),
+  source: z.enum(['core', 'loadout', 'implant', 'prototype', 'engram', 'system']),
+  implantId: z.string().optional(),
+  text: z.string().min(1).max(120),
+  art: z.string().optional(),
+  unplayable: z.boolean().optional(),
+});
+
+export const intentSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  label: z.string().max(28),
+  kind: z.enum(['attack', 'defend', 'debuff', 'summon', 'special']),
+  target: z.enum(['randomAlly', 'lowestHpAlly', 'highestStressAlly', 'allAllies', 'self', 'allEnemies']),
+  effects: z.array(effectSchema),
+  delay: z.number().int().min(1),
+  heavy: z.boolean().optional(),
+});
+
+export const enemySchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  shortName: z.string().max(12).optional(),
+  faction: z.string(),
+  hp: z.number().int().min(1),
+  startBlock: z.number().int().min(0).optional(),
+  pattern: z.array(z.string()).min(1),
+  xp: z.number().int().min(0),
+  lootTable: z.string(),
+  art: z.string().optional(),
+});
+
+export const programSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  onAllyTurnStart: z.array(effectSchema).optional(),
+  firstEnemyHitReduction: z.number().int().min(1).optional(),
+});
+
+export const classSchema = z.object({
+  id: classId,
+  name: z.string(),
+  hp: z.number().int().min(1),
+  tempo: z.number().int().min(1),
+  numenSlots: z.number().int().min(0),
+  tollBonus: z.number().int().min(0).optional(),
+  stats: z.object({ brawn: z.number(), craft: z.number(), voice: z.number(), streets: z.number(), resolve: z.number() }),
+  starterDeck: z.array(z.string()).min(4).max(20),
+  art: z.string().optional(),
+});
+
+export const conditionSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  kind: z.enum(['affliction', 'virtue']),
+  text: z.string(),
+});
+
+export const encounterSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  seed: z.number().int(),
+  background: z.string().optional(),
+  allies: z
+    .array(
+      z.object({
+        unitId: z.string(),
+        classId,
+        slot: z.number().int().min(1),
+        nextAt: z.number().int().min(0),
+        hp: z.number().int().optional(),
+        stress: z.number().int().optional(),
+        level: z.number().int().optional(),
+        chromeLoad: z.number().int().optional(),
+        deck: z.array(z.string()).optional(),
+        openingHand: z.array(z.string()).optional(),
+      }),
+    )
+    .min(1)
+    .max(3),
+  enemies: z
+    .array(
+      z.object({
+        unitId: z.string(),
+        enemyId: z.string(),
+        slot: z.number().int().min(1),
+        nextAt: z.number().int().min(0),
+        hp: z.number().int().optional(),
+        patternStart: z.number().int().optional(),
+        firstTarget: z.string().optional(),
+      }),
+    )
+    .min(1)
+    .max(4),
+});

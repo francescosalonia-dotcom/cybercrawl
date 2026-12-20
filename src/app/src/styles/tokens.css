@@ -1,0 +1,32 @@
+/* AES ALIENUM 0.2 | Valori iniziali. Font con fallback, nessun download. */
+:root {
+  --aes-paper: #f3f2ec;
+  --aes-mist: #c1cad1;
+  --aes-steel: #697c8d;
+  --aes-ink: #141e2b;
+  --aes-panel: #243344;
+  --aes-sulfur: #d5eb19;
+  --aes-title: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --aes-data: "DM Mono", ui-monospace, monospace;
+  --aes-body: Inter, system-ui, sans-serif;
+  --aes-gap: clamp(.5rem, .84vw, 2rem);
+  --aes-cut: .6rem;
+  --aes-motion: 140ms;
+  --aes-shake: 4px;
+}
+.aes-action {
+  background: var(--aes-sulfur);
+  color: var(--aes-ink);
+  font: 700 1.25rem var(--aes-title);
+  border: 2px solid currentColor;
+  padding: .6em 1em;
+}
+.aes-ui :focus-visible {
+  outline: 3px solid var(--aes-paper);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 8px var(--aes-ink);
+}
+.aes-ui[data-motion="reduced"] { --aes-motion: 0ms; --aes-shake: 0px; }
+@media (prefers-reduced-motion: reduce) {
+  :root { --aes-motion: 0ms; --aes-shake: 0px; }
+}
