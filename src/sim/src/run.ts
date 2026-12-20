@@ -1,7 +1,7 @@
 /**
  * Whole-run bot (plan §3.9): plays a munus through reduceGame with a combat bot and simple policies.
  */
-import { createEngine, reachableNodes, reduceGame, type Catalog, type GameAction, type GameState, type GameEvent } from '@aes/engine';
+import { createEngine, hireProblem, kalendsToPay, livingClients, reachableNodes, reduceGame, RULES, type Catalog, type GameAction, type GameState, type GameEvent } from '@aes/engine';
 import { BOTS, type BotName } from './bots';
 import { nextFloat } from './rand';
 
@@ -195,6 +195,17 @@ export function playInterlude(cat: Catalog, start: GameState): { game: GameState
   }
   const active = () => game.domus.roster.filter((c) => c.status === 'active');
   const best = (stat: 'craft' | 'voice') => [...active()].sort((a, b) => b.stats[stat] - a.stats[stat])[0];
+  // Campaign L11 policy: with fewer than four clients and money to spare, send word out and hire the cheapest.
+  const spare = () => game.domus.gauges.denars - kalendsToPay(game) - RULES.botRecruitReserve;
+  if (game.domus.lustrum > 0 && livingClients(game).length < 4 && spare() > RULES.recruitNexus[0]) {
+    const t = game.domus.interlude?.tesserae.filter((x) => !x.used && x.quality !== 'burned').sort((x, y) => y.value - x.value)[0];
+    const who = t && (t.ownerId === 'domus' ? best('voice')?.id : t.ownerId);
+    if (t && who && step({ type: 'assignTessera', tesseraId: t.id, actionId: 'atrium.recruit', characterId: who })) {
+      const offers = (game.domus.interlude?.recruits ?? []).map((r, i) => ({ r, i })).sort((x, y) => x.r.price - y.r.price);
+      const pick = offers.find((o) => o.r.price <= spare() && !hireProblem(game, o.r));
+      if (pick) step({ type: 'hire', index: pick.i });
+    }
+  }
   for (let guard = 0; guard < 20 && game.domus.interlude; guard++) {
     const il = game.domus.interlude;
     const free = il.tesserae.filter((t) => !t.used && t.quality !== 'burned').sort((a, b) => b.value - a.value);

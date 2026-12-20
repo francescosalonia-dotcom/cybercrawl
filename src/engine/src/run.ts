@@ -16,7 +16,7 @@ import { addItem, componentRoom, consumablesOf, dropOne, gainItem, hasRoomFor, r
 import { characterMaxHp } from './game';
 import type { Character, GameAction, GameState, MapDef, MunusDef, NodeDef, RunMember, RunPhase, RunState } from './meta';
 import { generateMap } from './mapgen';
-import { pick } from './rng';
+import { nextInt, pick } from './rng';
 import { RULES } from './rules';
 import type { Catalog, CombatState, EncounterAlly, EncounterDef, GameEvent, Id } from './types';
 
@@ -102,6 +102,8 @@ export function encounterFromRun(cat: Catalog, game: GameState, enc: EncounterDe
       afflictions: [...m.afflictions],
       deck: m.deck.map((c) => playedId(cat, game, c)),
       ...(flawed(m).length ? { flawed: flawed(m) } : {}),
+      resolve: ch.stats.resolve,
+      ...(ch.traits.includes('cold') ? { traits: ['cold'] } : {}),
     };
   };
   const flawed = (m: RunMember) => Object.keys(game.profile.flawed ?? {}).filter((id) => m.deck.some((c) => c.defId === id));
@@ -257,7 +259,8 @@ export function reduceGame(cat: Catalog, game: GameState, action: GameAction): G
     action.type === 'endInterlude' ||
     action.type === 'chooseDomusEvent' ||
     action.type === 'fortuna' ||
-    action.type === 'burnTessera'
+    action.type === 'burnTessera' ||
+    action.type === 'hire'
   )
     return reduceDomus(cat, game, action);
   const run = game.run;
@@ -384,10 +387,13 @@ export function reduceGame(cat: Catalog, game: GameState, action: GameAction): G
       if (run.phase.kind !== 'setup') return reject(game, 'The crew has already set out');
       if (m.party.length) return reject(game, 'This crew is fixed');
       const ids = [...new Set(action.characterIds)];
-      const active = game.domus.roster.filter((c) => c.status === 'active');
+      const active = game.domus.roster.filter((c) => c.status === 'active' || c.status === 'bench');
       if (ids.length !== Math.min(3, active.length)) return reject(game, `Pick ${Math.min(3, active.length)} clients`);
       const chosen = ids.map((id) => active.find((c) => c.id === id));
       if (chosen.some((c) => !c)) return reject(game, 'That client cannot go');
+      // Devout (§6.9): will not work for the Cults.
+      const devout = run.contract?.patron === 'cults' ? chosen.find((c) => c!.traits.includes('devout')) : undefined;
+      if (devout) return reject(game, `${devout.name} will not work for the Cults`);
       const s = structuredClone(game);
       s.run!.party = chosen.map((c) => newMember(cat, c!, undefined));
       return { state: s, events: [{ type: 'PartyPicked', payload: { party: ids } }] };
@@ -707,6 +713,14 @@ function closeRun(cat: Catalog, game: GameState, outcome: 'success' | 'extracted
     d.gauges.mens = clampGauge(d.gauges.mens + WIPE.mens, 0, 100);
     d.gauges.invidia = clampGauge(d.gauges.invidia + WIPE.invidia, 0, 100);
   }
+  // Snitch (§6.9): someone in the crew talks; the Vigiles hear of it.
+  const snitchEvents: GameEvent[] = [];
+  for (const mem of run.party) {
+    const ch = d.roster.find((c) => c.id === mem.characterId);
+    if (!ch?.traits.includes('snitch') || nextInt(run.rng, 100) >= RULES.traitSnitchPct) continue;
+    d.gauges.invidia = clampGauge(d.gauges.invidia + RULES.traitSnitchInvidia, 0, 100);
+    snitchEvents.push({ type: 'SnitchTalked', payload: { characterId: ch.id, invidia: RULES.traitSnitchInvidia } });
+  }
   s.profile.lifetime.munera += 1;
   if (m.kind === 'tutorial') {
     s.profile.lifetime.munusZeroAttempts += 1;
@@ -719,6 +733,7 @@ function closeRun(cat: Catalog, game: GameState, outcome: 'success' | 'extracted
   // Every munus, won or not, is followed by an Interlude (plan §2.1).
   const il = startInterlude(s, newScars);
   s.domus.interlude = il.interlude;
+  il.events.push(...snitchEvents);
   il.events.push(...drawDomusEvents(cat, s));
   return {
     state: s,

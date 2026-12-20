@@ -1,10 +1,10 @@
 [
-  { "id": "gambler", "name": "Gambler", "text": "+1 Streets. Loses 50 denars at every Kalends." },
-  { "id": "devout", "name": "Devout", "text": "−10 Stress at the Lararium. Refuses Cult contracts." },
-  { "id": "ironsick", "name": "Ironsick", "text": "One more implant slot. Furor risk grows with Load." },
-  { "id": "ostia-veteran", "name": "Ostia Veteran", "text": "+1 Resolve." },
-  { "id": "debtor", "name": "Debtor", "text": "Their debt falls on you: +20 interest. Fides +10." },
-  { "id": "cold", "name": "Cold", "text": "Takes 10% less Stress. −1 Voice." },
-  { "id": "showman", "name": "Showman", "text": "More Clamor in Spectacle fights." },
-  { "id": "snitch", "name": "Snitch", "text": "10% each munus to leak: Invidia +3." }
+  { "id": "gambler", "name": "Gambler", "polarity": "bad", "stats": { "streets": 1 }, "text": "+1 Streets. Loses 50 denars at every Kalends." },
+  { "id": "devout", "name": "Devout", "polarity": "bad", "text": "−10 Stress at the Lararium. Refuses Cult contracts." },
+  { "id": "ironsick", "name": "Ironsick", "polarity": "good", "text": "One more implant slot. Furor risk grows with Load." },
+  { "id": "ostia-veteran", "name": "Ostia Veteran", "polarity": "good", "stats": { "resolve": 1 }, "text": "+1 Resolve." },
+  { "id": "debtor", "name": "Debtor", "polarity": "bad", "text": "Their debt falls on you: +20 interest. Fides +10." },
+  { "id": "cold", "name": "Cold", "polarity": "good", "stats": { "voice": -1 }, "text": "Takes 10% less Stress. −1 Voice." },
+  { "id": "showman", "name": "Showman", "polarity": "good", "text": "More Clamor in Spectacle fights." },
+  { "id": "snitch", "name": "Snitch", "polarity": "bad", "text": "10% each munus to leak: Invidia +3." }
 ]

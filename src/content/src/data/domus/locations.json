@@ -143,5 +143,99 @@
         }
       }
     ]
+  },
+  {
+    "id": "atrium",
+    "name": "Atrium",
+    "actions": [
+      {
+        "id": "atrium.audience",
+        "name": "Hold audience",
+        "text": "Open the doors. Someone always wants a word.",
+        "stat": "voice",
+        "outcomes": {
+          "complication": [
+            {
+              "op": "scene"
+            },
+            {
+              "op": "gauge",
+              "gauge": "invidia",
+              "delta": 2
+            }
+          ],
+          "costly": [
+            {
+              "op": "scene"
+            }
+          ],
+          "success": [
+            {
+              "op": "scene"
+            }
+          ],
+          "exceptional": [
+            {
+              "op": "scene"
+            },
+            {
+              "op": "gauge",
+              "gauge": "fides",
+              "delta": 3
+            }
+          ]
+        },
+        "bandText": {
+          "complication": "They talk, and others hear: Invidia up.",
+          "costly": "A visitor waits in the hall.",
+          "success": "A visitor waits in the hall.",
+          "exceptional": "A visitor, and the house looks generous."
+        }
+      },
+      {
+        "id": "atrium.recruit",
+        "name": "Recruit",
+        "text": "Word goes out: the house is hiring. Pay up front.",
+        "stat": "voice",
+        "outcomes": {
+          "complication": [
+            {
+              "op": "recruits",
+              "count": 1
+            },
+            {
+              "op": "gauge",
+              "gauge": "invidia",
+              "delta": 3
+            }
+          ],
+          "costly": [
+            {
+              "op": "recruits",
+              "count": 1
+            }
+          ],
+          "success": [
+            {
+              "op": "recruits",
+              "count": 2
+            }
+          ],
+          "exceptional": [
+            {
+              "op": "recruits",
+              "count": 3,
+              "discount": 0.2
+            }
+          ]
+        },
+        "bandText": {
+          "complication": "One Nexus answers. The Vigs notice.",
+          "costly": "One Nexus answers.",
+          "success": "A Nexus and an Auctoratus come.",
+          "exceptional": "Three come, a Vet among them, 20% off."
+        }
+      }
+    ]
   }
 ]

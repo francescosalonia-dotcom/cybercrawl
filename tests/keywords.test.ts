@@ -380,6 +380,15 @@ describe('Design decisions 2026-12-20 (DECISIONS A1–A11)', () => {
     s = play(s, 'augur', 'Janus Gate');
     expect(s.units.augur!.stress).toBe(before + catalog.cards['augur.janus-gate']!.strain! + RULES.programInstallStrain);
   });
+  it('Cold (§6.9, L11): the client takes 10% less Stress, rounded down', () => {
+    const base = withHand(startOpening().state, 'augur', ['augur.janus-gate']);
+    const cold = structuredClone(base);
+    cold.units.augur!.traits = ['cold'];
+    // Printed Strain and install Strain land as two separate gains, each cut on its own.
+    const cut = (n: number) => Math.floor(n * (1 - RULES.traitColdStressCut));
+    const s = play(cold, 'augur', 'Janus Gate');
+    expect(s.units.augur!.stress - base.units.augur!.stress).toBe(cut(catalog.cards['augur.janus-gate']!.strain!) + cut(RULES.programInstallStrain));
+  });
   it('A9: the Vigiles Enforcer belongs to the Vigiles faction', () => {
     expect(catalog.enemies['vigiles-enforcer']!.faction).toBe('vigiles');
   });

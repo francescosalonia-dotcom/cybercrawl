@@ -199,8 +199,10 @@ export interface Catalog {
   locations: Record<Id, LocationDef>;
   /** World clocks by id (GDD §8.4). */
   clocks: Record<Id, ClockDef>;
-  /** Recruit traits (GDD §6.9); their rules arrive with the Atrium (campaign L11). */
-  traits: Record<Id, { id: Id; name: string; text: string }>;
+  /** Recruit traits (GDD §6.9, campaign L11): good or bad for recruit rolls, stat changes applied once on gain. */
+  traits: Record<Id, { id: Id; name: string; text: string; polarity: 'good' | 'bad'; stats?: Partial<Record<'brawn' | 'craft' | 'voice' | 'streets' | 'resolve', number>> }>;
+  /** Campaign L11: names and hooks for Atrium recruits. */
+  recruits: { names: string[]; hooks: Record<string, string[]> };
   /** Backpack items by id (GDD §7.5, §11.5; campaign L6). */
   items: Record<Id, ItemDef>;
   /** Curios by id (GDD §7.7; campaign L7). */
@@ -255,6 +257,10 @@ export interface EncounterAlly {
   hpPct?: number;
   /** Cards stabilized with a Flaw (§8.3): +1 Strain when played. */
   flawed?: Id[];
+  /** Campaign L11: the client's Resolve (traits included) instead of the class's. */
+  resolve?: number;
+  /** Campaign L11: traits that act in combat (Cold). */
+  traits?: Id[];
 }
 
 export interface EncounterEnemy {
@@ -343,6 +349,8 @@ export interface Unit {
   afflictions: Id[];
   virtues: Id[];
   /** Card defs that carry a Flaw (+1 Strain). */
+  /** Campaign L11: traits that act in combat (Cold: 10% less Stress). */
+  traits?: Id[];
   flawed?: Id[];
   scars: Id[];
   /** Resolve thresholds already crossed this combat. */

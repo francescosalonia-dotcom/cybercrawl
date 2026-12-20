@@ -2,6 +2,7 @@
  * Interlude between munera (GDD §8; plan §3.6, S8): tesserae, Tablinum and Fabrica, the Kalends.
  * Pure like the other reducers: the input state is never mutated; invalid actions are rejected.
  */
+import { drawScene, hire, hireProblem, householdUpkeep, rollRecruits, settleHousehold } from './atrium';
 import { advanceClock, CLOCK } from './clocks';
 import { damnatioReason, MUNERA_PER_LUSTRUM } from './cursus';
 import { applyEffects, eventAvailable } from './events';
@@ -79,6 +80,13 @@ export function locationAction(cat: Catalog, actionId: Id): LocationActionDef | 
   return undefined;
 }
 
+/** Why a location action cannot be used now (data `closed`, or the Atrium before Lustrum I), or undefined. */
+export function actionClosed(game: GameState, a: LocationActionDef): string | undefined {
+  if (a.closed) return a.closed;
+  if (a.id.startsWith('atrium.') && game.domus.lustrum === 0) return 'The Atrium opens with Lustrum I.';
+  return undefined;
+}
+
 /** Biggest creditor line by principal (Negotiate works on the loudest voice). */
 function biggestLine(game: GameState) {
   return game.domus.debt.reduce((a, b) => (b.principal > a.principal ? b : a), game.domus.debt[0]!);
@@ -87,7 +95,7 @@ function biggestLine(game: GameState) {
 /** Interest still to pay at this Kalends (deferred lines excluded). */
 export function kalendsToPay(game: GameState): number {
   const deferred = game.domus.interlude?.deferred ?? [];
-  return game.domus.debt.filter((l) => !deferred.includes(l.creditor)).reduce((n, l) => n + Math.round(l.principal * l.rate), 0);
+  return game.domus.debt.filter((l) => !deferred.includes(l.creditor)).reduce((n, l) => n + Math.round(l.principal * l.rate), 0) + householdUpkeep(game);
 }
 
 function applyInterludeEffects(
@@ -140,6 +148,12 @@ function applyInterludeEffects(
         out.push({ type: 'KalendsDeferred', payload: { creditor: line.creditor } });
         break;
       }
+      case 'recruits':
+        out.push(...rollRecruits(cat, s, e.count, e.discount));
+        break;
+      case 'scene':
+        out.push(...drawScene(cat, s));
+        break;
       default:
         out.push(...applyEffects(cat, s, [e]));
     }
@@ -158,6 +172,12 @@ export function reduceDomus(cat: Catalog, game: GameState, action: GameAction): 
   if (!il) return reject(game, 'No Interlude under way');
   if (il.events?.length && action.type !== 'chooseDomusEvent') return reject(game, 'The house needs an answer first');
   switch (action.type) {
+    case 'hire': {
+      const problem = hireProblem(game, il.recruits?.[action.index]);
+      if (problem) return reject(game, problem);
+      const s = structuredClone(game);
+      return { state: s, events: [...hire(cat, s, action.index), ...fall(s)] };
+    }
     case 'chooseDomusEvent': {
       const id = il.events?.[0];
       const def = id ? cat.events[id] : undefined;
@@ -204,7 +224,8 @@ export function reduceDomus(cat: Catalog, game: GameState, action: GameAction): 
       if (t.quality === 'burned') return reject(game, 'That tessera is burned');
       const a = locationAction(cat, action.actionId);
       if (!a) return reject(game, 'Unknown action');
-      if (a.closed) return reject(game, a.closed);
+      const closed = actionClosed(game, a);
+      if (closed) return reject(game, closed);
       if (!a.stat || !a.outcomes) return reject(game, 'No tessera needed');
       const charId = t.ownerId === 'domus' ? action.characterId : t.ownerId;
       const ch = game.domus.roster.find((c) => c.id === charId && c.status === 'active');
@@ -241,7 +262,7 @@ export function reduceDomus(cat: Catalog, game: GameState, action: GameAction): 
       for (const l of s.domus.debt) if (!s.domus.interlude!.deferred.includes(l.creditor)) l.missed = 0;
       s.domus.interlude!.kalends = 'paid';
       s.domus.cursus.missedInARow = 0;
-      return { state: s, events: [{ type: 'KalendsPaid', payload: { amount: due } }, ...fall(s)] };
+      return { state: s, events: [{ type: 'KalendsPaid', payload: { amount: due } }, ...settleHousehold(s), ...fall(s)] };
     }
     case 'missKalends': {
       if (il.kalends !== 'due') return reject(game, 'The Kalends is settled');
@@ -251,11 +272,15 @@ export function reduceDomus(cat: Catalog, game: GameState, action: GameAction): 
         l.principal += Math.round(l.principal * l.rate);
         if (!s.domus.interlude!.deferred.includes(l.creditor)) l.missed += 1;
       }
+      // L11: unpaid wages and Debtor interest go onto the loudest creditor's line.
+      const upkeep = householdUpkeep(game);
+      if (upkeep && s.domus.debt.length) biggestLine(s).principal += upkeep;
       s.domus.interlude!.kalends = 'missed';
       // §8.4, §9.2: every missed Kalends moves the collectors closer; three in a row ends the house (L3).
       s.domus.cursus.missedInARow += 1;
       const events: GameEvent[] = [{ type: 'KalendsMissed', payload: { due: kalendsToPay(game), inARow: s.domus.cursus.missedInARow } }];
       events.push(...advanceClock(s, CLOCK.exactores, 1));
+      events.push(...settleHousehold(s));
       events.push(...fall(s));
       return { state: s, events };
     }
@@ -274,7 +299,7 @@ export function reduceDomus(cat: Catalog, game: GameState, action: GameAction): 
       }
       if (d.lustrum > 0) {
         // §6.8: with no client left the Publican sends a Starter Trio on credit, so the house goes on.
-        if (!d.roster.some((c) => c.status === 'active')) {
+        if (!d.roster.some((c) => c.status === 'active' || c.status === 'bench')) {
           const sent = sendStandIns(cat, s, starterClasses(cat), RULES.starterTrioDebt);
           if (sent.length)
             events.push({ type: 'StarterTrioSent', payload: { clients: sent.map((e) => e.payload.characterId), debt: sent.length * RULES.starterTrioDebt } });

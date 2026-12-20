@@ -1,0 +1,8 @@
+{
+  "names": ["Tullia Grane", "Cassius Rook", "Marcia Sable", "Decimus Fen", "Livilla Crow", "Quintus Ash", "Sabina Lock", "Titus Marrow", "Fulvia Vane", "Gaius Thorn", "Petra Holloway", "Rufus Dray", "Octavia Lune", "Servius Kettle", "Camilla Rust", "Lucan Pike", "Vibia Strand", "Manius Coil", "Aurelia Wick", "Spurius Gale"],
+  "hooks": {
+    "gladiator": ["Lost a ludus contract over a broken jaw.", "Fights for the Flavia feeds, wants out.", "Ex-Cohort. Knees older than the rest of him.", "Owes a lanista a year of blood."],
+    "augur": ["Reads the Numinet like weather. Sleeps badly.", "Burned out of the Augurum temple school.", "Sold forecasts to the Collegia. Then stopped.", "Hears the net hum even with the jack out."],
+    "medicus": ["Stitched dockers in Ostia for bread.", "Struck off the Valetudinarium rolls.", "Carries a field kit and a grudge.", "Patched Vigiles once. Never again, she says."]
+  }
+}

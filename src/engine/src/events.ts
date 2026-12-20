@@ -7,7 +7,7 @@ import { gainItem } from './items';
 import type { Character, Condition, EventCardDef, EventEffect, GameState, Gauges } from './meta';
 import { nextInt } from './rng';
 import { RULES } from './rules';
-import type { Catalog, GameEvent } from './types';
+import type { Catalog, ClassId, GameEvent, Id } from './types';
 
 /** Read a dotted path in the game state; only numbers and booleans count. */
 export function readPath(game: GameState, path: string): number | boolean | undefined {
@@ -152,7 +152,10 @@ export function applyEffects(cat: Catalog, game: GameState, effects: readonly Ev
         if (!ch) break;
         const list = e.op === 'trait' ? ch.traits : ch.scars;
         const id = e.op === 'trait' ? e.trait : e.scar;
-        if (!list.includes(id)) list.push(id);
+        if (!list.includes(id)) {
+          list.push(id);
+          if (e.op === 'trait') applyTraitStats(cat, ch, id);
+        }
         // In a run the crew carries its own copy of the Scars.
         const mem = game.run?.party.find((m) => m.characterId === ch.id);
         if (e.op === 'scar' && mem && !mem.scars.includes(id)) mem.scars.push(id);
@@ -160,31 +163,54 @@ export function applyEffects(cat: Catalog, game: GameState, effects: readonly Ev
         break;
       }
       case 'recruit': {
-        const cls = cat.classes[e.classId];
-        if (!cls) break;
-        const base = e.name.toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '');
-        let id = base;
-        for (let n = 2; game.domus.roster.some((c) => c.id === id); n++) id = `${base}-${n}`;
-        const level = e.level ?? 1;
-        game.domus.roster.push({
-          id,
-          name: e.name,
-          classId: e.classId,
-          level,
-          xp: RULES.levelXp[level - 1] ?? 0,
-          stats: { ...cls.stats },
-          traits: e.trait ? [e.trait] : [],
-          scars: [],
-          baseDeck: [...cls.starterDeck],
-          status: 'active',
-          origin: e.origin ?? 'nexus',
-          stressCarry: 0,
-          afflictions: [],
-        });
-        out.push({ type: 'ClientRecruited', payload: { characterId: id, classId: e.classId } });
+        const ch = addClient(cat, game, { name: e.name, classId: e.classId, level: e.level ?? 1, traits: e.trait ? [e.trait] : [], origin: e.origin ?? 'nexus' });
+        if (ch) out.push({ type: 'ClientRecruited', payload: { characterId: ch.id, classId: e.classId } });
         break;
       }
     }
   }
   return out;
+}
+
+/** Campaign L11: trait stat changes (Gambler +1 Streets, Ostia Veteran +1 Resolve, Cold −1 Voice) land on the client once. */
+export function applyTraitStats(cat: Catalog, ch: Character, traitId: Id): void {
+  for (const [k, v] of Object.entries(cat.traits[traitId]?.stats ?? {})) {
+    const key = k as keyof Character['stats'];
+    ch.stats[key] = Math.max(0, ch.stats[key] + (v ?? 0));
+  }
+}
+
+/** A new client in the roster (event cards, Atrium Recruit). Mutates the clone `game`; undefined for an unknown class. */
+export function addClient(
+  cat: Catalog,
+  game: GameState,
+  seed: { name: string; classId: ClassId; level: number; traits: Id[]; origin: Character['origin']; hook?: string },
+): Character | undefined {
+  const cls = cat.classes[seed.classId];
+  if (!cls) return undefined;
+  const base = seed.name.toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '');
+  let id = base;
+  for (let n = 2; game.domus.roster.some((c) => c.id === id); n++) id = `${base}-${n}`;
+  const ch: Character = {
+    id,
+    name: seed.name,
+    classId: seed.classId,
+    level: seed.level,
+    xp: RULES.levelXp[seed.level - 1] ?? 0,
+    stats: { ...cls.stats },
+    traits: [],
+    scars: [],
+    baseDeck: [...cls.starterDeck],
+    status: 'active',
+    origin: seed.origin,
+    stressCarry: 0,
+    afflictions: [],
+    ...(seed.hook ? { hook: seed.hook } : {}),
+  };
+  for (const t of seed.traits) if (!ch.traits.includes(t)) {
+    ch.traits.push(t);
+    applyTraitStats(cat, ch, t);
+  }
+  game.domus.roster.push(ch);
+  return ch;
 }
