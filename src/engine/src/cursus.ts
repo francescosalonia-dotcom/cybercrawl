@@ -5,6 +5,7 @@
  * seed, the Lustrum and the munus count, so they stay the same across reloads and need no save field.
  */
 import { checkCondition } from './events';
+import { closedPatrons, favouredPatron } from './thresholds';
 import { newGame } from './game';
 import type { ContractOffer, DamnatioReason, GameState, NewGameDef } from './meta';
 import { nextInt, shuffle } from './rng';
@@ -36,25 +37,41 @@ export function contractOffers(cat: Catalog, game: GameState): ContractOffer[] {
   const d = game.domus;
   // The fourth munus of a Lustrum is its Target (L3; the real boss arrives in L16): only boss contracts then.
   const lastOne = d.cursus.munus === MUNERA_PER_LUSTRUM - 1;
+  // §9.1 (L14): at a Dignitas extreme the other side's patrons shut their doors; the near side pays more.
+  const closed = closedPatrons(game);
+  const favoured = favouredPatron(game);
+  const patronsOf = (m: (typeof cat.munera)[string]): Faction[] => ((m.patrons?.length ? m.patrons : ['collegia']) as Faction[]).filter((p) => !closed.includes(p));
   const templates = Object.values(cat.munera).filter(
-    (m) => m.kind !== 'tutorial' && (m.kind === 'boss') === lastOne && m.generate && (m.lustra ?? [1]).includes(d.lustrum as 1 | 2 | 3) && (m.conditions ?? []).every((c) => checkCondition(game, c)),
+    (m) =>
+      m.kind !== 'tutorial' &&
+      (m.kind === 'boss') === lastOne &&
+      m.generate &&
+      (m.lustra ?? [1]).includes(d.lustrum as 1 | 2 | 3) &&
+      (m.conditions ?? []).every((c) => checkCondition(game, c)) &&
+      (m.kind === 'boss' || patronsOf(m).length > 0),
   );
   if (!templates.length) return [];
   const rng = { seed: mix(d.rng.seed, d.lustrum * 64 + d.cursus.munus), cursor: 0 };
   const picked = shuffle(rng, templates);
-  const slots = lastOne ? Math.min(templates.length, RULES.contractsOffered) : RULES.contractsOffered;
+  // Read the Forumnet (L14): one more contract on the next board.
+  const extra = d.flags.forumnetTip ? RULES.forumnetExtra : 0;
+  const slots = lastOne ? Math.min(templates.length, RULES.contractsOffered) : RULES.contractsOffered + extra;
   // Fewer templates than slots: the same contract may come back from another patron or district.
   while (picked.length < slots) picked.push(templates[nextInt(rng, templates.length)]!);
   return picked.slice(0, slots).map((m) => {
-    const patrons: Faction[] = m.patrons?.length ? m.patrons : ['collegia'];
+    const open = patronsOf(m);
+    const patrons: Faction[] = open.length ? open : m.patrons?.length ? m.patrons : ['collegia'];
     const districts: Id[] = m.districts?.length ? m.districts : ['subura'];
     const [lo, hi] = m.fee ?? [m.contract.denars, m.contract.denars];
     const steps = Math.max(0, Math.floor((hi - lo) / 50));
+    const patron = patrons[nextInt(rng, patrons.length)]!;
+    const district = districts[nextInt(rng, districts.length)]!;
+    const fee = lo + 50 * nextInt(rng, steps + 1);
     return {
       munusId: m.id,
-      patron: patrons[nextInt(rng, patrons.length)]!,
-      district: districts[nextInt(rng, districts.length)]!,
-      denars: lo + 50 * nextInt(rng, steps + 1),
+      patron,
+      district,
+      denars: patron === favoured ? Math.round((fee * (1 + RULES.favourFeePct)) / 10) * 10 : fee,
       xp: m.contract.xp,
       risk: m.risk ?? 2,
       seed: nextInt(rng, 0x7fffffff),

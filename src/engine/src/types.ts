@@ -315,6 +315,8 @@ export interface CombatBoons {
   toll?: number;
   /** Physician: one Stabilize costs 0 (spent when used). */
   freeStabilize?: boolean;
+  /** Devotio (§9.1, L14): the first Flatline of the munus is stabilized at once (spent when used). */
+  devotio?: boolean;
 }
 
 /* ------------------------------------------------------------------ */

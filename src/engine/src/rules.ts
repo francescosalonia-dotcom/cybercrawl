@@ -168,6 +168,26 @@ export const RULES = {
   extractInvidia: 4,
   /** §4 contracts on the Tablinum board per munus (Cursus D10). */
   contractsOffered: 3,
+  /** §9.1 gauge thresholds (campaign L14). PROVISIONAL. */
+  devotioAbove: 85,
+  devotioInvidia: 3,
+  devotioReviveHp: 25,
+  mutinyBelow: 20,
+  mutinyLeavePct: 25,
+  unrestBelow: 20,
+  breakdownStress: 10,
+  ataraxiaAbove: 85,
+  ataraxiaVoice: 1,
+  sabotageAt: 70,
+  sabotagePct: 50,
+  dignitasSide: 60,
+  favourFeePct: 0.1,
+  wealthAbove: 5000,
+  wealthInvidia: 2,
+  /** Hooked (Blow off steam in the Subura): Stress at the start of each munus. */
+  hookedStress: 10,
+  /** Read the Forumnet: one more contract on the next board. */
+  forumnetExtra: 1,
   /** Sync memory, longer than any Sync window in the catalogue. */
   recentPlaysWindow: 12,
 } as const;

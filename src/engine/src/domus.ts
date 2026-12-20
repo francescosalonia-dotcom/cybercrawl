@@ -4,10 +4,11 @@
  */
 import { fitImplant, implantProblem, removeImplant, repossessPledges, setScars } from './chrome';
 import { effectiveRate, hasImago, imagoProblem, talentChoices } from './legacy';
+import { testStat, wealthAtKalends } from './thresholds';
 import { drawScene, hire, hireProblem, householdUpkeep, rollRecruits, settleHousehold } from './atrium';
-import { advanceClock, CLOCK } from './clocks';
+import { advanceClock, CLOCK, clockFull } from './clocks';
 import { damnatioReason, MUNERA_PER_LUSTRUM } from './cursus';
-import { applyEffects, eventAvailable } from './events';
+import { applyEffects, applyTraitStats, eventAvailable } from './events';
 import { kalendsDue } from './game';
 import type { Character, GameAction, GameState, InterludeEffect, InterludeState, LocationActionDef, Tessera, TesseraBand } from './meta';
 import { nextFloat, nextInt, rollD6 } from './rng';
@@ -61,6 +62,12 @@ export function drawDomusEvents(cat: Catalog, s: GameState): GameEvent[] {
   const d = s.domus;
   let count = 1 + (nextInt(d.rng, 100) < RULES.domusEventSecondPct ? 1 : 0) + (d.gauges.mens < RULES.domusEventMensBelow ? 1 : 0);
   const picked: Id[] = [];
+  // §9.3 (L14): a Crisis at a gauge's extreme always takes the first place on the table.
+  const crises = Object.values(cat.events).filter((e) => e.scope === 'domus' && e.category === 'crisis' && eventAvailable(s, e));
+  if (crises.length) {
+    picked.push(crises[nextInt(d.rng, crises.length)]!.id);
+    count -= 1;
+  }
   while (count-- > 0) {
     const deck = Object.values(cat.events).filter((e) => e.scope === 'domus' && !picked.includes(e.id) && eventAvailable(s, e));
     const total = deck.reduce((n, e) => n + e.weight, 0);
@@ -108,6 +115,8 @@ export function actionClosed(game: GameState, a: LocationActionDef): string | un
   if (a.closed) return a.closed;
   if (a.id.startsWith('atrium.') && game.domus.lustrum === 0) return 'The Atrium opens with Lustrum I.';
   if (a.id.startsWith('valetudinarium.') && game.domus.lustrum === 0) return 'The Valetudinarium opens with Lustrum I.';
+  if (/^(subura|forum|thermae)\./.test(a.id) && game.domus.lustrum === 0) return 'The city opens with Lustrum I.';
+  if (a.id.startsWith('subura.') && game.domus.flags.uprising) return 'The Subura is in revolt.';
   if (a.id === 'lararium.consult' && !game.profile.engrams?.length) return 'No Engram to consult yet.';
   return undefined;
 }
@@ -204,6 +213,13 @@ function applyInterludeEffects(cat: Catalog, s: GameState, effects: readonly Int
         const before = who.stressCarry;
         who.stressCarry = Math.max(0, Math.min(RULES.stressMax - 1, who.stressCarry + e.delta));
         out.push({ type: 'StressChanged', payload: { characterId: who.id, delta: who.stressCarry - before } });
+        break;
+      }
+      case 'clientTrait': {
+        if (!who || who.traits.includes(e.trait)) break;
+        who.traits.push(e.trait);
+        applyTraitStats(cat, who, e.trait);
+        out.push({ type: 'TraitGained', payload: { characterId: who.id, trait: e.trait } });
         break;
       }
       case 'memoria':
@@ -335,7 +351,8 @@ export function reduceDomus(cat: Catalog, game: GameState, action: GameAction): 
       sil.tesserae.find((x) => x.id === t.id)!.used = true;
       d.components -= a.cost?.components ?? 0;
       d.gauges.denars -= denars;
-      const stat = ch.stats[a.stat];
+      // Ataraxia (§9.1, L14): a numb house argues badly.
+      const stat = testStat(game, a.stat, ch.stats[a.stat]);
       const total = t.value + stat - (t.quality === 'unstable' ? 1 : 0);
       const band = bandFor(total);
       sil.done.push(a.id);
@@ -354,6 +371,11 @@ export function reduceDomus(cat: Catalog, game: GameState, action: GameAction): 
         }),
       );
       if (a.id === 'lararium.offer') events.push(...larariumExtras(s, game, ch.id, a.outcomes[band]));
+      // §8.4 (L14): every tessera spent at the Tablinum or the Atrium turns a page of the Father's Ledger.
+      if (d.lustrum > 0 && (a.id.startsWith('tablinum.') || a.id.startsWith('atrium.'))) {
+        events.push(...advanceClock(s, CLOCK.ledger, 1));
+        if (clockFull(s, CLOCK.ledger)) d.flags.fathersLedger = true;
+      }
       return { state: s, events };
     }
     case 'payKalends': {
@@ -366,7 +388,7 @@ export function reduceDomus(cat: Catalog, game: GameState, action: GameAction): 
       for (const l of s.domus.debt) if (!s.domus.interlude!.deferred.includes(l.creditor)) l.missed = 0;
       s.domus.interlude!.kalends = 'paid';
       s.domus.cursus.missedInARow = 0;
-      return { state: s, events: [{ type: 'KalendsPaid', payload: { amount: due } }, ...settleHousehold(s), ...fall(s)] };
+      return { state: s, events: [{ type: 'KalendsPaid', payload: { amount: due } }, ...wealthAtKalends(game, s), ...settleHousehold(s), ...fall(s)] };
     }
     case 'missKalends': {
       if (il.kalends !== 'due') return reject(game, 'The Kalends is settled');
@@ -384,6 +406,7 @@ export function reduceDomus(cat: Catalog, game: GameState, action: GameAction): 
       s.domus.cursus.missedInARow += 1;
       const events: GameEvent[] = [{ type: 'KalendsMissed', payload: { due: kalendsToPay(game), inARow: s.domus.cursus.missedInARow } }];
       events.push(...advanceClock(s, CLOCK.exactores, 1));
+      events.push(...wealthAtKalends(game, s));
       events.push(...settleHousehold(s));
       // §6.5: the Claudia take their pledged chrome back.
       events.push(...repossessPledges(cat, s));

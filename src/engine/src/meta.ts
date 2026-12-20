@@ -234,7 +234,9 @@ export type InterludeEffect =
   /** The acting client's carried Stress changes. */
   | { op: 'clientStress'; delta: number }
   /** Lararium (campaign L13): Memoria for the house (§8.6). */
-  | { op: 'memoria'; delta: number };
+  | { op: 'memoria'; delta: number }
+  /** Subura (campaign L14): the acting client picks up a trait (e.g. Hooked). */
+  | { op: 'clientTrait'; trait: Id };
 
 export interface GameState {
   /** Shape version of GameState itself (save migrations are keyed on SaveFile.version). */
@@ -484,7 +486,7 @@ export interface RunState {
   phase: RunPhase;
   /** The contract signed in the Tablinum (fee, patron); absent for the Munus Zero. */
   /** Campaign L13: Imago boons already spent this munus (Legate's first fight, Gladiator's Toll, Physician's Stabilize). */
-  boonsUsed?: { legate?: boolean; toll?: boolean; stabilize?: boolean };
+  boonsUsed?: { legate?: boolean; toll?: boolean; stabilize?: boolean; devotio?: boolean };
   /** Campaign L13: nodes whose type the Spy Imago revealed in later acts. */
   revealed?: Id[];
   contract?: ContractOffer;

@@ -514,6 +514,21 @@ try {
   await page.getByText(/Offer to the Manes: /).first().waitFor();
   await page.screenshot({ path: `${OUT}/46-lararium.png` });
   console.log(`✓ Lararium: offering resolved; 8 Imagines in the Atrium${raised ? ', one raised with Memoria' : ''}`);
+
+  // L14: the city (Subura, Forum, Thermae) takes tesserae too.
+  const forum = page.getByRole('region', { name: 'Forum' });
+  await forum.scrollIntoViewIfNeeded();
+  if (!(await page.getByRole('region', { name: 'Subura' }).count()) || !(await page.getByRole('region', { name: 'Thermae' }).count())) fail('city places missing');
+  const free = dice.locator('button:not([disabled])[aria-pressed="false"]');
+  if (await free.count()) {
+    await free.first().click();
+    if (await page.getByRole('group', { name: 'Who uses the house tessera' }).count())
+      await page.getByRole('group', { name: 'Who uses the house tessera' }).getByRole('button').first().click();
+    await forum.locator('.act').filter({ hasText: 'Read the Forumnet' }).getByRole('button').click();
+    await page.getByText(/Read the Forumnet: /).first().waitFor();
+  }
+  await page.screenshot({ path: `${OUT}/47-city.png` });
+  console.log('✓ City: Subura, Forum and Thermae in the Interlude; Forumnet read');
   await page.goto(`${BASE}?motion=reduced`);
   await page.evaluate(() => indexedDB.deleteDatabase('aes-alienum'));
 

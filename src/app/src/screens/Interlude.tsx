@@ -118,6 +118,15 @@ export function InterludeScreen() {
         <div className="il__title">
           <span className="domus__kicker">INTERLUDE · DOMUS VETTIA</span>
           <h1>Between munera</h1>
+          {vm.thresholds.length ? (
+            <ul className="il__thresholds" aria-label="Thresholds">
+              {vm.thresholds.map((t) => (
+                <li key={t.id} className={t.bad ? 'il__th il__th--bad' : 'il__th'} title={t.text}>
+                  {t.label}
+                </li>
+              ))}
+            </ul>
+          ) : null}
         </div>
         {vm.gauges.map((g) => (
           <div key={g.key} className="ev__gauge">
@@ -390,6 +399,17 @@ export function InterludeScreen() {
           <Action key={a.id} a={a} vm={vm} tessera={tessera} clientId={clientId} med={med} onUse={() => use(a)} />
         ))}
       </section>
+
+      {(['subura', 'forum', 'thermae'] as const).map((id) =>
+        vm.locations.some((l) => l.id === id) ? (
+          <section key={id} className={`il__loc il__loc--${id}`} aria-label={loc(id).name}>
+            <h2>{loc(id).name.toUpperCase()}</h2>
+            {loc(id).actions.map((a) => (
+              <Action key={a.id} a={a} vm={vm} tessera={tessera} clientId={clientId} prototype={prototype} card={card} onUse={() => use(a)} />
+            ))}
+          </section>
+        ) : null,
+      )}
       </div>
 
       <section className="il__kalends" aria-label="Kalends">

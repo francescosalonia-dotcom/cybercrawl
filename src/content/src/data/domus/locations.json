@@ -518,5 +518,334 @@
         }
       }
     ]
+  },
+  {
+    "id": "subura",
+    "name": "Subura",
+    "actions": [
+      {
+        "id": "subura.steam",
+        "name": "Blow off steam",
+        "text": "Wine, dice, the fighting pits. The client comes back lighter.",
+        "stat": "streets",
+        "outcomes": {
+          "complication": [
+            {
+              "op": "clientStress",
+              "delta": -10
+            },
+            {
+              "op": "clientTrait",
+              "trait": "hooked"
+            },
+            {
+              "op": "denars",
+              "amount": -60
+            }
+          ],
+          "costly": [
+            {
+              "op": "clientStress",
+              "delta": -20
+            },
+            {
+              "op": "clientTrait",
+              "trait": "hooked"
+            }
+          ],
+          "success": [
+            {
+              "op": "clientStress",
+              "delta": -20
+            }
+          ],
+          "exceptional": [
+            {
+              "op": "clientStress",
+              "delta": -25
+            },
+            {
+              "op": "gauge",
+              "gauge": "mens",
+              "delta": 3
+            }
+          ]
+        },
+        "bandText": {
+          "complication": "−10 Stress, a habit and a tab.",
+          "costly": "−20 Stress, and a habit.",
+          "success": "−20 Stress.",
+          "exceptional": "−25 Stress; the house laughs too."
+        }
+      },
+      {
+        "id": "subura.sell",
+        "name": "Sell for information",
+        "text": "Names, routes, who owes whom. The street pays for it.",
+        "stat": "streets",
+        "outcomes": {
+          "complication": [
+            {
+              "op": "gauge",
+              "gauge": "invidia",
+              "delta": 5
+            }
+          ],
+          "costly": [
+            {
+              "op": "denars",
+              "amount": 100
+            },
+            {
+              "op": "gauge",
+              "gauge": "invidia",
+              "delta": 3
+            }
+          ],
+          "success": [
+            {
+              "op": "denars",
+              "amount": 200
+            }
+          ],
+          "exceptional": [
+            {
+              "op": "denars",
+              "amount": 300
+            },
+            {
+              "op": "alliance",
+              "faction": "collegia",
+              "delta": 5
+            }
+          ]
+        },
+        "bandText": {
+          "complication": "Word gets back: Invidia up.",
+          "costly": "100 denars; someone noticed.",
+          "success": "200 denars.",
+          "exceptional": "300 denars; the Collegia like it."
+        }
+      }
+    ]
+  },
+  {
+    "id": "forum",
+    "name": "Forum",
+    "actions": [
+      {
+        "id": "forum.browse",
+        "name": "Browse the stalls",
+        "text": "Cheap stims and old charms. 100 denars to look properly.",
+        "stat": "voice",
+        "cost": {
+          "denars": 100
+        },
+        "outcomes": {
+          "complication": [
+            {
+              "op": "gauge",
+              "gauge": "mens",
+              "delta": -2
+            }
+          ],
+          "costly": [
+            {
+              "op": "item",
+              "itemId": "mulse-tab"
+            }
+          ],
+          "success": [
+            {
+              "op": "item",
+              "itemId": "stim-injector"
+            }
+          ],
+          "exceptional": [
+            {
+              "op": "item",
+              "itemId": "crash-kit"
+            },
+            {
+              "op": "item",
+              "itemId": "bronze-lar"
+            }
+          ]
+        },
+        "bandText": {
+          "complication": "Fakes. Money gone.",
+          "costly": "A Mulse Tab for the stash.",
+          "success": "A Stim Injector for the stash.",
+          "exceptional": "A Crash Kit and a Bronze Lar."
+        }
+      },
+      {
+        "id": "forum.forumnet",
+        "name": "Read the Forumnet",
+        "text": "Feeds, rumours, leaked bids. Find a job nobody posted.",
+        "stat": "craft",
+        "outcomes": {
+          "complication": [
+            {
+              "op": "gauge",
+              "gauge": "mens",
+              "delta": -3
+            }
+          ],
+          "costly": [
+            {
+              "op": "flag",
+              "key": "forumnetTip",
+              "value": true
+            },
+            {
+              "op": "gauge",
+              "gauge": "mens",
+              "delta": -2
+            }
+          ],
+          "success": [
+            {
+              "op": "flag",
+              "key": "forumnetTip",
+              "value": true
+            }
+          ],
+          "exceptional": [
+            {
+              "op": "flag",
+              "key": "forumnetTip",
+              "value": true
+            },
+            {
+              "op": "gauge",
+              "gauge": "dignitas",
+              "delta": 3
+            }
+          ]
+        },
+        "bandText": {
+          "complication": "Noise. Mens down.",
+          "costly": "A lead, and a headache.",
+          "success": "One more contract on the board.",
+          "exceptional": "One more contract, and your name in the feeds."
+        }
+      },
+      {
+        "id": "forum.footage",
+        "name": "Sell footage",
+        "text": "The last fight, cut for the Spectacast. The crowd pays.",
+        "stat": "voice",
+        "outcomes": {
+          "complication": [
+            {
+              "op": "gauge",
+              "gauge": "dignitas",
+              "delta": -4
+            }
+          ],
+          "costly": [
+            {
+              "op": "denars",
+              "amount": 120
+            },
+            {
+              "op": "gauge",
+              "gauge": "dignitas",
+              "delta": -3
+            }
+          ],
+          "success": [
+            {
+              "op": "denars",
+              "amount": 220
+            },
+            {
+              "op": "gauge",
+              "gauge": "dignitas",
+              "delta": -2
+            }
+          ],
+          "exceptional": [
+            {
+              "op": "denars",
+              "amount": 320
+            },
+            {
+              "op": "gauge",
+              "gauge": "invidia",
+              "delta": 2
+            }
+          ]
+        },
+        "bandText": {
+          "complication": "Nobody buys. You look cheap.",
+          "costly": "120 denars; the Patres sneer.",
+          "success": "220 denars.",
+          "exceptional": "320 denars; rivals watch the feed."
+        }
+      }
+    ]
+  },
+  {
+    "id": "thermae",
+    "name": "Thermae",
+    "actions": [
+      {
+        "id": "thermae.court",
+        "name": "Court a Toga",
+        "text": "Steam, oil, a senator's ear. 100 denars for the right bath.",
+        "stat": "voice",
+        "cost": {
+          "denars": 100
+        },
+        "outcomes": {
+          "complication": [
+            {
+              "op": "gauge",
+              "gauge": "dignitas",
+              "delta": -3
+            }
+          ],
+          "costly": [
+            {
+              "op": "gauge",
+              "gauge": "dignitas",
+              "delta": 4
+            }
+          ],
+          "success": [
+            {
+              "op": "gauge",
+              "gauge": "dignitas",
+              "delta": 6
+            },
+            {
+              "op": "alliance",
+              "faction": "curia",
+              "delta": 5
+            }
+          ],
+          "exceptional": [
+            {
+              "op": "gauge",
+              "gauge": "dignitas",
+              "delta": 10
+            },
+            {
+              "op": "alliance",
+              "faction": "curia",
+              "delta": 10
+            }
+          ]
+        },
+        "bandText": {
+          "complication": "A faux pas. Dignitas down.",
+          "costly": "Polite nods: Dignitas up a little.",
+          "success": "Dignitas up; the Curia remembers.",
+          "exceptional": "A friend in the Curia."
+        }
+      }
+    ]
   }
 ]

@@ -1122,6 +1122,12 @@ function flatline(c: Ctx, u: Unit): void {
   }
   emit(c, 'UnitFlatlined', { unitId: u.id, tollAt: u.flatline.tollAt });
   for (const a of others) changeStress(c, a, RULES.flatlineAllyStress, 'flatline');
+  // Devotio (§9.1, L14): a loyal house drags its first fallen back up at once.
+  if (u.side === 'ally' && c.s.boons?.devotio) {
+    delete c.s.boons.devotio;
+    emit(c, 'DevotioStabilized', { unitId: u.id });
+    revive(c, u, RULES.devotioReviveHp);
+  }
 }
 
 function revive(c: Ctx, u: Unit, pct: number): void {
