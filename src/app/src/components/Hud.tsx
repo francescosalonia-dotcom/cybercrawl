@@ -213,7 +213,7 @@ export function Hand({ vm, inspect }: { vm: ViewModel; inspect?: InspectVM | und
             <b>{inspect.name.toUpperCase()} HOLDS NO CARDS</b>
             {inspect.flatline
               ? 'Flatlined: no turn until stabilized.'
-              : `Draws ${RULES.handSize} at the start of the next turn (tick ${pad2(inspect.nextAt)}), from the draw pile listed on the right.`}
+              : `Draws ${RULES.handSize} from the draw pile listed on the right before acting at tick ${pad2(inspect.nextAt)}.`}
           </div>
         ) : (
           <CardRow cards={inspect.hand} readOnly />
@@ -240,7 +240,7 @@ export function SquadTabs({ vm, inspectId }: { vm: ViewModel; inspectId?: string
   const shown = inspectId ?? vm.active?.unitId;
   return (
     <nav className="squad" aria-label="Squad: inspect hands">
-      <Tip title="Planning view" text="Inspect any ally's hand and deck, even off-turn. Click a tab or the ally on the field. [ I ] cycles, [ ESC ] returns." side="top">
+      <Tip title="Planning view" text="Each ally draws the next hand as soon as its turn ends: inspect it here to plan. Click a tab or the ally on the field. [ I ] cycles, [ ESC ] returns." side="top">
         <span className="squad__label">
           SQUAD <span>/</span> HANDS
         </span>

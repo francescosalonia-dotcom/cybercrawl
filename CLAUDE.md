@@ -5,8 +5,8 @@ Deckbuilding roguelite tattico, Roma cyberpunk 2111. Il giocatore è il capofami
 ## Stato
 
 - **Fase corrente:** Gate 1. Un solo combattimento giocabile (Augur, Gladiator, Medicus contro Subura Cutter e Vigiles Enforcer). Non estendere a mappa, Domus, debito o campagna prima che il design approvi questo combattimento.
-- v0.2 (2026-12-20): tooltip parole chiave, mano a ventaglio oltre 4 carte, vista pianificazione delle mani (DECISIONS C13–C16).
-- Test: 48 verdi. Smoke test Playwright verde. Asset: tutti segnaposto (vedi `docs/ASSET-INVENTORY.md`).
+- v0.2 (2026-12-20): tooltip parole chiave, mano a ventaglio oltre 4 carte, vista pianificazione delle mani (DECISIONS C13–C16); pesca della mano successiva a fine turno (C18).
+- Test: 49 verdi. Smoke test Playwright verde. Asset: tutti segnaposto (vedi `docs/ASSET-INVENTORY.md`).
 
 ## Comandi
 
@@ -46,7 +46,7 @@ Regole operative:
 3. Una regola nuova = una funzione nel motore + un test in `tests/keywords.test.ts` + una riga in `docs/DECISIONS.md` se il GDD non è esplicito.
 4. Un contenuto nuovo (carta, nemico, intento, incontro) = solo JSON in `src/content/src/data`. Se serve un nuovo tipo di effetto, aggiungi un `op` a `Effect` (engine/types.ts), allo schema Zod e a `applyEffectTo`.
 5. Valori di bilanciamento provvisori: `src/engine/src/rules.ts`, marcati PROVISIONAL.
-6. Le anteprime usano `engine.preview` su una copia. La UI mostra solo informazioni pubbliche: per le pescate il numero, mai le carte.
+6. Le anteprime usano `engine.preview` su una copia. La UI mostra solo informazioni pubbliche: la mano successiva sì (si pesca a fine turno, DECISIONS C18), l'ordine del mazzo di pesca mai.
 7. La UI risolve l'arte per chiave (`artUrl`). Per sostituire un asset: file in `public/assets/<percorso>` con `"status": "final"` nel manifest (poi `pnpm assets`), oppure una voce in `art/*.runtime.json` con la chiave `runtime` del manifest.
 8. Aggiorna questo file e `docs/DECISIONS.md` a fine di ogni fase; esegui `pnpm test` e `pnpm typecheck` prima di dichiarare finita una modifica.
 

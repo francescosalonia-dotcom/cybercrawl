@@ -70,11 +70,22 @@ describe('Tempo and timeline (§5.1–5.2)', () => {
     s = endTurn(s);
     expect(s.active?.unitId).toBe('gladiator');
   });
-  it('unused hand is discarded, reactions stay in hand', () => {
+  it('unused hand is discarded, reactions stay, next hand is drawn at once', () => {
+    let s = until(startOpening().state, 'medicus');
+    const before = [...s.units.medicus!.deck!.hand];
+    s = endTurn(s);
+    const d = s.units.medicus!.deck!;
+    const kept = d.hand.filter((i) => before.includes(i)).map((i) => s.cards[i]!.defId);
+    expect(kept).toEqual(['medicus.stabilize']);
+    expect(d.hand.length).toBe(1 + RULES.handSize);
+    for (const id of before) if (s.cards[id]!.defId !== 'medicus.stabilize') expect(d.discard).toContain(id);
+  });
+  it('the hand drawn at end of turn is the one played next turn (no draw at turn start)', () => {
     let s = until(startOpening().state, 'medicus');
     s = endTurn(s);
-    const hand = s.units.medicus!.deck!.hand.map((i) => s.cards[i]!.defId);
-    expect(hand).toEqual(['medicus.stabilize']);
+    const planned = [...s.units.medicus!.deck!.hand];
+    s = until(s, 'medicus');
+    expect(s.units.medicus!.deck!.hand).toEqual(planned);
   });
 });
 

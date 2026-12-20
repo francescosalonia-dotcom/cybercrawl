@@ -140,6 +140,10 @@ export function createCombat(cat: Catalog, enc: EncounterDef): ReduceResult {
       deck: { draw: shuffle(s.rng, pool), hand, discard: [], exhausted: [] },
       ...(a.openingHand ? { openingHandPending: true } : {}),
     };
+    // Hands are always visible ahead of time (DECISIONS C18): without a scripted
+    // opening hand, every ally draws its first hand at combat start.
+    const deck = s.units[a.unitId]!.deck!;
+    if (!a.openingHand) deck.hand.push(...deck.draw.splice(0, RULES.handSize));
   }
 
   for (const e of enc.enemies) {
@@ -337,14 +341,13 @@ function startAllyTurn(c: Ctx, u: Unit): void {
   c.s.active = { unitId: u.id, tempoMax, tempoLeft: tempoMax, tempoSpent: 0, selfAccelerate: 0, cardsPlayed: 0 };
   emit(c, 'TurnStarted', { unitId: u.id, tempo: tempoMax });
 
+  // The hand was drawn at the end of the previous turn (or at combat start), so
+  // allies can plan with it. Draw now only if it is empty (e.g. back from Flatline).
   if (u.openingHandPending) {
     delete u.openingHandPending;
     emit(c, 'CardsDrawn', { unitId: u.id, count: u.deck?.hand.length ?? 0, scripted: true });
-  } else {
-    let n: number = RULES.handSize;
-    if (u.afflictions.includes('rattled')) n -= 1;
-    if (u.virtues.includes('lucid')) n += 1;
-    drawCards(c, u, n);
+  } else if (u.deck && u.deck.hand.length === 0) {
+    drawCards(c, u, handDrawCount(u));
   }
   if (u.furor) runFuror(c, u);
 }
@@ -366,6 +369,8 @@ function endTurnInternal(c: Ctx): void {
   }
   c.s.active = undefined;
   emit(c, 'TurnEnded', { unitId: u.id, tempoSpent: a.tempoSpent, nextAt: u.nextAt });
+  // Discard, then draw the next hand right away: it stays visible until the unit acts again.
+  if (u.deck && !u.flatline && !u.dead) drawCards(c, u, handDrawCount(u));
   if (u.furor) {
     u.furor.turnsLeft -= 1;
     if (u.furor.turnsLeft <= 0) {
@@ -587,6 +592,14 @@ export function cardPlayability(
   if (needsTarget && targets.length === 0) return no('No valid target', cost);
   if (def.target === 'allEnemies' && targets.length === 0) return no('No valid target', cost);
   return { playable: true, cost, needsTarget, targets };
+}
+
+/** Cards drawn for a new hand (§5.2), adjusted by Rattled / Lucid at the moment of drawing. */
+function handDrawCount(u: Unit): number {
+  let n: number = RULES.handSize;
+  if (u.afflictions.includes('rattled')) n -= 1;
+  if (u.virtues.includes('lucid')) n += 1;
+  return n;
 }
 
 function drawCards(c: Ctx, u: Unit, n: number): void {
