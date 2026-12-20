@@ -1,4 +1,4 @@
-import { compareEntries, isUp, reduce } from './combat';
+import { compareEntries, isUp, patternOf, reduce } from './combat';
 import { RULES } from './rules';
 import type { Catalog, CombatAction, CombatState, GameEvent, Id } from './types';
 
@@ -12,7 +12,7 @@ import type { Catalog, CombatAction, CombatState, GameEvent, Id } from './types'
 export type Certainty = 'now' | 'scheduled' | 'projected' | 'estimate';
 
 export interface TimelineEntry {
-  kind: 'ally' | 'enemy' | 'toll';
+  kind: 'ally' | 'enemy' | 'toll' | 'vote';
   unitId: Id;
   tick: number;
   certainty: Certainty;
@@ -23,7 +23,7 @@ export interface TimelineEntry {
 interface QItem extends TimelineEntry {
   slot: number;
   patternIndex?: number;
-  follow: 'activeReturn' | 'allyEstimate' | 'enemy' | 'none';
+  follow: 'activeReturn' | 'allyEstimate' | 'enemy' | 'vote' | 'none';
 }
 
 /** Ticks at which the active unit returns if it ends the turn now. */
@@ -60,6 +60,9 @@ export function forecastTimeline(cat: Catalog, s: CombatState, length: number = 
       });
     }
   }
+  // L16: the crowd votes every `every` ticks while its boss stands.
+  if (s.crowd && s.units[s.crowd.unitId] && isUp(s.units[s.crowd.unitId]!))
+    q.push({ kind: 'vote', unitId: s.crowd.unitId, tick: s.crowd.nextAt, certainty: 'scheduled', slot: 99, follow: 'vote' });
   const out: TimelineEntry[] = [];
   while (out.length < length && q.length) {
     q.sort(compareEntries);
@@ -87,18 +90,20 @@ export function forecastTimeline(cat: Catalog, s: CombatState, length: number = 
         slot: u.slot,
         follow: 'allyEstimate',
       });
+    } else if (it.follow === 'vote' && s.crowd) {
+      q.push({ kind: 'vote', unitId: u.id, tick: it.tick + s.crowd.every, certainty: 'scheduled', slot: 99, follow: 'vote' });
     } else if (it.follow === 'enemy' && it.intentId !== undefined && it.patternIndex !== undefined) {
       const def = cat.intents[it.intentId];
-      const enemy = cat.enemies[u.defId];
-      if (def && enemy) {
-        const idx = (it.patternIndex + 1) % enemy.pattern.length;
+      const pat = patternOf(cat, u);
+      if (def && pat.length) {
+        const idx = (it.patternIndex + 1) % pat.length;
         q.push({
           kind: 'enemy',
           unitId: u.id,
           tick: it.tick + def.delay,
           certainty: 'projected',
           slot: u.slot,
-          intentId: enemy.pattern[idx] as Id,
+          intentId: pat[idx] as Id,
           patternIndex: idx,
           follow: 'enemy',
         });

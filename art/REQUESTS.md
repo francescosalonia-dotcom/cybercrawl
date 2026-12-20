@@ -52,6 +52,7 @@ Stati: `open` → `in progress` → `delivered` → `verified`. Priorità: P1 = 
 | REQ-028 | `unit.legionary`, `unit.janus`, `unit.dockhand`, `unit.bestiarius`, `unit.smuggler`, `unit.leech`, `unit.barker`, `unit.foreman`, `unit.lanista` | `characters/<id>-idle.png` | Nemici ed élite del Lustrum I (campagna L9). Ora usano lo sprite del Cutter o dell'Enforcer (`standIn`). | P1 | open | Claude, 2026-12-20 |
 | REQ-029 | `bg.ostia-docks`, `bg.subura-market` | `environments/<id>.webp` | Fondali di combattimento per Ostia e il mercato della Subura (campagna L9). Ora carta scura. | P1 | open | Claude, 2026-12-20 |
 | REQ-030 | `card.implant.mantis-burst`, `card.implant.cut-down` | `cards/<id>.png` | Carte Implant delle Mantis Blades (campagna L12). Ora riquadro segnaposto. | P2 | open | Claude, 2026-12-20 |
+| REQ-041 | `unit.brutus`, `bg.ludus-arena` | `characters/brutus-idle.png`, `environments/ludus-arena.webp` | Brutus Kael, boss del Lustrum I, e l'arena del Ludus (campagna L16). Ora usa lo sprite dell'Enforcer (`standIn`) e carta scura. | P1 | open | Claude, 2026-12-20 |
 
 ### Dettagli
 

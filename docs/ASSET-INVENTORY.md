@@ -8,9 +8,9 @@ Stage di riferimento 1920 × 1080, scalato fino a 3840 × 2160. Tutte le dimensi
 |---|---|
 | Disponibile (file definitivo presente) | 19 |
 | Segnaposto temporaneo in uso | 5 |
-| Sprite di un'altra unità in uso (STAND-IN) | 11 |
+| Sprite di un'altra unità in uso (STAND-IN) | 12 |
 | Disegnato in codice, da sostituire | 19 |
-| Da produrre (fallback in codice) | 75 |
+| Da produrre (fallback in codice) | 76 |
 
 Le richieste aperte all'arte stanno in `art/REQUESTS.md`. Per sostituire un asset: salva il file nel percorso indicato sotto `public/assets/`, imposta `"status": "final"` nel manifest, rilancia `pnpm assets`. Il motore non cambia.
 
@@ -69,6 +69,8 @@ Le richieste aperte all'arte stanno in `art/REQUESTS.md`. Per sostituire un asse
 | STAND-IN | `unit.lanista` | `characters/lanista-idle.png` | Flavia Lanista (elite): gladiator-school master in a long scarlet coat over chrome ribs, electrified whip, broadcast drones circling, a showman's grin. Rome/cyber ≈ 40/60. | 960×1280 · 3:4 canvas | PNG-32 with alpha · sì | faces left (toward party) · bottom-centre at the feet (x 50%, y 100%); feet touch the bottom edge; same scale for all units (adult human ≈ 1150 px tall) | idle (P1), attack (P2), hit (P2), flatline/down (P2) | Request REQ-028 in art/REQUESTS.md (campaign L9). Ship art/*.runtime.json entry "lanista.idle"; the game switches automatically. In gioco ora: sprite sostitutivo enforcer.idle. |
 | TO PRODUCE | `bg.ostia-docks` | `environments/ostia-docks.webp` | Ostia container docks at night in the rain: stacked rusted containers with Collegia guild marks, a gantry crane, travertine quay, wet reflections, a sulfur work-light. Empty, no figures. Rome/cyber ≈ 35/65. | 3840×1600 · 2.4:1 | WebP or PNG, opaque · no | Panoramic combat backdrop, same horizon and floor line as bg.subura-causeway · centre | base | Combat backdrop for a district (campaign L9, REQ-029). Until delivered the fight uses plain dark paper. |
 | TO PRODUCE | `bg.subura-market` | `environments/subura-market.webp` | A Subura night market street: patched awnings, stalls of chips and street food, a broken arch with spectacast screens dark, puddles. Empty, no figures. Rome/cyber ≈ 40/60. | 3840×1600 · 2.4:1 | WebP or PNG, opaque · no | Panoramic combat backdrop, same horizon and floor line as bg.subura-causeway · centre | base | Combat backdrop for a district (campaign L9, REQ-029). Until delivered the fight uses plain dark paper. |
+| STAND-IN | `unit.brutus` | `characters/brutus-idle.png` | Brutus Kael, Flavia's champion: a huge arena gladiator in scarred bronze plate and a chrome jaw, weighted net over one shoulder, trident with sulfur-lit prongs. Taller and broader than other units (boss). Rome/cyber ≈ 45/55. | 960×1280 · 3:4 canvas | PNG-32 with alpha · sì | faces left (toward party) · bottom-centre at the feet (x 50%, y 100%); feet touch the bottom edge; same scale for all units (adult human ≈ 1150 px tall) | idle (P1), attack (P2), hit (P2), flatline/down (P2) | Request REQ-041 in art/REQUESTS.md (campaign L16). Ship art/*.runtime.json entry "brutus.idle"; the game switches automatically. In gioco ora: sprite sostitutivo enforcer.idle. |
+| TO PRODUCE | `bg.ludus-arena` | `environments/ludus-arena.webp` | The Ludus arena floor at night: travertine stands patched with steel, sand over grating, dead spectacast screens, rain through the velarium. Empty, no figures. Rome/cyber ≈ 45/55. | 3840×1600 · 2.4:1 | WebP or PNG, opaque · no | Panoramic combat backdrop, same horizon and floor line as bg.subura-causeway · centre | base | Request REQ-041 in art/REQUESTS.md (campaign L16): Brutus Kael's fight. Dark paper until delivered. |
 
 ## P2
 

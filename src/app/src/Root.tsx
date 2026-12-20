@@ -4,6 +4,7 @@ import { LaresBar } from './components/Lares';
 import { Stage } from './components/Stage';
 import { useMeta } from './game/meta-store';
 import { ItemsScreen } from './screens/Backpack';
+import { ComitiaScreen } from './screens/Comitia';
 import { CurioScreen } from './screens/Curio';
 import { DamnatioScreen } from './screens/Damnatio';
 import { DomusScreen } from './screens/Domus';
@@ -27,6 +28,7 @@ function GameRoot() {
   const finale = useMeta((s) => s.finale);
   const lustrum = useMeta((s) => s.game?.domus.lustrum ?? 0);
   const fallen = useMeta((s) => !!s.game?.domus.cursus.ended);
+  const comitia = useMeta((s) => !s.game?.run && !s.game?.domus.interlude && !!s.game?.domus.cursus.comitiaDue);
   const closeFinale = useMeta((s) => s.closeFinale);
   const boot = useMeta((s) => s.boot);
   useEffect(() => {
@@ -68,6 +70,8 @@ function GameRoot() {
         <EventScreen />
       ) : interlude ? (
         <InterludeScreen />
+      ) : comitia ? (
+        <ComitiaScreen />
       ) : (
         <DomusScreen />
       )}

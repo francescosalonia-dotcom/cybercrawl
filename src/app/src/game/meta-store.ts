@@ -84,6 +84,12 @@ export const useMeta = create<MetaStore>((set, get) => ({
         const g = devHouse(Number(q.get('lustrum')) || 1, Number(q.get('munus')) || 0);
         // ?damnatio=1 shows a fallen house (screen tests only).
         if (q.has('damnatio')) g.domus.cursus.ended = { reason: 'kalends', lustrum: g.domus.lustrum, munus: g.domus.cursus.munus };
+        // ?comitia=1: Lustrum I just ended and the Comitia sits (campaign L16).
+        if (q.has('comitia')) {
+          g.domus.lustrum = 2;
+          g.domus.cursus.munus = 0;
+          g.domus.cursus.comitiaDue = 1;
+        }
         // ?homeevent=<id> opens an Interlude with that Domus card pending (screen tests only).
         const home = q.get('homeevent');
         if (home) g.domus.interlude = { ...startInterlude(g, []).interlude, events: [home] };

@@ -59,6 +59,8 @@ describe('Lustrum cycle (campaign L3)', () => {
       g = ok(g, { type: pay ? 'payKalends' : 'missKalends' }).state;
       expect(g.domus.cursus.ended).toBeUndefined();
       g = ok(g, { type: 'endInterlude' }).state;
+      // L16: crossing into Lustrum II the Comitia sits first.
+      if (g.domus.cursus.comitiaDue) g = ok(g, { type: 'chooseComitia', patron: 'flavia' }).state;
     }
     expect(g.domus.cursus.missedInARow).toBe(2);
   });

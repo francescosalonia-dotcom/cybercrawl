@@ -22,6 +22,7 @@ export type * from './meta';
 export { newGame, characterMaxHp, kalendsDue, totalDebt } from './game';
 export { SAVE_VERSION, MIGRATIONS, toSave, fromSave } from './save';
 export type { SaveFile, Migration } from './save';
+export { patternOf } from './combat';
 export { reduceGame, startRun, encounterFromRun, reachableNodes, munusOf, nodeOf, mapOf, runPayout, levelFor, meanClamor, spectacleBonus } from './run';
 export type { GameReduceResult, RunPayout } from './run';
 export { kitSwapProblem, takeProblem, ownerOf, coreCards } from './deck';
@@ -30,7 +31,7 @@ export { reduceDomus, startInterlude, bandFor, kalendsToPay, locationAction, sta
 export { hireProblem, householdUpkeep, livingClients, rollRecruits, drawScene, settleHousehold } from './atrium';
 export { advanceClock, clockFull, CLOCK } from './clocks';
 export { generateMap } from './mapgen';
-export { contractOffers, awaitingContract, lustrumTargetNext, damnatioReason, rebuildHouse, MUNERA_PER_LUSTRUM } from './cursus';
+export { chooseComitia, contractOffers, awaitingContract, lustrumTargetNext, damnatioReason, rebuildHouse, MUNERA_PER_LUSTRUM } from './cursus';
 export { ALERT, alertTier, alertLootMult, lockdown, startingAlert, patrolEncounter, reinforce, type AlertTier } from './alert';
 export { rarityWeights, rollRarity, prototypePool, drawOffer, offersFor } from './rewards';
 export { slotsUsed, hasRoomFor, componentRoom, gainItem, rollDrops, shardValue } from './items';

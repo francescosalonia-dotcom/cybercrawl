@@ -532,6 +532,22 @@ try {
   await page.goto(`${BASE}?motion=reduced`);
   await page.evaluate(() => indexedDB.deleteDatabase('aes-alienum'));
 
+  // L16: Comitia I after Lustrum I: a patron buys the debt, the board opens for Lustrum II.
+  await page.goto(`${BASE}?lustrum=1&munus=0&comitia=1&motion=reduced`);
+  await page.getByRole('heading', { name: 'Who buys your debt?' }).waitFor();
+  await page.screenshot({ path: `${OUT}/48-comitia.png` });
+  await page.getByRole('button', { name: 'SELL TO GENS CORNELIA' }).click();
+  await page.getByText("THE PUBLICAN'S BOARD").waitFor();
+  console.log('✓ Comitia I: Cornelia buys the debt, Lustrum II board open');
+  await page.goto(`${BASE}?motion=reduced`);
+  await page.evaluate(() => indexedDB.deleteDatabase('aes-alienum'));
+
+  // L16: Brutus Kael's fight shows the crowd vote on the timeline.
+  await page.goto(`${BASE}?encounter=ludus-brutus&motion=reduced`);
+  await page.locator('.timeline__list').getByText('BRUTUS').first().waitFor();
+  await page.screenshot({ path: `${OUT}/49-brutus.png` });
+  console.log('✓ Brutus Kael: the boss fight opens with the Clamor meter');
+
   await page.goto(`${BASE}?encounter=subura-opening&motion=reduced`);
   await page.locator('.hand .card').first().waitFor();
   await page.locator('.timeline__clamor').getByText('CLAMOR').waitFor();

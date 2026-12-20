@@ -25,6 +25,7 @@ export const effectSchema = z.discriminatedUnion('op', [
   z.object({ op: z.literal('clearStatuses'), ...effectBase }),
   z.object({ op: z.literal('alert'), amount: z.number().int(), ...effectBase }),
   z.object({ op: z.literal('purgeGlitches'), ...effectBase }),
+  z.object({ op: z.literal('summon'), enemyId: z.string(), count: z.number().int().min(1), hpPct: z.number().int().min(1).max(100).optional(), ...effectBase }),
 ]);
 
 const classId = z.enum(['gladiator', 'augur', 'medicus', 'faber', 'mimus', 'speculator']);
@@ -83,6 +84,8 @@ export const enemySchema = z.object({
   xp: z.number().int().min(0),
   lootTable: z.string(),
   art: z.string().optional(),
+  boss: z.boolean().optional(),
+  phases: z.array(z.object({ belowPct: z.number().int().min(1).max(99), pattern: z.array(z.string()).min(1), line: z.string().optional() })).optional(),
 });
 
 export const programSchema = z.object({
@@ -117,6 +120,7 @@ export const encounterSchema = z.object({
   seed: z.number().int(),
   background: z.string().optional(),
   scriptedScar: z.string().optional(),
+  crowdVote: z.object({ unitId: z.string(), every: z.number().int().min(4) }).optional(),
   allies: z
     .array(
       z.object({

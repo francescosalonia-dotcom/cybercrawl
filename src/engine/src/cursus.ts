@@ -10,7 +10,7 @@ import { newGame } from './game';
 import type { ContractOffer, DamnatioReason, GameState, NewGameDef } from './meta';
 import { nextInt, shuffle } from './rng';
 import { RULES } from './rules';
-import type { Catalog, Faction, Id } from './types';
+import type { Catalog, Faction, GameEvent, Id } from './types';
 
 /** Munera per Lustrum (GDD §4); the last one is the Lustrum's Target (L3, L16). */
 export const MUNERA_PER_LUSTRUM = 4;
@@ -28,7 +28,7 @@ function mix(a: number, b: number): number {
 /** True while the house waits in the Domus for its next contract. */
 export function awaitingContract(game: GameState): boolean {
   const d = game.domus;
-  return d.lustrum > 0 && !game.run && !d.interlude && d.cursus.munus < MUNERA_PER_LUSTRUM;
+  return d.lustrum > 0 && !game.run && !d.interlude && !d.cursus.comitiaDue && d.cursus.munus < MUNERA_PER_LUSTRUM;
 }
 
 /** The three contracts on the board now (empty when the house is not choosing one). */
@@ -107,4 +107,23 @@ export function rebuildHouse(cat: Catalog, def: NewGameDef, fallen: GameState, s
   g.profile.flags.munusZeroDone = true;
   g.domus.lustrum = 1;
   return g;
+}
+
+/**
+ * Comitia I (GDD §4, §9.2; campaign L16): one patron buys every line of the debt. It becomes a
+ * single line at 1.5%, the house is bound to that patron (alliance) and the choice is remembered.
+ */
+export function chooseComitia(game: GameState, patron: Faction): { state: GameState; events: GameEvent[] } | string {
+  const d = game.domus;
+  if (d.cursus.comitiaDue !== 1) return 'No Comitia is sitting';
+  if (!(RULES.comitiaPatrons as readonly string[]).includes(patron)) return 'That patron is not bidding';
+  const s = structuredClone(game);
+  const sd = s.domus;
+  const principal = sd.debt.reduce((n, l) => n + l.principal, 0);
+  sd.debt = [{ creditor: patron, principal, rate: RULES.comitiaRate, missed: 0 }];
+  sd.alliances[patron] = Math.min(100, (sd.alliances[patron] ?? 0) + RULES.comitiaAlliance);
+  sd.cursus.comitia = { ...sd.cursus.comitia, '1': patron };
+  delete sd.cursus.comitiaDue;
+  sd.flags[`comitia1-${patron}`] = true;
+  return { state: s, events: [{ type: 'ComitiaChosen', payload: { comitia: 1, patron, principal, rate: RULES.comitiaRate } }] };
 }

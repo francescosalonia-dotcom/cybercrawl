@@ -132,7 +132,7 @@ export interface ViewModel {
   confirm?: ConfirmVM;
   reactions: ReactionOfferVM[];
   result?: 'victory' | 'defeat';
-  waitingOn?: { name: string; label: string; kind: 'enemy' | 'toll' };
+  waitingOn?: { name: string; label: string; kind: 'enemy' | 'toll' | 'vote' };
 }
 
 const STATUS_LABEL: Record<StatusId, string> = {
@@ -468,9 +468,14 @@ export function buildView(eng: Engine, s: CombatState, sel: Selection, hoverCard
     if (next) {
       const u = s.units[next.unitId];
       waitingOn = {
-        kind: next.kind === 'toll' ? 'toll' : 'enemy',
-        name: u?.name ?? '',
-        label: next.kind === 'toll' ? 'Toll comes due' : (cat.intents[u?.intent?.intentId ?? '']?.label ?? ''),
+        kind: next.kind === 'toll' ? 'toll' : next.kind === 'vote' ? 'vote' : 'enemy',
+        name: next.kind === 'vote' ? 'The crowd' : (u?.name ?? ''),
+        label:
+          next.kind === 'toll'
+            ? 'Toll comes due'
+            : next.kind === 'vote'
+              ? `Votes on ${u?.name ?? ''}: Clamor ${s.clamor ?? 0}/${RULES.crowdThreshold}`
+              : (cat.intents[u?.intent?.intentId ?? '']?.label ?? ''),
       };
     }
   }
@@ -522,6 +527,12 @@ export function logLine(cat: Catalog, s: CombatState, e: GameEvent): string | nu
       return `${n(p.unitId)} is gone. The Toll is paid.`;
     case 'EnemyKilled':
       return `${n(p.unitId)} is down.`;
+    case 'CrowdVoted':
+      return p.vote === 'down' ? `Thumbs down! ${n(p.unitId)} is held back ${p.delay} ticks.` : `Thumbs up. ${n(p.unitId)} heals ${p.heal} and is Overclocked.`;
+    case 'BossPhase':
+      return p.line ? String(p.line) : `${n(p.unitId)} changes tactics.`;
+    case 'EnemySummoned':
+      return `${n(p.unitId)} joins the fight.`;
     case 'ClamorChanged':
       return `The crowd ${Number(p.delta) > 0 ? 'roars' : 'turns'}: Clamor ${p.clamor}.`;
     case 'ResolveCheck':
