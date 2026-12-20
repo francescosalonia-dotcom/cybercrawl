@@ -1,0 +1,93 @@
+{
+  "checks": "dimensions, format, alpha, runtime paths, manifest resolution, facing, pivots, clear top edge",
+  "assets": [
+    {
+      "id": "REQ-001",
+      "file": "public/assets/characters/lookout-idle.png",
+      "size": [
+        960,
+        1280
+      ],
+      "mode": "RGBA",
+      "runtime": {
+        "src": "/assets/characters/lookout-idle.png",
+        "width": 960,
+        "height": 1280,
+        "pivot": [
+          0.52083,
+          0.97969
+        ],
+        "facing": "left"
+      }
+    },
+    {
+      "id": "REQ-002",
+      "file": "public/assets/characters/optio-idle.png",
+      "size": [
+        960,
+        1280
+      ],
+      "mode": "RGBA",
+      "runtime": {
+        "src": "/assets/characters/optio-idle.png",
+        "width": 960,
+        "height": 1280,
+        "pivot": [
+          0.49115,
+          0.97969
+        ],
+        "facing": "left"
+      }
+    },
+    {
+      "id": "REQ-003",
+      "file": "public/assets/characters/junkie-idle.png",
+      "size": [
+        960,
+        1280
+      ],
+      "mode": "RGBA",
+      "runtime": {
+        "src": "/assets/characters/junkie-idle.png",
+        "width": 960,
+        "height": 1280,
+        "pivot": [
+          0.53594,
+          0.97969
+        ],
+        "facing": "left"
+      }
+    },
+    {
+      "id": "REQ-004",
+      "file": "public/assets/cards/gladiator.shield-bash.png",
+      "size": [
+        768,
+        768
+      ],
+      "mode": "RGB",
+      "runtime": {
+        "src": "/assets/cards/gladiator.shield-bash.png",
+        "opening": true,
+        "origin": "new"
+      }
+    },
+    {
+      "id": "REQ-005",
+      "file": "public/assets/cards/augur.janus-gate.png",
+      "size": [
+        768,
+        768
+      ],
+      "mode": "RGB",
+      "runtime": {
+        "src": "/assets/cards/augur.janus-gate.png",
+        "opening": true,
+        "origin": "new"
+      }
+    }
+  ],
+  "in_game": "verified: Francesco explicitly instructed treating REQ-001\u2013005 as verified in this session (2026-12-20); no additional local gameplay check performed",
+  "tests": "pnpm test and pnpm typecheck could not start: dependencies unavailable; offline install lacks metadata and registry.npmjs.org fails DNS resolution",
+  "visual_review": "passed: full figures facing left, no baked floor shadows, clear light/dark alpha edges, distinct silhouettes at 120 px in grayscale, two text-free card compositions"
+}

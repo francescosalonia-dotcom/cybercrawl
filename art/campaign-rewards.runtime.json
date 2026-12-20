@@ -1,0 +1,147 @@
+{
+  "card.gladiator.chain-sweep": {
+    "src": "/assets/cards/gladiator.chain-sweep.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.gladiator.iron-oath": {
+    "src": "/assets/cards/gladiator.iron-oath.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.augur.packet-storm": {
+    "src": "/assets/cards/augur.packet-storm.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.augur.mirror-daemon": {
+    "src": "/assets/cards/augur.mirror-daemon.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.augur.oracle-burn": {
+    "src": "/assets/cards/augur.oracle-burn.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.medicus.field-graft": {
+    "src": "/assets/cards/medicus.field-graft.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.medicus.bone-saw": {
+    "src": "/assets/cards/medicus.bone-saw.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.medicus.adrenal-spike": {
+    "src": "/assets/cards/medicus.adrenal-spike.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.medicus.lazarus-rig": {
+    "src": "/assets/cards/medicus.lazarus-rig.png",
+    "width": 768,
+    "height": 768
+  },
+  "item.stim-injector": {
+    "src": "/assets/items/stim-injector.png",
+    "width": 256,
+    "height": 256
+  },
+  "item.crash-kit": {
+    "src": "/assets/items/crash-kit.png",
+    "width": 256,
+    "height": 256
+  },
+  "item.mulse-tab": {
+    "src": "/assets/items/mulse-tab.png",
+    "width": 256,
+    "height": 256
+  },
+  "item.pretz-badge": {
+    "src": "/assets/items/pretz-badge.png",
+    "width": 256,
+    "height": 256
+  },
+  "item.cracked-gladius": {
+    "src": "/assets/items/cracked-gladius.png",
+    "width": 256,
+    "height": 256
+  },
+  "item.mars-ex-voto": {
+    "src": "/assets/items/mars-ex-voto.png",
+    "width": 256,
+    "height": 256
+  },
+  "item.gilded-fibula-pin": {
+    "src": "/assets/items/gilded-fibula-pin.png",
+    "width": 256,
+    "height": 256
+  },
+  "item.saints-knucklebone": {
+    "src": "/assets/items/saints-knucklebone.png",
+    "width": 256,
+    "height": 256
+  },
+  "item.bronze-lar": {
+    "src": "/assets/items/bronze-lar.png",
+    "width": 256,
+    "height": 256
+  },
+  "item.ostia-shell": {
+    "src": "/assets/items/ostia-shell.png",
+    "width": 256,
+    "height": 256
+  },
+  "item.dataurum-shard": {
+    "src": "/assets/items/dataurum-shard.png",
+    "width": 256,
+    "height": 256
+  },
+  "item.components": {
+    "src": "/assets/items/components.png",
+    "width": 256,
+    "height": 256
+  },
+  "bg.node.market": {
+    "src": "/assets/environments/node-market.webp",
+    "width": 1920,
+    "height": 1080
+  },
+  "bg.node.ferrer": {
+    "src": "/assets/environments/node-ferrer.webp",
+    "width": 1920,
+    "height": 1080
+  },
+  "card.gladiator.pit-fighter": {
+    "src": "/assets/cards/gladiator.pit-fighter.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.gladiator.sand-and-blood": {
+    "src": "/assets/cards/gladiator.sand-and-blood.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.augur.backdoor": {
+    "src": "/assets/cards/augur.backdoor.png",
+    "width": 768,
+    "height": 768
+  },
+  "item.cooling-gel": {
+    "src": "/assets/items/cooling-gel.png",
+    "width": 256,
+    "height": 256
+  },
+  "item.tiber-water-vial": {
+    "src": "/assets/items/tiber-water-vial.png",
+    "width": 256,
+    "height": 256
+  },
+  "item.data-shard": {
+    "src": "/assets/items/data-shard.png",
+    "width": 256,
+    "height": 256
+  }
+}

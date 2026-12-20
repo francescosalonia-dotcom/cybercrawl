@@ -1,0 +1,162 @@
+{
+  "date": "2026-12-20",
+  "branch": "art/campaign-seals-damnatio",
+  "tool": "image_gen (built-in)",
+  "manifest_source": "main",
+  "manifest_blob": "91c8c8c2a2d4fb3262690b00b1a9a1833dd4baa5",
+  "direction": [
+    "docs/ART.md",
+    "art/art-bible/AES_ALIENUM_Art_Bible_v1.1_web.pdf"
+  ],
+  "palette_note": "Collegia uses the requested red wax as a desaturated brown-red material; sulfur remains the only bright saturated accent.",
+  "assets": [
+    {
+      "request": "REQ-018",
+      "id": "cornelia",
+      "key": "icon.patron.cornelia",
+      "file": "public/assets/icons/patron-cornelia.png",
+      "source": "exec-675366ca-de41-4af2-8414-ecb43c79c3a9.png",
+      "prompt": "Use case: stylized-concept. Production game icon for AES ALIENUM Rome 2111. REQ-018: patron seal CORNELIA, military creditor. One circular stamped wax seal viewed straight-on, centered, genuine transparent background. An unmistakable legionary EAGLE with spread wings clutches one rolled DEED SCROLL in its talons, all inside the wax impression. Scroll is blank, no letters. Eagle silhouette and scroll dominate the inner 70%, very bold and readable at 96px. Roman/cyber 40/60: eagle wings use articulated metallic feather-like stamp geometry and the outer rim is formed by integrated circuit tracks, contact notches and mechanical pin impressions, not a few LEDs on a classical eagle. Wax is cool desaturated slate gray #697C8D with deep blue-black #141E2B recesses and pale silver #C1CAD1 raised-edge highlights; tiny functional acid-yellow #D5EB19 contact is the only saturated accent. Subtle uneven poured wax perimeter, chipped seal edge, fine Italian graphic-novel inking, engraved hatching, stippling, grain, diffused cool light. More illustration than shiny 3D render. Flat front orientation, no perspective tilt, no coin or jewelry mount, no ribbons or surrounding objects. Square 1:1 canvas, entire seal inside a generous 10% transparent safety margin, no ground shadow, smoke, aura or backdrop. Exactly one seal and one eagle. No text, letters, numerals, words, runes, heraldic initials, labels, logo lettering, UI, border frame, watermark, cyan or purple. Export target 256x256 PNG with alpha.",
+      "reference_images": [],
+      "export_size": [
+        256,
+        256
+      ],
+      "export": "Crop near-transparent edge specks for bounds, fit complete seal within 208x208, center on transparent 256x256 RGBA canvas; Lanczos resampling only.",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source_bounds": [
+        13,
+        23,
+        1239,
+        1244
+      ]
+    },
+    {
+      "request": "REQ-018",
+      "id": "claudia",
+      "key": "icon.patron.claudia",
+      "file": "public/assets/icons/patron-claudia.png",
+      "source": "exec-b8a267b7-c093-4792-bf9d-e7ea9ff84f18.png",
+      "prompt": "Use case: stylized-concept. Production transparent patron-seal icon for AES ALIENUM Rome 2111. Use the reference Cornelia seal as the exact FAMILY TEMPLATE: same circular poured wax outline, front-facing centered view, scale, shallow stamped relief depth, cool engraved Italian graphic-novel fine ink, hatching, stippling, grain, diffused lighting and strong readable values. Replace the central eagle-and-scroll emblem completely with the specified new emblem. No eagle or scroll remains unless explicitly requested. Roman/cyber 40/60: mechanical structure and contacts are part of the emblem, not LEDs alone. Inner symbol fills central 70%, recognizable at 96px; bold shapes, no tiny-detail-only design. Slate-gray wax #697C8D, #141E2B recesses and #C1CAD1 highlights, muted brass permitted, tiny #D5EB19 contact the only saturated accent. Genuine transparent background, square canvas, whole seal inside ample margins, no ground shadow, smoke, aura, backdrop, ribbons, jewelry mount or surrounding objects. No words, letters, numerals, runes, initials, UI, frame, watermark, cyan or purple. Target PNG RGBA 256x256. CLAUDIA, biotech creditor. One serpent coils around a recognizably cybernetic surgical implant: a compact articulated spinal graft with a ceramic joint, exposed conductor sockets and a fine clinical tool coupling. Serpent and implant form a single clear central S-shaped motif. The rim uses decorative UNREADABLE bar-code-like vertical stamp segments and connector notches, no actual barcode text or numbers. Emblem is stamped into wax like the template, no free-floating real snake, no gore. Gray wax as template.",
+      "reference_images": [
+        "exec-675366ca-de41-4af2-8414-ecb43c79c3a9.png"
+      ],
+      "export_size": [
+        256,
+        256
+      ],
+      "export": "Crop near-transparent edge specks for bounds, fit complete seal within 208x208, center on transparent 256x256 RGBA canvas; Lanczos resampling only.",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source_bounds": [
+        13,
+        16,
+        1240,
+        1246
+      ]
+    },
+    {
+      "request": "REQ-018",
+      "id": "flavia",
+      "key": "icon.patron.flavia",
+      "file": "public/assets/icons/patron-flavia.png",
+      "source": "exec-aac93a84-c8f1-4dbd-8f47-b2d64f94ef73.png",
+      "prompt": "Use case: stylized-concept. Production transparent patron-seal icon for AES ALIENUM Rome 2111. Use the reference Cornelia seal as the exact FAMILY TEMPLATE: same circular poured wax outline, front-facing centered view, scale, shallow stamped relief depth, cool engraved Italian graphic-novel fine ink, hatching, stippling, grain, diffused lighting and strong readable values. Replace the central eagle-and-scroll emblem completely with the specified new emblem. No eagle or scroll remains unless explicitly requested. Roman/cyber 40/60: mechanical structure and contacts are part of the emblem, not LEDs alone. Inner symbol fills central 70%, recognizable at 96px; bold shapes, no tiny-detail-only design. Slate-gray wax #697C8D, #141E2B recesses and #C1CAD1 highlights, muted brass permitted, tiny #D5EB19 contact the only saturated accent. Genuine transparent background, square canvas, whole seal inside ample margins, no ground shadow, smoke, aura, backdrop, ribbons, jewelry mount or surrounding objects. No words, letters, numerals, runes, initials, UI, frame, watermark, cyan or purple. Target PNG RGBA 256x256. FLAVIA, spectacles creditor. One distinct Roman arena/theatre mask sits OVER and partly overlaps one large BROADCAST CAMERA LENS. Mask has two eye holes and a strong classical nasal ridge, not a helmet or skull. The lens barrel/iris and physical recording-optic rings remain clearly visible below and behind the mask, with a tiny functional sulfur contact. Single bold mask-over-lens emblem stamped into the wax, not a separate face or full character. Same circuit/notched rim and gray wax as template.",
+      "reference_images": [
+        "exec-675366ca-de41-4af2-8414-ecb43c79c3a9.png"
+      ],
+      "export_size": [
+        256,
+        256
+      ],
+      "export": "Crop near-transparent edge specks for bounds, fit complete seal within 208x208, center on transparent 256x256 RGBA canvas; Lanczos resampling only.",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source_bounds": [
+        13,
+        18,
+        1239,
+        1247
+      ]
+    },
+    {
+      "request": "REQ-018",
+      "id": "collegia",
+      "key": "icon.patron.collegia",
+      "file": "public/assets/icons/patron-collegia.png",
+      "source": "exec-5cbe172e-542a-40ea-b3f0-65f39d6dffbf.png",
+      "prompt": "Use case: stylized-concept. Production transparent patron-seal icon for AES ALIENUM Rome 2111. Use the reference Cornelia seal as the exact FAMILY TEMPLATE: same circular poured wax outline, front-facing centered view, scale, shallow stamped relief depth, cool engraved Italian graphic-novel fine ink, hatching, stippling, grain, diffused lighting and strong readable values. Replace the central eagle-and-scroll emblem completely with the specified new emblem. No eagle or scroll remains unless explicitly requested. Roman/cyber 40/60: mechanical structure and contacts are part of the emblem, not LEDs alone. Inner symbol fills central 70%, recognizable at 96px; bold shapes, no tiny-detail-only design. Slate-gray wax #697C8D, #141E2B recesses and #C1CAD1 highlights, muted brass permitted, tiny #D5EB19 contact the only saturated accent. Genuine transparent background, square canvas, whole seal inside ample margins, no ground shadow, smoke, aura, backdrop, ribbons, jewelry mount or surrounding objects. No words, letters, numerals, runes, initials, UI, frame, watermark, cyan or purple. Target PNG RGBA 256x256. COLLEGIA, street guilds. One industrial HAMMER and one heavy CARGO HOOK crossed over a bold MANHOLE GRID. Recognizable hooked lifting tool with reinforced loop and worn mechanical latch, not a typographic letter. Repair plates and cable-coupling notches integrate street technology into the industrial emblem. Preserve template depth and inking but change wax base to CHEAP MUTED DARK OXBLOOD/BRICK-RED WAX, very low saturation brown-red, cracked and uneven; no bright saturated red or orange. Relief remains cool dark metal with pale edge highlights and only one tiny sulfur contact. Emblem fully inside the wax.",
+      "reference_images": [
+        "exec-675366ca-de41-4af2-8414-ecb43c79c3a9.png"
+      ],
+      "export_size": [
+        256,
+        256
+      ],
+      "export": "Crop near-transparent edge specks for bounds, fit complete seal within 208x208, center on transparent 256x256 RGBA canvas; Lanczos resampling only.",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source_bounds": [
+        13,
+        18,
+        1240,
+        1245
+      ]
+    },
+    {
+      "request": "REQ-018",
+      "id": "augurum",
+      "key": "icon.patron.augurum",
+      "file": "public/assets/icons/patron-augurum.png",
+      "source": "exec-3c27a8f0-60b0-482a-9148-1157f53f2fd6.png",
+      "prompt": "Use case: stylized-concept. Production transparent patron-seal icon for AES ALIENUM Rome 2111. Use the reference Cornelia seal as the exact FAMILY TEMPLATE: same circular poured wax outline, front-facing centered view, scale, shallow stamped relief depth, cool engraved Italian graphic-novel fine ink, hatching, stippling, grain, diffused lighting and strong readable values. Replace the central eagle-and-scroll emblem completely with the specified new emblem. No eagle or scroll remains unless explicitly requested. Roman/cyber 40/60: mechanical structure and contacts are part of the emblem, not LEDs alone. Inner symbol fills central 70%, recognizable at 96px; bold shapes, no tiny-detail-only design. Slate-gray wax #697C8D, #141E2B recesses and #C1CAD1 highlights, muted brass permitted, tiny #D5EB19 contact the only saturated accent. Genuine transparent background, square canvas, whole seal inside ample margins, no ground shadow, smoke, aura, backdrop, ribbons, jewelry mount or surrounding objects. No words, letters, numerals, runes, initials, UI, frame, watermark, cyan or purple. Target PNG RGBA 256x256. AUGURUM, net priests. A single BIRD SKULL with a strongly recognizable long avian beak, a large dark eye socket and a DATA JACK physically plugged into the socket. Connector is a compact ribbed mechanical plug with pin collar, short cable routed into the rim and one tiny sulfur contact. It is an avian bone skull emblem, not a living eagle, human skull, face or helmet. Shallow ivory-toned skull relief stamped in the same gray wax, muted brass connector and integrated circuit rim. Entire beak and plug within safe area.",
+      "reference_images": [
+        "exec-675366ca-de41-4af2-8414-ecb43c79c3a9.png"
+      ],
+      "export_size": [
+        256,
+        256
+      ],
+      "export": "Crop near-transparent edge specks for bounds, fit complete seal within 208x208, center on transparent 256x256 RGBA canvas; Lanczos resampling only.",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source_bounds": [
+        12,
+        18,
+        1244,
+        1248
+      ]
+    },
+    {
+      "request": "REQ-022",
+      "id": "damnatio",
+      "key": "bg.damnatio",
+      "file": "public/assets/environments/damnatio.webp",
+      "source": "exec-7a37a57b-b4d2-49a9-82b8-814860ff75cf.png",
+      "prompt": "Use case: stylized-concept. Production empty environment background for AES ALIENUM Rome 2111. REQ-022 DAMNATIO MEMORIAE, the end of a house. Reference Subura environment supplies exact graphic-novel inking, cool palette, travertine texture, rain and body-integrated urban technology; do not copy its composition. Wide panoramic 2.4:1 canvas, requested export 3840x1600. On the RIGHT half: a heavy closed Roman travertine doorway reinforced by powered industrial locking rails, severed house data conduits and exposed dead server connectors. The broad lintel above it once carried the family's name, but it has been completely CHISELLED OFF: only a fresh irregular scraped rectangle and sharp rough pale chisel scars, ABSOLUTELY NO residual letters, ghosted words, numerals or readable inscription. One cut thick ribbed data cable with exposed wire strands hangs beside the now-empty circular sigil socket, no light from the dead socket. A single physical Vigiles sealing strip stretches across the closed door, muted sulfur-yellow with plain mechanical notches and embedded contact clamp, NO lettering or warnings. Roman/cyber 40/60, machinery structurally locks and seals the architecture, no fantasy ancient door with decorative LEDs. LEFT HALF remains very calm and dark for end-of-house UI copy: low-contrast wet stone wall and pale rain mist, no foreground furniture, important symbol or bright accents there. Fine refined Italian graphic-novel ink, engraved crosshatching, stippling, grainy paper, #F3F2EC worn stone, #C1CAD1 mist, #697C8D steel, #141E2B ink; #D5EB19 the ONLY saturated accent, restrained on the physical seal strip. Empty, bleak, cool overcast rain, no humans, faces, silhouettes, corpses or human reflections. OPAQUE full-bleed illustration. No text, letters, house name, signage, graffiti, label, UI panels, frame, watermark, cyan, purple or holograms.",
+      "reference_images": [
+        "public/assets/environments/subura.png"
+      ],
+      "source_size": [
+        1942,
+        809
+      ],
+      "export_size": [
+        3840,
+        1600
+      ],
+      "export": "Opaque WebP quality 95; Lanczos resampling from generated 1942x809 source. Not native 4K generation."
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "latibulum": {
+    "src": "/assets/environments/latibulum.webp",
+    "width": 3840,
+    "height": 2160
+  },
+  "portrait.marcus-vell": {
+    "src": "/assets/characters/marcus-vell-portrait.png",
+    "width": 512,
+    "height": 512
+  }
+}

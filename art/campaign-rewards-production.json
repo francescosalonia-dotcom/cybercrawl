@@ -1,0 +1,851 @@
+{
+  "date": "2026-12-20",
+  "branch": "art/campaign-rewards-inventory-nodes",
+  "tool": "image_gen (built-in)",
+  "manifest_source": "f6e9be9ab917836bb8fdf30a0cea0b90b423d810",
+  "manifest_blob": "01e386850f5030019f76a2adf5c9a37330cfb0fe",
+  "direction": [
+    "docs/ART.md",
+    "art/art-bible/AES_ALIENUM_Art_Bible_v1.1_web.pdf"
+  ],
+  "source_directory": "$CODEX_HOME/generated_images/01a2935d-fea6-7e72-ab06-b49313a02f61",
+  "palette_note": "Amber, honey, bronze, copper and gold are requested material colors; sulfur #D5EB19 remains the sole bright light accent.",
+  "scope": "REQ-024 twelve Prototype cards; REQ-025 fifteen inventory icons including components as part of the grouped request; REQ-027 two node backgrounds.",
+  "assets": [
+    {
+      "id": "gladiator.chain-sweep",
+      "key": "card.gladiator.chain-sweep",
+      "kind": "card",
+      "request": "REQ-024",
+      "file": "public/assets/cards/gladiator.chain-sweep.png",
+      "prompt": "Use case: stylized-concept. Production Prototype CARD ILLUSTRATION for AES ALIENUM, Rome 2111. Square 1:1, opaque full bleed, target 768x768. Reference art supplies exact fine Italian graphic-novel ink, engraved crosshatching, stippling, grain, repaired Ferro hardware, wet travertine and naturally desaturated people; character reference fixes identity and cybernetic design where present. Street-found Prototype equipment is dirty and improvised. Cool #F3F2EC #C1CAD1 #697C8D #141E2B, muted brass and low-saturation skin; #D5EB19 the ONLY bright saturated accent, small and functional. Technology structurally performs the action, not Roman costumes with decorative LEDs. Strong readable focal action entirely within central 70%, quiet upper-left corner for the game's UI crop. No words, letters, digits, card title, labels, UI, borders, frames, watermark, cyan, purple or holographic screens. No graphic wounds or gore. CHAIN SWEEP: the reference Gladiator, helmeted arena fighter with articulated piston right arm, sweeps one long heavy retiarius CHAIN across exactly THREE distinct Subura thugs. Wide diagonal low arc crosses the central square, actual linked metal chain pulled taut through their knees/shins, small sulfur sparks at mechanical contact. Show one chain, one swinging operator, three clearly separated recoiling adult thugs, all with functional salvaged cyber limbs. Low oblique view, wet arena sand and quiet travertine rails, no severed limbs, no explosion. Rome/cyber 35/65.",
+      "reference_images": [
+        "public/assets/cards/gladiator.rusted-trident.png",
+        "public/assets/characters/gladiator-idle.png"
+      ],
+      "source": "exec-602bbbc4-d482-43c8-9d06-64759d46680d.png",
+      "initial_source": "exec-602bbbc4-d482-43c8-9d06-64759d46680d.png",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "export": "Opaque RGB PNG 768x768; Lanczos resampling only, no semantic postprocessing.",
+      "export_size": [
+        768,
+        768
+      ]
+    },
+    {
+      "id": "gladiator.pit-fighter",
+      "key": "card.gladiator.pit-fighter",
+      "kind": "card",
+      "request": "REQ-024",
+      "file": "public/assets/cards/gladiator.pit-fighter.png",
+      "prompt": "Use case: stylized-concept. Production Prototype CARD ILLUSTRATION for AES ALIENUM, Rome 2111. Square 1:1, opaque full bleed, target 768x768. Reference art supplies exact fine Italian graphic-novel ink, engraved crosshatching, stippling, grain, repaired Ferro hardware, wet travertine and naturally desaturated people; character reference fixes identity and cybernetic design where present. Street-found Prototype equipment is dirty and improvised. Cool #F3F2EC #C1CAD1 #697C8D #141E2B, muted brass and low-saturation skin; #D5EB19 the ONLY bright saturated accent, small and functional. Technology structurally performs the action, not Roman costumes with decorative LEDs. Strong readable focal action entirely within central 70%, quiet upper-left corner for the game's UI crop. No words, letters, digits, card title, labels, UI, borders, frames, watermark, cyan, purple or holographic screens. No graphic wounds or gore. PIT FIGHTER: close kinetic view of the reference Gladiator's armored piston RIGHT FIST driving into one rival's raised metal guard, forcing that guard open. Exactly two combatants and one dominant striking fist; the rival's two crossed braced forearms part at the contact point. Gritty wet arena sand flies below, exposed hydraulic forearm linkage carries the force. Helmet and Roman manica silhouette readable, no blades, no bloody face, no duplicated hands. Rome/cyber 35/65.",
+      "reference_images": [
+        "public/assets/cards/gladiator.rusted-trident.png",
+        "public/assets/characters/gladiator-idle.png"
+      ],
+      "source": "exec-1b2ff2c3-30f3-49db-89ba-62bb5b842fb3.png",
+      "initial_source": "exec-dc701713-7abb-4f99-854d-71066c1465af.png",
+      "refinements": [
+        {
+          "prompt": "Use case: identity-preserve. Edit target: supplied card illustration; second image is reference for the Gladiator's HELMET ONLY. Add the reference Gladiator's crested worn steel helmet with perforated closed face guard to the UNHELMETED STRIKING FIGHTER on the LEFT. The helmet must fit his existing head angle and be proportional to his body. Keep every other element unchanged: piston right arm, hand anatomy, opponent, punch contact and parting metal guard, patched clothing, poses, wet sand, sparks, architecture, camera, engraved fine ink and palette. Do not copy the full body from reference2. Opaque square, no text, label, frame, extra fighter or extra weapon.",
+          "refs": [
+            "exec-dc701713-7abb-4f99-854d-71066c1465af.png",
+            "public/assets/characters/gladiator-idle.png"
+          ],
+          "source": "exec-1b2ff2c3-30f3-49db-89ba-62bb5b842fb3.png"
+        }
+      ],
+      "source_size": [
+        1254,
+        1254
+      ],
+      "export": "Opaque RGB PNG 768x768; Lanczos resampling only, no semantic postprocessing.",
+      "export_size": [
+        768,
+        768
+      ]
+    },
+    {
+      "id": "gladiator.iron-oath",
+      "key": "card.gladiator.iron-oath",
+      "kind": "card",
+      "request": "REQ-024",
+      "file": "public/assets/cards/gladiator.iron-oath.png",
+      "prompt": "Use case: stylized-concept. Production Prototype CARD ILLUSTRATION for AES ALIENUM, Rome 2111. Square 1:1, opaque full bleed, target 768x768. Reference art supplies exact fine Italian graphic-novel ink, engraved crosshatching, stippling, grain, repaired Ferro hardware, wet travertine and naturally desaturated people; character reference fixes identity and cybernetic design where present. Street-found Prototype equipment is dirty and improvised. Cool #F3F2EC #C1CAD1 #697C8D #141E2B, muted brass and low-saturation skin; #D5EB19 the ONLY bright saturated accent, small and functional. Technology structurally performs the action, not Roman costumes with decorative LEDs. Strong readable focal action entirely within central 70%, quiet upper-left corner for the game's UI crop. No words, letters, digits, card title, labels, UI, borders, frames, watermark, cyan, purple or holographic screens. No graphic wounds or gore. IRON OATH: the reference Gladiator plants a tall scutum solidly in wet arena sand and shouts a defiant challenge. Powered scutum butt and piston-supported forearm anchor him, exposed cables braced under tension, helmeted face visible in profile above shield, head and shield inside central70%. A few distant physical industrial torch fixtures emit restrained sulfur-yellow light. Low upward camera, rain against worn arena travertine, solitary resolute fighter. No crowd in focus, no blade strike, shield has no text or heraldic letters. Rome/cyber 35/65.",
+      "reference_images": [
+        "public/assets/cards/gladiator.scutum-up.png",
+        "public/assets/characters/gladiator-idle.png"
+      ],
+      "source": "exec-cdebd3b5-eba4-47a9-8f67-2ae56f77ae9d.png",
+      "initial_source": "exec-cdebd3b5-eba4-47a9-8f67-2ae56f77ae9d.png",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "export": "Opaque RGB PNG 768x768; Lanczos resampling only, no semantic postprocessing.",
+      "export_size": [
+        768,
+        768
+      ]
+    },
+    {
+      "id": "gladiator.sand-and-blood",
+      "key": "card.gladiator.sand-and-blood",
+      "kind": "card",
+      "request": "REQ-024",
+      "file": "public/assets/cards/gladiator.sand-and-blood.png",
+      "prompt": "Use case: stylized-concept. Production Prototype CARD ILLUSTRATION for AES ALIENUM, Rome 2111. Square 1:1, opaque full bleed, target 768x768. Reference art supplies exact fine Italian graphic-novel ink, engraved crosshatching, stippling, grain, repaired Ferro hardware, wet travertine and naturally desaturated people; character reference fixes identity and cybernetic design where present. Street-found Prototype equipment is dirty and improvised. Cool #F3F2EC #C1CAD1 #697C8D #141E2B, muted brass and low-saturation skin; #D5EB19 the ONLY bright saturated accent, small and functional. Technology structurally performs the action, not Roman costumes with decorative LEDs. Strong readable focal action entirely within central 70%, quiet upper-left corner for the game's UI crop. No words, letters, digits, card title, labels, UI, borders, frames, watermark, cyan, purple or holographic screens. No graphic wounds or gore. SAND AND BLOOD, rare card: exactly TWO distinct curved cutting trajectories made by TWO physical GLADIUS blades crossing in a strong X at the center amid wet sand and restrained sulfur sparks. One blade held by the reference Gladiator's articulated piston right arm, the other by an opponent's repaired chrome hand; coherent separated wrists, not a dual-armed mutant. Focus is the two crossing blades and contact, visible sword points inside safe area. A few dark old stains in the sand, no graphic bleeding or mutilation. Blurred arena spectators behind rain and powered travertine tiers. Bold memorable X silhouette, Rome/cyber 35/65.",
+      "reference_images": [
+        "public/assets/cards/gladiator.rusted-trident.png",
+        "public/assets/characters/gladiator-idle.png"
+      ],
+      "source": "exec-6e783148-4320-493d-9251-e490cdbc275b.png",
+      "initial_source": "exec-35a4e593-f9d3-4581-bd98-5853f29853b3.png",
+      "refinements": [
+        {
+          "prompt": "Use case: identity-preserve. Edit target: supplied card illustration; second image is reference for the Gladiator's HELMET ONLY. Add the reference Gladiator's crested worn steel helmet with perforated closed face guard to the UNHELMETED STRIKING FIGHTER on the LEFT. The helmet must fit his existing head angle and be proportional to his body. Keep every other element unchanged: piston right arm, hand anatomy, opponent, exactly two crossing physical gladius blades and their X-shaped contact, patched clothing, poses, wet sand, sparks, architecture, camera, engraved fine ink and palette. Do not copy the full body from reference2. Opaque square, no text, label, frame, extra fighter or extra weapon.",
+          "refs": [
+            "exec-35a4e593-f9d3-4581-bd98-5853f29853b3.png",
+            "public/assets/characters/gladiator-idle.png"
+          ],
+          "source": "exec-6e783148-4320-493d-9251-e490cdbc275b.png"
+        }
+      ],
+      "source_size": [
+        1254,
+        1254
+      ],
+      "export": "Opaque RGB PNG 768x768; Lanczos resampling only, no semantic postprocessing.",
+      "export_size": [
+        768,
+        768
+      ]
+    },
+    {
+      "id": "augur.packet-storm",
+      "key": "card.augur.packet-storm",
+      "kind": "card",
+      "request": "REQ-024",
+      "file": "public/assets/cards/augur.packet-storm.png",
+      "prompt": "Use case: stylized-concept. Production Prototype CARD ILLUSTRATION for AES ALIENUM, Rome 2111. Square 1:1, opaque full bleed, target 768x768. Reference art supplies exact fine Italian graphic-novel ink, engraved crosshatching, stippling, grain, repaired Ferro hardware, wet travertine and naturally desaturated people; character reference fixes identity and cybernetic design where present. Street-found Prototype equipment is dirty and improvised. Cool #F3F2EC #C1CAD1 #697C8D #141E2B, muted brass and low-saturation skin; #D5EB19 the ONLY bright saturated accent, small and functional. Technology structurally performs the action, not Roman costumes with decorative LEDs. Strong readable focal action entirely within central 70%, quiet upper-left corner for the game's UI crop. No words, letters, digits, card title, labels, UI, borders, frames, watermark, cyan, purple or holographic screens. No graphic wounds or gore. PACKET STORM: a localized hailstorm of sharp PHYSICAL DATA-GLASS fragments falls down a narrow Subura street around three adult cybernetic enemies. Shards have embedded conductor lattices, cracked ceramic connectors and broken memory-die geometry, no letters or numbers. Three small sulfur TARGET CONTACTS physically latch to the enemies' chest ports, not floating UI crosshairs. Their bent arms protect heads from the descending angular hail. One strong converging shard path, central enemies readable at120px, pale rain mist behind them, cables and data drains along travertine. Numinet phenomenon materially visible, not blue magic. Rome/cyber25/75.",
+      "reference_images": [
+        "public/assets/cards/augur.echo-shard.png",
+        "public/assets/environments/subura.png"
+      ],
+      "source": "exec-90c9259a-66ae-4b25-906e-6fe6f9a19f58.png",
+      "initial_source": "exec-90c9259a-66ae-4b25-906e-6fe6f9a19f58.png",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "export": "Opaque RGB PNG 768x768; Lanczos resampling only, no semantic postprocessing.",
+      "export_size": [
+        768,
+        768
+      ]
+    },
+    {
+      "id": "augur.backdoor",
+      "key": "card.augur.backdoor",
+      "kind": "card",
+      "request": "REQ-024",
+      "file": "public/assets/cards/augur.backdoor.png",
+      "prompt": "Use case: stylized-concept. Production Prototype CARD ILLUSTRATION for AES ALIENUM, Rome 2111. Square 1:1, opaque full bleed, target 768x768. Reference art supplies exact fine Italian graphic-novel ink, engraved crosshatching, stippling, grain, repaired Ferro hardware, wet travertine and naturally desaturated people; character reference fixes identity and cybernetic design where present. Street-found Prototype equipment is dirty and improvised. Cool #F3F2EC #C1CAD1 #697C8D #141E2B, muted brass and low-saturation skin; #D5EB19 the ONLY bright saturated accent, small and functional. Technology structurally performs the action, not Roman costumes with decorative LEDs. Strong readable focal action entirely within central 70%, quiet upper-left corner for the game's UI crop. No words, letters, digits, card title, labels, UI, borders, frames, watermark, cyan, purple or holographic screens. No graphic wounds or gore. BACKDOOR: a concealed SMALL SERVICE DOOR opens in a travertine wall densely laced with data conduits. Its thick stone-facing panel slides outward on repaired powered hinges, exposing a narrow dark access passage and rows of physical cable sockets; a tiny sulfur latch contact is active. The central open door forms a clear black vertical wedge framed by worn pale stone, a single loose network plug near the lock. Empty wet Subura side passage, no human or face, no portal glow or hologram, no lettered warning signs. Rome/cyber25/75.",
+      "reference_images": [
+        "public/assets/cards/augur.echo-shard.png",
+        "public/assets/environments/subura.png"
+      ],
+      "source": "exec-96abf48d-33a8-4bb5-8758-8772b1d6c647.png",
+      "initial_source": "exec-26675825-5a2a-4454-9cbd-9fdc5ed3ebce.png",
+      "refinements": [
+        {
+          "prompt": "Use case: precise-object-edit. Edit target: supplied Backdoor illustration. Remove ONLY the unrelated BAG/EQUIPMENT PACK lying on the paving in the foreground and the long loose cable connecting it to the door. Replace those removed areas with continuous wet travertine paving and restrained puddle reflections. Keep the service door open, its powered hinges, latch, cable sockets, dense structural wall conduits, rain, camera, ink style, palette and square opaque composition unchanged. Empty alley with no portable equipment or people. No new objects, letters, labels, frame or UI.",
+          "refs": [
+            "exec-26675825-5a2a-4454-9cbd-9fdc5ed3ebce.png"
+          ],
+          "source": "exec-96abf48d-33a8-4bb5-8758-8772b1d6c647.png"
+        }
+      ],
+      "source_size": [
+        1254,
+        1254
+      ],
+      "export": "Opaque RGB PNG 768x768; Lanczos resampling only, no semantic postprocessing.",
+      "export_size": [
+        768,
+        768
+      ]
+    },
+    {
+      "id": "augur.mirror-daemon",
+      "key": "card.augur.mirror-daemon",
+      "kind": "card",
+      "request": "REQ-024",
+      "file": "public/assets/cards/augur.mirror-daemon.png",
+      "prompt": "Use case: stylized-concept. Production Prototype CARD ILLUSTRATION for AES ALIENUM, Rome 2111. Square 1:1, opaque full bleed, target 768x768. Reference art supplies exact fine Italian graphic-novel ink, engraved crosshatching, stippling, grain, repaired Ferro hardware, wet travertine and naturally desaturated people; character reference fixes identity and cybernetic design where present. Street-found Prototype equipment is dirty and improvised. Cool #F3F2EC #C1CAD1 #697C8D #141E2B, muted brass and low-saturation skin; #D5EB19 the ONLY bright saturated accent, small and functional. Technology structurally performs the action, not Roman costumes with decorative LEDs. Strong readable focal action entirely within central 70%, quiet upper-left corner for the game's UI crop. No words, letters, digits, card title, labels, UI, borders, frames, watermark, cyan, purple or holographic screens. No graphic wounds or gore. MIRROR DAEMON: one crouching net daemon constructed entirely from jagged BROKEN MIRROR PANELS with mechanical joints, pin contacts, cable tendons and cheap cracked ceramic couplers. The largest torso mirror reflects the warped face and upper body of ONE cybernetic enemy standing before it; reflection reads as trapped distorted image, not another freestanding person. Daemon's angular head, articulated hands and mirrored torso form a single memorable central silhouette. Restrained sulfur fault line connects mirror cracks, gray wet Subura in background. No human flesh monster, magical aura or floating UI. Rome/cyber25/75.",
+      "reference_images": [
+        "public/assets/cards/augur.echo-shard.png"
+      ],
+      "source": "exec-f9c64520-2103-4322-bc1a-7e50752622f5.png",
+      "initial_source": "exec-f9c64520-2103-4322-bc1a-7e50752622f5.png",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "export": "Opaque RGB PNG 768x768; Lanczos resampling only, no semantic postprocessing.",
+      "export_size": [
+        768,
+        768
+      ]
+    },
+    {
+      "id": "augur.oracle-burn",
+      "key": "card.augur.oracle-burn",
+      "kind": "card",
+      "request": "REQ-024",
+      "file": "public/assets/cards/augur.oracle-burn.png",
+      "prompt": "Use case: stylized-concept. Production Prototype CARD ILLUSTRATION for AES ALIENUM, Rome 2111. Square 1:1, opaque full bleed, target 768x768. Reference art supplies exact fine Italian graphic-novel ink, engraved crosshatching, stippling, grain, repaired Ferro hardware, wet travertine and naturally desaturated people; character reference fixes identity and cybernetic design where present. Street-found Prototype equipment is dirty and improvised. Cool #F3F2EC #C1CAD1 #697C8D #141E2B, muted brass and low-saturation skin; #D5EB19 the ONLY bright saturated accent, small and functional. Technology structurally performs the action, not Roman costumes with decorative LEDs. Strong readable focal action entirely within central 70%, quiet upper-left corner for the game's UI crop. No words, letters, digits, card title, labels, UI, borders, frames, watermark, cyan, purple or holographic screens. No graphic wounds or gore. ORACLE BURN, rare card: close three-quarter view of reference Augur's shaved head, lean androgynous face and functional circular ear receiver. BOTH EYES burn with a small intense sulfur light, fine physical conduction traces link temples to the ear jack and cable-stola at neck. Augur remains controlled and listens, no screaming. Behind and to one side ONE adult cybernetic enemy is immobilized mid-strike, its lifted arm and drive pistons locked halfway through the gesture by a frozen data coupling. Compose eye-line and paused enemy together inside central70%; pale rain/quiet stone background, no eye beams or glowing written glyphs. Rome/cyber25/75.",
+      "reference_images": [
+        "public/assets/characters/augur-idle.png",
+        "public/assets/cards/augur.echo-shard.png"
+      ],
+      "source": "exec-a8b7e574-9575-4d4d-ab81-27b6c2a5428a.png",
+      "initial_source": "exec-a8b7e574-9575-4d4d-ab81-27b6c2a5428a.png",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "export": "Opaque RGB PNG 768x768; Lanczos resampling only, no semantic postprocessing.",
+      "export_size": [
+        768,
+        768
+      ]
+    },
+    {
+      "id": "medicus.field-graft",
+      "key": "card.medicus.field-graft",
+      "kind": "card",
+      "request": "REQ-024",
+      "file": "public/assets/cards/medicus.field-graft.png",
+      "prompt": "Use case: stylized-concept. Production Prototype CARD ILLUSTRATION for AES ALIENUM, Rome 2111. Square 1:1, opaque full bleed, target 768x768. Reference art supplies exact fine Italian graphic-novel ink, engraved crosshatching, stippling, grain, repaired Ferro hardware, wet travertine and naturally desaturated people; character reference fixes identity and cybernetic design where present. Street-found Prototype equipment is dirty and improvised. Cool #F3F2EC #C1CAD1 #697C8D #141E2B, muted brass and low-saturation skin; #D5EB19 the ONLY bright saturated accent, small and functional. Technology structurally performs the action, not Roman costumes with decorative LEDs. Strong readable focal action entirely within central 70%, quiet upper-left corner for the game's UI crop. No words, letters, digits, card title, labels, UI, borders, frames, watermark, cyan, purple or holographic screens. No graphic wounds or gore. FIELD GRAFT: reference Medicus hurriedly stitches a rectangular flexible SYNTHETIC SKIN PATCH onto a patient's repaired cybernetic forearm under rain. Close shot of one coherent patient arm and exactly two operator hands: Medicus ivory/chrome RIGHT fingers guide curved needle, human LEFT hand in dark glove holds patch flat. Off-white artificial skin texture, small tidy seam crossing steel skin interface, polymer/metal underneath remains covered; no open wound, exposed organs or bloody anatomy. Portable clamp/power lead and rain beads make the field repair obvious, patched poncho and dirty lamp only at margins. Rome/cyber35/65.",
+      "reference_images": [
+        "public/assets/cards/medicus.back-alley-suture.png",
+        "public/assets/characters/medicus-idle.png"
+      ],
+      "source": "exec-f2dc930e-688d-4a23-9e52-65f3c985a32d.png",
+      "initial_source": "exec-f2dc930e-688d-4a23-9e52-65f3c985a32d.png",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "export": "Opaque RGB PNG 768x768; Lanczos resampling only, no semantic postprocessing.",
+      "export_size": [
+        768,
+        768
+      ]
+    },
+    {
+      "id": "medicus.bone-saw",
+      "key": "card.medicus.bone-saw",
+      "kind": "card",
+      "request": "REQ-024",
+      "file": "public/assets/cards/medicus.bone-saw.png",
+      "prompt": "Use case: stylized-concept. Production Prototype CARD ILLUSTRATION for AES ALIENUM, Rome 2111. Square 1:1, opaque full bleed, target 768x768. Reference art supplies exact fine Italian graphic-novel ink, engraved crosshatching, stippling, grain, repaired Ferro hardware, wet travertine and naturally desaturated people; character reference fixes identity and cybernetic design where present. Street-found Prototype equipment is dirty and improvised. Cool #F3F2EC #C1CAD1 #697C8D #141E2B, muted brass and low-saturation skin; #D5EB19 the ONLY bright saturated accent, small and functional. Technology structurally performs the action, not Roman costumes with decorative LEDs. Strong readable focal action entirely within central 70%, quiet upper-left corner for the game's UI crop. No words, letters, digits, card title, labels, UI, borders, frames, watermark, cyan, purple or holographic screens. No graphic wounds or gore. BONE SAW: close tool-focused illustration of ONE battered battery-powered surgical saw held in reference Medicus's articulated ivory/chrome RIGHT hand. Compact serrated metal cutting disk, substantial salvaged motor, clipped battery pack, ribbed power lead and mechanical trigger all visible and coherent. Blade completely visible within central70%, small old dark splatters on tool and apron, cold clinical light. Wet travertine surgical workbench behind; no patient, no cutting body, no severed bones, no active bloody procedure. Strong diagonal tool silhouette, small sulfur battery contact only. Rome/cyber35/65.",
+      "reference_images": [
+        "public/assets/cards/medicus.back-alley-suture.png",
+        "public/assets/characters/medicus-idle.png"
+      ],
+      "source": "exec-b093935b-4b22-42fe-963f-5236c9ea8b87.png",
+      "initial_source": "exec-b093935b-4b22-42fe-963f-5236c9ea8b87.png",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "export": "Opaque RGB PNG 768x768; Lanczos resampling only, no semantic postprocessing.",
+      "export_size": [
+        768,
+        768
+      ]
+    },
+    {
+      "id": "medicus.adrenal-spike",
+      "key": "card.medicus.adrenal-spike",
+      "kind": "card",
+      "request": "REQ-024",
+      "file": "public/assets/cards/medicus.adrenal-spike.png",
+      "prompt": "Use case: stylized-concept. Production Prototype CARD ILLUSTRATION for AES ALIENUM, Rome 2111. Square 1:1, opaque full bleed, target 768x768. Reference art supplies exact fine Italian graphic-novel ink, engraved crosshatching, stippling, grain, repaired Ferro hardware, wet travertine and naturally desaturated people; character reference fixes identity and cybernetic design where present. Street-found Prototype equipment is dirty and improvised. Cool #F3F2EC #C1CAD1 #697C8D #141E2B, muted brass and low-saturation skin; #D5EB19 the ONLY bright saturated accent, small and functional. Technology structurally performs the action, not Roman costumes with decorative LEDs. Strong readable focal action entirely within central 70%, quiet upper-left corner for the game's UI crop. No words, letters, digits, card title, labels, UI, borders, frames, watermark, cyan, purple or holographic screens. No graphic wounds or gore. ADRENAL SPIKE: close shot of a patient's neck and shoulder, reference Medicus's ivory/chrome RIGHT hand presses ONE cheap auto-injector into a physical neck access port. The injector is fully inserted into a mechanical collar fitting; no exposed sharp needle and no wound detail. A small amber chamber and repaired spring/piston drive are obvious. Several branching subdermal veins along the side of the neck begin glowing restrained acid-yellow, following anatomy rather than floating lightning. The patient's cropped adult jaw clenches slightly, desaturated skin, worn wet tunic, calm pale rain background. Central device, hand and neck port all coherent, no duplicated fingers, lettering or dosage marks. Rome/cyber35/65.",
+      "reference_images": [
+        "public/assets/cards/medicus.stim-dart.png",
+        "public/assets/characters/medicus-idle.png"
+      ],
+      "source": "exec-88cf7ba8-7adf-415f-a82e-001ef193ae75.png",
+      "initial_source": "exec-88cf7ba8-7adf-415f-a82e-001ef193ae75.png",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "export": "Opaque RGB PNG 768x768; Lanczos resampling only, no semantic postprocessing.",
+      "export_size": [
+        768,
+        768
+      ]
+    },
+    {
+      "id": "medicus.lazarus-rig",
+      "key": "card.medicus.lazarus-rig",
+      "kind": "card",
+      "request": "REQ-024",
+      "file": "public/assets/cards/medicus.lazarus-rig.png",
+      "prompt": "Use case: stylized-concept. Production Prototype CARD ILLUSTRATION for AES ALIENUM, Rome 2111. Square 1:1, opaque full bleed, target 768x768. Reference art supplies exact fine Italian graphic-novel ink, engraved crosshatching, stippling, grain, repaired Ferro hardware, wet travertine and naturally desaturated people; character reference fixes identity and cybernetic design where present. Street-found Prototype equipment is dirty and improvised. Cool #F3F2EC #C1CAD1 #697C8D #141E2B, muted brass and low-saturation skin; #D5EB19 the ONLY bright saturated accent, small and functional. Technology structurally performs the action, not Roman costumes with decorative LEDs. Strong readable focal action entirely within central 70%, quiet upper-left corner for the game's UI crop. No words, letters, digits, card title, labels, UI, borders, frames, watermark, cyan, purple or holographic screens. No graphic wounds or gore. LAZARUS RIG, rare card: ONE portable improvised MEDICAL FRAME dominates the center, two folding uprights, a salvaged pump, dark reservoir, three distinct output sockets and patched metal support feet. EXACTLY THREE thick treatment cables lead from the sockets toward EXACTLY THREE weary injured adult clients resting upright on low seats: one left, one center behind frame, one right. Clients have bandaged clothing and repaired cyber limbs, no open injuries or gore. Cables are clearly countable and physically plugged into outer clothing/implant service ports, machine connects all three clients. Small sulfur fluid contacts, muted street-clinic under travertine arch, big legible frame silhouette against pale mist. No Medicus fourth patient or medical text. Rome/cyber35/65.",
+      "reference_images": [
+        "public/assets/cards/medicus.back-alley-suture.png",
+        "public/assets/characters/medicus-idle.png"
+      ],
+      "source": "exec-cf23db8c-4609-46e8-a691-878883c6c97d.png",
+      "initial_source": "exec-cf23db8c-4609-46e8-a691-878883c6c97d.png",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "export": "Opaque RGB PNG 768x768; Lanczos resampling only, no semantic postprocessing.",
+      "export_size": [
+        768,
+        768
+      ]
+    },
+    {
+      "id": "stim-injector",
+      "key": "item.stim-injector",
+      "kind": "item",
+      "request": "REQ-025",
+      "file": "public/assets/items/stim-injector.png",
+      "prompt": "Use case: stylized-concept. Production BACKPACK ITEM ICON for AES ALIENUM Rome 2111. Exactly the specified object/group, isolated in a near-front three-quarter view on a GENUINELY TRANSPARENT background. Square 1:1, target PNG RGBA256x256, entire silhouette inside a generous 12% safety margin. Use the character reference ONLY for ink style and repaired-material vocabulary, NO character or human hand in this image. Refined Italian graphic-novel fine ink, engraved hatching, stippling, grain on the object, strong broad silhouette and a few clear structural details readable at28px. Cool ivory #F3F2EC, silver #C1CAD1, steel #697C8D, ink #141E2B, muted bronze/copper/amber where specified; #D5EB19 the ONLY bright saturated accent, very small functional contact if used. Rome/cyber40/60, old Roman object physically altered by mechanical/data function, not decorative LEDs. No floor, shadow, smoke cloud, backdrop, gradient, checkerboard, frame, badge circle, text, letters, digits, logo, label, UI, watermark, cyan or purple. ONE cheap auto-injector: short stout repaired spring-loaded steel housing, clearly visible AMBER glass vial clipped lengthwise into body, mechanical thumb plunger and small protected delivery nozzle. Distinct simple compact injection-tool silhouette, diagonal bottom-left to top-right, worn grip, no exposed sharp needle and no human.",
+      "reference_images": [
+        "public/assets/characters/medicus-idle.png"
+      ],
+      "source": "exec-fd121411-be52-4202-aed4-c84ba5393024.png",
+      "initial_source": "exec-fd121411-be52-4202-aed4-c84ba5393024.png",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source_bounds": [
+        108,
+        76,
+        1146,
+        1184
+      ],
+      "export_size": [
+        256,
+        256
+      ],
+      "export": "Bounds from alpha >16; preserve source alpha, proportional Lanczos fit within 216x216, center on transparent 256x256 canvas. No background masking or painting."
+    },
+    {
+      "id": "crash-kit",
+      "key": "item.crash-kit",
+      "kind": "item",
+      "request": "REQ-025",
+      "file": "public/assets/items/crash-kit.png",
+      "prompt": "Use case: stylized-concept. Production BACKPACK ITEM ICON for AES ALIENUM Rome 2111. Exactly the specified object/group, isolated in a near-front three-quarter view on a GENUINELY TRANSPARENT background. Square 1:1, target PNG RGBA256x256, entire silhouette inside a generous 12% safety margin. Use the character reference ONLY for ink style and repaired-material vocabulary, NO character or human hand in this image. Refined Italian graphic-novel fine ink, engraved hatching, stippling, grain on the object, strong broad silhouette and a few clear structural details readable at28px. Cool ivory #F3F2EC, silver #C1CAD1, steel #697C8D, ink #141E2B, muted bronze/copper/amber where specified; #D5EB19 the ONLY bright saturated accent, very small functional contact if used. Rome/cyber40/60, old Roman object physically altered by mechanical/data function, not decorative LEDs. No floor, shadow, smoke cloud, backdrop, gradient, checkerboard, frame, badge circle, text, letters, digits, logo, label, UI, watermark, cyan or purple. ONE open battered TIN RESUSCITATION BOX, lid tilted back and two clearly visible thick electrode paddles resting inside with coiled cables. The paddles and housing are physically wired to an old battery module in the box. Broad squat rectangular outline, obvious emergency kit without a written label, dark plain cross on lid allowed as a non-letter pictogram, no extra floating supplies.",
+      "reference_images": [
+        "public/assets/characters/medicus-idle.png"
+      ],
+      "source": "exec-612d5edf-4355-45ab-96b1-b2f99e4eaee9.png",
+      "initial_source": "exec-612d5edf-4355-45ab-96b1-b2f99e4eaee9.png",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source_bounds": [
+        105,
+        57,
+        1139,
+        1194
+      ],
+      "export_size": [
+        256,
+        256
+      ],
+      "export": "Bounds from alpha >16; preserve source alpha, proportional Lanczos fit within 216x216, center on transparent 256x256 canvas. No background masking or painting."
+    },
+    {
+      "id": "mulse-tab",
+      "key": "item.mulse-tab",
+      "kind": "item",
+      "request": "REQ-025",
+      "file": "public/assets/items/mulse-tab.png",
+      "prompt": "Use case: stylized-concept. Production BACKPACK ITEM ICON for AES ALIENUM Rome 2111. Exactly the specified object/group, isolated in a near-front three-quarter view on a GENUINELY TRANSPARENT background. Square 1:1, target PNG RGBA256x256, entire silhouette inside a generous 12% safety margin. Use the character reference ONLY for ink style and repaired-material vocabulary, NO character or human hand in this image. Refined Italian graphic-novel fine ink, engraved hatching, stippling, grain on the object, strong broad silhouette and a few clear structural details readable at28px. Cool ivory #F3F2EC, silver #C1CAD1, steel #697C8D, ink #141E2B, muted bronze/copper/amber where specified; #D5EB19 the ONLY bright saturated accent, very small functional contact if used. Rome/cyber40/60, old Roman object physically altered by mechanical/data function, not decorative LEDs. No floor, shadow, smoke cloud, backdrop, gradient, checkerboard, frame, badge circle, text, letters, digits, logo, label, UI, watermark, cyan or purple. ONE torn silver FOIL BLISTER containing a single large HONEY-COLORED TABLET. Tablet is unmarked and visible through an opened transparent dome, thick rounded amber lozenge. Torn foil edges and a compact reused chip/contact strip at one corner imply cheap street biotech packaging. Broad silhouette, foil behind tablet not a second packet; no pill imprint, dosage, numbers or letters.",
+      "reference_images": [
+        "public/assets/characters/medicus-idle.png"
+      ],
+      "source": "exec-0bee0300-7324-4ce8-97dd-a79cb031b560.png",
+      "initial_source": "exec-0bee0300-7324-4ce8-97dd-a79cb031b560.png",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source_bounds": [
+        92,
+        194,
+        1162,
+        1066
+      ],
+      "export_size": [
+        256,
+        256
+      ],
+      "export": "Bounds from alpha >16; preserve source alpha, proportional Lanczos fit within 216x216, center on transparent 256x256 canvas. No background masking or painting."
+    },
+    {
+      "id": "cooling-gel",
+      "key": "item.cooling-gel",
+      "kind": "item",
+      "request": "REQ-025",
+      "file": "public/assets/items/cooling-gel.png",
+      "prompt": "Use case: stylized-concept. Production BACKPACK ITEM ICON for AES ALIENUM Rome 2111. Exactly the specified object/group, isolated in a near-front three-quarter view on a GENUINELY TRANSPARENT background. Square 1:1, target PNG RGBA256x256, entire silhouette inside a generous 12% safety margin. Use the character reference ONLY for ink style and repaired-material vocabulary, NO character or human hand in this image. Refined Italian graphic-novel fine ink, engraved hatching, stippling, grain on the object, strong broad silhouette and a few clear structural details readable at28px. Cool ivory #F3F2EC, silver #C1CAD1, steel #697C8D, ink #141E2B, muted bronze/copper/amber where specified; #D5EB19 the ONLY bright saturated accent, very small functional contact if used. Rome/cyber40/60, old Roman object physically altered by mechanical/data function, not decorative LEDs. No floor, shadow, smoke cloud, backdrop, gradient, checkerboard, frame, badge circle, text, letters, digits, logo, label, UI, watermark, cyan or purple. ONE crumpled COOLING GEL TUBE, stout pale metal squeeze tube with ribbed cap removed but still tethered near nozzle; a small restrained PALE COLD VAPOR wisp curls close to nozzle, contained within object silhouette and not a background cloud. Thick chilled gel bead and a mechanical thermal coupling at nozzle. Cool gray with one tiny sulfur contact, no blue/cyan gel, text or label.",
+      "reference_images": [
+        "public/assets/characters/medicus-idle.png"
+      ],
+      "source": "exec-569aecae-ec75-4885-b12a-c220b37319b3.png",
+      "initial_source": "exec-98e261d5-83f3-41cd-8340-1f315fe7b46f.png",
+      "refinements": [
+        {
+          "prompt": "Use case: precise-object-edit. Replace the entire bag illustration with exactly ONE CRUMPLED METAL SQUEEZE TUBE of cooling gel. The tube has a broad flattened crimped tail, stout soft-metal body, ridged nozzle, cap tethered closely beside it, a thick pale gray gel bead and one short pale cold-vapor wisp immediately at nozzle. Integrate a small repaired thermal coupling into nozzle. Preserve reference ink/material style only, NOT its bag design. Entire final image contains only the tube, tethered cap and close vapor. Genuine transparent background, square canvas, whole object inside12% margins, near-front three-quarter view. Fine Italian graphic-novel ink, engraved crosshatching, stippling, grain, desaturated material palette, #D5EB19 sole bright functional contact. Bold isolated silhouette readable at28px. No floor, shadow, smoke cloud, scenery, lettering, label, frame, UI, watermark, cyan or purple. Do NOT draw any backpack, bag, pouch or container other than the specified tube/vial itself.",
+          "refs": [
+            "exec-98e261d5-83f3-41cd-8340-1f315fe7b46f.png"
+          ],
+          "source": "exec-569aecae-ec75-4885-b12a-c220b37319b3.png"
+        }
+      ],
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source_bounds": [
+        119,
+        134,
+        1181,
+        1133
+      ],
+      "export_size": [
+        256,
+        256
+      ],
+      "export": "Bounds from alpha >16; preserve source alpha, proportional Lanczos fit within 216x216, center on transparent 256x256 canvas. No background masking or painting."
+    },
+    {
+      "id": "tiber-water-vial",
+      "key": "item.tiber-water-vial",
+      "kind": "item",
+      "request": "REQ-025",
+      "file": "public/assets/items/tiber-water-vial.png",
+      "prompt": "Use case: stylized-concept. Production BACKPACK ITEM ICON for AES ALIENUM Rome 2111. Exactly the specified object/group, isolated in a near-front three-quarter view on a GENUINELY TRANSPARENT background. Square 1:1, target PNG RGBA256x256, entire silhouette inside a generous 12% safety margin. Use the character reference ONLY for ink style and repaired-material vocabulary, NO character or human hand in this image. Refined Italian graphic-novel fine ink, engraved hatching, stippling, grain on the object, strong broad silhouette and a few clear structural details readable at28px. Cool ivory #F3F2EC, silver #C1CAD1, steel #697C8D, ink #141E2B, muted bronze/copper/amber where specified; #D5EB19 the ONLY bright saturated accent, very small functional contact if used. Rome/cyber40/60, old Roman object physically altered by mechanical/data function, not decorative LEDs. No floor, shadow, smoke cloud, backdrop, gradient, checkerboard, frame, badge circle, text, letters, digits, logo, label, UI, watermark, cyan or purple. ONE short glass VIAL holding cloudy gray-brown TIBER WATER, capped by a rough muted-brown WAX STOPPER. A copper data-contact collar and a narrow repaired sensor strip are physically attached to the glass, a few suspended silt specks visible. Vial wider than a thin test tube for legibility, no written labels, ribbons or second vessel.",
+      "reference_images": [
+        "public/assets/characters/medicus-idle.png"
+      ],
+      "source": "exec-2229d158-a8f4-4d1e-b9a1-2b3d8c46ec48.png",
+      "initial_source": "exec-909d20da-a5db-4b3b-8e80-0d202a1311e3.png",
+      "refinements": [
+        {
+          "prompt": "Use case: precise-object-edit. Extract and ENLARGE ONLY the small WATER VIAL attached to the right of the bag. Short broad clear glass vial containing CLOUDY GRAY-BROWN RIVER WATER with suspended silt, NOT amber medicinal liquid. Rough muted-brown wax stopper, a small copper sensor/contact collar and repaired sensor strip on glass. Entire final image contains exactly ONE vial with stopper and sensor and NOTHING ELSE. Remove all straps, tools, bag, fabric and equipment. Genuine transparent background, square canvas, whole object inside12% margins, near-front three-quarter view. Fine Italian graphic-novel ink, engraved crosshatching, stippling, grain, desaturated material palette, #D5EB19 sole bright functional contact. Bold isolated silhouette readable at28px. No floor, shadow, smoke cloud, scenery, lettering, label, frame, UI, watermark, cyan or purple. Do NOT draw any backpack, bag, pouch or container other than the specified tube/vial itself.",
+          "refs": [
+            "exec-909d20da-a5db-4b3b-8e80-0d202a1311e3.png"
+          ],
+          "source": "exec-2229d158-a8f4-4d1e-b9a1-2b3d8c46ec48.png"
+        }
+      ],
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source_bounds": [
+        352,
+        54,
+        896,
+        1201
+      ],
+      "export_size": [
+        256,
+        256
+      ],
+      "export": "Bounds from alpha >16; preserve source alpha, proportional Lanczos fit within 216x216, center on transparent 256x256 canvas. No background masking or painting."
+    },
+    {
+      "id": "pretz-badge",
+      "key": "item.pretz-badge",
+      "kind": "item",
+      "request": "REQ-025",
+      "file": "public/assets/items/pretz-badge.png",
+      "prompt": "Use case: stylized-concept. Production BACKPACK ITEM ICON for AES ALIENUM Rome 2111. Exactly the specified object/group, isolated in a near-front three-quarter view on a GENUINELY TRANSPARENT background. Square 1:1, target PNG RGBA256x256, entire silhouette inside a generous 12% safety margin. Use the character reference ONLY for ink style and repaired-material vocabulary, NO character or human hand in this image. Refined Italian graphic-novel fine ink, engraved hatching, stippling, grain on the object, strong broad silhouette and a few clear structural details readable at28px. Cool ivory #F3F2EC, silver #C1CAD1, steel #697C8D, ink #141E2B, muted bronze/copper/amber where specified; #D5EB19 the ONLY bright saturated accent, very small functional contact if used. Rome/cyber40/60, old Roman object physically altered by mechanical/data function, not decorative LEDs. No floor, shadow, smoke cloud, backdrop, gradient, checkerboard, frame, badge circle, text, letters, digits, logo, label, UI, watermark, cyan or purple. ONE battered PRETORIAN GUARD BADGE: an angular worn Roman shield-shaped metal badge with a small raised plain laurel/helmet pictogram, visible square chip embedded in a broken corner, thick conductor tracks and cracked mounting pins. Cool tarnished silver with muted bronze rim. No letters, eagle text, numerals, stars or writing; silhouette must differ from the round patron wax seals.",
+      "reference_images": [
+        "public/assets/characters/gladiator-idle.png"
+      ],
+      "source": "exec-fe234761-0e49-4e79-bbda-f109afdc5977.png",
+      "initial_source": "exec-fe234761-0e49-4e79-bbda-f109afdc5977.png",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source_bounds": [
+        175,
+        82,
+        1076,
+        1187
+      ],
+      "export_size": [
+        256,
+        256
+      ],
+      "export": "Bounds from alpha >16; preserve source alpha, proportional Lanczos fit within 216x216, center on transparent 256x256 canvas. No background masking or painting."
+    },
+    {
+      "id": "cracked-gladius",
+      "key": "item.cracked-gladius",
+      "kind": "item",
+      "request": "REQ-025",
+      "file": "public/assets/items/cracked-gladius.png",
+      "prompt": "Use case: stylized-concept. Production BACKPACK ITEM ICON for AES ALIENUM Rome 2111. Exactly the specified object/group, isolated in a near-front three-quarter view on a GENUINELY TRANSPARENT background. Square 1:1, target PNG RGBA256x256, entire silhouette inside a generous 12% safety margin. Use the character reference ONLY for ink style and repaired-material vocabulary, NO character or human hand in this image. Refined Italian graphic-novel fine ink, engraved hatching, stippling, grain on the object, strong broad silhouette and a few clear structural details readable at28px. Cool ivory #F3F2EC, silver #C1CAD1, steel #697C8D, ink #141E2B, muted bronze/copper/amber where specified; #D5EB19 the ONLY bright saturated accent, very small functional contact if used. Rome/cyber40/60, old Roman object physically altered by mechanical/data function, not decorative LEDs. No floor, shadow, smoke cloud, backdrop, gradient, checkerboard, frame, badge circle, text, letters, digits, logo, label, UI, watermark, cyan or purple. ONE BROKEN GLADIUS, short Roman sword with upper third of blade snapped off and one clear broad crack, blunt broken jagged end fully visible. Grip and lower blade wrapped with repaired dark tape, compact exposed actuator coupling at guard, two copper repair staples across crack. Diagonal full object inside margins, not a complete undamaged sword, no hand or scabbard.",
+      "reference_images": [
+        "public/assets/characters/gladiator-idle.png"
+      ],
+      "source": "exec-b10c18da-6092-4b54-b1e3-3ebadf67ccb3.png",
+      "initial_source": "exec-b10c18da-6092-4b54-b1e3-3ebadf67ccb3.png",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source_bounds": [
+        99,
+        87,
+        1157,
+        1191
+      ],
+      "export_size": [
+        256,
+        256
+      ],
+      "export": "Bounds from alpha >16; preserve source alpha, proportional Lanczos fit within 216x216, center on transparent 256x256 canvas. No background masking or painting."
+    },
+    {
+      "id": "mars-ex-voto",
+      "key": "item.mars-ex-voto",
+      "kind": "item",
+      "request": "REQ-025",
+      "file": "public/assets/items/mars-ex-voto.png",
+      "prompt": "Use case: stylized-concept. Production BACKPACK ITEM ICON for AES ALIENUM Rome 2111. Exactly the specified object/group, isolated in a near-front three-quarter view on a GENUINELY TRANSPARENT background. Square 1:1, target PNG RGBA256x256, entire silhouette inside a generous 12% safety margin. Use the character reference ONLY for ink style and repaired-material vocabulary, NO character or human hand in this image. Refined Italian graphic-novel fine ink, engraved hatching, stippling, grain on the object, strong broad silhouette and a few clear structural details readable at28px. Cool ivory #F3F2EC, silver #C1CAD1, steel #697C8D, ink #141E2B, muted bronze/copper/amber where specified; #D5EB19 the ONLY bright saturated accent, very small functional contact if used. Rome/cyber40/60, old Roman object physically altered by mechanical/data function, not decorative LEDs. No floor, shadow, smoke cloud, backdrop, gradient, checkerboard, frame, badge circle, text, letters, digits, logo, label, UI, watermark, cyan or purple. ONE small BRONZE EX-VOTO shaped like a crested HELMET OF MARS, a votive charm rather than a wearable full-size helmet. Bold Roman helmet profile, open face hole, thick curved crest; integrated conductor channels and a physical ceramic contact tile on cheek guard, muted aged bronze with cool ink recesses. A small hanging eyelet joins the helmet top; no base plinth, inscriptions, ribbons or human head.",
+      "reference_images": [
+        "public/assets/characters/gladiator-idle.png"
+      ],
+      "source": "exec-64dad545-3a68-4d9e-b8b1-cfa377a942c3.png",
+      "initial_source": "exec-e2175f86-8b3a-4d9e-9315-bedee3807ff5.png",
+      "refinements": [
+        {
+          "prompt": "Use case: precise-object-edit. Extract and ENLARGE ONLY the small BRONZE HELMET CHARM attached to the front of the supplied bag. Keep the helmet's clear Roman crest, open face hole, integrated copper circuit and ceramic contact tile; retain a single small hanging eyelet. The final image contains exactly ONE helmet votive charm and NOTHING ELSE. Remove the entire bag, straps, clothing, tools, tubes, chain and all surrounding hardware. Genuine transparent background, square canvas, whole object safely inside12% margins, near-front three-quarter view. Preserve reference object's fine ink, engraved crosshatching, stippling, grain, desaturated material palette and functional cyber details. Bold isolated silhouette readable at28px. No floor, shadow, smoke, scenery, lettering, label, frame, UI, watermark, cyan or purple. Do NOT draw a backpack, bag, pouch or container.",
+          "refs": [
+            "exec-e2175f86-8b3a-4d9e-9315-bedee3807ff5.png"
+          ],
+          "source": "exec-64dad545-3a68-4d9e-b8b1-cfa377a942c3.png"
+        }
+      ],
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source_bounds": [
+        249,
+        63,
+        1015,
+        1163
+      ],
+      "export_size": [
+        256,
+        256
+      ],
+      "export": "Bounds from alpha >16; preserve source alpha, proportional Lanczos fit within 216x216, center on transparent 256x256 canvas. No background masking or painting."
+    },
+    {
+      "id": "gilded-fibula-pin",
+      "key": "item.gilded-fibula-pin",
+      "kind": "item",
+      "request": "REQ-025",
+      "file": "public/assets/items/gilded-fibula-pin.png",
+      "prompt": "Use case: stylized-concept. Production BACKPACK ITEM ICON for AES ALIENUM Rome 2111. Exactly the specified object/group, isolated in a near-front three-quarter view on a GENUINELY TRANSPARENT background. Square 1:1, target PNG RGBA256x256, entire silhouette inside a generous 12% safety margin. Use the character reference ONLY for ink style and repaired-material vocabulary, NO character or human hand in this image. Refined Italian graphic-novel fine ink, engraved hatching, stippling, grain on the object, strong broad silhouette and a few clear structural details readable at28px. Cool ivory #F3F2EC, silver #C1CAD1, steel #697C8D, ink #141E2B, muted bronze/copper/amber where specified; #D5EB19 the ONLY bright saturated accent, very small functional contact if used. Rome/cyber40/60, old Roman object physically altered by mechanical/data function, not decorative LEDs. No floor, shadow, smoke cloud, backdrop, gradient, checkerboard, frame, badge circle, text, letters, digits, logo, label, UI, watermark, cyan or purple. ONE GILDED ROMAN FIBULA BROOCH, a clear arched safety-pin mechanism with a visible curved bow, long straight pin and catch, a tiny physical DATA CONNECTOR with three broad contacts integrated at the hinge. Muted old gold/bronze, simple broad hardware silhouette, closed/secure mechanical construction, no gemstones, letters or ornament-only circuit lights.",
+      "reference_images": [
+        "public/assets/characters/gladiator-idle.png"
+      ],
+      "source": "exec-2cba784e-8fb0-42ae-8e90-41efaaa5d1a8.png",
+      "initial_source": "exec-2cba784e-8fb0-42ae-8e90-41efaaa5d1a8.png",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source_bounds": [
+        68,
+        325,
+        1187,
+        1004
+      ],
+      "export_size": [
+        256,
+        256
+      ],
+      "export": "Bounds from alpha >16; preserve source alpha, proportional Lanczos fit within 216x216, center on transparent 256x256 canvas. No background masking or painting."
+    },
+    {
+      "id": "saints-knucklebone",
+      "key": "item.saints-knucklebone",
+      "kind": "item",
+      "request": "REQ-025",
+      "file": "public/assets/items/saints-knucklebone.png",
+      "prompt": "Use case: stylized-concept. Production BACKPACK ITEM ICON for AES ALIENUM Rome 2111. Exactly the specified object/group, isolated in a near-front three-quarter view on a GENUINELY TRANSPARENT background. Square 1:1, target PNG RGBA256x256, entire silhouette inside a generous 12% safety margin. Use the character reference ONLY for ink style and repaired-material vocabulary, NO character or human hand in this image. Refined Italian graphic-novel fine ink, engraved hatching, stippling, grain on the object, strong broad silhouette and a few clear structural details readable at28px. Cool ivory #F3F2EC, silver #C1CAD1, steel #697C8D, ink #141E2B, muted bronze/copper/amber where specified; #D5EB19 the ONLY bright saturated accent, very small functional contact if used. Rome/cyber40/60, old Roman object physically altered by mechanical/data function, not decorative LEDs. No floor, shadow, smoke cloud, backdrop, gradient, checkerboard, frame, badge circle, text, letters, digits, logo, label, UI, watermark, cyan or purple. ONE smooth ivory ASTRAGALUS KNUCKLEBONE tied with a thick COPPER WIRE loop. A small compact recovered connector is crimped into the copper winding, giving the votive a physical data interface. Recognizable squat irregular bone silhouette with two lobes, rounded dry clean bone and worn copper only, no flesh, gore, hand, skull, skeleton, lettering or altar.",
+      "reference_images": [
+        "public/assets/characters/medicus-idle.png"
+      ],
+      "source": "exec-72433dd6-717e-4d0b-bf9d-c3d88011bfa3.png",
+      "initial_source": "exec-72623e00-2b02-4f9b-8482-067a2a932ef8.png",
+      "refinements": [
+        {
+          "prompt": "Use case: precise-object-edit. Extract and ENLARGE ONLY the small IVORY KNUCKLEBONE tied with COPPER WIRE near the lower-right of the supplied equipment. Keep the clean dry two-lobed bone silhouette, wire binding and one compact data connector physically crimped into the wire. The final image contains exactly ONE bone votive with its binding and connector and NOTHING ELSE. Remove the entire medical pack, all straps, tools, vials, fabric, hook, injector and all surrounding equipment. Genuine transparent background, square canvas, whole object safely inside12% margins, near-front three-quarter view. Preserve reference object's fine ink, engraved crosshatching, stippling, grain, desaturated material palette and functional cyber details. Bold isolated silhouette readable at28px. No floor, shadow, smoke, scenery, lettering, label, frame, UI, watermark, cyan or purple. Do NOT draw a backpack, bag, pouch or container.",
+          "refs": [
+            "exec-72623e00-2b02-4f9b-8482-067a2a932ef8.png"
+          ],
+          "source": "exec-72433dd6-717e-4d0b-bf9d-c3d88011bfa3.png"
+        }
+      ],
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source_bounds": [
+        219,
+        73,
+        1036,
+        1166
+      ],
+      "export_size": [
+        256,
+        256
+      ],
+      "export": "Bounds from alpha >16; preserve source alpha, proportional Lanczos fit within 216x216, center on transparent 256x256 canvas. No background masking or painting."
+    },
+    {
+      "id": "bronze-lar",
+      "key": "item.bronze-lar",
+      "kind": "item",
+      "request": "REQ-025",
+      "file": "public/assets/items/bronze-lar.png",
+      "prompt": "Use case: stylized-concept. Production BACKPACK ITEM ICON for AES ALIENUM Rome 2111. Exactly the specified object/group, isolated in a near-front three-quarter view on a GENUINELY TRANSPARENT background. Square 1:1, target PNG RGBA256x256, entire silhouette inside a generous 12% safety margin. Use the character reference ONLY for ink style and repaired-material vocabulary, NO character or human hand in this image. Refined Italian graphic-novel fine ink, engraved hatching, stippling, grain on the object, strong broad silhouette and a few clear structural details readable at28px. Cool ivory #F3F2EC, silver #C1CAD1, steel #697C8D, ink #141E2B, muted bronze/copper/amber where specified; #D5EB19 the ONLY bright saturated accent, very small functional contact if used. Rome/cyber40/60, old Roman object physically altered by mechanical/data function, not decorative LEDs. No floor, shadow, smoke cloud, backdrop, gradient, checkerboard, frame, badge circle, text, letters, digits, logo, label, UI, watermark, cyan or purple. ONE tiny BRONZE LAR STATUETTE: a Roman household guardian in a short tunic, raised offering hand, robust compact standing silhouette on a small integral foot ring. Its two tiny LED eyes are completely OFF and black; opened rear robe edge exposes a broad cable bundle and connector socket in the base, technology built into the statuette. Tarnished desaturated bronze, no live character, glow, altar, pedestal scene or writing.",
+      "reference_images": [
+        "public/assets/characters/gladiator-idle.png"
+      ],
+      "source": "exec-059319f6-8cfe-4a4f-9e09-6161f4980ba0.png",
+      "initial_source": "exec-9a9cf9e1-2888-470b-ac83-b98b21e4f7c1.png",
+      "refinements": [
+        {
+          "prompt": "Use case: precise-object-edit. Extract and ENLARGE ONLY the small BRONZE LAR STATUETTE on the front of the supplied bag: Roman guardian in short tunic with raised offering hand, on a small integral foot ring, physical connector socket and compact cable routed through the base. Both tiny LED eyes are BLACK and OFF. The final image contains exactly ONE bronze statuette and its small integrated base and NOTHING ELSE. Remove the entire bag, straps, fabric, tubes, syringes and all unrelated equipment. Genuine transparent background, square canvas, whole object safely inside12% margins, near-front three-quarter view. Preserve reference object's fine ink, engraved crosshatching, stippling, grain, desaturated material palette and functional cyber details. Bold isolated silhouette readable at28px. No floor, shadow, smoke, scenery, lettering, label, frame, UI, watermark, cyan or purple. Do NOT draw a backpack, bag, pouch or container.",
+          "refs": [
+            "exec-9a9cf9e1-2888-470b-ac83-b98b21e4f7c1.png"
+          ],
+          "source": "exec-059319f6-8cfe-4a4f-9e09-6161f4980ba0.png"
+        }
+      ],
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source_bounds": [
+        262,
+        59,
+        905,
+        1196
+      ],
+      "export_size": [
+        256,
+        256
+      ],
+      "export": "Bounds from alpha >16; preserve source alpha, proportional Lanczos fit within 216x216, center on transparent 256x256 canvas. No background masking or painting."
+    },
+    {
+      "id": "ostia-shell",
+      "key": "item.ostia-shell",
+      "kind": "item",
+      "request": "REQ-025",
+      "file": "public/assets/items/ostia-shell.png",
+      "prompt": "Use case: stylized-concept. Production BACKPACK ITEM ICON for AES ALIENUM Rome 2111. Exactly the specified object/group, isolated in a near-front three-quarter view on a GENUINELY TRANSPARENT background. Square 1:1, target PNG RGBA256x256, entire silhouette inside a generous 12% safety margin. Use the character reference ONLY for ink style and repaired-material vocabulary, NO character or human hand in this image. Refined Italian graphic-novel fine ink, engraved hatching, stippling, grain on the object, strong broad silhouette and a few clear structural details readable at28px. Cool ivory #F3F2EC, silver #C1CAD1, steel #697C8D, ink #141E2B, muted bronze/copper/amber where specified; #D5EB19 the ONLY bright saturated accent, very small functional contact if used. Rome/cyber40/60, old Roman object physically altered by mechanical/data function, not decorative LEDs. No floor, shadow, smoke cloud, backdrop, gradient, checkerboard, frame, badge circle, text, letters, digits, logo, label, UI, watermark, cyan or purple. ONE broad fluted OSTIA SEASHELL, pale ivory gray with weathered ridges and a visible DRILLED HOLE near top. A thick black DATA CABLE passes through the hole as a short loop cord, exposing a blunt metal plug at one end. Clearly one shell and one looping cable, bold silhouette, dark physical port contact, no beach, water, hand, pearls or writing.",
+      "reference_images": [
+        "public/assets/characters/medicus-idle.png"
+      ],
+      "source": "exec-25a1bd75-2b58-4315-bd2a-db3573784839.png",
+      "initial_source": "exec-25a1bd75-2b58-4315-bd2a-db3573784839.png",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source_bounds": [
+        84,
+        87,
+        1143,
+        1188
+      ],
+      "export_size": [
+        256,
+        256
+      ],
+      "export": "Bounds from alpha >16; preserve source alpha, proportional Lanczos fit within 216x216, center on transparent 256x256 canvas. No background masking or painting."
+    },
+    {
+      "id": "data-shard",
+      "key": "item.data-shard",
+      "kind": "item",
+      "request": "REQ-025",
+      "file": "public/assets/items/data-shard.png",
+      "prompt": "Use case: stylized-concept. Production BACKPACK ITEM ICON for AES ALIENUM Rome 2111. Exactly the specified object/group, isolated in a near-front three-quarter view on a GENUINELY TRANSPARENT background. Square 1:1, target PNG RGBA256x256, entire silhouette inside a generous 12% safety margin. Use the character reference ONLY for ink style and repaired-material vocabulary, NO character or human hand in this image. Refined Italian graphic-novel fine ink, engraved hatching, stippling, grain on the object, strong broad silhouette and a few clear structural details readable at28px. Cool ivory #F3F2EC, silver #C1CAD1, steel #697C8D, ink #141E2B, muted bronze/copper/amber where specified; #D5EB19 the ONLY bright saturated accent, very small functional contact if used. Rome/cyber40/60, old Roman object physically altered by mechanical/data function, not decorative LEDs. No floor, shadow, smoke cloud, backdrop, gradient, checkerboard, frame, badge circle, text, letters, digits, logo, label, UI, watermark, cyan or purple. ONE BROKEN DATA SHARD in opaque COOL SILVER-GRAY GLASS, irregular broad triangular chip with fractured edge and a thick exposed memory die/grid embedded inside. Salvaged dark metal connector strip along one side with three broad contacts, a single tiny sulfur point. Reads as physical stolen records storage, not magic crystal, transparent gem, holographic text or floating UI. No gold material.",
+      "reference_images": [
+        "public/assets/characters/augur-idle.png"
+      ],
+      "source": "exec-85ca7337-e9fa-4625-ab00-683007b133c0.png",
+      "initial_source": "exec-999b1850-6e95-4294-b2ea-fff74ec740b0.png",
+      "refinements": [
+        {
+          "prompt": "Use case: precise-object-edit. Extract and ENLARGE ONLY the broad fractured COOL GRAY DATA-GLASS SHARD attached to the front of the bag. Keep the opaque irregular triangular fragment, visibly embedded memory lattice and dark metal connector strip with three broad contacts. Cold silver-gray glass, no gold, no magic glow. Entire final image contains exactly ONE physical data-storage shard and its integrated connector and NOTHING ELSE. Remove all bag, straps, tubes, fabric, vials and unrelated hardware. Genuine transparent background, square canvas, whole object inside12% margins, near-front three-quarter view. Fine Italian graphic-novel ink, engraved crosshatching, stippling, grain, desaturated material palette, #D5EB19 sole bright functional contact. Bold isolated silhouette readable at28px. No floor, shadow, smoke cloud, scenery, lettering, label, frame, UI, watermark, cyan or purple. Do NOT draw any backpack, bag, pouch or container other than the specified tube/vial itself.",
+          "refs": [
+            "exec-999b1850-6e95-4294-b2ea-fff74ec740b0.png"
+          ],
+          "source": "exec-85ca7337-e9fa-4625-ab00-683007b133c0.png"
+        }
+      ],
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source_bounds": [
+        78,
+        93,
+        1176,
+        1166
+      ],
+      "export_size": [
+        256,
+        256
+      ],
+      "export": "Bounds from alpha >16; preserve source alpha, proportional Lanczos fit within 216x216, center on transparent 256x256 canvas. No background masking or painting."
+    },
+    {
+      "id": "dataurum-shard",
+      "key": "item.dataurum-shard",
+      "kind": "item",
+      "request": "REQ-025",
+      "file": "public/assets/items/dataurum-shard.png",
+      "prompt": "Use case: stylized-concept. Production BACKPACK ITEM ICON for AES ALIENUM Rome 2111. Exactly the specified object/group, isolated in a near-front three-quarter view on a GENUINELY TRANSPARENT background. Square 1:1, target PNG RGBA256x256, entire silhouette inside a generous 12% safety margin. Use the character reference ONLY for ink style and repaired-material vocabulary, NO character or human hand in this image. Refined Italian graphic-novel fine ink, engraved hatching, stippling, grain on the object, strong broad silhouette and a few clear structural details readable at28px. Cool ivory #F3F2EC, silver #C1CAD1, steel #697C8D, ink #141E2B, muted bronze/copper/amber where specified; #D5EB19 the ONLY bright saturated accent, very small functional contact if used. Rome/cyber40/60, old Roman object physically altered by mechanical/data function, not decorative LEDs. No floor, shadow, smoke cloud, backdrop, gradient, checkerboard, frame, badge circle, text, letters, digits, logo, label, UI, watermark, cyan or purple. ONE RARE DATAURUM SHARD: broad irregular GOLDEN DATA-GLASS fragment with smooth precise AURUM connector edge, continuous precision joints and an embedded high-density memory lattice. Warm MUTED desaturated gold distinguishes it from the cool ordinary Data Shard; one compact sulfur functional contact is the only bright saturated accent. Physical storage, opaque glass, not a magical crystal, coin, hologram or text. Whole fragment inside margins.",
+      "reference_images": [
+        "public/assets/characters/augur-idle.png"
+      ],
+      "source": "exec-6ec626d9-de97-4c0d-8573-97ef38fe91fc.png",
+      "initial_source": "exec-6ec626d9-de97-4c0d-8573-97ef38fe91fc.png",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source_bounds": [
+        110,
+        117,
+        1150,
+        1153
+      ],
+      "export_size": [
+        256,
+        256
+      ],
+      "export": "Bounds from alpha >16; preserve source alpha, proportional Lanczos fit within 216x216, center on transparent 256x256 canvas. No background masking or painting."
+    },
+    {
+      "id": "components",
+      "key": "item.components",
+      "kind": "item",
+      "request": "REQ-025",
+      "file": "public/assets/items/components.png",
+      "prompt": "Use case: stylized-concept. Production BACKPACK ITEM ICON for AES ALIENUM Rome 2111. Exactly the specified object/group, isolated in a near-front three-quarter view on a GENUINELY TRANSPARENT background. Square 1:1, target PNG RGBA256x256, entire silhouette inside a generous 12% safety margin. Use the character reference ONLY for ink style and repaired-material vocabulary, NO character or human hand in this image. Refined Italian graphic-novel fine ink, engraved hatching, stippling, grain on the object, strong broad silhouette and a few clear structural details readable at28px. Cool ivory #F3F2EC, silver #C1CAD1, steel #697C8D, ink #141E2B, muted bronze/copper/amber where specified; #D5EB19 the ONLY bright saturated accent, very small functional contact if used. Rome/cyber40/60, old Roman object physically altered by mechanical/data function, not decorative LEDs. No floor, shadow, smoke cloud, backdrop, gradient, checkerboard, frame, badge circle, text, letters, digits, logo, label, UI, watermark, cyan or purple. ONE compact HANDFUL/GROUP of salvaged COMPONENTS: exactly two broad screws, one cracked square CHIP, and one thick COPPER COIL, nestled together as one readable pile. Exposed chip pin contacts and torn conductor paths, worn Ferro metal and muted copper. Four distinct objects, not a bag/container or scattered hardware scene; no floor or ground shadow. Rome/cyber30/70.",
+      "reference_images": [
+        "public/assets/characters/medicus-idle.png"
+      ],
+      "source": "exec-4e8e37d5-e484-4140-81c3-fec62caf4deb.png",
+      "initial_source": "exec-4e8e37d5-e484-4140-81c3-fec62caf4deb.png",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source_bounds": [
+        115,
+        144,
+        1135,
+        1104
+      ],
+      "export_size": [
+        256,
+        256
+      ],
+      "export": "Bounds from alpha >16; preserve source alpha, proportional Lanczos fit within 216x216, center on transparent 256x256 canvas. No background masking or painting."
+    },
+    {
+      "id": "node-market",
+      "key": "bg.node.market",
+      "kind": "background",
+      "request": "REQ-027",
+      "file": "public/assets/environments/node-market.webp",
+      "prompt": "Use case: stylized-concept. Production EMPTY NODE BACKGROUND for AES ALIENUM Rome2111. Landscape16:9, requested export1920x1080, OPAQUE full bleed. Reference Latibulum and Subura set exact fine Italian graphic-novel inking, engraved crosshatching, stippling, paper grain, cool rain-weathered travertine, repaired functional cyber-infrastructure. Palette #141E2B #697C8D #C1CAD1 #F3F2EC, muted bronze; #D5EB19 only bright saturated accent, one practical lamp. QUIET UPPER THIRD for title UI, no bright fixtures or detailed objects in upper central band; important furniture/stock in LOWER HALF. Empty scene with no people, faces, human silhouettes, bodies, animals, human reflections or operators. No letters, digits, signs, labels, UI, border, watermark, cyan, purple or holograms. BLACK MARKET: a fence's stall under a wide Subura travertine arch, a patched gray tarp shelter along sides, a hanging small sulfur lamp below top third. In the lower half a battered counter with open crates of salvaged microchips and unlabeled stim canisters, bundled repaired cables and a CHEAP PHYSICAL CARD READER with dark blank screen, slotted clamp and exposed connector. Cable-operated shutter rails and data sockets are structurally built into old arch, Rome/cyber40/60. Keep the central upper wall and dark tarp calm and low-contrast, no dominant stock props in title region. Rain visible at outer arch edges and shallow puddles on empty paving, no merchant, no customer, no stalls filled with text.",
+      "reference_images": [
+        "public/assets/environments/latibulum.webp",
+        "public/assets/environments/subura.png"
+      ],
+      "source": "exec-a713fc1d-e9bc-4619-9581-3f89bc62e462.png",
+      "initial_source": "exec-a713fc1d-e9bc-4619-9581-3f89bc62e462.png",
+      "source_size": [
+        1672,
+        941
+      ],
+      "export": "Opaque WebP quality95, Lanczos resampling to1920x1080; native source size recorded separately.",
+      "export_size": [
+        1920,
+        1080
+      ]
+    },
+    {
+      "id": "node-ferrer",
+      "key": "bg.node.ferrer",
+      "kind": "background",
+      "request": "REQ-027",
+      "file": "public/assets/environments/node-ferrer.webp",
+      "prompt": "Use case: stylized-concept. Production EMPTY NODE BACKGROUND for AES ALIENUM Rome2111. Landscape16:9, requested export1920x1080, OPAQUE full bleed. Reference Latibulum and Subura set exact fine Italian graphic-novel inking, engraved crosshatching, stippling, paper grain, cool rain-weathered travertine, repaired functional cyber-infrastructure. Palette #141E2B #697C8D #C1CAD1 #F3F2EC, muted bronze; #D5EB19 only bright saturated accent, one practical lamp. QUIET UPPER THIRD for title UI, no bright fixtures or detailed objects in upper central band; important furniture/stock in LOWER HALF. Empty scene with no people, faces, human silhouettes, bodies, animals, human reflections or operators. No letters, digits, signs, labels, UI, border, watermark, cyan, purple or holograms. FERRER: an improvised BACK-ROOM SURGERY behind a butcher's shop. Lower half contains ONE empty old DENTIST CHAIR modified with thick physical cables, spinal docking rail, cheap optical mast and patched actuator joints. Beside it a metal tray of blunt rusty surgical tools and clean new ceramic/chrome implants, a single bare sulfur bulb suspended below upper third, drain grate in wet floor. Worn travertine wall behind is low-contrast and calm across upper band, insulated power conduits to side, butcher's scuffed swinging door in far side background as context. Rome/cyber35/65, machine and medical function dominate. No meat carcass, human patient, blood, dissection or gore, no labels on jars or tool cases.",
+      "reference_images": [
+        "public/assets/environments/latibulum.webp",
+        "public/assets/environments/subura.png"
+      ],
+      "source": "exec-e43754bd-1a1b-4180-82c6-ecff6fe6869c.png",
+      "initial_source": "exec-71ddc683-4ed3-4b09-a9d8-e0f49cc52749.png",
+      "refinements": [
+        {
+          "prompt": "Use case: precise-object-edit. Edit target: supplied Ferrer room background. Change ONLY the hanging central light fixture: replace the yellow caged lantern with ONE simple NAKED ELECTRIC LIGHT BULB in a worn ceramic socket on the same hanging cable, no cage, shade or lantern housing. Keep its exact position and restrained sulfur-yellow light. Preserve the entire room, chair, cables, tray of tools/implants, drain, doors, empty composition, quiet upper title band, fine engraved ink, palette, 16:9 aspect and all other objects unchanged. Opaque image. No people, text, labels, UI or new objects.",
+          "refs": [
+            "exec-71ddc683-4ed3-4b09-a9d8-e0f49cc52749.png"
+          ],
+          "source": "exec-e43754bd-1a1b-4180-82c6-ecff6fe6869c.png"
+        }
+      ],
+      "source_size": [
+        1672,
+        941
+      ],
+      "export": "Opaque WebP quality95, Lanczos resampling to1920x1080; native source size recorded separately.",
+      "export_size": [
+        1920,
+        1080
+      ]
+    }
+  ],
+  "validated_manifest_source": "3eede52cfd164211757095a284e0be78d54db7eb",
+  "validated_manifest_blob": "239d1091a4979c59ab1215d7c194ff455df6030e"
+}

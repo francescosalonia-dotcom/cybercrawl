@@ -1,6 +1,6 @@
-import type { CSSProperties, ReactNode } from 'react';
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { RULES } from '@aes/engine';
-import { artMeta, artUrl } from '../game/assets';
+import { artMeta, artStatus, artUrl } from '../game/assets';
 import { cardKeywords, conditionInfo, splitTerms, term } from '../game/keywords';
 import { pad2, type CardVM, type InspectVM, type PileEntry, type ViewModel } from '../game/present';
 import { CARD_W, fanLayout } from '../game/layout';
@@ -18,6 +18,60 @@ const CERTAINTY_TITLE = {
   projected: 'Projected from current choices',
   estimate: 'Estimate: depends on future choices',
 } as const;
+
+/** Chip size in px (.tl__portrait) and sprite zoom (.tl__portrait--sprite background-size). */
+const CHIP_PX = 28;
+const CHIP_ZOOM = 4;
+const headTop = new Map<string, number>();
+
+/** Top of the figure (first mostly opaque row near the centre), as a fraction of the canvas height. */
+function measureHead(url: string): Promise<number> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      const w = 96;
+      const h = Math.max(1, Math.round((img.naturalHeight / img.naturalWidth) * w));
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      const ctx = c.getContext('2d');
+      if (!ctx) return resolve(0.04);
+      ctx.drawImage(img, 0, 0, w, h);
+      const { data } = ctx.getImageData(0, 0, w, h);
+      for (let y = 0; y < h; y++)
+        for (let x = Math.floor(w * 0.3); x < Math.ceil(w * 0.7); x++) if ((data[(y * w + x) * 4 + 3] ?? 0) > 40) return resolve(y / h);
+      resolve(0.04);
+    };
+    img.onerror = () => resolve(0.04);
+    img.src = url;
+  });
+}
+
+/** Timeline chip cut from a unit sprite, framed on the head whatever the margin above the figure. */
+function SpriteChip({ url }: { url: string }) {
+  const [top, setTop] = useState(headTop.get(url));
+  useEffect(() => {
+    if (top !== undefined) return;
+    let live = true;
+    void measureHead(url).then((t) => {
+      headTop.set(url, t);
+      if (live) setTop(t);
+    });
+    return () => {
+      live = false;
+    };
+  }, [url, top]);
+  const [ratio, setRatio] = useState<number>();
+  useEffect(() => {
+    const img = new Image();
+    img.onload = () => setRatio(img.naturalHeight / img.naturalWidth);
+    img.src = url;
+  }, [url]);
+  // background-position-y % = offset / (chip − image): place the head two pixels below the chip's top edge.
+  const imgH = ratio ? CHIP_PX * CHIP_ZOOM * ratio : undefined;
+  const y = top !== undefined && imgH ? Math.min(100, Math.max(0, ((top * imgH - 2) / (imgH - CHIP_PX)) * 100)) : 4;
+  return <span className="tl__portrait tl__portrait--sprite" style={{ backgroundImage: `url(${url})`, backgroundPositionY: `${y}%` }} />;
+}
 
 export function Timeline({ vm }: { vm: ViewModel }) {
   const setHover = useGame((s) => s.setHoverUnit);
@@ -38,9 +92,13 @@ export function Timeline({ vm }: { vm: ViewModel }) {
       <ol className="timeline__list">
         {vm.timeline.map((e, i) => {
           const u = vm.units.find((x) => x.id === e.unitId);
-          // Runtime sprites from the art workspace win over the old portrait crops (head framed by CSS).
-          const sprite = artMeta(u?.art);
-          const portrait = sprite?.pivot ? sprite.url : artUrl(u?.art?.replace('unit.', 'portrait.'));
+          // A delivered portrait wins; otherwise the runtime sprite, cropped on the head; otherwise the old portrait crop.
+          const portraitKey = u?.art?.replace('unit.', 'portrait.');
+          const status = artStatus(portraitKey);
+          const delivered = status === 'runtime' || status === 'final' || status === 'available';
+          const meta = artMeta(u?.art);
+          const sprite = !delivered && meta?.pivot ? meta : undefined;
+          const portrait = sprite ? sprite.url : artUrl(portraitKey);
           return (
             <li
               key={`${e.kind}-${e.unitId}-${e.tick}-${i}`}
@@ -61,7 +119,7 @@ export function Timeline({ vm }: { vm: ViewModel }) {
               </span>
               {e.kind === 'vote' ? <b className="tl__vote">VOTE</b> : null}
               {portrait && e.kind !== 'toll' && e.kind !== 'vote' ? sprite?.pivot ? (
-                  <span className="tl__portrait tl__portrait--sprite" style={{ backgroundImage: `url(${sprite.url})` }} />
+                  <SpriteChip url={sprite.url} />
                 ) : (
                   <img className="tl__portrait" src={portrait} alt="" />
                 ) : null}

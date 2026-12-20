@@ -1,0 +1,27 @@
+{
+  "portrait.augur": {
+    "src": "/assets/characters/augur-portrait.png",
+    "width": 512,
+    "height": 512
+  },
+  "portrait.gladiator": {
+    "src": "/assets/characters/gladiator-portrait.png",
+    "width": 512,
+    "height": 512
+  },
+  "portrait.medicus": {
+    "src": "/assets/characters/medicus-portrait.png",
+    "width": 512,
+    "height": 512
+  },
+  "portrait.cutter": {
+    "src": "/assets/characters/cutter-portrait.png",
+    "width": 512,
+    "height": 512
+  },
+  "portrait.enforcer": {
+    "src": "/assets/characters/enforcer-portrait.png",
+    "width": 512,
+    "height": 512
+  }
+}

@@ -1,0 +1,124 @@
+{
+  "request": "REQ-015",
+  "date": "2026-12-20",
+  "branch": "art/p1-reinforcements-cards",
+  "tool": "image_gen (built-in)",
+  "export": "RGB PNG, 768x768 opaque; Lanczos downsampling from square source, no semantic postprocessing.",
+  "assets": [
+    {
+      "id": "gladiator.rusted-trident",
+      "key": "card.gladiator.rusted-trident",
+      "file": "public/assets/cards/gladiator.rusted-trident.png",
+      "source": "exec-5a7673e3-1dae-4a9f-939d-50a1ad6568d7.png",
+      "initial_source": "exec-82863283-de50-4ea8-975b-308380bd9b18.png",
+      "prompt": "Use case: stylized-concept. Production card illustration for AES ALIENUM Rome 2111. Square 1:1, opaque, full bleed. Refined Italian graphic-novel fine ink, engraved crosshatching, stippling, grainy paper, naturally desaturated skin, scratched cool steel #697C8D, pale silver #C1CAD1, blue-black #141E2B, ivory #F3F2EC and muted brass. #D5EB19 is the ONLY saturated accent. Prototype cards found on the street: dirty, improvised, repaired Ferro hardware, visibly rougher than Core cards while matching their art style. Technology must have structural/function-bearing visual weight, not just colored LEDs. Strong single readable gesture/object within central 70% so identifiable at 120px, quiet upper-left corner for UI. NO text, letters, card title, digits, UI, border, frame, watermark, cyan, purple or holographic screens. Subject RUSTED TRIDENT: a single improvised Roman retiarius trident held diagonally forward in one scarred articulated chrome hand, close view of its EXACTLY THREE points. Rusted iron fork with three distinct mismatched sharpened scrap-blade tips bolted and crudely welded onto the original prongs; a salvaged pneumatic ram, repaired cabling and exposed mechanical coupling visibly transmit force along the grip to the head. All three tips separate against pale rain mist, completely visible in central square. Focus on the brutal repaired weapon and hand, no complete warrior needed. Rainy travertine Subura background recedes pale and quiet, dark ink concentrated at hand-to-shaft contact. Subtle rust desaturated brown, no bright orange. Match reference metal rendering, cybernetic hand anatomy and wet texture. Rome/cyber 40/60, fully practical cheap street equipment.",
+      "refinement_prompt": "Edit this Rusted Trident card illustration. Change ONLY framing: pull the camera back enough to fit the complete trident head, all THREE blade tips and their jagged points comfortably inside the square, with at least 8% margin above the highest point and clear space to either side. The current middle tip is cropped at the top; restore its complete silhouette. Preserve the same three-pronged scrap-blade design, rust, pistons, wires, chrome hand, shaft angle, rain, Subura stone architecture, engraved ink and palette. Keep all important weapon detail in the central 70% so the card's UI crop cannot clip the points. Extend the pale rainy mist background naturally. Square opaque full-bleed illustration. No additional weapons, fourth prong, text, letters, labels, frame or watermark.",
+      "references": [
+        "public/assets/cards/gladiator.scutum-up.png"
+      ],
+      "source_size": [
+        1254,
+        1254
+      ],
+      "export_size": [
+        768,
+        768
+      ]
+    },
+    {
+      "id": "gladiator.crowd-pleaser",
+      "key": "card.gladiator.crowd-pleaser",
+      "file": "public/assets/cards/gladiator.crowd-pleaser.png",
+      "source": "exec-8d94e9e8-9ce1-4122-b4a5-44fd421f2ebd.png",
+      "initial_source": "exec-b207d6e8-ae62-4b18-a8a1-04e745f5d3a5.png",
+      "prompt": "Use case: stylized-concept. Production card illustration for AES ALIENUM Rome 2111. Square 1:1, opaque, full bleed. Refined Italian graphic-novel fine ink, engraved crosshatching, stippling, grainy paper, naturally desaturated skin, scratched cool steel #697C8D, pale silver #C1CAD1, blue-black #141E2B, ivory #F3F2EC and muted brass. #D5EB19 is the ONLY saturated accent. Prototype cards found on the street: dirty, improvised, repaired Ferro hardware, visibly rougher than Core cards while matching their art style. Technology must have structural/function-bearing visual weight, not just colored LEDs. Strong single readable gesture/object within central 70% so identifiable at 120px, quiet upper-left corner for UI. NO text, letters, card title, digits, UI, border, frame, watermark, cyan, purple or holographic screens. Subject CROWD PLEASER: same Gladiator identity as reference, mature athletic man, short dark curls, stubble, scar at anatomical right brow, ragged charcoal cloak and layered mechanical lorica. He raises his dented Roman scutum high above himself in a protective triumphant gesture while a small shower of worn unlettered coins and crushed unlabeled drink cans thrown by an implied crowd clatters onto it. Shield raised high is the focal silhouette, not a forward bash. Show hydraulic right arm from shoulder to fingers with open elbow bearing and linked torso actuators supporting the weight. Low three-quarter view, expression of relieved fierce enjoyment, no injury. Main shield, face and mechanical grip within central 70%; coins and cans restrained in number so action remains clear. Vague spectator silhouettes far behind in rainy Subura travertine stands, no detailed secondary faces. Rome/cyber 40/60. Cloth and metal dirtier and more field-repaired than Core reference.",
+      "refinement_prompt": "Edit this Crowd Pleaser card illustration. Change ONLY the thrown coins: remove every engraved letter, numeral, rune or stamped glyph from their faces. All coins must be plain worn metal discs with only scratches and simple rim grooves, no markings that resemble writing. Keep their locations, number, trajectories and scale unchanged. Preserve exactly the Gladiator face, laughing expression, raised scutum, mechanical hand and arm, cans, rain, crowd, lighting, ink textures, composition and colors. Do not change any other design. Square opaque illustration, no text, letters, words, labels, UI, border, frame or watermark.",
+      "references": [
+        "public/assets/cards/gladiator.scutum-up.png"
+      ],
+      "source_size": [
+        1254,
+        1254
+      ],
+      "export_size": [
+        768,
+        768
+      ]
+    },
+    {
+      "id": "augur.echo-shard",
+      "key": "card.augur.echo-shard",
+      "file": "public/assets/cards/augur.echo-shard.png",
+      "source": "exec-3392a96c-55b7-4044-99ae-58eddca747af.png",
+      "initial_source": "exec-3392a96c-55b7-4044-99ae-58eddca747af.png",
+      "prompt": "Use case: stylized-concept. Production card illustration for AES ALIENUM Rome 2111. Square 1:1, opaque, full bleed. Refined Italian graphic-novel fine ink, engraved crosshatching, stippling, grainy paper, naturally desaturated skin, scratched cool steel #697C8D, pale silver #C1CAD1, blue-black #141E2B, ivory #F3F2EC and muted brass. #D5EB19 is the ONLY saturated accent. Prototype cards found on the street: dirty, improvised, repaired Ferro hardware, visibly rougher than Core cards while matching their art style. Technology must have structural/function-bearing visual weight, not just colored LEDs. Strong single readable gesture/object within central 70% so identifiable at 120px, quiet upper-left corner for UI. NO text, letters, card title, digits, UI, border, frame, watermark, cyan, purple or holographic screens. Subject ECHO SHARD: one jagged broken mirror shard salvaged from the street, held close in a single human hand, with an unmistakable crudely grafted neural implant clamped onto the mirror edge: exposed circuit chips, copper traces, scratched steel brackets, patched ribbed data cable feeding the grip. The mirror reflects ONE adult Subura enemy face with a salvaged mechanical jaw; an acid-yellow broken signal scar across the reflection marks this target and repeats as a subtle offset fragmented echo inside the glass. The real world beyond the shard is pale wet travertine and rain haze, reflection dark and crisp. Center the mirror, reflected face and physical implant in the central 70%. The shard has a natural irregular broken contour, not a rectangular screen or HUD. Numinet 15% Rome/85% cyber. Reference supplies carved-face/glitch texture and palette only; no winged god, no feathers. No lettering or interface crosshairs.",
+      "references": [
+        "public/assets/cards/augur.somnus.png"
+      ],
+      "source_size": [
+        1254,
+        1254
+      ],
+      "export_size": [
+        768,
+        768
+      ]
+    },
+    {
+      "id": "augur.hush-daemon",
+      "key": "card.augur.hush-daemon",
+      "file": "public/assets/cards/augur.hush-daemon.png",
+      "source": "exec-8e33711a-6e1c-4867-a10c-3dfe1d707688.png",
+      "initial_source": "exec-8e33711a-6e1c-4867-a10c-3dfe1d707688.png",
+      "prompt": "Use case: stylized-concept. Production card illustration for AES ALIENUM Rome 2111. Square 1:1, opaque, full bleed. Refined Italian graphic-novel fine ink, engraved crosshatching, stippling, grainy paper, naturally desaturated skin, scratched cool steel #697C8D, pale silver #C1CAD1, blue-black #141E2B, ivory #F3F2EC and muted brass. #D5EB19 is the ONLY saturated accent. Prototype cards found on the street: dirty, improvised, repaired Ferro hardware, visibly rougher than Core cards while matching their art style. Technology must have structural/function-bearing visual weight, not just colored LEDs. Strong single readable gesture/object within central 70% so identifiable at 120px, quiet upper-left corner for UI. NO text, letters, card title, digits, UI, border, frame, watermark, cyan, purple or holographic screens. Subject HUSH DAEMON: one tiny numen crouches on the Augur's shoulder, knees drawn up, one delicate index finger clearly pressed vertically to its own lips in a hush gesture. Numen is a compact pale ceramic classical humanoid mask and small dark jointed body assembled from interrupted ink-like data packets and exposed fine cable tendons, with a tiny functional sulfur contact; a program made visible through constructed form, no glowing hologram, no wings. Close three-quarter portrait of the SAME shaved freckled slender woman Augur as unit reference: ivory cranial plates, brass anatomical RIGHT ear disk, thick ribbed black cable bundle physically routed from the ear down to mechanical sternum and exposed vertebral coupling. Worn ivory drape frames the machinery. Her expression quiet and eased. Tiny guardian crouched at the cable shoulder attachment is main focal gesture, fingers-to-lips and its face near center with enough scale to read at 120px. Pale mist recedes behind. Numinet 15% Rome/85% cyber, Augur 25/75. Reference 1 character identity and anatomy; reference 2 program data fragmentation and ink style. No extra numina, no labels.",
+      "references": [
+        "public/assets/characters/augur-idle.png",
+        "public/assets/cards/augur.somnus.png"
+      ],
+      "source_size": [
+        1254,
+        1254
+      ],
+      "export_size": [
+        768,
+        768
+      ]
+    },
+    {
+      "id": "medicus.back-alley-suture",
+      "key": "card.medicus.back-alley-suture",
+      "file": "public/assets/cards/medicus.back-alley-suture.png",
+      "source": "exec-8f20a8ff-a537-41a4-9c02-58f9d363128e.png",
+      "prompt": "Use case: stylized-concept. Production card illustration for AES ALIENUM Rome 2111. Square 1:1, opaque, full bleed. Refined Italian graphic-novel fine ink, engraved crosshatching, stippling, grainy paper, naturally desaturated skin, scratched cool steel #697C8D, pale silver #C1CAD1, blue-black #141E2B, ivory #F3F2EC and muted brass. #D5EB19 is the ONLY saturated accent. Prototype cards found on the street: dirty, improvised, repaired Ferro hardware, visibly rougher than Core cards while matching their art style. Technology must have structural/function-bearing visual weight, not just colored LEDs. Strong single readable gesture/object within central 70% so identifiable at 120px, quiet upper-left corner for UI. NO text, letters, card title, digits, UI, border, frame, watermark, cyan, purple or holographic screens. Subject BACK-ALLEY SUTURE: tight close-up of an improvised repair under one grimy portable work lamp. A curved surgical needle and coarse fishing line stitch a narrow split in the black flexible covering of a patient's battered chrome forearm; exposed cheap metal articulation and repair plates clearly visible, no open flesh or blood. The Medicus's precision mechanical RIGHT hand holds the curved needle, her human LEFT hand in a dark glove steadies the patient arm; exactly two operator hands and one separate cropped patient forearm, each anatomically coherent. Preserve the mechanical right hand design from reference: ivory ceramic finger plates and exposed metal tendon joints. The needle and visible line loop cross the central point of repair, main focus. Lamp casts a small dirty sulfur pool from above. Patched translucent poncho edge with a plain dark medical cross, no text. Wet Subura alley travertine and hanging cables are indistinct in background. Needle, fishing line, chrome arm and dirty lamp must read as one resourceful street-medical action. Rome/cyber 40/60, structural machinery and repair action dominate. No cutting blade, gore, exposed internal organs or gratuitous injury.",
+      "references": [
+        "public/assets/cards/medicus.scalpel.png"
+      ],
+      "source_size": [
+        1254,
+        1254
+      ],
+      "export_size": [
+        768,
+        768
+      ]
+    },
+    {
+      "id": "medicus.sedative-mist",
+      "key": "card.medicus.sedative-mist",
+      "file": "public/assets/cards/medicus.sedative-mist.png",
+      "source": "exec-e77980ea-c328-4c6a-899e-8c42ce88bec7.png",
+      "prompt": "Use case: stylized-concept. Production card illustration for AES ALIENUM Rome 2111. Square 1:1, opaque, full bleed. Refined Italian graphic-novel fine ink, engraved crosshatching, stippling, grainy paper, naturally desaturated skin, scratched cool steel #697C8D, pale silver #C1CAD1, blue-black #141E2B, ivory #F3F2EC and muted brass. #D5EB19 is the ONLY saturated accent. Prototype cards found on the street: dirty, improvised, repaired Ferro hardware, visibly rougher than Core cards while matching their art style. Technology must have structural/function-bearing visual weight, not just colored LEDs. Strong single readable gesture/object within central 70% so identifiable at 120px, quiet upper-left corner for UI. NO text, letters, card title, digits, UI, border, frame, watermark, cyan, purple or holographic screens. Subject SEDATIVE MIST: one battered improvised aerosol canister in the Medicus's articulated ivory-and-chrome right hand, index finger pressing a clearly constructed salvage pressure valve. The can is dented, unlabelled, wrapped with a repaired metal clamp and short ribbed feed tube, not a futuristic polished product. A broad gentle plume of pale sulfur-tinted mist curls from its nozzle through a narrow rainy Subura alley, softening the travertine arches and data conduits behind. The small can, pressing mechanical fingertip and initial curling plume are within central 70%, clear at 120px. Fog drifts and calms the scene, not an explosion, weapon muzzle blast or dangerous chemical cloud. No people being sprayed, no figures in distress. Cool blue-black wet street, pale mist, ONLY #D5EB19 accent in a small functional valve contact and restrained sulfur tint at the mist source; avoid filling entire image with neon yellow. Reference is for hand anatomy, worn materials, inking and class continuity only, not the scalpel action. Rome/cyber 40/60. No needle or blade, no text, label, chemical symbols or dosage markings.",
+      "references": [
+        "public/assets/cards/medicus.scalpel.png"
+      ],
+      "source_size": [
+        1254,
+        1254
+      ],
+      "export_size": [
+        768,
+        768
+      ]
+    }
+  ]
+}

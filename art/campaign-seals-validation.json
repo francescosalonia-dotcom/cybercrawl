@@ -1,0 +1,115 @@
+{
+  "requests": [
+    "REQ-018",
+    "REQ-022"
+  ],
+  "date": "2026-12-20",
+  "manifest": "6 keys, runtime keys, paths and dimensions match current main manifest",
+  "runtime": "paths exist; no duplicate keys in local art runtime set",
+  "assets": [
+    {
+      "key": "icon.patron.cornelia",
+      "file": "public/assets/icons/patron-cornelia.png",
+      "dimensions": [
+        256,
+        256
+      ],
+      "mode": "RGBA",
+      "bytes": 99230,
+      "alpha": "generated alpha preserved, fully transparent borders",
+      "center_alpha": 253,
+      "bounds": [
+        24,
+        24,
+        232,
+        231
+      ]
+    },
+    {
+      "key": "icon.patron.claudia",
+      "file": "public/assets/icons/patron-claudia.png",
+      "dimensions": [
+        256,
+        256
+      ],
+      "mode": "RGBA",
+      "bytes": 94593,
+      "alpha": "generated alpha preserved, fully transparent borders",
+      "center_alpha": 253,
+      "bounds": [
+        24,
+        24,
+        231,
+        232
+      ]
+    },
+    {
+      "key": "icon.patron.flavia",
+      "file": "public/assets/icons/patron-flavia.png",
+      "dimensions": [
+        256,
+        256
+      ],
+      "mode": "RGBA",
+      "bytes": 97305,
+      "alpha": "generated alpha preserved, fully transparent borders",
+      "center_alpha": 253,
+      "bounds": [
+        24,
+        24,
+        231,
+        232
+      ]
+    },
+    {
+      "key": "icon.patron.collegia",
+      "file": "public/assets/icons/patron-collegia.png",
+      "dimensions": [
+        256,
+        256
+      ],
+      "mode": "RGBA",
+      "bytes": 97986,
+      "alpha": "generated alpha preserved, fully transparent borders",
+      "center_alpha": 253,
+      "bounds": [
+        24,
+        24,
+        232,
+        232
+      ]
+    },
+    {
+      "key": "icon.patron.augurum",
+      "file": "public/assets/icons/patron-augurum.png",
+      "dimensions": [
+        256,
+        256
+      ],
+      "mode": "RGBA",
+      "bytes": 91637,
+      "alpha": "generated alpha preserved, fully transparent borders",
+      "center_alpha": 253,
+      "bounds": [
+        24,
+        24,
+        232,
+        232
+      ]
+    },
+    {
+      "key": "bg.damnatio",
+      "file": "public/assets/environments/damnatio.webp",
+      "dimensions": [
+        3840,
+        1600
+      ],
+      "mode": "RGB",
+      "bytes": 1767304
+    }
+  ],
+  "visual_review": "5 distinct seal symbols at 96px in color and grayscale; clean edges on light/dark backgrounds; same scale and front view; no lettering. Damnatio has erased lintel, severed cable and sealed door on right; left half quiet; no figures or readable text.",
+  "in_game": "pending gameplay verification",
+  "tests": "No source changes. App test/typecheck not run: dependencies unavailable in local workspace; npm registry DNS failed in preceding delivery.",
+  "source_resolution_note": "Damnatio export 3840x1600 resampled from native generation 1942x809."
+}
