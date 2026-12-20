@@ -33,6 +33,8 @@ export const RULES = {
   furorStressAfter: 60,
   furorDamageMultiplier: 1.5,
   furorFriendlyFireChance: 0.2,
+  /** PROVISIONAL (A11, Francesco 2026-12-20): every Program install adds this Strain on top of the printed one (§6.2). */
+  programInstallStrain: 2,
   /** §5.7 */
   tollBase: 8,
   flatlineAllyStress: 20,

@@ -855,6 +855,8 @@ function applyEffectTo(c: Ctx, src: Unit | undefined, targets: Unit[], eff: Effe
         spentOn: [],
       });
       emit(c, 'ProgramInstalled', { programId: eff.program, ownerId: owner.id, expiresAt: c.s.tick + eff.duration });
+      // §6.2 Numen Slots: "every install gives Strain", in addition to the card's own Strain (A11).
+      if (RULES.programInstallStrain > 0) changeStress(c, owner, RULES.programInstallStrain, 'strain');
       break;
     }
     case 'addGlitch':

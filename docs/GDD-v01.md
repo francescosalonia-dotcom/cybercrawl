@@ -440,6 +440,8 @@ Si guadagnano circa 100–140 XP a munus. Solo il party in campo guadagna XP.
 
 Il mazzo parte a 10–14 carte e ha un tetto di 20. Aggiungere carte dilata il ciclo di pesca, quindi **assottigliare** è una strategia valida.
 
+> **Nota di design (Francesco, 2026-12-20), sostituisce la riga sopra per la dotazione iniziale:** ogni personaggio parte con **8 carte, 2 copie di ogni Core**. A inizio run alcune Core si possono sostituire con carte avanzate sbloccate stabilmente; durante la run si ottengono carte temporanee che spariscono a fine run; a ogni carta ottenuta si sceglie se aggiungerla o metterla al posto di un'altra. Dettagli in `docs/DECISIONS.md` sezione E. Quarta Core del Gladiator: **Shield Bash** (1 Tempo, 4 danni, Weak). Ogni Program installato dà Strain oltre a quello stampato. Fazione **Vigiles** aggiunta.
+
 ### 6.5 Cromo
 
 Ogni cliente ha sei slot corporei: **Eyes, Arms, Nerves (Fibula), Skin, Legs, Organs**. Un impianto occupa uno slot e ha un **Load** da 1 a 5. Il Carico Cromo è la somma dei Load e abbassa la soglia di Resolve (5.6).
@@ -908,6 +910,7 @@ Questo catalogo fissa 24 carte (8 per classe), 8 nemici e alcuni oggetti con cif
 | **Gladius Thrust** | 1 | Attack | Blade | 5 danni | Core |
 | **Scutum Up** | 1 | Skill | — | 5 Block | Core |
 | **Execute** | 2 | Attack | Blade | 9 danni. **Sync (Net):** +4 | Core |
+| **Shield Bash** | 1 | Attack | — | 4 danni; Weak 4 tick | Core (aggiunta 2026-12-20) |
 | **Arena Roar** | 1 | Skill | Crowd | 4 Block; Taunt 6 tick; −5 Stress su sé | Loadout |
 | **Retiarius Net** | 2 | Attack | — | 4 danni; Delay 3 | Loadout |
 | **Thumbs Down** | 3 | Attack | Blade | 16 danni; se il bersaglio ha meno del 30% PS, muore. Strain 4 | Loadout, rara |
@@ -993,7 +996,7 @@ type ClassId = 'gladiator' | 'augur' | 'medicus' | 'faber' | 'mimus' | 'speculat
 type Tag = 'blade' | 'net' | 'med' | 'crowd';
 type Rarity = 'common' | 'uncommon' | 'rare' | 'engram';
 type StatusId = 'marked' | 'bleed' | 'corrupt' | 'overclocked' | 'taunt' | 'weak' | 'exposed';
-type Faction = 'cornelia' | 'claudia' | 'flavia' | 'curia' | 'legio' | 'collegia' | 'augurum' | 'cults';
+type Faction = 'cornelia' | 'claudia' | 'flavia' | 'curia' | 'legio' | 'collegia' | 'augurum' | 'cults' | 'vigiles';
 type BodySlot = 'eyes' | 'arms' | 'nerves' | 'skin' | 'legs' | 'organs';
 
 interface RngState { seed: number; cursor: number }

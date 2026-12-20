@@ -6,17 +6,17 @@ Ogni regola che il GDD v0.1 non fissa, o fissa in modo contraddittorio, è decis
 
 | # | Dove | Problema | Scelta nel prototipo | Stato |
 |---|---|---|---|---|
-| A1 | §6.4 vs §11.1 | Il Core dovrebbe avere 4 carte per classe; il Gladiator ne ha 3 (Gladius Thrust, Scutum Up, Execute). | Mazzo iniziale definito per intero nei dati di classe, senza dedurre il Core. | Da confermare: manca una quarta carta Core del Gladiator? |
-| A2 | §6.4 | Il mazzo parte da 10–14 carte, ma 4 Core + 4 Loadout fanno 8. | Mazzi iniziali di 10 carte con copie (vedi `classes.json`). Rare escluse. | Da confermare |
-| A3 | §5.5 vs §5.8 | Il `delay` di un intento è il tempo *dopo* la sua esecuzione (Cutter: Slash al 2 → 5). Dopo un Interrupt, invece, §5.8 usa il delay del *nuovo* intento (Shock Net 4) contato da ora. | Esecuzione normale: `nextAt = tick + delay(intento eseguito)`. Interrupt: `nextAt = tick + delay(nuovo intento)`. Usare il delay dell'intento annullato (5) darebbe 8 e romperebbe il test. | Da confermare |
-| A4 | §5.7 vs §6.2 | "+2 tick al Toll se un Medicus è vivo" e la passiva Triage Eye "+2 tick al Toll" descrivono lo stesso bonus? | Un solo +2, valido se un Medicus è in piedi (non in Flatline) quando l'alleato cade. Il dato è `tollBonus` sulla classe. | Da confermare |
+| A1 | §6.4 vs §11.1 | Il Core dovrebbe avere 4 carte per classe; il Gladiator ne ha 3 (Gladius Thrust, Scutum Up, Execute). | Quarta carta Core del Gladiator: **Shield Bash** (1 Tempo, Attack: 4 danni, Weak). La proposta diceva "Weak 1 tick", ma con la timeline a tick un Weak di 1 tick scade prima che il nemico agisca: messo **Weak 4 tick** (come lo Shock Net), valore PROVISIONAL. | **Deciso** (Francesco, 2026-12-20) |
+| A2 | §6.4 | Il mazzo parte da 10–14 carte, ma 4 Core + 4 Loadout fanno 8. | Mazzo base di **8 carte: 2 copie di ogni Core**. Sistema completo della run in sezione E. Nell'apertura §5.8 Gladiator e Augur mostrano già una configurazione di inizio run (Arena Roar al posto di uno Shield Bash, Janus Gate al posto di un Ping). | **Deciso** (Francesco, 2026-12-20) |
+| A3 | §5.5 vs §5.8 | Il `delay` di un intento è il tempo *dopo* la sua esecuzione (Cutter: Slash al 2 → 5). Dopo un Interrupt, invece, §5.8 usa il delay del *nuovo* intento (Shock Net 4) contato da ora. | Dopo un Interrupt: `nextAt = tick + delay(nuovo intento)`. Già così nel motore e nel test di apertura. | **Deciso** (Francesco, 2026-12-20) |
+| A4 | §5.7 vs §6.2 | "+2 tick al Toll se un Medicus è vivo" e la passiva Triage Eye "+2 tick al Toll" descrivono lo stesso bonus? | Un solo +2 al Toll, valido solo se il Medicus è in piedi quando l'alleato cade (`tollBonus` sulla classe). Già così nel motore. | **Deciso** (Francesco, 2026-12-20) |
 | A5 | §5.2 vs §5.3 | La mano non usata si scarta a fine turno, ma una Reaction si gioca fuori turno. | Le Reaction restano in mano a fine turno (Retain implicito). | Decisione |
 | A6 | §5.8 riga finale vs `tests/opening.json` | La riga finale omette E1 al 5. | Segue il test: E1 torna al 5 (delay 3). | Allineato al test |
 | A7 | §11.4 | Gli intenti non dicono chi colpiscono. | Bersaglio scelto quando l'intento viene annunciato (RNG del combattimento), mostrato sul badge; Taunt lo sostituisce alla risoluzione. Regole per intento in `intents.json`. | Decisione |
 | A8 | §5.6 | "Colpi critici subiti (+8 Stress)" ma non esiste un sistema di critici. | Non implementato. | Da progettare |
-| A9 | §12.2 `Faction` | I Vigiles non hanno una fazione nell'enum. | `street` provvisorio per il Vigiles Enforcer. | Da confermare |
+| A9 | §12.2 `Faction` | I Vigiles non hanno una fazione nell'enum. | Aggiunta la fazione **`vigiles`** (enum `Faction` e schema Zod); il Vigiles Enforcer le appartiene. Servirà per munera e reputazione. | **Deciso** (Francesco, 2026-12-20) |
 | A10 | §12.3 `CombatAction.resolveCheck` | Il Resolve Check è un'azione del giocatore? | Risolto subito dal motore con l'RNG del combattimento; l'evento `ResolveCheck` permette alla UI di mostrarlo. | Decisione |
-| A11 | §6.2 Augur | "Ogni installazione dà Strain" più lo Strain stampato sulla carta. | Si conta solo lo Strain della carta. | Da confermare |
+| A11 | §6.2 Augur | "Ogni installazione dà Strain" più lo Strain stampato sulla carta. | Anche l'installazione dà Strain: ogni Program installato costa **+2 Stress** (`RULES.programInstallStrain`, PROVISIONAL) oltre allo Strain stampato. Janus Gate: 4 + 2 = 6. | **Deciso** (Francesco, 2026-12-20) |
 | A12 | ASSET-PLAN.csv | Le icone P1 non coprono Corrupt, Overclocked, Taunt, Weak, Exposed, Accelerate, Sync, Numen. | Aggiunte come P2 nel manifest, con segnaposto in codice. | Decisione |
 | A13 | §5.9 | Con i bot l'incontro di apertura è più facile del target "normale" (vedi sezione D). | Lasciato com'è: è il secondo combattimento guidato del Munus Zero (§15.2). | Da valutare |
 
@@ -69,11 +69,23 @@ Ogni regola che il GDD v0.1 non fissa, o fissa in modo contraddittorio, è decis
 
 | Incontro | Bot | Vittorie | Tick medi | PS persi | Flatline |
 |---|---|---|---|---|---|
-| Apertura (Cutter + Enforcer) | random | 100% | 18,9 | 12,2% | 0,2% |
-| | greedy | 100% | 9,9 | 11,5% | 0% |
-| | heuristic | 100% | 10,9 | 2,1% | 0% |
-| Folla (4 nemici, 500 run) | random | 99% | 35,4 | 35,6% | 27,6% |
-| | greedy | 100% | 18,5 | 37,9% | 5,8% |
-| | heuristic | 100% | 19,9 | 21,7% | 0,4% |
+| Apertura (Cutter + Enforcer) | random | 100% | 19,8 | 6,1% | 0% |
+| | greedy | 100% | 11,6 | 12,0% | 0% |
+| | heuristic | 100% | 12,1 | 1,9% | 0% |
+| Folla (4 nemici, 500 run) | random | 98,8% | 30,7 | 21,6% | 14,2% |
+| | greedy | 100% | 18,0 | 41,3% | 7,8% |
+| | heuristic | 100% | 18,8 | 20,6% | 0% |
+
+_Aggiornate il 2026-12-20 dopo C18 (pesca a fine turno) e le decisioni A1, A2, A11 (mazzi da 8 Core, Shield Bash, Strain dei Program)._
 
 Target §5.9 per un combattimento normale: 14–20 tick, 25–35% di PS persi. L'apertura è sotto target (accettabile per un incontro guidato); la folla da 4 è vicina al target.
+
+## E. Sistema del mazzo nella run (deciso da Francesco il 2026-12-20, da implementare dopo il Gate 1)
+
+1. **Dotazione base:** ogni personaggio parte con 8 carte, 2 copie di ciascuna delle 4 Core di classe.
+2. **Configurazione a inizio run:** prima di partire, il giocatore può sostituire alcune Core con carte avanzate sbloccate in modo permanente nel corso del gioco (collezione).
+3. **Carte della run:** durante il munus si guadagnano carte temporanee che spariscono a fine run.
+4. **Scelta a ogni carta ottenuta:** ogni volta che si ottiene una carta (temporanea o permanente) il giocatore decide se aggiungerla al mazzo o usarla al posto di un'altra carta.
+5. **Collezione permanente:** le carte avanzate ottenute stabilmente possono entrare nella dotazione base di un personaggio per le run successive.
+
+Nel prototipo di combattimento esiste solo il punto 1 (`classes.json`) e un esempio del punto 2 nell'incontro di apertura (campo `deck` dell'alleato). Da chiarire più avanti: quante sostituzioni sono permesse a inizio run, tetto del mazzo (il GDD dice 20) e rapporto con Loadout, Implant e Prototype di §6.4.

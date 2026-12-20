@@ -20,7 +20,7 @@
   { "id": "overheat", "name": "Overheat", "text": "After use, a Glitch card goes to the discard pile." },
   { "id": "exhaust", "name": "Exhaust", "text": "Leaves the deck until the end of combat." },
   { "id": "retain", "name": "Retain", "text": "Stays in hand at the end of the turn." },
-  { "id": "program", "name": "Program", "text": "A numen installed for N ticks. Uses a Numen slot (the Augur has 2)." },
+  { "id": "program", "name": "Program", "text": "A numen installed for N ticks in a Numen slot (the Augur has 2). Each install costs 2 Stress on top of the card's own Strain." },
   { "id": "reaction", "name": "Reaction", "text": "Can be played out of turn. Its cost comes off the next turn's Tempo (never below 2). Stays in hand." },
   { "id": "flatline", "name": "Flatline", "text": "At 0 HP a unit leaves the timeline and a Toll starts." },
   { "id": "toll", "name": "Toll", "text": "Death timer: if it reaches the head of the timeline, the unit dies for good. Stabilize cancels it." },

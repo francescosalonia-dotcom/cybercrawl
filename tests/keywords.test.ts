@@ -353,3 +353,32 @@ describe('Preview and forecast (INTERFACE.md)', () => {
     expect(peekNext(s)).toMatchObject({ kind: 'enemy', unitId: 'cutter', tick: 2 });
   });
 });
+
+describe('Design decisions 2026-12-20 (DECISIONS A1–A11)', () => {
+  it('A1: Shield Bash deals 4 and applies Weak for 4 ticks', () => {
+    let s = until(withHand(startOpening().state, 'gladiator', ['gladiator.shield-bash']), 'gladiator');
+    const hp = s.units.cutter!.hp;
+    s = play(s, 'gladiator', 'Shield Bash', 'cutter');
+    expect(s.units.cutter!.hp).toBe(hp - 4);
+    const weak = getStatus(s.units.cutter!, 'weak');
+    expect(weak?.expiresAt).toBe(s.tick + 4);
+  });
+  it('A2: every starter deck is 8 cards, two copies of each Core', () => {
+    for (const cls of Object.values(catalog.classes)) {
+      expect(cls.starterDeck).toHaveLength(8);
+      const counts = new Map<string, number>();
+      for (const id of cls.starterDeck) counts.set(id, (counts.get(id) ?? 0) + 1);
+      expect([...counts.values()]).toEqual([2, 2, 2, 2]);
+      for (const id of counts.keys()) expect(catalog.cards[id]!.source).toBe('core');
+    }
+  });
+  it('A11: installing a Program costs its printed Strain plus the install Strain', () => {
+    let s = withHand(startOpening().state, 'augur', ['augur.janus-gate']);
+    const before = s.units.augur!.stress;
+    s = play(s, 'augur', 'Janus Gate');
+    expect(s.units.augur!.stress).toBe(before + catalog.cards['augur.janus-gate']!.strain! + RULES.programInstallStrain);
+  });
+  it('A9: the Vigiles Enforcer belongs to the Vigiles faction', () => {
+    expect(catalog.enemies['vigiles-enforcer']!.faction).toBe('vigiles');
+  });
+});

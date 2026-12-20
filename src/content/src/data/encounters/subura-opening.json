@@ -5,8 +5,10 @@
   "background": "bg.subura-causeway",
   "allies": [
     { "unitId": "augur", "classId": "augur", "slot": 1, "nextAt": 0,
+      "deck": ["augur.ping", "augur.janus-gate", "augur.somnus", "augur.somnus", "augur.mercurius", "augur.mercurius", "augur.vulcanus", "augur.vulcanus"],
       "openingHand": ["augur.ping", "augur.somnus", "augur.mercurius", "augur.vulcanus"] },
     { "unitId": "gladiator", "classId": "gladiator", "slot": 2, "nextAt": 1,
+      "deck": ["gladiator.gladius-thrust", "gladiator.gladius-thrust", "gladiator.scutum-up", "gladiator.scutum-up", "gladiator.execute", "gladiator.execute", "gladiator.shield-bash", "gladiator.arena-roar"],
       "openingHand": ["gladiator.execute", "gladiator.gladius-thrust", "gladiator.scutum-up", "gladiator.arena-roar"] },
     { "unitId": "medicus", "classId": "medicus", "slot": 3, "nextAt": 3,
       "openingHand": ["medicus.scalpel", "medicus.patch", "medicus.stabilize", "medicus.triage"] }

@@ -22,7 +22,7 @@ export type StatusId =
   | 'weak'
   | 'exposed'
   | 'empowered';
-export type Faction = 'cornelia' | 'claudia' | 'flavia' | 'curia' | 'legio' | 'collegia' | 'augurum' | 'cults';
+export type Faction = 'cornelia' | 'claudia' | 'flavia' | 'curia' | 'legio' | 'collegia' | 'augurum' | 'cults' | 'vigiles';
 
 export interface RngState {
   seed: number;

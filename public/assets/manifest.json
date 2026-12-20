@@ -411,6 +411,31 @@
    "notes": "Shown ≈ 180 px at 1080p."
   },
   {
+   "key": "card.gladiator.shield-bash",
+   "file": "cards/gladiator.shield-bash.png",
+   "group": "Card art",
+   "subject": "Shield Bash: battered scutum slamming into a Subura thug, sparks of chrome. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred, key detail in the middle 70%",
+   "anchor": "centre crop (UI crops to ~1:1)",
+   "states": [
+    "base"
+   ],
+   "variants": [
+    "upgraded (later, UI tint only)"
+   ],
+   "priority": "P1",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Shown ≈ 180 px at 1080p."
+  },
+  {
    "key": "card.gladiator.gladius-thrust",
    "file": "cards/gladiator.gladius-thrust.png",
    "group": "Card art",
