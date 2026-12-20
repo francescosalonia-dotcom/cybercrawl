@@ -1,0 +1,160 @@
+import { useMemo, useState } from 'react';
+import { CardView } from '../components/Hud';
+import { catalog } from '../game/engine';
+import { useMeta } from '../game/meta-store';
+import { buildKitView, buildRewardView, type DeckRowVM } from '../game/present-kit';
+
+function DeckList({
+  rows,
+  pickLabel,
+  onPick,
+}: {
+  rows: DeckRowVM[];
+  pickLabel?: string;
+  onPick?: (index: number) => void;
+}) {
+  return (
+    <ol className="decklist">
+      {rows.map((r) => (
+        <li key={r.index} className={`decklist__row decklist__row--${r.tag}`}>
+          {onPick ? (
+            <button type="button" onClick={() => onPick(r.index)} aria-label={`${pickLabel ?? 'Pick'} ${r.name}`}>
+              <span className="decklist__cost">{r.cost}</span>
+              <b>{r.name}</b>
+              <small>{r.tag === 'run' ? 'RUN' : r.tag === 'advanced' ? 'ADV' : 'CORE'}</small>
+              <span className="decklist__act">{pickLabel}</span>
+            </button>
+          ) : (
+            <span>
+              <span className="decklist__cost">{r.cost}</span>
+              <b>{r.name}</b>
+              <small>{r.tag === 'run' ? 'RUN' : r.tag === 'advanced' ? 'ADV' : 'CORE'}</small>
+            </span>
+          )}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+export function SetupScreen() {
+  const game = useMeta((s) => s.game)!;
+  const act = useMeta((s) => s.act);
+  const notice = useMeta((s) => s.notice);
+  const vm = useMemo(() => buildKitView(catalog, game), [game]);
+  const [picked, setPicked] = useState<{ member: string; cardId: string } | undefined>();
+  return (
+    <main className="kit">
+      <header className="map__head kit__head">
+        <div>
+          <span className="domus__kicker">BEFORE SETTING OUT</span>
+          <h1>The kit</h1>
+        </div>
+        <button type="button" className="aes-action" autoFocus onClick={() => void act({ type: 'setOut' })}>
+          SET OUT
+        </button>
+      </header>
+      <p className="kit__intro">
+        {vm.preset
+          ? 'The Lares packed the bags this time. Next time the kit is yours to choose.'
+          : 'Swap Core cards for advanced ones you own. At least one copy of each Core stays.'}
+      </p>
+      {notice ? <p className="kit__notice" role="alert">{notice}</p> : null}
+      <section className="kit__cols">
+        {vm.members.map((m) => (
+          <article key={m.id} className="kit__member">
+            <span className="client__class">{m.className.toUpperCase()}</span>
+            <h2>{m.name}</h2>
+            {m.preset.length ? <p className="kit__preset">Lares: {m.preset.join(', ')}.</p> : null}
+            <DeckList
+              rows={m.deck}
+              {...(picked?.member === m.id
+                ? {
+                    pickLabel: 'SWAP',
+                    onPick: (index: number) => {
+                      void act({ type: 'configureDeck', characterId: m.id, index, cardId: picked.cardId }).then((ok) => ok && setPicked(undefined));
+                    },
+                  }
+                : {})}
+            />
+            {!vm.preset ? (
+              <div className="kit__collection">
+                <span className="kit__label">COLLECTION</span>
+                {m.collection.length === 0 ? <p className="kit__empty">Nothing stabilized for this class yet.</p> : null}
+                {m.collection.map((c) => (
+                  <button
+                    key={c.cardId}
+                    type="button"
+                    className={`kit__chip ${picked?.cardId === c.cardId && picked.member === m.id ? 'kit__chip--on' : ''}`}
+                    title={c.text}
+                    onClick={() => setPicked(picked?.cardId === c.cardId ? undefined : { member: m.id, cardId: c.cardId })}
+                  >
+                    {c.name} ×{c.owned}
+                  </button>
+                ))}
+              </div>
+            ) : null}
+          </article>
+        ))}
+      </section>
+    </main>
+  );
+}
+
+export function RewardScreen() {
+  const game = useMeta((s) => s.game)!;
+  const act = useMeta((s) => s.act);
+  const notice = useMeta((s) => s.notice);
+  const vm = useMemo(() => buildRewardView(catalog, game), [game]);
+  const [pick, setPick] = useState<string | undefined>();
+  if (!vm) return null;
+  const chosen = vm.cards.find((c) => c.card.id === pick);
+  const owner = chosen ? vm.owners[chosen.ownerId] : undefined;
+  return (
+    <main className="kit reward">
+      <header className="map__head kit__head">
+        <div>
+          <span className="domus__kicker">SPOILS</span>
+          <h1>Take one card</h1>
+        </div>
+        <button type="button" className="link" onClick={() => void act({ type: 'skipCard' })}>
+          LEAVE IT
+        </button>
+      </header>
+      <p className="kit__intro">It stays in the deck until the munus ends. Add it, or let it take a card's place.</p>
+      {notice ? <p className="kit__notice" role="alert">{notice}</p> : null}
+      <section className="reward__cards">
+        {vm.cards.map((c, i) => (
+          <div
+            key={c.card.id}
+            className={`reward__pick ${pick === c.card.id ? 'reward__pick--on' : ''}`}
+            onClickCapture={() => setPick(c.card.id)}
+          >
+            <CardView c={{ ...c.card, selected: pick === c.card.id }} index={i} readOnly />
+            <span className="reward__owner">FOR {c.ownerName.toUpperCase()}</span>
+          </div>
+        ))}
+      </section>
+      {chosen && owner ? (
+        <section className="reward__deck" aria-label={`${owner.name}'s deck`}>
+          <div className="reward__deckhead">
+            <h2>
+              {owner.name} · {owner.deck.length} cards
+            </h2>
+            <button type="button" className="aes-action" onClick={() => void act({ type: 'takeCard', cardId: chosen.card.id, mode: 'add' }).then((ok) => ok && setPick(undefined))}>
+              ADD {chosen.card.def.name.toUpperCase()}
+            </button>
+            <span className="kit__label">or replace:</span>
+          </div>
+          <DeckList
+            rows={owner.deck}
+            pickLabel="REPLACE"
+            onPick={(index) =>
+              void act({ type: 'takeCard', cardId: chosen.card.id, mode: 'replace', replaceIndex: index }).then((ok) => ok && setPick(undefined))
+            }
+          />
+        </section>
+      ) : null}
+    </main>
+  );
+}

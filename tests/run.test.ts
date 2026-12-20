@@ -8,7 +8,8 @@ const fresh = (seed = 2111) => newGame(catalog, loadNewGame(catalog), seed);
 const act = (g: GameState, a: Parameters<typeof reduceGame>[2]) => reduceGame(catalog, g, a);
 
 function started(seed = 2111) {
-  return act(fresh(seed), { type: 'startRun', munusId: 'munus-zero', seed: 7 }).state;
+  const g = act(fresh(seed), { type: 'startRun', munusId: 'munus-zero', seed: 7 }).state;
+  return act(g, { type: 'setOut' }).state;
 }
 
 describe('run skeleton (Munus Zero S1)', () => {
@@ -18,6 +19,10 @@ describe('run skeleton (Munus Zero S1)', () => {
     expect(g.run?.party.map((p) => p.characterId)).toEqual(['varro', 'iunia', 'aemilia']);
     expect(g.run?.party.map((p) => p.hp)).toEqual([48, 34, 38]);
     expect(g.run?.party[0]?.deck).toHaveLength(8);
+    // First attempt: the Lares preset swaps one Core each for Varro and Iunia.
+    expect(g.run?.party[0]?.deck.map((c) => c.defId)).toContain('gladiator.arena-roar');
+    expect(g.run?.party[1]?.deck.map((c) => c.defId)).toContain('augur.janus-gate');
+    expect(g.domus.roster[0]?.baseDeck).not.toContain('gladiator.arena-roar');
     expect(reachableNodes(catalog, g.run!)).toEqual(['n1']);
   });
 

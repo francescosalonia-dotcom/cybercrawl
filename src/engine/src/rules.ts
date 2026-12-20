@@ -51,6 +51,12 @@ export const RULES = {
   forecastAllySpend: 3,
   /** §7.4 Vigiles Alert gained by the run for every combat. */
   runAlertPerCombat: 3,
+  /** Run deck limits (GDD §6.4, plan D2). */
+  deckMin: 8,
+  deckMax: 20,
+  maxCopies: 2,
+  /** PROVISIONAL (D2): advanced cards allowed in the base kit at run start. */
+  maxKitSwaps: 4,
   /** §5.1 timeline length shown to the player. */
   timelineLength: 10,
   /** Sync memory, longer than any Sync window in the catalogue. */

@@ -43,6 +43,16 @@ export function playRun(
         step({ type: 'enterNode', nodeId: next });
         break;
       }
+      case 'setup':
+        step({ type: 'setOut' });
+        break;
+      case 'reward': {
+        // Policy: take the first card someone can add; otherwise leave the offer.
+        const offer = run.offers[0]!;
+        const took = offer.cards.some((cardId) => step({ type: 'takeCard', cardId, mode: 'add' }).events[0]?.type !== 'ActionRejected');
+        if (!took) step({ type: 'skipCard' });
+        break;
+      }
       case 'stub':
         step({ type: 'continue' });
         break;

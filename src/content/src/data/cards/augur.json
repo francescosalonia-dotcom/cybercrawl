@@ -14,5 +14,7 @@
   { "id": "augur.lethe", "name": "Lethe", "classId": "augur", "type": "skill", "cost": 3, "target": "enemy", "tags": ["net"], "rarity": "uncommon", "source": "loadout", "keywords": [], "strain": 8,
     "effects": [{ "op": "clearStatuses" }, { "op": "delay", "ticks": 2 }], "text": "Wipe all statuses. Delay 2. Strain 8.", "art": "card.augur.lethe" },
   { "id": "augur.libitina", "name": "Libitina", "classId": "augur", "type": "attack", "cost": 4, "target": "enemy", "tags": ["net"], "rarity": "rare", "source": "loadout", "keywords": ["exhaust"], "strain": 15,
-    "effects": [{ "op": "damage", "amount": 20, "killBelowPct": 25 }], "text": "Deal 20 damage. Below 25% HP, it dies. Exhaust. Strain 15.", "art": "card.augur.libitina" }
+    "effects": [{ "op": "damage", "amount": 20, "killBelowPct": 25 }], "text": "Deal 20 damage. Below 25% HP, it dies. Exhaust. Strain 15.", "art": "card.augur.libitina" },
+  {"id": "augur.echo-shard", "name": "Echo Shard", "classId": "augur", "type": "attack", "cost": 1, "target": "enemy", "tags": ["net"], "rarity": "common", "source": "prototype", "keywords": [], "strain": 2, "effects": [{"op": "damage", "amount": 2}, {"op": "status", "status": "marked", "stacks": 3}, {"op": "draw", "count": 1}], "text": "Deal 2 damage. Marked 3. Draw 1. Strain 2.", "art": "card.augur.echo-shard"},
+  {"id": "augur.hush-daemon", "name": "Hush Daemon", "classId": "augur", "type": "program", "cost": 2, "target": "none", "tags": ["net"], "rarity": "uncommon", "source": "prototype", "keywords": [], "strain": 3, "duration": 8, "effects": [{"op": "install", "program": "hush-daemon", "duration": 8}], "text": "Program, 8 ticks: allies lose 3 Stress at turn start. Strain 3.", "art": "card.augur.hush-daemon"}
 ]

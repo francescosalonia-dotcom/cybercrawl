@@ -440,3 +440,38 @@ a.link:hover, .link:hover { color: var(--aes-sulfur); }
 .debrief .party { max-width: 1400px; margin: 12px 0; }
 .debrief__pay b { color: var(--aes-sulfur); }
 .node--target .node__label { top: calc(100% + 26px); }
+
+/* ---------- Kit and rewards (S2) ---------- */
+.kit { position: absolute; inset: 0; padding: 0 56px; }
+.kit__head .aes-action { cursor: pointer; font-size: 26px; padding: .4em 1.4em; }
+.kit__intro { position: absolute; top: 172px; left: 56px; margin: 0; font: 400 22px var(--aes-body); color: var(--aes-mist); }
+.kit__notice { position: absolute; top: 172px; right: 56px; margin: 0; padding: 6px 14px; background: var(--aes-sulfur); color: var(--aes-ink); font: 600 18px var(--aes-body); }
+.kit__cols { position: absolute; top: 230px; left: 56px; right: 56px; bottom: 40px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.kit__member { background: var(--aes-panel); padding: 18px 20px; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.kit__member h2 { margin: 0; font: 700 38px/1 var(--aes-title); }
+.kit__preset { margin: 0; font: 400 16px var(--aes-body); color: var(--aes-sulfur); }
+.kit__label { font: 500 13px var(--aes-data); letter-spacing: .12em; color: var(--aes-mist); }
+.kit__collection { margin-top: auto; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.kit__empty { margin: 0; width: 100%; font: 400 15px var(--aes-body); color: var(--aes-mist); }
+.kit__chip { background: var(--aes-ink); color: var(--aes-paper); border: 2px solid var(--aes-steel); padding: 4px 10px; font: 500 15px var(--aes-body); cursor: pointer; }
+.kit__chip--on { border-color: var(--aes-sulfur); background: var(--aes-sulfur); color: var(--aes-ink); }
+.decklist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.decklist__row > span, .decklist__row > button { width: 100%; display: flex; gap: 10px; align-items: center; padding: 6px 10px; background: var(--aes-ink);
+  color: var(--aes-paper); border: 0; border-left: 4px solid var(--aes-steel); font: 400 17px var(--aes-body); text-align: left; }
+.decklist__row > button { cursor: pointer; }
+.decklist__row > button:hover { background: var(--aes-paper); color: var(--aes-ink); }
+.decklist__row--advanced > * { border-left-color: var(--aes-mist) !important; }
+.decklist__row--run > * { border-left-color: var(--aes-sulfur) !important; }
+.decklist__row b { font-weight: 600; flex: 1; }
+.decklist__row small { font: 500 12px var(--aes-data); letter-spacing: .1em; color: var(--aes-mist); }
+.decklist__cost { font: 700 18px var(--aes-title); color: var(--aes-sulfur); width: 16px; }
+.decklist__act { font: 600 13px var(--aes-data); letter-spacing: .08em; color: var(--aes-sulfur); }
+.reward__cards { position: absolute; top: 240px; left: 56px; width: 820px; display: flex; gap: 24px; }
+.reward__pick { display: flex; flex-direction: column; align-items: center; gap: 10px; cursor: pointer; }
+.reward__pick--on .card { outline: 4px solid var(--aes-sulfur); }
+.reward__owner { font: 500 15px var(--aes-data); letter-spacing: .1em; color: var(--aes-mist); }
+.reward__pick--on .reward__owner { color: var(--aes-sulfur); }
+.reward__deck { position: absolute; top: 230px; right: 56px; width: 860px; bottom: 40px; background: var(--aes-panel); padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; overflow: auto; }
+.reward__deckhead { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+.reward__deckhead h2 { margin: 0; font: 700 32px var(--aes-title); flex-basis: 100%; }
+.reward__deckhead .aes-action { cursor: pointer; }

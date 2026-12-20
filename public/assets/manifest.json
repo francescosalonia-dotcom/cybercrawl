@@ -1592,6 +1592,144 @@
    "status": "missing",
    "placeholder": null,
    "notes": "Barlow Condensed, DM Mono and Inter are bundled locally via @fontsource (OFL) meanwhile."
+  },
+  {
+   "key": "card.gladiator.rusted-trident",
+   "file": "cards/gladiator.rusted-trident.png",
+   "group": "Card art",
+   "subject": "Rusted Trident. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Prototype (run card) offered in the Munus Zero rewards."
+  },
+  {
+   "key": "card.gladiator.crowd-pleaser",
+   "file": "cards/gladiator.crowd-pleaser.png",
+   "group": "Card art",
+   "subject": "Crowd Pleaser. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Prototype (run card) offered in the Munus Zero rewards."
+  },
+  {
+   "key": "card.augur.echo-shard",
+   "file": "cards/augur.echo-shard.png",
+   "group": "Card art",
+   "subject": "Echo Shard. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Prototype (run card) offered in the Munus Zero rewards."
+  },
+  {
+   "key": "card.augur.hush-daemon",
+   "file": "cards/augur.hush-daemon.png",
+   "group": "Card art",
+   "subject": "Hush Daemon. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Prototype (run card) offered in the Munus Zero rewards."
+  },
+  {
+   "key": "card.medicus.back-alley-suture",
+   "file": "cards/medicus.back-alley-suture.png",
+   "group": "Card art",
+   "subject": "Back-alley Suture. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Prototype (run card) offered in the Munus Zero rewards."
+  },
+  {
+   "key": "card.medicus.sedative-mist",
+   "file": "cards/medicus.sedative-mist.png",
+   "group": "Card art",
+   "subject": "Sedative Mist. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Prototype (run card) offered in the Munus Zero rewards."
   }
  ]
 }

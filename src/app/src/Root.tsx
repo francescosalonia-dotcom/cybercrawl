@@ -4,6 +4,7 @@ import { Stage } from './components/Stage';
 import { useMeta } from './game/meta-store';
 import { DomusScreen } from './screens/Domus';
 import { DebriefScreen, MapScreen, RunCombat, StubScreen } from './screens/Run';
+import { RewardScreen, SetupScreen } from './screens/Kit';
 import { TitleScreen } from './screens/Title';
 
 const params = new URLSearchParams(location.search);
@@ -24,6 +25,10 @@ function GameRoot() {
     <Stage reduced={reduced} className="stage--meta">
       {status !== 'ready' ? (
         <TitleScreen />
+      ) : phase === 'setup' ? (
+        <SetupScreen />
+      ) : phase === 'reward' ? (
+        <RewardScreen />
       ) : phase === 'map' ? (
         <MapScreen />
       ) : phase === 'stub' ? (

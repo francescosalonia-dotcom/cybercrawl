@@ -24,3 +24,4 @@ export { SAVE_VERSION, MIGRATIONS, toSave, fromSave } from './save';
 export type { SaveFile, Migration } from './save';
 export { reduceGame, startRun, encounterFromRun, reachableNodes, munusOf, nodeOf } from './run';
 export type { GameReduceResult } from './run';
+export { kitSwapProblem, takeProblem, ownerOf, coreCards } from './deck';

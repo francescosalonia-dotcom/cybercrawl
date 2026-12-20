@@ -18,5 +18,7 @@
     "text": "Remove Bleed and Corrupt. Heal 4. Gain 5 Block.", "art": "card.medicus.cauterize" },
   { "id": "medicus.pharmakon-overdose", "name": "Pharmakon Overdose", "classId": "medicus", "type": "skill", "cost": 3, "target": "ally", "tags": ["med"], "rarity": "rare", "source": "loadout", "keywords": [],
     "effects": [{ "op": "status", "status": "empowered", "stacks": 1, "duration": 8 }, { "op": "stress", "amount": 20 }],
-    "text": "+50% damage for 8 ticks. +20 Stress to them.", "art": "card.medicus.pharmakon-overdose" }
+    "text": "+50% damage for 8 ticks. +20 Stress to them.", "art": "card.medicus.pharmakon-overdose" },
+  {"id": "medicus.back-alley-suture", "name": "Back-alley Suture", "classId": "medicus", "type": "skill", "cost": 1, "target": "ally", "tags": ["med"], "rarity": "common", "source": "prototype", "keywords": [], "effects": [{"op": "heal", "amount": 8}, {"op": "stress", "amount": 4}], "text": "Heal 8. +4 Stress to them.", "art": "card.medicus.back-alley-suture"},
+  {"id": "medicus.sedative-mist", "name": "Sedative Mist", "classId": "medicus", "type": "skill", "cost": 2, "target": "none", "tags": ["med"], "rarity": "uncommon", "source": "prototype", "keywords": [], "effects": [{"op": "stress", "amount": -8, "to": "allAllies"}, {"op": "delay", "ticks": 1, "to": "allEnemies"}], "text": "All allies lose 8 Stress. Delay 1 to all enemies.", "art": "card.medicus.sedative-mist"}
 ]

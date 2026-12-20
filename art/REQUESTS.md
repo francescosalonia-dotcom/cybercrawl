@@ -39,6 +39,7 @@ Stati: `open` → `in progress` → `delivered` → `verified`. Priorità: P1 = 
 | REQ-007 | carte senza arte (11) | `cards/<id>.png` | Terminus, Blood for the Crowd, Stim Dart, Anaesthetic, Cauterize, Static, Lethe, Libitina, Thumbs Down, Mantis Burst, Pharmakon Overdose. | P2 | open | Claude, 2026-12-20 |
 | REQ-008 | `fx.impact`, `fx.sync`, `fx.interrupt`, `fx.flatline` | `effects/*.png` | Effetti di combattimento (oggi animazioni CSS). | P3 | open | Claude, 2026-12-20 |
 | REQ-009 | `unit.drone` | `drone.idle` → `characters/drone-idle.png` | Spectacast Drone, solo nello scontro di prova `subura-crowd`. | P3 | open | Claude, 2026-12-20 |
+| REQ-015 | `card.gladiator.rusted-trident`, `card.gladiator.crowd-pleaser`, `card.augur.echo-shard`, `card.augur.hush-daemon`, `card.medicus.back-alley-suture`, `card.medicus.sedative-mist` | `cards/<id>.png` | Le 6 carte Prototype (carte della run) offerte come ricompensa nel Munus Zero. | P2 | open | Claude, 2026-12-20 |
 
 ### Dettagli
 
@@ -51,5 +52,13 @@ Stati: `open` → `in progress` → `delivered` → `verified`. Priorità: P1 = 
 **REQ-004 · Shield Bash.** Scutum ammaccato che si schianta su un teppista della Subura, schegge di cromo. Testo carta: "Deal 4 damage. Weak for 4 ticks."
 
 **REQ-005 · Janus Gate.** Program: una porta a due volti di Giano che si chiude davanti a un colpo. Testo carta: "Program, 12 ticks: first enemy hit on each ally deals 6 less. Strain 4."
+
+**REQ-015 · Prototype del Munus Zero.** Carte trovate per strada, quindi più sporche e improvvisate delle Core.
+- *Rusted Trident* (Gladiator): un tridente da reziario arrugginito, punte rifatte con lame di scarto. "Deal 6 damage. Delay 2."
+- *Crowd Pleaser* (Gladiator): scudo alzato sotto una pioggia di monete e lattine lanciate dalla folla. "Gain 6 Block. Lose 6 Stress."
+- *Echo Shard* (Augur): un frammento di specchio con innesto, che rimanda un bersaglio segnato. "Deal 2 damage. Marked 3. Draw 1. Strain 2."
+- *Hush Daemon* (Augur): un piccolo numen accucciato su una spalla, dita sulle labbra. "Program, 8 ticks: allies lose 3 Stress at turn start. Strain 3."
+- *Back-alley Suture* (Medicus): ago e filo da pesca su un braccio cromato, sotto una lampada sporca. "Heal 8. +4 Stress to them."
+- *Sedative Mist* (Medicus): una bomboletta che rilascia nebbia sulfurea in un vicolo. "All allies lose 8 Stress. Delay 1 to all enemies."
 
 **REQ-006 / REQ-007 / REQ-008 / REQ-009.** Soggetti e specifiche nelle rispettive voci del manifest.
