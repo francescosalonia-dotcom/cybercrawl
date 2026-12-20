@@ -57,6 +57,8 @@ export interface Profile {
   collection: Record<Id, number>;
   /** Stabilized with a Flaw (§8.3, 4–5): copies of these cards give +1 Strain. */
   flawed?: Record<Id, number>;
+  /** Cards whose `+` version is unlocked for good (Fabrica Upgrade, or an upgraded Prototype stabilized). */
+  upgraded?: Record<Id, boolean>;
   memoria: number;
   flags: Record<string, boolean | number>;
   lifetime: { munera: number; deaths: number; munusZeroAttempts: number; houses?: number; damnatio?: number };
@@ -70,7 +72,7 @@ export interface DomusState {
   roster: Character[];
   components: number;
   /** Run cards waiting in the Fabrica until the end of the next Interlude (plan D1). */
-  prototypes: Array<{ cardId: Id; ownerId: Id }>;
+  prototypes: Array<{ cardId: Id; ownerId: Id; upgraded?: boolean }>;
   flags: Record<string, boolean | number>;
   seenEvents: Id[];
   /** Between munera (§8): open after every debrief until endInterlude. */
@@ -164,8 +166,8 @@ export interface LocationActionDef {
   text: string;
   stat?: keyof Stats;
   cost?: { components?: number; denars?: number };
-  /** Needs a pending Prototype as target (Fabrica). */
-  target?: 'prototype';
+  /** Needs a pending Prototype (Stabilize) or a collection card (Upgrade) as target (Fabrica). */
+  target?: 'prototype' | 'card';
   /** Shown but closed in this build, with the reason. */
   closed?: string;
   /** One line per band for the screen. */
@@ -177,6 +179,8 @@ export type InterludeEffect =
   | EventEffect
   /** Fabrica: the targeted Prototype enters the collection (with a Flaw: +1 Strain). */
   | { op: 'stabilize'; flaw?: boolean }
+  /** Fabrica (campaign L8): the targeted collection card is upgraded for good. */
+  | { op: 'upgradeCard' }
   | { op: 'components'; delta: number }
   /** Tablinum: change the biggest creditor's rate (e.g. −0.005). */
   | { op: 'rate'; delta: number }
@@ -361,14 +365,29 @@ export type RunPhase =
   | { kind: 'curio'; nodeId: Id; curioId: Id; result?: CurioResult }
   /** Backpack full (campaign L6): take the found item (after dropping something) or leave it. */
   | { kind: 'items'; nodeId: Id }
+  /** Black Market (campaign L8): stock rolled on entry, bought with the run's denars. */
+  | { kind: 'market'; nodeId: Id; stock: MarketOffer[] }
+  /** Ferrer (campaign L8): paid patching, one service per client per visit. */
+  | { kind: 'ferrer'; nodeId: Id; served: Id[] }
   | { kind: 'debrief'; outcome: 'success' | 'extracted' | 'failed' };
 
 export type LatibulumChoice = 'rest' | 'calm' | 'refine' | 'extract';
+
+/** One line of Black Market stock. `sold` once bought. */
+export type MarketOffer = { price: number; sold?: boolean } & (
+  | { kind: 'card'; cardId: Id; ownerId: Id }
+  | { kind: 'item'; itemId: Id }
+  | { kind: 'components'; qty: number }
+);
+
+export type FerrerService = 'patch' | 'calm';
 
 export interface RunCard {
   defId: Id;
   origin: 'base' | 'run';
   gainedAt?: Id;
+  /** Refined at a Latibulum (campaign L8): plays as its `+` version for the rest of the run. */
+  upgraded?: boolean;
 }
 
 export interface RunMember {
@@ -450,12 +469,16 @@ export type GameAction =
   /** Event card: take the left or the right choice. */
   | { type: 'chooseEvent'; side: 'left' | 'right' }
   /** Refuge choice. Refine is closed in the Munus Zero; Extract ends the run with the loot. */
-  | { type: 'latibulum'; choice: LatibulumChoice }
+  | { type: 'latibulum'; choice: LatibulumChoice; characterId?: Id; cardIndex?: number }
   /** Leave a stub node. */
   | { type: 'continue' }
   /** Curio: test it with this client's tessera for the act, or walk past; `continue` leaves after the result. */
   | { type: 'tryCurio'; characterId: Id }
   | { type: 'leaveCurio' }
+  /** Black Market: buy one line of stock. Ferrer: one service for one client. Both left with `leaveShop`. */
+  | { type: 'buy'; index: number }
+  | { type: 'ferrer'; service: FerrerService; characterId: Id }
+  | { type: 'leaveShop' }
   /** Backpack (campaign L6): throw one item away (on the map, in a refuge, or with the backpack full). */
   | { type: 'dropItem'; itemId: Id }
   /** Backpack full: take the first found item now that there is room, or leave it. */
@@ -464,7 +487,7 @@ export type GameAction =
   /** From the debrief back to the Domus (opens the Interlude). */
   | { type: 'closeRun' }
   /** Interlude: use a tessera on a location action; `characterId` for the house tessera, `prototypeIndex` for the Fabrica. */
-  | { type: 'assignTessera'; tesseraId: Id; actionId: Id; characterId?: Id; prototypeIndex?: number }
+  | { type: 'assignTessera'; tesseraId: Id; actionId: Id; characterId?: Id; prototypeIndex?: number; cardId?: Id }
   | { type: 'payKalends' }
   | { type: 'missKalends' }
   | { type: 'endInterlude' };

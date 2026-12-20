@@ -13,10 +13,13 @@ import vigilesOptio from './data/encounters/vigiles-optio.json';
 import mzCutter from './data/encounters/mz-cutter.json';
 import mzFlatline from './data/encounters/mz-flatline.json';
 import mzTarget from './data/encounters/mz-target.json';
+import lustrum1Encounters from './data/encounters/lustrum-1.json';
 import munusZero from './data/munera/munus-zero.json';
 import streetJob from './data/munera/street-job.json';
 import ostiaRetrieval from './data/munera/ostia-retrieval.json';
 import suburaCulling from './data/munera/subura-culling.json';
+import ostiaDataRun from './data/munera/ostia-data-run.json';
+import suburaSpectacle from './data/munera/subura-spectacle.json';
 import ludusGate from './data/munera/ludus-gate.json';
 import itemsData from './data/items.json';
 import curiosData from './data/curios.json';
@@ -64,7 +67,7 @@ function byId<T extends { id: string }>(items: T[], kind: string): Record<string
 /** Parse + cross-reference every content file. Throws with a readable message on the first problem. */
 export function buildCatalog(): Catalog {
   const problems0: string[] = [];
-  const cards = byId(z.array(cardSchema).parse([...gladiatorCards, ...augurCards, ...medicusCards, ...systemCards]), 'card');
+  const cards = withUpgrades(byId(z.array(cardSchema).parse([...gladiatorCards, ...augurCards, ...medicusCards, ...systemCards]), 'card'));
   const cat: Catalog = {
     cards: cards as Catalog['cards'],
     intents: byId(z.array(intentSchema).parse(intents), 'intent') as Catalog['intents'],
@@ -102,7 +105,7 @@ export function buildCatalog(): Catalog {
     if (cat.encounters[enc.id]) throw new Error(`Duplicate encounter id: ${enc.id}`);
     cat.encounters[enc.id] = enc;
   }
-  for (const raw of [munusZero, streetJob, ostiaRetrieval, suburaCulling, ludusGate]) {
+  for (const raw of [munusZero, streetJob, ostiaRetrieval, suburaCulling, ostiaDataRun, suburaSpectacle, ludusGate]) {
     const m = munusSchema.parse(raw) as MunusDef;
     if (cat.munera[m.id]) throw new Error(`Duplicate munus id: ${m.id}`);
     if (m.generate) {
@@ -155,6 +158,8 @@ export const rawEncounters = {
   'mz-cutter': mzCutter,
   'mz-flatline': mzFlatline,
   'mz-target': mzTarget,
+  // Lustrum I pools (campaign L9): one file, keyed by id.
+  ...(Object.fromEntries(lustrum1Encounters.map((e) => [e.id, e])) as Record<string, unknown>),
 } as const;
 export type EncounterKey = keyof typeof rawEncounters;
 
@@ -211,3 +216,14 @@ export const laresLines: LaresLine[] = laresSchema.parse(laresData);
 /** One line per Scar for tooltips (GDD §6.6). Every Scar in scars.json must have one. */
 export const scarTexts: Record<string, string> = z.record(z.string(), z.string().max(60)).parse(scarTextsData);
 for (const id of scars) if (!scarTexts[id]) throw new Error(`scar-texts.json: missing ${id}`);
+
+/** Campaign L8: every card with an `upgrade` also gets its `+` version as a card of its own (`<id>+`). */
+function withUpgrades<T extends { id: string; name: string; upgrade?: Record<string, unknown> & { text: string } }>(cards: Record<string, T>): Record<string, T> {
+  const out: Record<string, T> = { ...cards };
+  for (const c of Object.values(cards)) {
+    if (!c.upgrade) continue;
+    const { upgrade, ...base } = c;
+    out[`${c.id}+`] = { ...base, ...upgrade, id: `${c.id}+`, name: `${c.name}+`, baseId: c.id } as unknown as T;
+  }
+  return out;
+}

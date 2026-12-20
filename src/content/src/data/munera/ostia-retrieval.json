@@ -1,6 +1,6 @@
 {
   "id": "ostia-retrieval",
-  "name": "Retrieval \u00b7 The Lost Crate",
+  "name": "Retrieval · The Lost Crate",
   "kind": "retrieval",
   "patrons": [
     "collegia"
@@ -24,7 +24,7 @@
     "denars": 1300,
     "xp": 45
   },
-  "background": "bg.subura-causeway",
+  "background": "bg.ostia-docks",
   "generate": {
     "acts": 3,
     "cols": 3,
@@ -33,41 +33,46 @@
       3
     ],
     "weights": {
-      "combat": 46,
+      "combat": 32,
       "elite": 14,
       "event": 16,
       "curio": 8,
-      "market": 0,
-      "ferrer": 0,
+      "market": 8,
+      "ferrer": 6,
       "latibulum": 6
     },
     "pools": [
       {
         "act": 1,
         "encounters": [
-          "mz-cutter",
-          "subura-opening"
+          "l1-quay-toll",
+          "l1-salt-runners",
+          "l1-alley-knives"
         ],
         "elites": []
       },
       {
         "act": 2,
         "encounters": [
-          "subura-opening",
-          "subura-crowd"
+          "l2-warehouse",
+          "l2-customs",
+          "l2-daemon-nest"
         ],
         "elites": [
-          "vigiles-optio"
+          "e-dock-foreman",
+          "e-cohort-optio"
         ]
       },
       {
         "act": 3,
         "encounters": [
-          "subura-opening",
-          "subura-crowd"
+          "l3-guild-muscle",
+          "l3-night-dock",
+          "l3-numinet-breach"
         ],
         "elites": [
-          "vigiles-optio"
+          "e-dock-foreman",
+          "e-cohort-optio"
         ]
       }
     ],
@@ -80,7 +85,7 @@
       "mz-n6"
     ],
     "target": {
-      "encounter": "vigiles-optio",
+      "encounter": "e-dock-foreman",
       "reward": "mz-n6",
       "label": "The Dock Warden"
     },

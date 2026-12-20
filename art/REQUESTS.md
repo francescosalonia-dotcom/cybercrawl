@@ -48,6 +48,9 @@ Stati: `open` → `in progress` → `delivered` → `verified`. Priorità: P1 = 
 | REQ-024 | `card.<id>` dei 12 Prototype nuovi (vedi dettagli) | `cards/<id>.png` | Illustrazioni delle carte dei pool di ricompensa per rarità (campagna L5). Ora riquadro segnaposto. | P2 | open | Claude, 2026-12-20 |
 | REQ-025 | `item.<id>` (4 consumabili, 8 Votive, 2 shard) e `item.components` | `items/<id>.png` | Icone dello zaino (campagna L6). Ora iniziali in un riquadro tratteggiato. | P2 | open | Claude, 2026-12-20 |
 | REQ-026 | `bg.curio.terminal`, `bg.curio.crate`, `bg.curio.room` | `environments/curio-<id>.webp` | Fondali dei Curio (campagna L7), condivisi da più Curio. Ora carta scura col nome. | P3 | open | Claude, 2026-12-20 |
+| REQ-027 | `bg.node.market`, `bg.node.ferrer` | `environments/node-<id>.webp` | Fondali del Black Market e del Ferrer (campagna L8). Ora carta scura. I ritratti di ricettatore e ferrer restano in attesa finché il gioco non li mostra. | P2 | open | Claude, 2026-12-20 |
+| REQ-028 | `unit.legionary`, `unit.janus`, `unit.dockhand`, `unit.bestiarius`, `unit.smuggler`, `unit.leech`, `unit.barker`, `unit.foreman`, `unit.lanista` | `characters/<id>-idle.png` | Nemici ed élite del Lustrum I (campagna L9). Ora usano lo sprite del Cutter o dell'Enforcer (`standIn`). | P1 | open | Claude, 2026-12-20 |
+| REQ-029 | `bg.ostia-docks`, `bg.subura-market` | `environments/<id>.webp` | Fondali di combattimento per Ostia e il mercato della Subura (campagna L9). Ora carta scura. | P1 | open | Claude, 2026-12-20 |
 
 ### Dettagli
 
@@ -121,6 +124,25 @@ Stati: `open` → `in progress` → `delivered` → `verified`. Priorità: P1 = 
 - `bg.curio.terminal`: terminale sigillato dell'acquedotto, ceralacca su una serratura giano, tubi che gocciolano, schermo spento. Rome/cyber ≈ 35/65.
 - `bg.curio.crate`: cassa da carico incatenata su una banchina bagnata, bio-serratura economica che lampeggia, nastro dei Vigiles. Rome/cyber ≈ 40/60.
 - `bg.curio.room`: angolo della Subura con un lararium all'incrocio, lampada accesa, macerie di un'insula e un arco murato. Rome/cyber ≈ 45/55.
+
+**REQ-027 · Black Market e Ferrer.** 1920×1080, opachi, nessuna figura né scritta, fascia alta quieta per il titolo (la merce si posa sulla metà bassa).
+- `bg.node.market`: banco di un ricettatore sotto un arco della Subura: telone, lampada appesa, casse di stimolanti e chip di recupero, un lettore di carte economico. Rome/cyber ≈ 40/60.
+- `bg.node.ferrer`: retrobottega chirurgico dietro una macelleria: poltrona da dentista con cavi, vassoio di attrezzi arrugginiti e impianti nuovi, lampadina nuda, scolo nel pavimento. Rome/cyber ≈ 35/65.
+
+**REQ-028 · Nemici del Lustrum I.** Come REQ-001: tela 960×1280 3:4, PNG-32 con trasparenza, rivolti a sinistra, piedi sul bordo basso, stessa scala (adulto ≈ 1150 px). Prima l'idle (P1), poi attacco, colpito, a terra (P2). Le due élite devono leggersi più grandi delle loro scorte.
+- `unit.legionary`: Vigiles line trooper in segmented powered lorica, tall cable-ribbed scutum, short pilum with a shock tip, sulfur visor slit. Rome/cyber ≈ 35/65.
+- `unit.janus`: a feral net daemon riding a stripped courier's body, two faces of cracked mirror-glass on one head, cables trailing from the spine. Rome/cyber ≈ 25/75.
+- `unit.dockhand`: broad Ostia stevedore in an oilskin apron, hydraulic forearm brace, cargo hook on a chain, guild tattoo on the neck. Rome/cyber ≈ 40/60.
+- `unit.bestiarius`: arena beast-hunter in studded leather and a camera-lens helmet, weighted net, venator spear with a sulfur-lit tip. Rome/cyber ≈ 40/60.
+- `unit.smuggler`: lean dock runner in a salt-stained hooded cloak, smoke grenades on a bandolier, curved dock knife, cheap optic over one eye. Rome/cyber ≈ 40/60.
+- `unit.leech`: hunched data-junkie wired into a backpack server, IV lines full of glowing fluid, fingers fused to a cracked slate. Rome/cyber ≈ 25/75.
+- `unit.barker`: loud Flavia crowd-warmer in a gaudy patched toga, throat amplifier implant, megaphone horn of brass and cable, a bottle in the other hand. Rome/cyber ≈ 45/55.
+- `unit.foreman`: huge Ostia dock boss in a loader exo-frame, crane hook for a right arm, guild chain of office, whistle on a cable. Must read bigger than the Dockhand. Rome/cyber ≈ 35/65.
+- `unit.lanista`: gladiator-school master in a long scarlet coat over chrome ribs, electrified whip, broadcast drones circling, a showman's grin. Rome/cyber ≈ 40/60.
+
+**REQ-029 · Fondali di distretto.** 3840×1600, opachi, nessuna figura né scritta, stesso orizzonte e linea del pavimento di `bg.subura-causeway`.
+- `bg.ostia-docks`: banchine di container a Ostia di notte sotto la pioggia, container arrugginiti con i marchi dei Collegia, una gru a portale, banchina di travertino, riflessi bagnati, una luce da lavoro giallo zolfo. Rome/cyber ≈ 35/65.
+- `bg.subura-market`: strada del mercato notturno della Subura, tende rattoppate, banchi di chip e cibo di strada, un arco rotto con schermi spectacast spenti, pozzanghere. Rome/cyber ≈ 40/60.
 
 **Allineamento consegne precedenti · 2026-12-20.** Gli stati di REQ-001–007 e REQ-015–017 riflettono le consegne della [PR #17](https://github.com/francescosalonia-dotcom/cybercrawl/pull/17), ancora separata da questo branch di campagna. REQ-001–005 sono `verified` su indicazione di Francesco; le altre consegne sono `delivered`. I relativi file e le note di integrazione sono nel branch `art/p1-reinforcements-cards`.
 

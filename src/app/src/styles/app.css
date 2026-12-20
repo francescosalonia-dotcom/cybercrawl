@@ -700,3 +700,43 @@ a.link:hover, .link:hover { color: var(--aes-sulfur); }
 .curio__result p { margin: 0; font: 400 26px var(--aes-body); }
 .curio__result .aes-action { align-self: flex-start; }
 .curio .link { align-self: flex-start; }
+/* Refine at the Latibulum (campaign L8). */
+.refine { position: absolute; left: 56px; right: 56px; top: 220px; bottom: 170px; display: flex; flex-direction: column; gap: 16px; overflow-y: auto; }
+.refine__cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.refine__card { width: 100%; display: flex; flex-direction: column; gap: 4px; padding: 12px 18px; text-align: left; background: var(--aes-panel); border: 0; border-top: 4px solid var(--aes-steel); color: inherit; cursor: pointer; }
+.refine__card:hover, .refine__card:focus-visible { border-top-color: var(--aes-sulfur); }
+.refine__card b { font: 700 22px var(--aes-title); }
+.refine__card small { font: 400 15px var(--aes-body); color: var(--aes-mist); }
+.refine__owner { font: 600 14px var(--aes-data); color: var(--aes-mist); }
+.refine__card .refine__up { color: var(--aes-sulfur); margin-top: 6px; }
+.refine .refuge__stay { align-self: flex-start; }
+/* Black Market and Ferrer (campaign L8). */
+.shop { position: absolute; inset: 0; padding: 40px 56px; background: var(--aes-ink) center / cover no-repeat; display: flex; flex-direction: column; gap: 18px; }
+.shop .map__head, .shop .kit__intro, .shop .kit__notice { position: static; inset: auto; }
+.shop .kit__intro { margin: 0; }
+.shop .kit__notice { align-self: flex-start; }
+.shop__purse { display: flex; flex-direction: column; align-items: flex-end; font: 500 18px var(--aes-data); color: var(--aes-mist); }
+.shop__purse b { font: 700 44px var(--aes-title); color: var(--aes-sulfur); }
+.shop__purse small { font: 400 14px var(--aes-body); }
+.shop__stock { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; }
+.shop__item { display: flex; flex-direction: column; gap: 6px; padding: 14px; background: var(--aes-panel); border-top: 4px solid var(--aes-steel); }
+.shop__item--card { border-top-color: var(--aes-sulfur); }
+.shop__item--sold { opacity: .45; }
+.shop__art { aspect-ratio: 1; background: var(--aes-ink) center / cover no-repeat; border: 2px dashed var(--aes-steel); display: grid; place-items: center; font: 700 40px var(--aes-title); color: var(--aes-steel); }
+.shop__tag { font: 600 13px var(--aes-data); color: var(--aes-mist); }
+.shop__item b { font: 700 24px var(--aes-title); }
+.shop__item small { font: 400 15px var(--aes-body); color: var(--aes-mist); flex: 1; }
+.shop__item .aes-action { align-self: stretch; }
+.shop__leave { align-self: flex-start; }
+.ferrer { list-style: none; margin: 0; padding: 0; display: flex; gap: 20px; }
+.ferrer__client { min-width: 340px; display: flex; flex-direction: column; gap: 10px; padding: 20px 24px; background: var(--aes-panel); border-top: 4px solid var(--aes-sulfur); }
+.ferrer__client > b { font: 700 34px var(--aes-title); }
+.ferrer__client > span { font: 600 18px var(--aes-data); color: var(--aes-mist); }
+.ferrer__client--served { border-top-color: var(--aes-steel); }
+.ferrer__job { display: flex; flex-direction: column; gap: 4px; text-align: left; padding: 10px 14px; background: var(--aes-ink); border: 1px solid var(--aes-steel); color: inherit; cursor: pointer; }
+.ferrer__job b { font: 700 20px var(--aes-title); color: var(--aes-sulfur); }
+.ferrer__job small { font: 400 15px var(--aes-body); color: var(--aes-mist); }
+.ferrer__job:disabled { opacity: .45; cursor: default; }
+.ferrer__done { font: 400 15px var(--aes-body); color: var(--aes-mist); }
+.il__upgrade { display: flex; flex-direction: column; gap: 4px; font: 600 14px var(--aes-data); color: var(--aes-mist); }
+.il__upgrade select { font: 400 16px var(--aes-body); background: var(--aes-ink); color: var(--aes-paper, #eee); border: 1px solid var(--aes-steel); padding: 6px 8px; max-width: 100%; }

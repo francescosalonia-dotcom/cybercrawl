@@ -17,6 +17,7 @@ function Action({
   tessera,
   clientId,
   prototype,
+  card,
   onUse,
 }: {
   a: ActionVM;
@@ -24,11 +25,13 @@ function Action({
   tessera?: TesseraVM;
   clientId?: string;
   prototype?: number;
+  card?: string;
   onUse: () => void;
 }) {
   const who = vm.clients.find((c) => c.id === (tessera?.ownerId === 'domus' ? clientId : tessera?.ownerId));
   const fc = tessera && who && a.stat ? forecastTessera(tessera, who.stats[a.stat]) : undefined;
-  const blocked = a.closed ?? (a.needsPrototype && prototype === undefined ? 'No Prototype waiting.' : undefined);
+  const blocked =
+    a.closed ?? (a.needsPrototype && prototype === undefined ? 'No Prototype waiting.' : a.needsCard && !card ? 'No card to upgrade.' : undefined);
   return (
     <article className={`act ${a.closed ? 'act--closed' : ''}`}>
       <header>
@@ -48,7 +51,7 @@ function Action({
       ) : null}
       {!a.free && !a.closed ? (
         <button type="button" className="aes-action" disabled={!fc || !!blocked} onClick={onUse}>
-          {fc && who ? `${who.name.toUpperCase()}: ${fc.total} · ${BAND_LABEL[fc.band]}` : blocked ? blocked.toUpperCase() : 'PICK A TESSERA'}
+          {blocked ? blocked.toUpperCase() : fc && who ? `${who.name.toUpperCase()}: ${fc.total} · ${BAND_LABEL[fc.band]}` : 'PICK A TESSERA'}
         </button>
       ) : null}
     </article>
@@ -64,9 +67,11 @@ export function InterludeScreen() {
   const [tid, setTid] = useState<string | undefined>();
   const [clientId, setClientId] = useState<string | undefined>();
   const [proto, setProto] = useState(0);
+  const [upCard, setUpCard] = useState<string | undefined>();
   if (!vm) return null;
   const tessera = vm.tesserae.find((t) => t.id === tid && !t.used);
   const prototype = vm.prototypes[proto] ? proto : vm.prototypes[0] ? 0 : undefined;
+  const card = vm.upgradable.find((c) => c.id === upCard)?.id ?? vm.upgradable[0]?.id;
   const use = (a: ActionVM) => {
     if (!tessera) return;
     void act({
@@ -75,6 +80,7 @@ export function InterludeScreen() {
       actionId: a.id,
       ...(tessera.ownerId === 'domus' && clientId ? { characterId: clientId } : {}),
       ...(a.needsPrototype && prototype !== undefined ? { prototypeIndex: prototype } : {}),
+      ...(a.needsCard && card ? { cardId: card } : {}),
     });
     setTid(undefined);
   };
@@ -176,8 +182,20 @@ export function InterludeScreen() {
         ) : (
           <p className="kit__empty">No Prototype waiting.</p>
         )}
+        {vm.upgradable.length ? (
+          <label className="il__upgrade">
+            <span>Card to upgrade</span>
+            <select value={card} onChange={(e) => setUpCard(e.target.value)}>
+              {vm.upgradable.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}+ · {c.upText}
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : null}
         {loc('fabrica').actions.map((a) => (
-          <Action key={a.id} a={a} vm={vm} tessera={tessera} clientId={clientId} prototype={prototype} onUse={() => use(a)} />
+          <Action key={a.id} a={a} vm={vm} tessera={tessera} clientId={clientId} prototype={prototype} card={card} onUse={() => use(a)} />
         ))}
       </section>
 

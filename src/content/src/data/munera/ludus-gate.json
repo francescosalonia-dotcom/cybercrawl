@@ -1,6 +1,6 @@
 {
   "id": "ludus-gate",
-  "name": "Target \u00b7 The Ludus Gate",
+  "name": "Target · The Ludus Gate",
   "kind": "boss",
   "patrons": [
     "flavia"
@@ -24,7 +24,7 @@
     "denars": 2000,
     "xp": 80
   },
-  "background": "bg.subura-causeway",
+  "background": "bg.subura-market",
   "generate": {
     "acts": 3,
     "cols": 3,
@@ -33,41 +33,46 @@
       3
     ],
     "weights": {
-      "combat": 51,
+      "combat": 37,
       "elite": 14,
       "event": 12,
       "curio": 8,
-      "market": 0,
-      "ferrer": 0,
+      "market": 8,
+      "ferrer": 6,
       "latibulum": 8
     },
     "pools": [
       {
         "act": 1,
         "encounters": [
-          "mz-cutter",
-          "subura-opening"
+          "l1-market-crowd",
+          "l1-alley-knives",
+          "l1-garum-den"
         ],
         "elites": []
       },
       {
         "act": 2,
         "encounters": [
-          "subura-opening",
-          "subura-crowd"
+          "l2-broadcast-ambush",
+          "l2-cohort-patrol",
+          "l2-daemon-nest"
         ],
         "elites": [
-          "vigiles-optio"
+          "e-lanista",
+          "e-cohort-optio"
         ]
       },
       {
         "act": 3,
         "encounters": [
-          "subura-opening",
-          "subura-crowd"
+          "l3-ludus-scouts",
+          "l3-cohort-line",
+          "l3-numinet-breach"
         ],
         "elites": [
-          "vigiles-optio"
+          "e-lanista",
+          "e-cohort-optio"
         ]
       }
     ],

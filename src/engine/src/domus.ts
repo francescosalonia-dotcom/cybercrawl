@@ -67,7 +67,13 @@ export function kalendsToPay(game: GameState): number {
   return game.domus.debt.filter((l) => !deferred.includes(l.creditor)).reduce((n, l) => n + Math.round(l.principal * l.rate), 0);
 }
 
-function applyInterludeEffects(cat: Catalog, s: GameState, effects: readonly InterludeEffect[], prototypeIndex: number | undefined): GameEvent[] {
+function applyInterludeEffects(
+  cat: Catalog,
+  s: GameState,
+  effects: readonly InterludeEffect[],
+  prototypeIndex: number | undefined,
+  cardId?: Id,
+): GameEvent[] {
   const out: GameEvent[] = [];
   const d = s.domus;
   for (const e of effects) {
@@ -77,11 +83,19 @@ function applyInterludeEffects(cat: Catalog, s: GameState, effects: readonly Int
         if (!p) break;
         d.prototypes.splice(prototypeIndex!, 1);
         s.profile.collection[p.cardId] = (s.profile.collection[p.cardId] ?? 0) + 1;
+        // L8: a Prototype refined in the run stays upgraded once stabilized.
+        if (p.upgraded) (s.profile.upgraded ??= {})[p.cardId] = true;
         if (e.flaw) {
           s.profile.flawed ??= {};
           s.profile.flawed[p.cardId] = (s.profile.flawed[p.cardId] ?? 0) + 1;
         }
         out.push({ type: 'PrototypeStabilized', payload: { cardId: p.cardId, ownerId: p.ownerId, flaw: !!e.flaw } });
+        break;
+      }
+      case 'upgradeCard': {
+        if (!cardId) break;
+        (s.profile.upgraded ??= {})[cardId] = true;
+        out.push({ type: 'CardUpgraded', payload: { cardId } });
         break;
       }
       case 'components': {
@@ -134,6 +148,7 @@ export function reduceDomus(cat: Catalog, game: GameState, action: GameAction): 
       if (!ch) return reject(game, t.ownerId === 'domus' ? 'Pick a client for the house tessera' : 'That client cannot act');
       if (a.target === 'prototype' && (action.prototypeIndex === undefined || !game.domus.prototypes[action.prototypeIndex]))
         return reject(game, 'Pick a Prototype');
+      if (a.target === 'card' && !(action.cardId && upgradableInCollection(cat, game).includes(action.cardId))) return reject(game, 'Pick a card to upgrade');
       if ((a.cost?.components ?? 0) > game.domus.components) return reject(game, 'Not enough Components');
       if ((a.cost?.denars ?? 0) > game.domus.gauges.denars) return reject(game, 'Not enough denars');
       const s = structuredClone(game);
@@ -150,7 +165,7 @@ export function reduceDomus(cat: Catalog, game: GameState, action: GameAction): 
       const events: GameEvent[] = [
         { type: 'TesseraResolved', payload: { actionId: a.id, characterId: ch.id, roll: t.value, stat, quality: t.quality, total, band } },
       ];
-      events.push(...applyInterludeEffects(cat, s, a.outcomes[band], action.prototypeIndex));
+      events.push(...applyInterludeEffects(cat, s, a.outcomes[band], action.prototypeIndex, action.cardId));
       return { state: s, events };
     }
     case 'payKalends': {
@@ -293,3 +308,8 @@ export function bandSucceeds(b: TesseraBand): boolean {
 }
 
 void kalendsDue;
+
+/** Fabrica Upgrade (campaign L8): collection cards with a `+` not yet unlocked. */
+export function upgradableInCollection(cat: Catalog, game: GameState): Id[] {
+  return Object.keys(game.profile.collection).filter((id) => (game.profile.collection[id] ?? 0) > 0 && cat.cards[`${id}+`] && !game.profile.upgraded?.[id]);
+}

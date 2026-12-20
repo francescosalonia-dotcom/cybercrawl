@@ -1,6 +1,6 @@
 {
   "id": "street-job",
-  "name": "Raid \u00b7 The Tax Office",
+  "name": "Raid · The Tax Office",
   "kind": "raid",
   "patrons": [
     "cornelia"
@@ -33,40 +33,45 @@
       3
     ],
     "weights": {
-      "combat": 51,
+      "combat": 37,
       "elite": 12,
       "event": 12,
       "curio": 8,
-      "market": 0,
-      "ferrer": 0,
+      "market": 8,
+      "ferrer": 6,
       "latibulum": 6
     },
     "pools": [
       {
         "act": 1,
         "encounters": [
-          "mz-cutter",
-          "subura-opening"
+          "l1-alley-knives",
+          "l1-garum-den",
+          "l1-market-crowd"
         ],
         "elites": []
       },
       {
         "act": 2,
         "encounters": [
-          "subura-opening",
-          "subura-crowd"
+          "l2-cohort-patrol",
+          "l2-broadcast-ambush",
+          "l2-daemon-nest"
         ],
         "elites": [
+          "e-cohort-optio",
           "vigiles-optio"
         ]
       },
       {
         "act": 3,
         "encounters": [
-          "subura-opening",
-          "subura-crowd"
+          "l3-ludus-scouts",
+          "l3-cohort-line",
+          "l3-numinet-breach"
         ],
         "elites": [
+          "e-cohort-optio",
           "vigiles-optio"
         ]
       }
@@ -80,7 +85,7 @@
       "mz-n6"
     ],
     "target": {
-      "encounter": "vigiles-optio",
+      "encounter": "e-cohort-optio",
       "reward": "mz-n6",
       "label": "The Optio's Post"
     },

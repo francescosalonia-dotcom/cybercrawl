@@ -1,6 +1,6 @@
 {
   "id": "subura-culling",
-  "name": "Culling \u00b7 A Marked Name",
+  "name": "Culling · A Marked Name",
   "kind": "culling",
   "patrons": [
     "claudia"
@@ -33,41 +33,46 @@
       3
     ],
     "weights": {
-      "combat": 56,
+      "combat": 42,
       "elite": 8,
       "event": 12,
       "curio": 8,
-      "market": 0,
-      "ferrer": 0,
+      "market": 8,
+      "ferrer": 6,
       "latibulum": 8
     },
     "pools": [
       {
         "act": 1,
         "encounters": [
-          "mz-cutter",
-          "subura-opening"
+          "l1-alley-knives",
+          "l1-garum-den",
+          "l1-market-crowd"
         ],
         "elites": []
       },
       {
         "act": 2,
         "encounters": [
-          "subura-opening",
-          "subura-crowd"
+          "l2-cohort-patrol",
+          "l2-broadcast-ambush",
+          "l2-daemon-nest"
         ],
         "elites": [
-          "vigiles-optio"
+          "vigiles-optio",
+          "e-lanista"
         ]
       },
       {
         "act": 3,
         "encounters": [
-          "subura-opening",
-          "subura-crowd"
+          "l3-ludus-scouts",
+          "l3-cohort-line",
+          "l3-numinet-breach"
         ],
         "elites": [
-          "vigiles-optio"
+          "vigiles-optio",
+          "e-lanista"
         ]
       }
     ],
