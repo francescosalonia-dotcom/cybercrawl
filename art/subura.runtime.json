@@ -1,0 +1,57 @@
+{
+  "subura": {
+    "src": "/assets/environments/subura.png",
+    "width": 1942,
+    "height": 809
+  },
+  "medicus.idle": {
+    "src": "/assets/characters/medicus-idle.png",
+    "width": 1199,
+    "height": 1312,
+    "pivot": [
+      0.46789,
+      0.98857
+    ],
+    "facing": "right"
+  },
+  "augur.idle": {
+    "src": "/assets/characters/augur-idle.png",
+    "width": 1199,
+    "height": 1312,
+    "pivot": [
+      0.49791,
+      0.97866
+    ],
+    "facing": "right"
+  },
+  "gladiator.idle": {
+    "src": "/assets/characters/gladiator-idle.png",
+    "width": 1199,
+    "height": 1312,
+    "pivot": [
+      0.47581,
+      0.94207
+    ],
+    "facing": "right"
+  },
+  "cutter.idle": {
+    "src": "/assets/characters/cutter-idle.png",
+    "width": 1536,
+    "height": 1024,
+    "pivot": [
+      0.50553,
+      0.96777
+    ],
+    "facing": "left"
+  },
+  "enforcer.idle": {
+    "src": "/assets/characters/enforcer-idle.png",
+    "width": 1199,
+    "height": 1312,
+    "pivot": [
+      0.52168,
+      0.95427
+    ],
+    "facing": "left"
+  }
+}
