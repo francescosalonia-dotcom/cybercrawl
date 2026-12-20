@@ -348,6 +348,7 @@ button { font: inherit; color: inherit; }
 .stage--meta { color: var(--aes-paper); font-family: var(--aes-body); }
 .title { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: 0 160px;
   background: linear-gradient(90deg, var(--aes-ink) 45%, rgba(20, 30, 43, .6)), var(--aes-ink); border-left: 14px solid var(--aes-sulfur); }
+.title { background-position: center; background-size: cover; background-repeat: no-repeat; }
 .title__name { margin: 0; font: 700 168px/0.9 var(--aes-title); letter-spacing: .02em; color: var(--aes-paper); }
 .title__tag { margin: 18px 0 48px; font: 500 28px var(--aes-data); color: var(--aes-mist); }
 .title__status { font: 500 20px var(--aes-data); color: var(--aes-mist); }
