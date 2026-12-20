@@ -1,0 +1,100 @@
+{
+  "id": "subura-culling",
+  "name": "Culling · A Marked Name",
+  "kind": "culling",
+  "patrons": [
+    "claudia"
+  ],
+  "districts": [
+    "subura"
+  ],
+  "lustra": [
+    1
+  ],
+  "fee": [
+    900,
+    1300
+  ],
+  "risk": 1,
+  "pitch": "Claudia marks a name. Bring back the implants, not the man.",
+  "party": [],
+  "contract": {
+    "denars": 1100,
+    "xp": 40
+  },
+  "background": "bg.subura-causeway",
+  "generate": {
+    "acts": 3,
+    "cols": 3,
+    "lanes": [
+      2,
+      3
+    ],
+    "weights": {
+      "combat": 60,
+      "elite": 8,
+      "event": 12,
+      "curio": 0,
+      "market": 0,
+      "ferrer": 0,
+      "latibulum": 8
+    },
+    "pools": [
+      {
+        "act": 1,
+        "encounters": [
+          "mz-cutter",
+          "subura-opening"
+        ],
+        "elites": []
+      },
+      {
+        "act": 2,
+        "encounters": [
+          "subura-opening",
+          "subura-crowd"
+        ],
+        "elites": [
+          "vigiles-optio"
+        ]
+      },
+      {
+        "act": 3,
+        "encounters": [
+          "subura-opening",
+          "subura-crowd"
+        ],
+        "elites": [
+          "vigiles-optio"
+        ]
+      }
+    ],
+    "events": [
+      "quiet-tax"
+    ],
+    "rewards": [
+      "mz-n2",
+      "mz-n5",
+      "mz-n6"
+    ],
+    "target": {
+      "encounter": "vigiles-optio",
+      "reward": "mz-n6",
+      "label": "The Marked Man"
+    },
+    "loot": {
+      "combat": {
+        "denars": 20,
+        "components": 1
+      },
+      "elite": {
+        "denars": 80,
+        "components": 2
+      },
+      "target": {
+        "denars": 150,
+        "components": 3
+      }
+    }
+  }
+}

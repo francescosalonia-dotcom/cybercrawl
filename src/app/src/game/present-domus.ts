@@ -1,5 +1,5 @@
 /** Adapter: GameState → what the Domus screen shows. Pure; no rules here. */
-import { characterMaxHp, kalendsDue, totalDebt, type Catalog, type GameState } from '@aes/engine';
+import { MUNERA_PER_LUSTRUM, awaitingContract, characterMaxHp, kalendsDue, totalDebt, type Catalog, type GameState } from '@aes/engine';
 
 const CREDITOR: Record<string, string> = { flavia: 'Gens Flavia', claudia: 'Gens Claudia', cornelia: 'Gens Cornelia' };
 const COLLATERAL: Record<string, string> = {
@@ -30,13 +30,13 @@ export interface DomusVM {
   munusZeroDone: boolean;
   /** Lustrum cycle (campaign L0): null during the Munus Zero. */
   cursus: null | { lustrum: string; munus: number; of: number; missedInARow: number };
+  /** The Publican has contracts for the house (Lustrum not yet closed). */
+  contractsOpen: boolean;
   /** World clocks that matter in this Lustrum (§8.4). */
   clocks: Array<{ id: string; name: string; text: string; filled: number; segments: number; kind: 'story' | 'threat' }>;
 }
 
 const ROMAN = ['', 'I', 'II', 'III'];
-/** Munera per Lustrum (GDD §4). */
-export const MUNERA_PER_LUSTRUM = 4;
 
 export function buildDomusView(cat: Catalog, g: GameState): DomusVM {
   const d = g.domus;
@@ -88,6 +88,7 @@ export function buildDomusView(cat: Catalog, g: GameState): DomusVM {
       d.lustrum === 0
         ? null
         : { lustrum: ROMAN[d.lustrum] ?? String(d.lustrum), munus: Math.min(d.cursus.munus + 1, MUNERA_PER_LUSTRUM), of: MUNERA_PER_LUSTRUM, missedInARow: d.cursus.missedInARow },
+    contractsOpen: awaitingContract(g),
     clocks: d.clocks
       .map((c) => ({ c, def: cat.clocks[c.id] }))
       .filter(({ c, def }) => def && (def.lustrum <= Math.max(1, d.lustrum) || c.filled > 0))

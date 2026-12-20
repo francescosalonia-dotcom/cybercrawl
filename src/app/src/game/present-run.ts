@@ -1,6 +1,6 @@
 /** Adapter: run state → map, stub and debrief view models. Pure; no rules here. */
 import { scarTexts } from '@aes/content';
-import { mapOf, munusOf, nodeOf, reachableNodes, reduceGame, runPayout, type Catalog, type GameState, type LatibulumChoice, type NodeType } from '@aes/engine';
+import { RULES, mapOf, munusOf, nodeOf, reachableNodes, reduceGame, runPayout, type Catalog, type GameState, type LatibulumChoice, type NodeType } from '@aes/engine';
 
 export const NODE_LABEL: Record<NodeType, string> = {
   combat: 'FIGHT',
@@ -202,7 +202,7 @@ export function buildRefuge(cat: Catalog, g: GameState): RefugeVM | undefined {
         effects: [],
         ...(refineClosed ? { closed: refineClosed } : {}),
       },
-      { choice: 'extract', title: 'EXTRACT', line: 'Go home now with what you carry. No fee.', effects: [] },
+      { choice: 'extract', title: 'EXTRACT', line: g.run?.contract ? `Go home with what you carry and ${Math.round(g.run.contract.denars * RULES.extractFeePct)} of the fee. The patron will remember.` : 'Go home now with what you carry. No fee.', effects: [] },
     ],
   };
 }
@@ -225,7 +225,7 @@ export function buildDebrief(cat: Catalog, g: GameState): DebriefVM | undefined 
   return {
     outcome: pay.outcome,
     fee: pay.fee,
-    feeXp: pay.outcome === 'success' ? munusOf(cat, g.run!).contract.xp : 0,
+    feeXp: pay.outcome === 'success' ? (g.run!.contract?.xp ?? munusOf(cat, g.run!).contract.xp) : 0,
     loot: pay.loot,
     clients: pay.clients.map((c) => ({
       id: c.characterId,

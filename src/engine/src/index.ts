@@ -29,3 +29,4 @@ export { checkCondition, eventAvailable, applyEffects, readPath } from './events
 export { reduceDomus, startInterlude, bandFor, kalendsToPay, locationAction, standInsDue } from './domus';
 export { advanceClock, clockFull, CLOCK } from './clocks';
 export { generateMap } from './mapgen';
+export { contractOffers, awaitingContract, MUNERA_PER_LUSTRUM } from './cursus';

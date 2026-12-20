@@ -225,6 +225,18 @@ export interface MunusDef {
   start: Id;
   /** Generated map (campaign munera). */
   generate?: MapGenDef;
+  /** Contract template fields (campaign L2): who offers it, where, for how much. Absent on the Munus Zero. */
+  patrons?: Faction[];
+  districts?: Id[];
+  /** Lustra in which the Publican offers it. */
+  lustra?: Array<1 | 2 | 3>;
+  conditions?: Condition[];
+  /** Fee range in denars; the offer rolls a value in 50s. */
+  fee?: [number, number];
+  /** Shown as 1–3 marks on the board. */
+  risk?: 1 | 2 | 3;
+  /** The Publican's line on the board (≤ 14 words). */
+  pitch?: string;
   /** Character ids that must go (Munus Zero); empty = player choice (later). */
   party: Id[];
   contract: { denars: number; xp: number };
@@ -359,10 +371,23 @@ export interface RunMember {
   xpEarned: number;
 }
 
+/** One contract on the Tablinum board (campaign L2): a template with its patron, district and fee rolled. */
+export interface ContractOffer {
+  munusId: Id;
+  patron: Faction;
+  district: Id;
+  denars: number;
+  xp: number;
+  risk: 1 | 2 | 3;
+  seed: number;
+}
+
 export interface RunState {
   munusId: Id;
   seed: number;
   phase: RunPhase;
+  /** The contract signed in the Tablinum (fee, patron); absent for the Munus Zero. */
+  contract?: ContractOffer;
   /** Generated map, saved with the run (absent for authored munera such as the Munus Zero). */
   map?: MapDef;
   /** Last node entered (start = before the first node). */
@@ -383,6 +408,10 @@ export interface RunState {
 
 export type GameAction =
   | { type: 'startRun'; munusId: Id; seed: number }
+  /** Tablinum: sign one of the three contracts on the board (Lustrum only). */
+  | { type: 'signContract'; index: number }
+  /** Preparation: choose who goes (three active clients, or all of them if fewer). */
+  | { type: 'pickParty'; characterIds: Id[] }
   | { type: 'enterNode'; nodeId: Id }
   | { type: 'combat'; action: CombatAction }
   /** After a combat ends: fold its outcome back into the run. */

@@ -1777,6 +1777,121 @@
    "status": "missing",
    "placeholder": null,
    "notes": "Prototype (run card) offered in the Munus Zero rewards."
+  },
+  {
+   "key": "icon.patron.cornelia",
+   "file": "icons/patron-cornelia.png",
+   "group": "Icon",
+   "subject": "Gens Cornelia, the military creditor: a legionary eagle clutching a deed scroll, stamped in wax with a circuit edge. Rome/cyber ≈ 40/60. No text, no letters.",
+   "size": [
+    256,
+    256
+   ],
+   "ratio": "1:1",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "front, centred",
+   "anchor": "centre",
+   "states": [
+    "default"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Patron seal on the Tablinum contract board (campaign L2), shown at 96 px in a circle. Until delivered the board draws the patron's initials in a dashed circle."
+  },
+  {
+   "key": "icon.patron.claudia",
+   "file": "icons/patron-claudia.png",
+   "group": "Icon",
+   "subject": "Gens Claudia, the biotech creditor: a serpent coiled round a surgical implant, wax seal with a bar-code rim. Rome/cyber ≈ 40/60. No text, no letters.",
+   "size": [
+    256,
+    256
+   ],
+   "ratio": "1:1",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "front, centred",
+   "anchor": "centre",
+   "states": [
+    "default"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Patron seal on the Tablinum contract board (campaign L2), shown at 96 px in a circle. Until delivered the board draws the patron's initials in a dashed circle."
+  },
+  {
+   "key": "icon.patron.flavia",
+   "file": "icons/patron-flavia.png",
+   "group": "Icon",
+   "subject": "Gens Flavia, the spectacle creditor: an arena mask over a broadcast lens, wax seal. Rome/cyber ≈ 40/60. No text, no letters.",
+   "size": [
+    256,
+    256
+   ],
+   "ratio": "1:1",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "front, centred",
+   "anchor": "centre",
+   "states": [
+    "default"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Patron seal on the Tablinum contract board (campaign L2), shown at 96 px in a circle. Until delivered the board draws the patron's initials in a dashed circle."
+  },
+  {
+   "key": "icon.patron.collegia",
+   "file": "icons/patron-collegia.png",
+   "group": "Icon",
+   "subject": "The Collegia, the street guilds: crossed hammer and cargo hook over a manhole grid, cheap red wax. Rome/cyber ≈ 40/60. No text, no letters.",
+   "size": [
+    256,
+    256
+   ],
+   "ratio": "1:1",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "front, centred",
+   "anchor": "centre",
+   "states": [
+    "default"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Patron seal on the Tablinum contract board (campaign L2), shown at 96 px in a circle. Until delivered the board draws the patron's initials in a dashed circle."
+  },
+  {
+   "key": "icon.patron.augurum",
+   "file": "icons/patron-augurum.png",
+   "group": "Icon",
+   "subject": "The Augurum, the net priests: a bird skull with a data jack in the eye socket, wax seal. Rome/cyber ≈ 40/60. No text, no letters.",
+   "size": [
+    256,
+    256
+   ],
+   "ratio": "1:1",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "front, centred",
+   "anchor": "centre",
+   "states": [
+    "default"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Patron seal on the Tablinum contract board (campaign L2), shown at 96 px in a circle. Until delivered the board draws the patron's initials in a dashed circle."
   }
  ]
 }

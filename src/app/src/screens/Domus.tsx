@@ -3,6 +3,7 @@ import { artMeta, artUrl } from '../game/assets';
 import { catalog } from '../game/engine';
 import { useMeta } from '../game/meta-store';
 import { buildDomusView, type DomusVM } from '../game/present-domus';
+import { ContractBoard } from './Contracts';
 
 function savedLabel(iso?: string): string {
   if (!iso) return 'NOT SAVED';
@@ -17,8 +18,10 @@ export function DomusScreen() {
   const abandon = useMeta((s) => s.abandon);
   const act = useMeta((s) => s.act);
   const [confirmAbandon, setConfirmAbandon] = useState(false);
+  const [board, setBoard] = useState(false);
   const vm = useMemo(() => (game ? buildDomusView(catalog, game) : undefined), [game]);
   if (!vm) return null;
+  if (board && vm.cursus) return <ContractBoard onBack={() => setBoard(false)} />;
   return (
     <main className="domus">
       <header className="domus__head">
@@ -137,11 +140,12 @@ export function DomusScreen() {
         <button
           type="button"
           className="aes-action"
-          disabled={vm.roster.length === 0}
-          title={vm.munusZeroDone ? 'A provisional job on a generated map, until the Publican brings real contracts.' : undefined}
-          onClick={() => void act({ type: 'startRun', munusId: vm.munusZeroDone ? 'street-job' : 'munus-zero', seed: Math.floor(Math.random() * 2 ** 31) })}
+          disabled={vm.roster.length === 0 || (!!vm.cursus && !vm.contractsOpen)}
+          onClick={() =>
+            vm.cursus ? setBoard(true) : void act({ type: 'startRun', munusId: 'munus-zero', seed: Math.floor(Math.random() * 2 ** 31) })
+          }
         >
-          {vm.munusZeroDone ? 'TAKE A STREET JOB' : vm.attempts > 0 ? 'TRY MUNUS ZERO AGAIN' : 'BEGIN MUNUS ZERO'}
+          {vm.cursus ? (vm.contractsOpen ? "THE PUBLICAN'S BOARD" : 'LUSTRUM CLOSED · NEXT BUILD') : vm.attempts > 0 ? 'TRY MUNUS ZERO AGAIN' : 'BEGIN MUNUS ZERO'}
         </button>
         <a className="link" href="?encounter=subura-opening">
           COMBAT SANDBOX

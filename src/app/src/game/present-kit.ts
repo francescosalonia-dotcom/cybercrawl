@@ -1,3 +1,4 @@
+import { PATRON } from './present-contracts';
 /** Adapter: run-start kit and card rewards. Pure; the rules live in engine/deck.ts. */
 import { ownerOf, type Catalog, type CardDef, type GameState } from '@aes/engine';
 import type { CardVM } from './present';
@@ -38,9 +39,39 @@ export function cardVM(def: CardDef, owner: string, selected = false): CardVM {
   return { id: def.id, def, cost: def.cost, baseCost: def.cost, playable: true, selected, owner };
 }
 
-export function buildKitView(cat: Catalog, g: GameState): { members: KitMemberVM[]; preset: boolean } {
+export interface KitContractVM {
+  name: string;
+  patron: string;
+  fee: number;
+}
+
+export function buildKitView(
+  cat: Catalog,
+  g: GameState,
+): {
+  members: KitMemberVM[];
+  preset: boolean;
+  contract?: KitContractVM;
+  /** Preparation (campaign L2): who can go, when the roster has more than three active clients. */
+  roster?: Array<{ id: string; name: string; className: string; picked: boolean }>;
+} {
   const run = g.run!;
+  const m = cat.munera[run.munusId];
+  const active = g.domus.roster.filter((c) => c.status === 'active');
   return {
+    ...(run.contract && m
+      ? { contract: { name: m.name, patron: PATRON[run.contract.patron]?.name ?? run.contract.patron, fee: run.contract.denars } }
+      : {}),
+    ...(!m?.party.length && active.length > 3
+      ? {
+          roster: active.map((c) => ({
+            id: c.id,
+            name: c.name,
+            className: cat.classes[c.classId]?.name ?? '',
+            picked: run.party.some((p) => p.characterId === c.id),
+          })),
+        }
+      : {}),
     preset: !!run.presetKit,
     members: run.party.map((m) => {
       const ch = g.domus.roster.find((c) => c.id === m.characterId)!;

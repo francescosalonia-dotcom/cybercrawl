@@ -76,6 +76,12 @@ export const RULES = {
   standInRate: 0.02,
   /** §7.2 node weights for generated maps (Latibulum = the 5% random refuge; act refuges are fixed). */
   mapWeights: { combat: 45, elite: 10, event: 15, curio: 10, market: 8, ferrer: 7, latibulum: 5 },
+  /** §7.9 Extract from a contract: share of the fee paid, Dignitas lost, Invidia gained. */
+  extractFeePct: 0.4,
+  extractDignitas: -6,
+  extractInvidia: 4,
+  /** §4 contracts on the Tablinum board per munus (Cursus D10). */
+  contractsOffered: 3,
   /** Sync memory, longer than any Sync window in the catalogue. */
   recentPlaysWindow: 12,
 } as const;
