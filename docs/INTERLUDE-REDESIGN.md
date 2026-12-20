@@ -129,7 +129,7 @@ Fino alla consegna: panorama segnaposto (carta scura con le sagome dei luoghi) e
 
 | # | Domanda | Proposta |
 | --- | --- | --- |
-| Q1 | Il "turno di gioco" delle Opere è l'**Interlude** (4 per Lustrum) o l'Interlude va diviso in più **giorni**, ognuno con un nuovo tiro di tesserae? | Interlude: tiene il ritmo munus → casa → munus e lega le scadenze alle scelte dei contratti. I giorni darebbero più tiri ma allungherebbero la casa fra un combattimento e l'altro |
+| Q1 | Il "turno di gioco" delle Opere è l'Interlude o un giorno? | **Deciso (Francesco, 2026-12-20): l'Interlude**, 4 per Lustrum, un solo tiro di tesserae ciascuno |
 | Q2 | Un panorama solo (casa + città) o due livelli (prima la Domus in sezione, poi la città)? | Uno solo: un'immagine, un clic in meno, la casa che "guarda" la città |
 | Q3 | Una Complicazione può far **perdere** segmenti a un'Opera? | No: costa qualcosa ma non toglie progresso; la punizione è la scadenza. Si può aggiungere su Opere specifiche |
 | Q4 | I munera spingono le Opere (+1 al massimo per munus)? | Sì, leggero |
