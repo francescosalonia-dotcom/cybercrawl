@@ -151,21 +151,26 @@ const SLOTS: Record<number, Array<[number, number]>> = {
   2: [[480, 420], [1280, 420]],
   3: [[480, 290], [1280, 290], [880, 650]],
   4: [[480, 230], [1280, 230], [480, 640], [1280, 640]],
+  // Redesign I3: places with Opera on top of their actions get three narrower columns.
+  5: [[470, 230], [950, 230], [1430, 230], [470, 640], [1430, 640]],
+  6: [[470, 230], [950, 230], [1430, 230], [470, 640], [950, 640], [1430, 640]],
 };
 const CARD_W = 600;
+const CARD_W_NARROW = 450;
+const cardW = (n: number) => (n >= 5 ? CARD_W_NARROW : CARD_W);
 
 function slotsFor(n: number): Array<[number, number]> {
-  return SLOTS[Math.min(4, Math.max(1, n))] ?? SLOTS[4]!;
+  return SLOTS[Math.min(6, Math.max(1, n))] ?? SLOTS[6]!;
 }
 
 /** Elbow lines from the focal point to each card's inner edge, like a schematic. */
-function Leads({ slots, focal }: { slots: Array<[number, number]>; focal: { x: number; y: number } }) {
+function Leads({ slots, focal, w = CARD_W }: { slots: Array<[number, number]>; focal: { x: number; y: number }; w?: number }) {
   return (
     <svg className="place__leads" viewBox="0 0 1920 1080" aria-hidden="true">
       {slots.map(([x, y], i) => {
-        const centred = Math.abs(x + CARD_W / 2 - focal.x) < 40;
-        const end: [number, number] = centred ? [focal.x, y] : [x + CARD_W / 2 < focal.x ? x + CARD_W : x, y + 70];
-        const d = centred ? `M${focal.x} ${focal.y} V${y}` : `M${focal.x} ${focal.y} V${end[1]} H${end[0]}`;
+        const centred = Math.abs(x + w / 2 - focal.x) < 40;
+        const end: [number, number] = centred ? [x + w / 2, y < focal.y ? y + 212 : y] : [x + w / 2 < focal.x ? x + w : x, y + 70];
+        const d = centred ? `M${focal.x} ${focal.y} V${end[1]}` : `M${focal.x} ${focal.y} V${end[1]} H${end[0]}`;
         return (
           <g key={i}>
             <path d={d} />
@@ -555,6 +560,7 @@ export function InterludeScreen() {
     const actions = here.actions.filter((a) => !(a.free && a.id === 'tablinum.read-ledger'));
     const operaHere = vm.opera.filter((o) => o.place === here.id);
     const slots = slotsFor(actions.length + operaHere.length);
+    const w = cardW(actions.length + operaHere.length);
     const focal = actions.length + operaHere.length >= 4 ? { x: FOCAL.x, y: 560 } : FOCAL;
     const bg = artUrl(here.view?.art) ?? artUrl(here.view?.fallback);
     const portrait = artUrl(here.view?.host?.portrait);
@@ -595,13 +601,13 @@ export function InterludeScreen() {
             <div className="place__details">{details(here)}</div>
             {status}
           </aside>
-          <Leads slots={slots} focal={focal} />
+          <Leads slots={slots} focal={focal} w={w} />
           {actions.map((a, i) => (
-            <Action key={a.id} a={a} vm={vm} picks={picks} onUse={() => use(a)} style={{ left: slots[i]![0], top: slots[i]![1], width: CARD_W }} />
+            <Action key={a.id} a={a} vm={vm} picks={picks} onUse={() => use(a)} style={{ left: slots[i]![0], top: slots[i]![1], width: w }} />
           ))}
           {operaHere.map((o, j) => {
             const slot = slots[actions.length + j] ?? slots[slots.length - 1]!;
-            return <OpusCard key={o.id} o={o} vm={vm} picks={picks} onUse={() => invest(o)} style={{ left: slot[0], top: slot[1], width: CARD_W }} />;
+            return <OpusCard key={o.id} o={o} vm={vm} picks={picks} onUse={() => invest(o)} style={{ left: slot[0], top: slot[1], width: w }} />;
           })}
         </section>
       </main>

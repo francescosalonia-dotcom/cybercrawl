@@ -323,6 +323,8 @@ const interludeEffectSchema = z.union([
   z.object({ op: z.literal('clientStress'), delta: z.number().int() }),
   z.object({ op: z.literal('memoria'), delta: z.number().int() }),
   z.object({ op: z.literal('clientTrait'), trait: z.string() }),
+  z.object({ op: z.literal('collectRare') }),
+  z.object({ op: z.literal('unpeg') }),
 ]);
 
 const locationViewSchema = z.object({
@@ -475,6 +477,7 @@ export const opusSchema = z.object({
   oncePerInterlude: z.boolean().optional(),
   conditions: z.array(eventConditionSchema),
   requires: z.object({ opus: z.string(), progress: z.number().int().min(1) }).optional(),
+  munusPatron: faction.optional(),
   excludes: z.array(z.string()).optional(),
   cost: z.object({ complication: z.array(interludeEffectSchema), costly: z.array(interludeEffectSchema) }),
   success: z.array(interludeEffectSchema),
