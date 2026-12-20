@@ -77,6 +77,8 @@ export const RULES = {
   offerSize: 3,
   /** §7.5 backpack (campaign L6). Drops are PROVISIONAL: consumable chance after a normal / big
    *  (elite, patrol, Target) fight, shard chance, and the share of shards that are Dataurum. */
+  /** §7.4: a failed Curio raises the Alert (campaign L7). */
+  curioFailAlert: 10,
   backpackSlots: 12,
   componentsPerSlot: 10,
   dropConsumable: 20,

@@ -684,3 +684,19 @@ a.link:hover, .link:hover { color: var(--aes-sulfur); }
 .bp__empty { color: var(--aes-mist); }
 .items-full .bp { margin: 18px 0; max-width: 1100px; }
 .items-full__actions { display: flex; gap: 24px; align-items: center; }
+/* Curio (campaign L7). */
+.curio { position: absolute; inset: 0; padding: 40px 56px; background: var(--aes-ink) center / cover no-repeat; display: flex; flex-direction: column; gap: 18px; }
+.curio .map__head, .curio .kit__intro, .curio .kit__notice, .curio .curio__rule { position: static; inset: auto; }
+.curio .kit__intro { margin: 0; max-width: 1100px; }
+.curio .kit__notice { align-self: flex-start; }
+.curio__rule { font: 500 14px var(--aes-data); color: var(--aes-mist); margin: 0; }
+.curio__testers { list-style: none; margin: 0; padding: 0; display: flex; gap: 20px; }
+.curio__who { display: flex; flex-direction: column; gap: 6px; min-width: 300px; padding: 20px 24px; text-align: left; background: var(--aes-panel); border: 0; border-top: 4px solid var(--aes-sulfur); color: inherit; cursor: pointer; }
+.curio__who b { font: 700 34px var(--aes-title); }
+.curio__who span { font: 600 18px var(--aes-data); color: var(--aes-sulfur); }
+.curio__who small { font: 400 16px var(--aes-body); color: var(--aes-mist); }
+.curio__who:disabled { opacity: .45; cursor: default; border-top-color: var(--aes-steel); }
+.curio__result { max-width: 1100px; background: var(--aes-panel); padding: 24px 28px; display: flex; flex-direction: column; gap: 14px; }
+.curio__result p { margin: 0; font: 400 26px var(--aes-body); }
+.curio__result .aes-action { align-self: flex-start; }
+.curio .link { align-self: flex-start; }

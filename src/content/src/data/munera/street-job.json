@@ -33,10 +33,10 @@
       3
     ],
     "weights": {
-      "combat": 55,
+      "combat": 51,
       "elite": 12,
       "event": 12,
-      "curio": 0,
+      "curio": 8,
       "market": 0,
       "ferrer": 0,
       "latibulum": 6
@@ -97,6 +97,16 @@
         "denars": 150,
         "components": 3
       }
-    }
+    },
+    "curios": [
+      "sealed-aqueduct-terminal",
+      "vigiles-lockbox",
+      "collapsed-insula",
+      "street-shrine",
+      "fence-in-the-arch",
+      "abandoned-ferry-crate",
+      "numinet-ghost",
+      "gang-toll-gate"
+    ]
   }
 }

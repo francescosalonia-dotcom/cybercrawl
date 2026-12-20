@@ -1,4 +1,4 @@
-import type { Catalog, ClockDef, EncounterDef, ItemDef, EventCardDef, LocationDef, MunusDef, NewGameDef } from '@aes/engine';
+import type { Catalog, ClockDef, CurioDef, EncounterDef, ItemDef, EventCardDef, LocationDef, MunusDef, NewGameDef } from '@aes/engine';
 import { z } from 'zod';
 import augurCards from './data/cards/augur.json';
 import gladiatorCards from './data/cards/gladiator.json';
@@ -19,6 +19,7 @@ import ostiaRetrieval from './data/munera/ostia-retrieval.json';
 import suburaCulling from './data/munera/subura-culling.json';
 import ludusGate from './data/munera/ludus-gate.json';
 import itemsData from './data/items.json';
+import curiosData from './data/curios.json';
 import rewards from './data/rewards.json';
 import runEvents from './data/events/run.json';
 import locationsData from './data/domus/locations.json';
@@ -35,6 +36,7 @@ import {
   cardSchema,
   clockSchema,
   itemSchema,
+  curioSchema,
   characterSeedSchema,
   newGameSchema,
   classSchema,
@@ -78,7 +80,10 @@ export function buildCatalog(): Catalog {
     locations: byId(z.array(locationSchema).parse(locationsData) as LocationDef[], 'location'),
     clocks: byId(z.array(clockSchema).parse(clocksData) as ClockDef[], 'clock'),
     items: byId(z.array(itemSchema).parse(itemsData) as ItemDef[], 'item'),
+    curios: byId(z.array(curioSchema).parse(curiosData) as CurioDef[], 'curio'),
   };
+  for (const c of Object.values(cat.curios))
+    for (const o of [c.complication, c.costly, c.success]) for (const it of o.items ?? []) if (!cat.items[it]) problems0.push(`curio ${c.id}: unknown item ${it}`);
   for (const r of Object.values(cat.rewards))
     for (const id of r.cards) if (!cat.cards[id]) problems0.push(`reward ${r.id}: unknown card ${id}`);
   const problems: string[] = [...problems0];
@@ -105,6 +110,7 @@ export function buildCatalog(): Catalog {
       const encs = [...g.pools.flatMap((p) => [...p.encounters, ...p.elites]), g.target.encounter];
       for (const e of encs) if (!cat.encounters[e]) throw new Error(`munus ${m.id}: unknown encounter ${e}`);
       for (const e of g.events) if (!cat.events[e]) throw new Error(`munus ${m.id}: unknown event ${e}`);
+      for (const c of g.curios ?? []) if (!cat.curios[c]) throw new Error(`munus ${m.id}: unknown curio ${c}`);
       for (const r of [...g.rewards, ...(g.target.reward ? [g.target.reward] : [])]) if (!cat.rewards[r]) throw new Error(`munus ${m.id}: unknown reward ${r}`);
       for (let a = 1; a <= g.acts; a++) if (!g.pools.some((p) => p.act === a)) throw new Error(`munus ${m.id}: no encounter pool for act ${a}`);
       if (m.nodes.length) throw new Error(`munus ${m.id}: generated munera have no authored nodes`);

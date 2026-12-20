@@ -199,6 +199,7 @@ export const munusSchema = z.object({
         .array(z.object({ act: z.union([z.literal(1), z.literal(2), z.literal(3)]), encounters: z.array(z.string()).min(1), elites: z.array(z.string()) }))
         .min(1),
       events: z.array(z.string()),
+      curios: z.array(z.string()).optional(),
       rewards: z.array(z.string()),
       target: z.object({ encounter: z.string(), reward: z.string().optional(), label: z.string().max(24).optional() }),
       loot: z.object({
@@ -335,4 +336,27 @@ export const itemSchema = z.object({
   votive: z
     .object({ trigger: z.enum(['munusStart', 'combatStart', 'firstAttack']), effects: z.array(effectSchema), alert: z.number().int().optional(), invidia: z.number().int().optional() })
     .optional(),
+});
+
+const curioOutcome = z.object({
+  text: z.string().min(1).max(90),
+  testerHp: z.number().int().optional(),
+  testerStress: z.number().int().optional(),
+  partyStress: z.number().int().optional(),
+  alert: z.number().int().optional(),
+  denars: z.number().int().optional(),
+  components: z.number().int().min(0).optional(),
+  items: z.array(z.string()).optional(),
+});
+
+/** Curios (GDD §7.7; campaign L7). */
+export const curioSchema = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  name: z.string().min(1).max(28),
+  text: z.string().min(1).max(90),
+  stat: z.enum(['brawn', 'craft', 'voice', 'streets', 'resolve']),
+  art: z.string().optional(),
+  complication: curioOutcome,
+  costly: curioOutcome,
+  success: curioOutcome,
 });

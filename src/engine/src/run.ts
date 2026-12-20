@@ -10,9 +10,10 @@ import { reduceDomus, startInterlude } from './domus';
 import { ALERT, alertLootMult, lockdown, patrolEncounter, reinforce, startingAlert } from './alert';
 import { contractOffers } from './cursus';
 import { drawOffer, offersFor } from './rewards';
+import { curioTesters, resolveCurio } from './curio';
 import { addItem, componentRoom, consumablesOf, dropOne, gainItem, hasRoomFor, returnConsumables, rollDrops, shardValue } from './items';
 import { characterMaxHp } from './game';
-import type { Character, GameAction, GameState, MapDef, MunusDef, NodeDef, RunMember, RunState } from './meta';
+import type { Character, GameAction, GameState, MapDef, MunusDef, NodeDef, RunMember, RunPhase, RunState } from './meta';
 import { generateMap } from './mapgen';
 import { pick } from './rng';
 import { RULES } from './rules';
@@ -285,6 +286,9 @@ export function reduceGame(cat: Catalog, game: GameState, action: GameAction): G
       } else if (node.type === 'event' && node.event && cat.events[node.event] && eventAvailable(s, cat.events[node.event]!)) {
         r.phase = { kind: 'event', nodeId: node.id, eventId: node.event };
         events.push({ type: 'EventShown', payload: { nodeId: node.id, eventId: node.event } });
+      } else if (node.type === 'curio' && node.curio && cat.curios[node.curio]) {
+        r.phase = { kind: 'curio', nodeId: node.id, curioId: node.curio };
+        events.push({ type: 'CurioShown', payload: { nodeId: node.id, curioId: node.curio } });
       } else if (node.type === 'latibulum') {
         r.phase = { kind: 'latibulum', nodeId: node.id };
       } else {
@@ -438,6 +442,8 @@ export function reduceGame(cat: Catalog, game: GameState, action: GameAction): G
       }
       const s = structuredClone(game);
       const r = s.run!;
+      // §7.7: a night in a refuge recharges every client's Curio tessera.
+      delete r.curioUsed;
       const changes: Array<{ characterId: Id; hp: number; stress: number }> = [];
       for (const mem of r.party) {
         if (mem.dead) continue;
@@ -453,6 +459,21 @@ export function reduceGame(cat: Catalog, game: GameState, action: GameAction): G
         state: s,
         events: [{ type: 'RefugeUsed', payload: { nodeId: node.id, choice, changes, alert: r.alert - alertBefore } }],
       };
+    }
+
+    case 'tryCurio':
+    case 'leaveCurio': {
+      if (run.phase.kind !== 'curio' || run.phase.result) return reject(game, 'No Curio here');
+      const node = nodeOf(map, run.phase.nodeId)!;
+      if (action.type === 'leaveCurio') {
+        return { state: { ...game, run: { ...run, phase: afterNode(node) } }, events: [{ type: 'CurioLeft', payload: { nodeId: node.id } }] };
+      }
+      if (!curioTesters(game).includes(action.characterId)) return reject(game, 'That client has no tessera left this act');
+      const s = structuredClone(game);
+      const r = s.run!;
+      const { result, events } = resolveCurio(cat, s, cat.curios[run.phase.curioId]!, action.characterId);
+      r.phase = { kind: 'curio', nodeId: node.id, curioId: run.phase.curioId, result };
+      return { state: s, events };
     }
 
     case 'dropItem': {
@@ -477,9 +498,10 @@ export function reduceGame(cat: Catalog, game: GameState, action: GameAction): G
     }
 
     case 'continue': {
-      if (run.phase.kind !== 'stub') return reject(game, 'Nothing to leave');
+      if (run.phase.kind !== 'stub' && !(run.phase.kind === 'curio' && run.phase.result)) return reject(game, 'Nothing to leave');
       const node = nodeOf(map, run.phase.nodeId)!;
-      const phase = afterNode(node);
+      // A Curio's find that did not fit the backpack waits for a choice once the result is read.
+      const phase: RunPhase = run.itemOffers?.length ? { kind: 'items', nodeId: node.id } : afterNode(node);
       return { state: { ...game, run: { ...run, phase } }, events: [{ type: 'NodeLeft', payload: { nodeId: node.id } }] };
     }
 

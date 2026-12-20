@@ -211,6 +211,8 @@ export interface NodeDef {
   seed: number;
   encounter?: Id;
   event?: Id;
+  /** Curio node content (campaign L7). */
+  curio?: Id;
   /** Card offer after the fight (rewards.json). */
   reward?: Id;
   /** Decorative node that cannot be reached (Munus Zero, plan D6). */
@@ -267,6 +269,8 @@ export interface MapGenDef {
   /** Encounters by act; elites for Elite nodes. */
   pools: Array<{ act: 1 | 2 | 3; encounters: Id[]; elites: Id[] }>;
   events: Id[];
+  /** Curio pool for curio nodes (campaign L7). */
+  curios?: Id[];
   /** Card offers drawn for fights (fixed offers until the rarity pools of L5). */
   rewards: Id[];
   target: { encounter: Id; reward?: Id; label?: string };
@@ -353,6 +357,8 @@ export type RunPhase =
   | { kind: 'event'; nodeId: Id; eventId: Id }
   /** Refuge: one choice (Rest or Calm), or Extract to leave the munus (plan §2, S4). */
   | { kind: 'latibulum'; nodeId: Id }
+  /** Curio (GDD §7.7, campaign L7): pick a client to test with their tessera, or walk past; then the result. */
+  | { kind: 'curio'; nodeId: Id; curioId: Id; result?: CurioResult }
   /** Backpack full (campaign L6): take the found item (after dropping something) or leave it. */
   | { kind: 'items'; nodeId: Id }
   | { kind: 'debrief'; outcome: 'success' | 'extracted' | 'failed' };
@@ -409,6 +415,8 @@ export interface RunState {
   votives?: Id[];
   /** Items found with the backpack full, waiting for a choice (first one shown). */
   itemOffers?: Id[];
+  /** Clients who spent their tessera this act (GDD §7.7; recharged at a Latibulum). */
+  curioUsed?: Id[];
   party: RunMember[];
   /** Loot carried: lost if the party is wiped (§6.8), kept on Extract. */
   denars: number;
@@ -445,6 +453,9 @@ export type GameAction =
   | { type: 'latibulum'; choice: LatibulumChoice }
   /** Leave a stub node. */
   | { type: 'continue' }
+  /** Curio: test it with this client's tessera for the act, or walk past; `continue` leaves after the result. */
+  | { type: 'tryCurio'; characterId: Id }
+  | { type: 'leaveCurio' }
   /** Backpack (campaign L6): throw one item away (on the map, in a refuge, or with the backpack full). */
   | { type: 'dropItem'; itemId: Id }
   /** Backpack full: take the first found item now that there is room, or leave it. */
@@ -475,4 +486,38 @@ export interface NewGameDef {
   gauges: Gauges;
   debt: Array<Omit<DebtLine, 'missed'>>;
   roster: CharacterSeed[];
+}
+
+/** Curio outcome (GDD §7.7, campaign L7). `tester*` hit the client who tried it. */
+export interface CurioOutcome {
+  text: string;
+  testerHp?: number;
+  testerStress?: number;
+  partyStress?: number;
+  alert?: number;
+  denars?: number;
+  components?: number;
+  items?: Id[];
+}
+
+/** A Curio: one stat test with a client's tessera (d6 + stat; bands as in the Domus, §8.2). */
+export interface CurioDef {
+  id: Id;
+  name: string;
+  /** One or two short sentences shown before the choice. */
+  text: string;
+  stat: keyof Stats;
+  art?: string;
+  complication: CurioOutcome;
+  costly: CurioOutcome;
+  success: CurioOutcome;
+}
+
+export interface CurioResult {
+  characterId: Id;
+  roll: number;
+  stat: number;
+  total: number;
+  band: TesseraBand;
+  text: string;
 }

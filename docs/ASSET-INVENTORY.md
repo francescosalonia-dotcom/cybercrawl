@@ -10,7 +10,7 @@ Stage di riferimento 1920 × 1080, scalato fino a 3840 × 2160. Tutte le dimensi
 | Segnaposto temporaneo in uso | 5 |
 | Sprite di un'altra unità in uso (STAND-IN) | 2 |
 | Disegnato in codice, da sostituire | 19 |
-| Da produrre (fallback in codice) | 66 |
+| Da produrre (fallback in codice) | 69 |
 
 Le richieste aperte all'arte stanno in `art/REQUESTS.md`. Per sostituire un asset: salva il file nel percorso indicato sotto `public/assets/`, imposta `"status": "final"` nel manifest, rilancia `pnpm assets`. Il motore non cambia.
 
@@ -139,4 +139,7 @@ Le richieste aperte all'arte stanno in `art/REQUESTS.md`. Per sostituire un asse
 | TO PRODUCE | `icon.alert.90` | `icons/alert-90.png` | A cohort standard (vexillum) made of riot shields and cables: the cohorts are out. Rome/cyber ≈ 35/65. No text, no numbers. | 128×128 · 1:1 | PNG-32 with alpha · sì | front, centred · centre | default | Vigiles Alert threshold badge next to the Alert meter on the map and in refuges (campaign L4), shown at 28 px. Until delivered the meter shows plain tick marks. |
 | TO PRODUCE | `icon.alert.lockdown` | `icons/alert-lockdown.png` | A travertine gate slammed shut with a sulfur-yellow seal bar across it: lockdown. Rome/cyber ≈ 35/65. No text, no numbers. | 128×128 · 1:1 | PNG-32 with alpha · sì | front, centred · centre | default | Vigiles Alert threshold badge next to the Alert meter on the map and in refuges (campaign L4), shown at 28 px. Until delivered the meter shows plain tick marks. |
 | TO PRODUCE | `item.components` | `items/components.png` | A handful of salvaged components: screws, a cracked chip, copper coil. Rome/cyber ≈ 30/70. No text. | 256×256 · 1:1 | PNG-32 with alpha · sì | front, centred · centre | default | Components row in the backpack (campaign L6). |
+| TO PRODUCE | `bg.curio.terminal` | `environments/curio-terminal.webp` | A sealed water-board terminal in an aqueduct arch: wax seals over a janus lock, dripping pipes, a dead screen. Empty, no figures. Rome/cyber ≈ 35/65. | 1920×1080 · 16:9 | WebP or PNG, opaque · no | Landscape; quiet right third for the curio text · centre | base | Curio screen backdrop (campaign L7), shared by several curios. Until delivered the screen is plain dark paper with the curio name. |
+| TO PRODUCE | `bg.curio.crate` | `environments/curio-crate.webp` | A chained cargo crate on a wet quay or side street, cheap bio-lock blinking, Vigiles seal tape. Empty, no figures. Rome/cyber ≈ 40/60. | 1920×1080 · 16:9 | WebP or PNG, opaque · no | Landscape; quiet right third for the curio text · centre | base | Curio screen backdrop (campaign L7), shared by several curios. Until delivered the screen is plain dark paper with the curio name. |
+| TO PRODUCE | `bg.curio.room` | `environments/curio-room.webp` | A dim Subura nook: a crossroads lararium with a lit lamp, rubble of a collapsed insula, a bricked-up arch. Empty, no figures. Rome/cyber ≈ 45/55. | 1920×1080 · 16:9 | WebP or PNG, opaque · no | Landscape; quiet right third for the curio text · centre | base | Curio screen backdrop (campaign L7), shared by several curios. Until delivered the screen is plain dark paper with the curio name. |
 

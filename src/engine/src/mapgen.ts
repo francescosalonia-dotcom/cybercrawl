@@ -167,6 +167,9 @@ export function generateMap(def: MapGenDef, seed: number): MapDef {
     } else if (n.type === 'event') {
       const ev = pick(rng, def.events);
       if (ev) n.event = ev;
+    } else if (n.type === 'curio' && def.curios?.length) {
+      const cu = pick(rng, def.curios);
+      if (cu) n.curio = cu;
     }
   }
   return finalize({ nodes, acts });

@@ -34,3 +34,4 @@ export { ALERT, alertTier, alertLootMult, lockdown, startingAlert, patrolEncount
 export { rarityWeights, rollRarity, prototypePool, drawOffer, offersFor } from './rewards';
 export { slotsUsed, hasRoomFor, componentRoom, gainItem, rollDrops, shardValue } from './items';
 export { itemUsability } from './combat';
+export { curioTesters, resolveCurio, outcomeFor } from './curio';
