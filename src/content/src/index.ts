@@ -1,4 +1,4 @@
-import type { Catalog, EncounterDef } from '@aes/engine';
+import type { Catalog, EncounterDef, NewGameDef } from '@aes/engine';
 import { z } from 'zod';
 import augurCards from './data/cards/augur.json';
 import gladiatorCards from './data/cards/gladiator.json';
@@ -14,8 +14,12 @@ import intents from './data/intents.json';
 import programs from './data/programs.json';
 import glossaryData from './data/glossary.json';
 import scars from './data/scars.json';
+import newGameData from './data/domus/new-game.json';
+import startingRoster from './data/characters/starting-roster.json';
 import {
   cardSchema,
+  characterSeedSchema,
+  newGameSchema,
   classSchema,
   conditionSchema,
   encounterSchema,
@@ -90,3 +94,12 @@ export const glossary: Record<string, GlossaryEntry> = byId(
   z.array(z.object({ id: z.string(), name: z.string(), text: z.string().max(160) })).parse(glossaryData),
   'glossary',
 );
+
+/** Starting house (GDD §9.1–9.2) and roster (plan D15, provisional names), cross-checked against the catalog. */
+export function loadNewGame(cat: Catalog): NewGameDef {
+  const base = newGameSchema.parse(newGameData);
+  const roster = z.array(characterSeedSchema).min(1).max(5).parse(startingRoster);
+  for (const c of roster) if (!cat.classes[c.classId]) throw new Error(`starting roster: unknown class ${c.classId}`);
+  byId(roster, 'character');
+  return { ...base, roster } as NewGameDef;
+}

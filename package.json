@@ -15,13 +15,16 @@
     "validate:content": "tsx src/content/src/validate-cli.ts",
     "screenshots": "tsx tools/screenshots.ts",
     "screenshots:ui": "tsx tools/shots-ui.ts",
-    "assets": "tsx tools/asset-inventory.ts"
+    "assets": "tsx tools/asset-inventory.ts",
+    "smoke:meta": "tsx tools/smoke-meta.ts"
   },
   "devDependencies": {
     "@aes/content": "workspace:*",
     "@aes/engine": "workspace:*",
     "@aes/sim": "workspace:*",
     "@types/node": "^26.6.12",
+    "dexie": "^4.4.7",
+    "fake-indexeddb": "^6.2.9",
     "playwright-core": "^1.66.1",
     "tsx": "^4.23.16",
     "typescript": "^7.1.2",

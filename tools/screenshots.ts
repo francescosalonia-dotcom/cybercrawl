@@ -35,7 +35,7 @@ try {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
-  await page.goto(`${BASE}?motion=reduced`);
+  await page.goto(`${BASE}?encounter=subura-opening&motion=reduced`);
   await page.waitForSelector('.card');
   await page.waitForTimeout(400);
   await page.screenshot({ path: `${OUT}/01-opening-1080p.png` });
@@ -132,12 +132,12 @@ try {
   await page.waitForTimeout(200);
   await page.screenshot({ path: `${OUT}/07-four-enemies-1080p.png` });
   const p4k = await browser.newPage({ viewport: { width: 3840, height: 2160 } });
-  await p4k.goto(`${BASE}?motion=reduced`);
+  await p4k.goto(`${BASE}?encounter=subura-opening&motion=reduced`);
   await p4k.waitForSelector('.card');
   await p4k.waitForTimeout(300);
   await p4k.screenshot({ path: `${OUT}/08-opening-4k.png` });
   // Flatline + Toll + Stabilize reaction (INTERFACE.md check 5).
-  await page.goto(`${BASE}?motion=reduced`);
+  await page.goto(`${BASE}?encounter=subura-opening&motion=reduced`);
   await page.waitForSelector('.card');
   await page.evaluate(() => {
     const st = (window as unknown as W).__aes;

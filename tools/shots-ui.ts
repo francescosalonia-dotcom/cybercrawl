@@ -10,7 +10,7 @@ try {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
-  await page.goto(`${BASE}?motion=reduced`);
+  await page.goto(`${BASE}?encounter=subura-opening&motion=reduced`);
   await page.waitForSelector('.card');
   await page.waitForTimeout(300);
   // 1. Keyword panel on hover.

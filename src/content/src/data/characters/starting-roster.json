@@ -1,0 +1,8 @@
+[
+  { "id": "varro", "name": "Varro Nine", "classId": "gladiator", "origin": "starter",
+    "hook": "Nine wins in the arena. Lost the tenth to pay a debt." },
+  { "id": "iunia", "name": "Iunia Vex", "classId": "augur", "origin": "starter",
+    "hook": "Thrown out of the Augurum for a true prophecy, badly placed." },
+  { "id": "aemilia", "name": "Aemilia Thread", "classId": "medicus", "origin": "starter",
+    "hook": "Stitches wounds and contracts with the same steady hand." }
+]
