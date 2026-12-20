@@ -8,7 +8,8 @@ import { kitSwapProblem, ownerOf, takeProblem } from './deck';
 import { applyEffects, eventAvailable } from './events';
 import { reduceDomus, startInterlude } from './domus';
 import { characterMaxHp } from './game';
-import type { GameAction, GameState, MunusDef, NodeDef, RunMember, RunState } from './meta';
+import type { GameAction, GameState, MapDef, MunusDef, NodeDef, RunMember, RunState } from './meta';
+import { generateMap } from './mapgen';
 import { pick } from './rng';
 import { RULES } from './rules';
 import type { Catalog, CombatState, EncounterAlly, EncounterDef, GameEvent, Id } from './types';
@@ -39,15 +40,22 @@ export function munusOf(cat: Catalog, run: RunState): MunusDef {
   return m;
 }
 
-export function nodeOf(m: MunusDef, id: Id | undefined): NodeDef | undefined {
+export function nodeOf(m: { nodes: NodeDef[] }, id: Id | undefined): NodeDef | undefined {
   return id ? m.nodes.find((n) => n.id === id) : undefined;
+}
+
+/** The run's map: the generated one saved in the run, or the munus's authored nodes. */
+export function mapOf(cat: Catalog, run: RunState): MapDef {
+  if (run.map) return run.map;
+  const m = munusOf(cat, run);
+  return { nodes: m.nodes, start: [m.start], acts: [] };
 }
 
 /** Nodes the party can enter now (empty outside the map phase). */
 export function reachableNodes(cat: Catalog, run: RunState): Id[] {
   if (run.phase.kind !== 'map') return [];
-  const m = munusOf(cat, run);
-  const ids = run.position ? (nodeOf(m, run.position)?.next ?? []) : [m.start];
+  const m = mapOf(cat, run);
+  const ids = run.position ? (nodeOf(m, run.position)?.next ?? []) : m.start;
   return ids.filter((id) => {
     const n = nodeOf(m, id);
     return n && !n.sealed && !run.visited.includes(id);
@@ -180,6 +188,7 @@ export function startRun(cat: Catalog, game: GameState, munusId: Id, seed: numbe
     munusId,
     seed: seed >>> 0,
     phase: { kind: 'setup' },
+    ...(m.generate ? { map: generateMap(m.generate, mix(seed, 0x4d4150)) } : {}),
     offers: [],
     ...(preset ? { presetKit: true } : {}),
     visited: [],
@@ -217,11 +226,12 @@ export function reduceGame(cat: Catalog, game: GameState, action: GameAction): G
   const run = game.run;
   if (!run) return reject(game, 'No munus under way');
   const m = munusOf(cat, run);
+  const map = mapOf(cat, run);
 
   switch (action.type) {
     case 'enterNode': {
       if (!reachableNodes(cat, run).includes(action.nodeId)) return reject(game, 'That way is closed');
-      const node = nodeOf(m, action.nodeId)!;
+      const node = nodeOf(map, action.nodeId)!;
       const s = structuredClone(game);
       const r = s.run!;
       r.position = node.id;
@@ -256,7 +266,7 @@ export function reduceGame(cat: Catalog, game: GameState, action: GameAction): G
       if (run.phase.kind !== 'combat' || !run.combat?.result) return reject(game, 'The fight is not over');
       const s = structuredClone(game);
       const r = s.run!;
-      const node = nodeOf(m, (run.phase as { nodeId: Id }).nodeId)!;
+      const node = nodeOf(map, (run.phase as { nodeId: Id }).nodeId)!;
       const result = run.combat.result;
       harvestCombat(cat, r, r.combat!);
       delete r.combat;
@@ -323,7 +333,7 @@ export function reduceGame(cat: Catalog, game: GameState, action: GameAction): G
         events.push({ type: 'CardGained', payload: { characterId: mem.characterId, cardId: action.cardId, mode: action.mode, replaced } });
       } else events.push({ type: 'CardLeft', payload: { cards: offer.cards } });
       r.offers.shift();
-      if (r.offers.length === 0) r.phase = afterNode(nodeOf(m, run.phase.nodeId)!);
+      if (r.offers.length === 0) r.phase = afterNode(nodeOf(map, run.phase.nodeId)!);
       return { state: s, events };
     }
 
@@ -331,7 +341,7 @@ export function reduceGame(cat: Catalog, game: GameState, action: GameAction): G
       if (run.phase.kind !== 'event') return reject(game, 'No one is asking');
       const def = cat.events[run.phase.eventId];
       if (!def) throw new Error(`Unknown event ${run.phase.eventId}`);
-      const node = nodeOf(m, run.phase.nodeId)!;
+      const node = nodeOf(map, run.phase.nodeId)!;
       const choice = def[action.side];
       const s = structuredClone(game);
       const applied = applyEffects(cat, s, choice.effects);
@@ -345,7 +355,7 @@ export function reduceGame(cat: Catalog, game: GameState, action: GameAction): G
 
     case 'latibulum': {
       if (run.phase.kind !== 'latibulum') return reject(game, 'No refuge here');
-      const node = nodeOf(m, run.phase.nodeId)!;
+      const node = nodeOf(map, run.phase.nodeId)!;
       const choice = action.choice;
       if (choice === 'refine') return reject(game, m.kind === 'tutorial' ? 'No workbench down here yet' : 'Refine is not built yet');
       if (choice === 'extract') {
@@ -375,7 +385,7 @@ export function reduceGame(cat: Catalog, game: GameState, action: GameAction): G
 
     case 'continue': {
       if (run.phase.kind !== 'stub') return reject(game, 'Nothing to leave');
-      const node = nodeOf(m, run.phase.nodeId)!;
+      const node = nodeOf(map, run.phase.nodeId)!;
       const phase = afterNode(node);
       return { state: { ...game, run: { ...run, phase } }, events: [{ type: 'NodeLeft', payload: { nodeId: node.id } }] };
     }

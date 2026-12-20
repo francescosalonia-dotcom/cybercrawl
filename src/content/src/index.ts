@@ -14,6 +14,7 @@ import mzCutter from './data/encounters/mz-cutter.json';
 import mzFlatline from './data/encounters/mz-flatline.json';
 import mzTarget from './data/encounters/mz-target.json';
 import munusZero from './data/munera/munus-zero.json';
+import streetJob from './data/munera/street-job.json';
 import rewards from './data/rewards.json';
 import runEvents from './data/events/run.json';
 import locationsData from './data/domus/locations.json';
@@ -90,8 +91,20 @@ export function buildCatalog(): Catalog {
     if (cat.encounters[enc.id]) throw new Error(`Duplicate encounter id: ${enc.id}`);
     cat.encounters[enc.id] = enc;
   }
-  for (const raw of [munusZero]) {
+  for (const raw of [munusZero, streetJob]) {
     const m = munusSchema.parse(raw) as MunusDef;
+    if (cat.munera[m.id]) throw new Error(`Duplicate munus id: ${m.id}`);
+    if (m.generate) {
+      const g = m.generate;
+      const encs = [...g.pools.flatMap((p) => [...p.encounters, ...p.elites]), g.target.encounter];
+      for (const e of encs) if (!cat.encounters[e]) throw new Error(`munus ${m.id}: unknown encounter ${e}`);
+      for (const e of g.events) if (!cat.events[e]) throw new Error(`munus ${m.id}: unknown event ${e}`);
+      for (const r of [...g.rewards, ...(g.target.reward ? [g.target.reward] : [])]) if (!cat.rewards[r]) throw new Error(`munus ${m.id}: unknown reward ${r}`);
+      for (let a = 1; a <= g.acts; a++) if (!g.pools.some((p) => p.act === a)) throw new Error(`munus ${m.id}: no encounter pool for act ${a}`);
+      if (m.nodes.length) throw new Error(`munus ${m.id}: generated munera have no authored nodes`);
+      cat.munera[m.id] = m;
+      continue;
+    }
     const ids = new Set(m.nodes.map((n) => n.id));
     if (!ids.has(m.start)) throw new Error(`munus ${m.id}: unknown start ${m.start}`);
     for (const n of m.nodes) {

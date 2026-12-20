@@ -242,7 +242,8 @@ try {
     await page.getByRole('heading', { name: 'Lustrum I begins' }).waitFor();
     await page.screenshot({ path: `${OUT}/30-finale.png` });
     await page.getByRole('button', { name: 'BACK TO THE DOMUS' }).click();
-    if (await page.getByRole('button', { name: 'CONTRACTS · NEXT BUILD' }).isEnabled()) fail('Munus Zero offered again after completion');
+    if (await page.getByRole('button', { name: /MUNUS ZERO/ }).count()) fail('Munus Zero offered again after completion');
+    await page.getByRole('button', { name: 'TAKE A STREET JOB' }).waitFor();
     await page.getByText('LUSTRUM I · MUNUS 1 OF 4').waitFor();
     await page.getByRole('meter', { name: /Exactores Arrive: \d of 6/ }).waitFor();
   } else {
@@ -275,6 +276,37 @@ try {
   await page.reload();
   await page.getByRole('button', { name: 'TAKE THE SEAL' }).waitFor();
   console.log('✓ new house: save cleared');
+
+  // Cursus L1: a generated map with three acts and branches, saved with the run.
+  await page.goto(`${BASE}?lustrum=1&motion=reduced`);
+  await page.getByRole('button', { name: 'TAKE A STREET JOB' }).click();
+  await page.getByRole('button', { name: 'SET OUT' }).click();
+  await page.getByRole('list', { name: 'Acts' }).waitFor();
+  const reachable = page.locator('.node--reachable button');
+  const open = await reachable.count();
+  if (open < 2 || open > 3) fail(`street job: ${open} entry nodes`);
+  const hidden = await page.getByRole('button', { name: 'Unknown stop', includeHidden: true }).count();
+  if (hidden < 6) fail(`street job: later acts should hide node types (${hidden} hidden)`);
+  const mapOf = () =>
+    page.evaluate(async () => {
+      const req = indexedDB.open('aes-alienum');
+      const db: IDBDatabase = await new Promise((res) => (req.onsuccess = () => res(req.result)));
+      const row: any = await new Promise((res) => {
+        const g = db.transaction('saves').objectStore('saves').get('auto');
+        g.onsuccess = () => res(g.result);
+      });
+      return JSON.stringify(row.file.game.run?.map);
+    });
+  const before = await mapOf();
+  await page.screenshot({ path: `${OUT}/31-street-job-map.png` });
+  await page.goto(`${BASE}?motion=reduced`);
+  await page.getByRole('list', { name: 'Acts' }).waitFor();
+  if ((await mapOf()) !== before || before === undefined) fail('generated map changed on reload');
+  await reachable.first().click();
+  await page.locator('.hand .card').first().waitFor();
+  console.log(`✓ street job: generated map, ${open} ways in, ${hidden} stops hidden, same map after reload, first fight opens`);
+  await page.goto(`${BASE}?motion=reduced`);
+  await page.evaluate(() => indexedDB.deleteDatabase('aes-alienum'));
 
   await page.goto(`${BASE}?encounter=subura-opening&motion=reduced`);
   await page.locator('.hand .card').first().waitFor();

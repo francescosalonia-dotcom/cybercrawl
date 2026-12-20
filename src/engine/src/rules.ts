@@ -74,6 +74,8 @@ export const RULES = {
   /** Munus Zero (plan §2.1, D4): debt for a client the Publican sends on credit, to the Collegia at 2%. PROVISIONAL. */
   standInDebt: 1500,
   standInRate: 0.02,
+  /** §7.2 node weights for generated maps (Latibulum = the 5% random refuge; act refuges are fixed). */
+  mapWeights: { combat: 45, elite: 10, event: 15, curio: 10, market: 8, ferrer: 7, latibulum: 5 },
   /** Sync memory, longer than any Sync window in the catalogue. */
   recentPlaysWindow: 12,
 } as const;

@@ -1,6 +1,6 @@
 /** Adapter: run state → map, stub and debrief view models. Pure; no rules here. */
 import { scarTexts } from '@aes/content';
-import { munusOf, nodeOf, reachableNodes, reduceGame, runPayout, type Catalog, type GameState, type LatibulumChoice, type NodeType } from '@aes/engine';
+import { mapOf, munusOf, nodeOf, reachableNodes, reduceGame, runPayout, type Catalog, type GameState, type LatibulumChoice, type NodeType } from '@aes/engine';
 
 export const NODE_LABEL: Record<NodeType, string> = {
   combat: 'FIGHT',
@@ -21,6 +21,8 @@ export interface MapNodeVM {
   kind: string;
   label?: string;
   state: 'visited' | 'current' | 'reachable' | 'ahead' | 'sealed';
+  /** Type not shown yet (a later act of a generated map, Cursus D5). */
+  hidden?: boolean;
 }
 
 export interface PartyVM {
@@ -43,7 +45,12 @@ export interface MapVM {
   edges: Array<{ from: MapNodeVM; to: MapNodeVM; dashed: boolean; walked: boolean }>;
   party: PartyVM[];
   background?: string;
+  /** Generated maps: the three acts as bands, the current one lit. */
+  acts?: Array<{ act: number; name: string; x0: number; x1: number; current: boolean }>;
+  wide?: boolean;
 }
+
+const ACT_NAME = ['', 'APPROACH', 'INFILTRATION', 'EXTRACTION'];
 
 const X0 = 230;
 const DX = 290;
@@ -72,13 +79,24 @@ export function buildParty(cat: Catalog, g: GameState): PartyVM[] {
 export function buildMapView(cat: Catalog, g: GameState): MapVM {
   const run = g.run!;
   const m = munusOf(cat, run);
+  const map = mapOf(cat, run);
   const reach = new Set(reachableNodes(cat, run));
-  const nodes: MapNodeVM[] = m.nodes.map((n) => ({
+  // Generated maps are wider: fit every column between the margins.
+  const maxCol = Math.max(...map.nodes.map((n) => n.col));
+  const wide = !!run.map;
+  const x0 = wide ? 110 : X0;
+  const dx = wide ? Math.min(DX, (1920 - 2 * 110) / Math.max(1, maxCol - 1)) : DX;
+  const y0 = wide ? 290 : Y0;
+  const dy = wide ? 165 : DY;
+  // Cursus D5: node types show only in the current act (the act of the last node entered).
+  const currentAct = nodeOf(map, run.position)?.act ?? 1;
+  const nodes: MapNodeVM[] = map.nodes.map((n) => ({
     id: n.id,
-    x: X0 + (n.col - 1) * DX,
-    y: Y0 + n.lane * DY,
+    x: x0 + (n.col - 1) * dx,
+    y: y0 + n.lane * dy,
     type: n.type,
-    kind: NODE_LABEL[n.type],
+    kind: wide && n.act > currentAct && n.type !== 'latibulum' && n.type !== 'target' ? '?' : NODE_LABEL[n.type],
+    ...(wide && n.act > currentAct && n.type !== 'latibulum' && n.type !== 'target' ? { hidden: true } : {}),
     ...(n.label ? { label: n.label } : {}),
     state: n.sealed
       ? 'sealed'
@@ -92,7 +110,7 @@ export function buildMapView(cat: Catalog, g: GameState): MapVM {
   }));
   const byId = new Map(nodes.map((n) => [n.id, n]));
   const edges: MapVM['edges'] = [];
-  for (const n of m.nodes) {
+  for (const n of map.nodes) {
     const from = byId.get(n.id)!;
     for (const nx of n.next) {
       const to = byId.get(nx)!;
@@ -100,7 +118,7 @@ export function buildMapView(cat: Catalog, g: GameState): MapVM {
     }
   }
   // Sealed branches hang off the main path node one column to their left (plan D6).
-  for (const n of m.nodes.filter((x) => x.sealed)) {
+  for (const n of map.nodes.filter((x) => x.sealed)) {
     const from = nodes.find((x) => x.state !== 'sealed' && byId.get(n.id)!.x - x.x === DX && Math.abs(x.y - byId.get(n.id)!.y) === DY);
     if (from) edges.push({ from, to: byId.get(n.id)!, dashed: true, walked: false });
   }
@@ -112,13 +130,22 @@ export function buildMapView(cat: Catalog, g: GameState): MapVM {
     edges,
     party: buildParty(cat, g),
     ...(m.background ? { background: m.background } : {}),
+    ...(wide
+      ? {
+          wide,
+          acts: map.acts.map(({ act }) => {
+            const cols = map.nodes.filter((n) => n.act === act && n.type !== 'target').map((n) => n.col);
+            return { act, name: ACT_NAME[act] ?? `ACT ${act}`, x0: x0 + (Math.min(...cols) - 1.5) * dx, x1: x0 + (Math.max(...cols) - 0.5) * dx, current: act === currentAct };
+          }),
+        }
+      : {}),
   };
 }
 
 export function stubNode(cat: Catalog, g: GameState) {
   const run = g.run!;
   if (run.phase.kind !== 'stub') return undefined;
-  const n = nodeOf(munusOf(cat, run), run.phase.nodeId)!;
+  const n = nodeOf(mapOf(cat, run), run.phase.nodeId)!;
   return { kind: NODE_LABEL[n.type], label: n.label ?? NODE_LABEL[n.type], type: n.type };
 }
 
@@ -143,8 +170,7 @@ export interface RefugeVM {
 export function buildRefuge(cat: Catalog, g: GameState): RefugeVM | undefined {
   const run = g.run;
   if (run?.phase.kind !== 'latibulum') return undefined;
-  const m = munusOf(cat, run);
-  const node = nodeOf(m, run.phase.nodeId)!;
+  const node = nodeOf(mapOf(cat, run), run.phase.nodeId)!;
   const effects = (choice: LatibulumChoice) => {
     const after = reduceGame(cat, g, { type: 'latibulum', choice }).state.run;
     if (!after) return [];

@@ -137,11 +137,11 @@ export function DomusScreen() {
         <button
           type="button"
           className="aes-action"
-          disabled={vm.roster.length === 0 || vm.munusZeroDone}
-          title={vm.munusZeroDone ? 'The Publican brings contracts in the next build.' : undefined}
-          onClick={() => void act({ type: 'startRun', munusId: 'munus-zero', seed: Math.floor(Math.random() * 2 ** 31) })}
+          disabled={vm.roster.length === 0}
+          title={vm.munusZeroDone ? 'A provisional job on a generated map, until the Publican brings real contracts.' : undefined}
+          onClick={() => void act({ type: 'startRun', munusId: vm.munusZeroDone ? 'street-job' : 'munus-zero', seed: Math.floor(Math.random() * 2 ** 31) })}
         >
-          {vm.munusZeroDone ? 'CONTRACTS · NEXT BUILD' : vm.attempts > 0 ? 'TRY MUNUS ZERO AGAIN' : 'BEGIN MUNUS ZERO'}
+          {vm.munusZeroDone ? 'TAKE A STREET JOB' : vm.attempts > 0 ? 'TRY MUNUS ZERO AGAIN' : 'BEGIN MUNUS ZERO'}
         </button>
         <a className="link" href="?encounter=subura-opening">
           COMBAT SANDBOX
