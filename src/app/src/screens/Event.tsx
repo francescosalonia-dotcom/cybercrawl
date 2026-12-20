@@ -45,7 +45,7 @@ export function EventScreen() {
   return (
     <main className="ev">
       <header className="ev__gauges" aria-label="House">
-        <span className="domus__kicker">HOUSE</span>
+        <span className="domus__kicker">{vm.domus ? `AT HOME${vm.domus.more ? ` · ${vm.domus.more} MORE` : ''}` : 'HOUSE'}</span>
         {vm.gauges.map((gg) => (
           <div key={gg.key} className="ev__gauge">
             <span>{gg.label.toUpperCase()}</span>
@@ -63,7 +63,7 @@ export function EventScreen() {
       </section>
       <div className="ev__choices">
         {vm.choices.map((c) => (
-          <Choice key={c.side} c={c} onPick={() => void act({ type: 'chooseEvent', side: c.side })} />
+          <Choice key={c.side} c={c} onPick={() => void act(vm.domus ? { type: 'chooseDomusEvent', side: c.side } : { type: 'chooseEvent', side: c.side })} />
         ))}
       </div>
     </main>

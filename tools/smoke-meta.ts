@@ -457,6 +457,19 @@ try {
   await page.getByRole('button', { name: 'FOUND A NEW HOUSE' }).click();
   await page.getByText('LUSTRUM I · MUNUS 1 OF 4').waitFor();
   console.log('✓ Lustrum Target alone on the board; Damnatio screen; a new house starts at Lustrum I, munus 1');
+
+  // L10: a Domus card waits at the start of the Interlude; answering it opens the house with Fortuna and Burn.
+  await page.goto(`${BASE}?lustrum=1&munus=1&homeevent=leaking-roof&motion=reduced`);
+  await page.getByText('AT HOME', { exact: false }).first().waitFor();
+  await page.screenshot({ path: `${OUT}/42-domus-event.png` });
+  await page.locator('.ev__choice button').first().click();
+  await page.getByRole('region', { name: 'Tesserae' }).locator('button:not([disabled])').first().click();
+  const nudge = page.getByRole('group', { name: 'Change the die' });
+  await nudge.waitFor();
+  await nudge.getByRole('button', { name: 'Reroll' }).click();
+  if (await nudge.getByRole('button', { name: 'Reroll' }).isEnabled()) fail('Fortuna still offered after use');
+  await page.screenshot({ path: `${OUT}/43-interlude-fortuna.png` });
+  console.log('✓ Domus card at home: answered, then the Interlude with Fortuna and Burn');
   await page.goto(`${BASE}?motion=reduced`);
   await page.evaluate(() => indexedDB.deleteDatabase('aes-alienum'));
 

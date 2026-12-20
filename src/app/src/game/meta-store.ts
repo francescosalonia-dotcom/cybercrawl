@@ -3,7 +3,7 @@
  * Combat keeps its own store (store.ts); this one decides which screen is shown.
  */
 import { laresLines, loadNewGame, type LaresLine } from '@aes/content';
-import { newGame, rebuildHouse, reduceGame, type CombatState, type GameAction, type GameEvent, type GameState } from '@aes/engine';
+import { newGame, rebuildHouse, reduceGame, startInterlude, type CombatState, type GameAction, type GameEvent, type GameState } from '@aes/engine';
 import { create } from 'zustand';
 import { catalog } from './engine';
 import { laresFor } from './guide';
@@ -84,6 +84,9 @@ export const useMeta = create<MetaStore>((set, get) => ({
         const g = devHouse(Number(q.get('lustrum')) || 1, Number(q.get('munus')) || 0);
         // ?damnatio=1 shows a fallen house (screen tests only).
         if (q.has('damnatio')) g.domus.cursus.ended = { reason: 'kalends', lustrum: g.domus.lustrum, munus: g.domus.cursus.munus };
+        // ?homeevent=<id> opens an Interlude with that Domus card pending (screen tests only).
+        const home = q.get('homeevent');
+        if (home) g.domus.interlude = { ...startInterlude(g, []).interlude, events: [home] };
         await get().commit(g);
         return;
       }
