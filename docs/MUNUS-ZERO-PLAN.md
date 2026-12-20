@@ -1,6 +1,6 @@
 # Piano tecnico · Fase 2, Munus Zero
 
-Stato: **proposta**, 2026-12-20. Nessun codice ancora. Fonti: GDD §4, §6.4, §6.6, §7, §8, §9, §12.4–12.7, §15.2; `docs/DECISIONS.md` (in particolare la sezione E sul mazzo); codice su `main` dopo le PR 4 e 5.
+Stato: **domande D1–D15 decise da Francesco** (2026-12-20, vedi §7), pronto per la fetta S0. Nessun codice ancora. Fonti: GDD §4, §6.4, §6.6, §7, §8, §9, §12.4–12.7, §15.2; `docs/DECISIONS.md` (in particolare la sezione E sul mazzo); codice su `main` dopo le PR 4 e 5.
 
 Il Gate 1 (un combattimento) è chiuso. Questa fase porta il gioco dal singolo combattimento alla **prima run guidata completa**: sette nodi, un Interlude nella Domus e la prima Kalends. Alla fine si deve poter giocare dall'inizio della run fino al pagamento degli interessi senza ricaricare la pagina, con salvataggio a ogni nodo.
 
@@ -20,13 +20,24 @@ Ogni nodo introduce **una** idea (GDD §15.2). La Lares commenta con frasi di ma
 | 1 | Combat · `mz-cutter` | Il Tempo e il ritorno sulla timeline | 1 Subura Cutter (30 PS). | Ordine di pesca fisso per tutti e tre i mazzi. La Lares segnala quando spendere meno Tempo fa tornare prima. |
 | 2 | Combat · `subura-opening` | Delay e Interrupt | Lo scontro di apertura del Gate 1 (§5.8 più i due rinforzi C19). | Mani d'apertura di `opening.json`; il Baton è telegrafato e Somnus è in mano. Il test `opening.json` deve passare anche quando lo scontro parte dalla run. |
 | — | Ricompensa | Carte della run: aggiungi o sostituisci | Prima scelta di carta dopo il nodo 2 (vedi §4.3). | Offerta scritta a mano: tre carte, una per classe. |
-| 3 | Latibulum | Lo Stress | Scelta fra **Rest** (+40% PS) e **Calm** (−25 Stress, Alert −20). Refine ed Extract sono visibili ma chiusi con una riga della Lares. | Nessuno: è la prima scelta vera. |
+| 3 | Latibulum | Lo Stress | Scelta fra **Rest** (+40% PS) e **Calm** (−25 Stress, Alert −20). **Extract** è aperto (si abbandona la run tenendo il bottino, §2.1); Refine è visibile ma chiuso con una riga della Lares. | Nessuno: è la prima scelta vera. |
 | 4 | Event · *The Quiet Tax* | Indicatori e scelta binaria | Marcus Vell, il Publican (GDD §9.3). *Refuse* o *Sign*. | Effetti mostrati come frecce, non numeri. |
 | 5 | Combat · `mz-flatline` | Flatline, Toll, Stabilize, Cicatrice | Garum Junkie + Subura Cutter. Il Gladiator parte basso di PS e il primo intento del Junkie è un colpo pesante scritto su di lui. | Il Medicus ha Stabilize nella mano d'apertura. La Cicatrice è fissa (`cold-lungs`, −6 PS massimi) invece che casuale. |
 | 6 | Target · `mz-target` | Élite e debrief | Vigiles Optio indebolito + Subura Lookout (da tarare con i bot, §6 S7). | Debrief: XP, denars, Components, scelta di un Prototype tra tre. |
 | 7 | Interlude | Tesserae, stabilizzare, Kalends | Domus con due luoghi aperti: **Tablinum** e **Fabrica**. 4 tesserae (3 clienti + Lares). | Il Tablinum mostra il registro del debito; la Fabrica propone di stabilizzare una carta della run; la Kalends chiude la fase. |
 
 Dopo la Kalends si vede una schermata di chiusura ("Lustrum I begins") e il gioco torna al menu. Il Lustrum I è fuori perimetro.
+
+### 2.1 Un Munus Zero che si perde (decisione D13)
+
+Il Munus Zero è un roguelite vero: **si completa nel 65–70% dei primi tentativi** e diventa più facile tentativo dopo tentativo, man mano che si accumulano carte, sblocchi e potenziamenti. Perdere o abbandonare a metà è normale, come in Darkest Dungeon. Conseguenze sul piano:
+
+- **Il Munus Zero si ripete finché non si completa.** Ogni tentativo fallito o abbandonato passa comunque da un Interlude breve (debrief, Fabrica, Kalends), così ciò che si è guadagnato resta e si paga il prezzo del fallimento (§6.8: Fides, Mens, Denars; la Kalends resta dovuta).
+- **Cosa resta fra un tentativo e l'altro** (nel `profile` e nella `domus`): carte stabilizzate nella collezione, Memoria, Components non spesi, Cicatrici e livello dei sopravvissuti. I morti sono morti; il roster si riempie con il sostituto a credito del Publican (D4), che aggiunge debito.
+- **Curva di difficoltà:** al primo tentativo il party ha solo la dotazione base, quindi il nodo 5 e il Target sono duri davvero. Dal secondo tentativo il giocatore configura i mazzi a inizio run con ciò che ha stabilizzato (D2) e, se le si anticipa, sceglie le prime Imagines con la Memoria. Il bilanciamento si misura con i bot per numero di tentativo (D13).
+- **Pilotaggio solo la prima volta:** mani fisse dei nodi 1–2 e battute didattiche della Lares valgono al primo tentativo (`profile.flags.munusZeroAttempts = 0`). Dai successivi i mazzi si mescolano e la Lares commenta solo gli eventi nuovi. La Flatline del nodo 5 resta un intento scritto, perché è il punto in cui si impara Stabilize.
+- **Abbandono:** Extract è aperto al Latibulum. Si esce con il bottino raccolto, senza contratto, e si passa all'Interlude.
+- **Fuori perimetro ma da prevedere nei tipi:** Imagines (§8.6) e talenti. Se il bilanciamento non arriva alla curva voluta con sole carte e Memoria, la prima Imago (per esempio *Physician*: un Stabilize a munus costa 0) entra in questa fase.
 
 ## 3. Architettura
 
@@ -66,7 +77,7 @@ setup ──startRun──▶ map ──enterNode──▶ combat ──(vittori
 | `combat` | tutte le `CombatAction` di oggi | Alla fine il motore esegue `harvestCombat`: PS, Stress, Afflizioni, Cicatrici e morti tornano nella run; le Glitch spariscono; l'Alert del combattimento si somma a quello della run. |
 | `reward` | `takeCard`, `skipCard`, `takeLoot` | Una o più offerte in coda (`pendingRewards`). |
 | `event` | `chooseEvent('left' \| 'right')` | Applica gli effetti e registra l'evento in `domus.seenEvents`. |
-| `latibulum` | `latibulumAction('rest' \| 'calm' \| 'refine' \| 'extract')` | Refine ed Extract rifiutati nel Munus Zero con `ActionRejected` e motivo. |
+| `latibulum` | `latibulumAction('rest' \| 'calm' \| 'refine' \| 'extract')` | Refine rifiutato nel Munus Zero con `ActionRejected` e motivo; Extract porta al debrief con esito `extracted`. |
 | `debrief` | `closeRun` | XP, carte della run che diventano Prototype da stabilizzare (§4.4), bottino nella Domus. |
 | `failed` | `closeRun` | Party sterminato (§6.8). |
 
@@ -100,7 +111,8 @@ Le battute stanno in `content/data/munera/lares.json` con un **trigger** descrit
 ### 3.7 Salvataggio
 
 - Formato `SaveFile` del GDD §12.7, con `version` e una catena di migrazioni (`src/engine/src/save.ts`: `migrate(raw) → GameState`, test per ogni passo).
-- **Propongo `localStorage` adesso** (lo stato pesa pochi KB) e Dexie/IndexedDB quando arriva Electron (domanda D10). Esportazione e importazione JSON dal menu.
+- **Database nel browser: IndexedDB tramite Dexie** (GDD §13.1, decisione D10). Il salvataggio è automatico e trasparente: nessuna esportazione o importazione necessaria. Tre backup a rotazione (GDD §13.7). Un pulsante di esportazione JSON resta solo come copia di sicurezza facoltativa e per i bug report.
+- Niente database ospitato (per esempio Supabase) in questa fase: richiederebbe account, rete e sincronizzazione, e su Steam il salvataggio in cloud passa già da Steam Cloud (§13.5). Si può aggiungere più avanti come sincronizzazione facoltativa, senza cambiare il formato.
 - Salvataggio automatico a ogni ingresso in `map`, a fine Interlude e dopo la Kalends. **Mai dentro un combattimento:** si salva lo stato della run all'ingresso del nodo, e una chiusura a metà scontro riparte dall'inizio dello scontro (GDD §12.7).
 - Il motore non conosce lo storage: `serialize`/`deserialize` sono puri, la scrittura la fa lo store dell'app.
 
@@ -261,7 +273,7 @@ Effetti nuovi per la Fabrica: `{ op: 'stabilize'; flaw?: 'strain+1' }` e `{ op: 
 - **Configurazione a inizio run:** in `setup`, `configureDeck` mette una carta della `profile.collection` al posto di una carta della dotazione. La configurazione resta sul personaggio per le run successive.
 - **Carte della run:** ogni offerta di carta (ricompense, eventi, futuri Black Market) apre la scelta **aggiungi** (il mazzo cresce), **sostituisci** (una carta scelta esce dal mazzo della run, non dalla dotazione) o **lascia** (domanda D3). Le carte prese hanno `origin: 'run'`.
 - **Fine run:** il mazzo della run si scarta. Le carte `origin: 'run'` sopravvissute diventano **Prototype in attesa** nella Domus fino alla fine dell'Interlude successivo; in Fabrica si possono stabilizzare (tiro Craft + Components, §8.3) ed entrano nella `profile.collection`. Quelle non stabilizzate spariscono. Così la regola "spariscono a fine run" resta vera per il mazzo, e il nodo 7 del Munus Zero ha qualcosa da stabilizzare (domanda D1).
-- **Limiti proposti:** mazzo della run tra 8 e 20 carte (GDD §6.4); al massimo 2 copie della stessa carta; le Core si possono sostituire, ma ne resta almeno una copia per Core (domanda D2).
+- **Limiti (D2):** fino a 4 sostituzioni a inizio run, e **a inizio run resta almeno una copia di ogni Core**. Durante la run invece le Core si possono togliere tutte. Mazzo della run tra 8 e 20 carte (GDD §6.4); al massimo 2 copie della stessa carta.
 - Il rapporto con Loadout, Implant e Prototype di §6.4 si semplifica così: **Core** e **avanzate** (oggi `source: 'loadout'`) formano la dotazione; **Prototype** sono le carte della run; **Implant** arriveranno con il cromo e si aggiungono al mazzo della run all'inizio di ogni combattimento senza contare nel limite.
 
 ### 4.5 Contenuti nuovi (solo JSON)
@@ -296,16 +308,16 @@ Ogni fetta finisce con `pnpm test`, `pnpm typecheck`, una PR e un deploy di ante
 
 | # | Fetta | Cosa si costruisce | Verifica di accettazione |
 |---|---|---|---|
-| **S0** | Stato di gioco e salvataggio | `GameState`, `Profile`, `DomusState`, `Character`; `newGame()` con roster iniziale e indicatori §9.1; `serialize`/`migrate`; store dell'app che tiene `GameState`; menu con Nuova partita / Continua / Esporta / Importa. | Round-trip `JSON.stringify` → `migrate` identico. Ricarica della pagina: si ritorna alla stessa schermata. Il combattimento singolo via `?encounter=` funziona come oggi. |
+| **S0** | Stato di gioco e salvataggio | `GameState`, `Profile`, `DomusState`, `Character`; `newGame()` con roster iniziale e indicatori §9.1; `serialize`/`migrate`; store dell'app che tiene `GameState`; salvataggio in IndexedDB (Dexie) con 3 backup a rotazione; menu con Nuova partita / Continua. | Round-trip `JSON.stringify` → `migrate` identico. Ricarica della pagina o chiusura del browser: si ritorna alla stessa schermata senza fare nulla. Il combattimento singolo via `?encounter=` funziona come oggi. |
 | **S1** | Scheletro della run | `MunusDef` e `NodeDef` + Zod; `startRun`, `enterNode`, `encounterFromRun`, `harvestCombat`; schermata Map; due nodi combat di prova. | Test: PS, Stress e Cicatrici dopo il nodo 1 sono quelli d'ingresso del nodo 2. Test: azione su nodo non raggiungibile → `ActionRejected`. Replay della run con stesso seme e stesse azioni → stato identico. |
-| **S2** | Mazzi della run (DECISIONS E) | `baseDeck`, `configureDeck`, `RunCard`, `takeCard` add/replace/skip, limiti; schermata Reward con anteprima del mazzo e scelta della carta da sostituire. | Test per ogni regola di §4.4 (8–20 carte, 2 copie, una Core minima, la dotazione non cambia durante la run). Smoke: prendere una carta in sostituzione e trovarla nella mano del combattimento successivo. |
+| **S2** | Mazzi della run (DECISIONS E) | `baseDeck`, `configureDeck`, `RunCard`, `takeCard` add/replace/skip, limiti; schermata Reward con anteprima del mazzo e scelta della carta da sostituire. | Test per ogni regola di §4.4 (8–20 carte, 2 copie, una copia di ogni Core a inizio run ma nessun vincolo durante la run, la dotazione non cambia durante la run). Smoke: prendere una carta in sostituzione e trovarla nella mano del combattimento successivo. |
 | **S3** | Nodi 1–2 pilotati e Lares | `drawOrder: 'fixed'`, `mz-cutter`, nodo 2 da `subura-opening`, preset dei mazzi; `guide.ts` + `lares.json`; evidenziazioni. | `opening.json` passa con lo scontro lanciato dalla run. Test: con `drawOrder: 'fixed'` le mani del nodo 1 sono quelle scritte. Le battute non cambiano lo stato (test sulla funzione pura). |
-| **S4** | Latibulum e Stress fra i nodi | `latibulumAction`, Alert della run (+3 a combattimento, Calm −20), Stress visibile sulla mappa, Afflizioni che durano fino a fine munus. | Test: Rest = +40% PS massimi arrotondato per difetto, senza superare il massimo; Calm = −25 Stress e Alert −20 (minimo 0). Refine ed Extract rifiutati con motivo. |
+| **S4** | Latibulum e Stress fra i nodi | `latibulumAction`, Alert della run (+3 a combattimento, Calm −20), Stress visibile sulla mappa, Afflizioni che durano fino a fine munus. | Test: Rest = +40% PS massimi arrotondato per difetto, senza superare il massimo; Calm = −25 Stress e Alert −20 (minimo 0). Refine rifiutato con motivo; Extract chiude la run con il bottino. |
 | **S5** | Carte evento | `Condition`, `EventEffect`, `chooseEvent`; *The Quiet Tax*; schermata EventCard con frecce e indicatori della casata in alto. | Test per ogni `op` di `EventEffect` e per ogni operatore di `Condition`. Le frecce corrispondono al segno e all'ordine di grandezza (1–3 punte per <5, <10, ≥10). |
 | **S6** | Flatline pilotata e Cicatrici | `mz-flatline`, intento `junkie.garum-frenzy`, `scriptedScar`, `hpPct`; effetti delle Cicatrici di combattimento; nuovo scenario `tests/scenarios/flatline.json` (era il passo 3 di `PLAN.md`). | Lo scenario arriva a Flatline del Gladiator al tick previsto, Stabilize lo riporta al 20% con `cold-lungs`, PS massimi −6 nei combattimenti successivi. Test per ogni Cicatrice implementata. |
 | **S7** | Target e debrief | `mz-target`; ricompense élite; XP; `closeRun` → carte della run diventano Prototype in attesa, denars e Components nella Domus; party sterminato §6.8 (solo le parti che toccano lo stato già esistente). | Bot di run: il Target sta nella fascia élite §5.9 **partendo dallo stato medio del party al nodo 6**. Test: dopo `closeRun` nessun mazzo della run sopravvive e `domus.prototypes` contiene le carte `origin: 'run'`. |
 | **S8** | Primo Interlude e Kalends | `startInterlude`, tesserae con qualità, `assignTessera`, `locations.json` (Tablinum, Fabrica), stabilizzazione, `payKalends`, schermata finale. | Test: tabella §8.2 su tutti i totali; Stabilize con 6+ porta la carta in `profile.collection`, 4–5 con Difetto, ≤3 perde i Components; Kalends paga 600 o accumula interessi e `missed`. Salvataggio a fine Interlude. |
-| **S9** | Run completa, bilanciamento, smoke | `runBot`, `pnpm sim:run`; Playwright: nuova partita → Kalends con click reali; rifinitura testi (regole di voce); deploy di produzione. | Report di 1.000 run nelle fasce di §7 (D13). Smoke verde. `CLAUDE.md` e `DECISIONS.md` aggiornati. |
+| **S9** | Run completa, bilanciamento, smoke | `runBot`, `pnpm sim:run`; Playwright: nuova partita → Kalends con click reali; rifinitura testi (regole di voce); deploy di produzione. | Report di 1.000 run per tentativo (1°, 2°, 3°…) nelle fasce di D13. Test: un tentativo fallito lascia nel profilo carte stabilizzate e Memoria, e il secondo tentativo parte con la configurazione scelta. Smoke verde. `CLAUDE.md` e `DECISIONS.md` aggiornati. |
 
 Stima: S0–S2 sono la parte più rischiosa (forma dello stato); S3–S6 sono quasi solo contenuti e schermate; S7–S8 portano la Domus. Ogni fetta è giocabile online appena chiusa.
 
@@ -332,10 +344,10 @@ Le unità dei nodi 5 e 6 (Junkie, Lookout, Optio) sono già in coda (REQ-001–0
 
 ## 7. Domande aperte e proposte
 
-| # | Domanda | Proposta |
+| # | Domanda | Decisione (2026-12-20) |
 |---|---|---|
 | D1 | Le carte della run "spariscono a fine run" (E3), ma il nodo 7 insegna a stabilizzarne una (§8.3). Come convivono? | A fine run le carte della run diventano **Prototype in attesa** fino alla fine dell'Interlude successivo; si stabilizzano in Fabrica, altrimenti spariscono. |
-| D2 | Quante sostituzioni a inizio run, quale tetto, le Core si possono togliere? | Fino a 4 sostituzioni; mazzo 8–20; max 2 copie per carta; almeno una copia di ogni Core resta. |
+| D2 | Quante sostituzioni a inizio run, quale tetto, le Core si possono togliere? | **Deciso:** fino a 4 sostituzioni; a inizio run almeno una copia di ogni Core; durante la run si possono togliere tutte. Mazzo 8–20, max 2 copie per carta. |
 | D3 | Ogni carta ottenuta si deve prendere? | No: terza opzione **Leave it**. Evita mazzi gonfiati per forza. |
 | D4 | Se nel Munus Zero il Toll scade, il cliente muore davvero? | Sì, la morte è vera (pilastro della punizione dura); il Toll del nodo 5 è lungo (Medicus in piedi) e Stabilize è in mano. Se succede, alla Kalends il Publican offre un Nexus a credito (§6.8). |
 | D5 | La guida della Lares può bloccare azioni? | No. Solo battute ed evidenziazioni; il pilotaggio sta nei dati (mani e intenti scritti). |
@@ -343,16 +355,16 @@ Le unità dei nodi 5 e 6 (Junkie, Lookout, Optio) sono già in coda (REQ-001–0
 | D7 | XP e livelli nel Munus Zero? | Si assegnano XP (circa 60 a testa) e si mostrano; nessun passaggio di livello (serve 100). |
 | D8 | Economia della prima Kalends | Denars iniziali 800, contratto Munus Zero 400 più circa 150 di bottino; Kalends 600. Senza firmare *The Quiet Tax* restano ~750; firmando, ~1.650 ma Fides −10 e flag `vell_leverage`. Da confermare con la simulazione di campagna (GDD D4). |
 | D9 | Quante tesserae e azioni nel primo Interlude? | 4 tesserae (3 clienti + Lares), 3 azioni utili (Negotiate, Stabilize, una seconda Stabilize se ci sono due Prototype). Leggere il registro e pagare la Kalends non costano tesserae. |
-| D10 | Dove si salva? | `localStorage` ora, Dexie/IndexedDB con Electron; stesso formato `SaveFile`. |
+| D10 | Dove si salva? | **Deciso:** database IndexedDB nel browser (Dexie), automatico, senza esportare e reimportare. Nessun DB ospitato per ora. |
 | D11 | XState per il flusso Domus → munus → debrief (§13.1)? | No: la macchina sta nel motore come `phase`, testabile e pilotabile dai bot. Si rivaluta solo se la UI ne avrà bisogno per le transizioni. |
 | D12 | Il Target del Munus Zero è l'Optio dello scontro élite? | Sì, con PS ridotti (circa 120) e il Lookout al posto dell'Enforcer, tarato sulla fascia élite partendo dal party ferito del nodo 6. |
-| D13 | Fasce di bilanciamento della run | Un giocatore medio (media greedy + euristico) completa il Munus Zero nell'85–95% delle run, con almeno una Flatline nel nodo 5 nel 100% e una morte in meno del 5%. |
+| D13 | Fasce di bilanciamento della run | **Deciso:** al primo tentativo un giocatore medio (media greedy + euristico) completa il Munus Zero nel **65–70%** delle run; la percentuale sale a ogni tentativo grazie a ciò che resta nel profilo (§2.1). Flatline nel nodo 5 sempre. |
 | D14 | Una carta evento nel primo Interlude? | No: il primo Interlude ha già tre idee (tesserae, stabilizzare, Kalends). Le carte evento della Domus partono dal secondo. |
-| D15 | Nomi dei tre clienti iniziali | Tre nomi da scrivere insieme; nel frattempo segnaposto "The Augur", "The Gladiator", "The Medicus". |
+| D15 | Nomi dei tre clienti iniziali | Proposte inviate a Francesco, in attesa di scelta; nel frattempo segnaposto con il nome della classe. |
 
 ## 8. Cosa cambia nei documenti
 
 - `CLAUDE.md`: la fase corrente diventa "Fase 2, Munus Zero"; nuovi comandi (`pnpm sim:run`, parametri URL della run).
-- `docs/DECISIONS.md`: una voce per ogni domanda D1–D15 decisa, più le scelte architetturali (C21 `GameState` a tre livelli, C22 macchina della run nel motore, C23 salvataggio).
+- `docs/DECISIONS.md`: una voce per ogni domanda D1–D15 (decise il 2026-12-20; D2, D10, D13 modificate da Francesco), più le scelte architetturali (C21 `GameState` a tre livelli, C22 macchina della run nel motore, C23 salvataggio).
 - GDD §12: tipi aggiornati a fine fase.
 - `docs/PLAN.md`: sostituito da questo piano quando la fase parte.
