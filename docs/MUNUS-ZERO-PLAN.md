@@ -289,7 +289,7 @@ Effetti nuovi per la Fabrica: `{ op: 'stabilize'; flaw?: 'strain+1' }` e `{ op: 
 | `locations.json` | Tablinum e Fabrica con le azioni |
 | `items.json` | Components, Crash Kit, Stim Injector (solo come bottino, uso in combattimento in una fase successiva) |
 | `munera/lares.json` | Battute della Lares (≤ 14 parole, una per idea) |
-| `characters/starting-roster.json` | I tre clienti del Munus Zero con nome, statistiche, tratti |
+| `characters/starting-roster.json` | I tre clienti del Munus Zero (Varro Nine, Iunia Vex, Aemilia Thread, nomi provvisori) con statistiche e tratti |
 
 Proposta di Prototype (testo e numeri provvisori, da rivedere con i bot):
 
@@ -360,7 +360,7 @@ Le unità dei nodi 5 e 6 (Junkie, Lookout, Optio) sono già in coda (REQ-001–0
 | D12 | Il Target del Munus Zero è l'Optio dello scontro élite? | Sì, con PS ridotti (circa 120) e il Lookout al posto dell'Enforcer, tarato sulla fascia élite partendo dal party ferito del nodo 6. |
 | D13 | Fasce di bilanciamento della run | **Deciso:** al primo tentativo un giocatore medio (media greedy + euristico) completa il Munus Zero nel **65–70%** delle run; la percentuale sale a ogni tentativo grazie a ciò che resta nel profilo (§2.1). Flatline nel nodo 5 sempre. |
 | D14 | Una carta evento nel primo Interlude? | No: il primo Interlude ha già tre idee (tesserae, stabilizzare, Kalends). Le carte evento della Domus partono dal secondo. |
-| D15 | Nomi dei tre clienti iniziali | Proposte inviate a Francesco, in attesa di scelta; nel frattempo segnaposto con il nome della classe. |
+| D15 | Nomi dei tre clienti iniziali | **Provvisori** (scelti il 2026-12-20 su delega di Francesco): **Varro Nine** (Gladiator), **Iunia Vex** (Augur), **Aemilia Thread** (Medicus). |
 
 ## 8. Cosa cambia nei documenti
 
