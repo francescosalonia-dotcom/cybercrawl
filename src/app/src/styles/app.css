@@ -626,3 +626,24 @@ a.link:hover, .link:hover { color: var(--aes-sulfur); }
   font: 500 14px var(--aes-data); letter-spacing: .14em; color: var(--aes-steel); }
 .map__acts li span { color: var(--aes-mist); margin-right: 6px; }
 .map__acts li.map__act--on { border-top-color: var(--aes-sulfur); color: var(--aes-sulfur); background: linear-gradient(rgba(213,235,25,.05), transparent 40%); }
+
+/* Tablinum board (campaign L2) */
+.board { position: absolute; inset: 0; background: var(--aes-ink); padding: 0; }
+.board__intro { position: absolute; left: 56px; top: 170px; margin: 0; font: 400 22px var(--aes-body); color: var(--aes-mist); }
+.board__offers { list-style: none; margin: 0; padding: 0; position: absolute; left: 56px; right: 56px; top: 240px;
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+.offer { background: var(--aes-paper); color: var(--aes-ink); padding: 28px 32px; display: flex; flex-direction: column; gap: 10px;
+  border-top: 8px solid var(--aes-ink); position: relative; }
+.offer__seal { position: absolute; top: 24px; right: 28px; width: 96px; height: 96px; border-radius: 50%; overflow: hidden;
+  display: grid; place-items: center; background: var(--aes-ink); }
+.offer__seal img { width: 100%; height: 100%; object-fit: cover; }
+.offer__seal.placeholder { border: 3px dashed var(--aes-steel); background: var(--aes-panel); }
+.offer__seal.placeholder span { font: 700 34px var(--aes-title); color: var(--aes-sulfur); letter-spacing: .04em; }
+.offer__kind { font: 500 15px var(--aes-data); letter-spacing: .14em; color: var(--aes-steel); }
+.offer h2 { margin: 0; padding-right: 110px; font: 700 44px/1 var(--aes-title); }
+.offer__patron { margin: 0; font: 600 20px var(--aes-data); }
+.offer__pitch { margin: 12px 0 28px; font: italic 400 24px/1.35 var(--aes-body); min-height: 96px; }
+.offer__terms { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 0 0 12px; }
+.offer__terms dt { font: 500 13px var(--aes-data); letter-spacing: .12em; color: var(--aes-steel); }
+.offer__terms dd { margin: 2px 0 0; font: 700 34px var(--aes-title); }
+.offer .aes-action { align-self: stretch; }

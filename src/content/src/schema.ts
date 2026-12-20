@@ -172,10 +172,20 @@ export const newGameSchema = z.object({
 
 const nodeType = z.enum(['combat', 'elite', 'event', 'curio', 'market', 'ferrer', 'latibulum', 'target']);
 
+/** Late-bound: the condition schema is declared with the event cards below. */
+const eventConditionSchemaRef = () => z.lazy(() => eventConditionSchema);
+
 export const munusSchema = z.object({
   id: z.string(),
   name: z.string(),
   kind: z.enum(['raid', 'retrieval', 'dataRun', 'spectacle', 'culling', 'tutorial']),
+  patrons: z.array(faction).min(1).optional(),
+  districts: z.array(z.string().regex(/^[a-z][a-z0-9-]*$/)).min(1).optional(),
+  lustra: z.array(z.union([z.literal(1), z.literal(2), z.literal(3)])).min(1).optional(),
+  conditions: z.array(eventConditionSchemaRef()).optional(),
+  fee: z.tuple([z.number().int().min(0), z.number().int().min(0)]).refine(([a, b]) => a <= b, 'fee: min ≤ max').optional(),
+  risk: z.union([z.literal(1), z.literal(2), z.literal(3)]).optional(),
+  pitch: z.string().refine((t) => t.trim().split(/\s+/).length <= 14, 'pitch: at most 14 words').optional(),
   /** Authored maps only; generated munera leave it empty. */
   start: z.string().default(''),
   generate: z

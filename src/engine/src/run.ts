@@ -7,8 +7,9 @@ import { createCombat, reduce as reduceCombat } from './combat';
 import { kitSwapProblem, ownerOf, takeProblem } from './deck';
 import { applyEffects, eventAvailable } from './events';
 import { reduceDomus, startInterlude } from './domus';
+import { contractOffers } from './cursus';
 import { characterMaxHp } from './game';
-import type { GameAction, GameState, MapDef, MunusDef, NodeDef, RunMember, RunState } from './meta';
+import type { Character, GameAction, GameState, MapDef, MunusDef, NodeDef, RunMember, RunState } from './meta';
 import { generateMap } from './mapgen';
 import { pick } from './rng';
 import { RULES } from './rules';
@@ -168,6 +169,27 @@ function harvestCombat(cat: Catalog, run: RunState, combat: CombatState): void {
 /* Reducer                                                            */
 /* ------------------------------------------------------------------ */
 
+/** A client as they set out: full HP, Stress carried, base kit (with the Lares' preset on the first attempt). */
+function newMember(cat: Catalog, c: Character, preset: MunusDef['deckPreset']): RunMember {
+  const maxHp = characterMaxHp(cat, c);
+  const deck = c.baseDeck.slice();
+  for (const sw of preset?.[c.id] ?? []) {
+    const i = deck.indexOf(sw.replace);
+    if (i >= 0) deck[i] = sw.with;
+  }
+  return {
+    characterId: c.id,
+    hp: maxHp,
+    maxHp,
+    // Night Terrors (§6.6): every munus starts with more Stress.
+    stress: Math.min(RULES.stressMax, c.stressCarry + (c.scars.includes('night-terrors') ? RULES.scarNightTerrorsStress : 0)),
+    scars: [...c.scars],
+    afflictions: [],
+    deck: deck.map((defId) => ({ defId, origin: 'base' as const })),
+    xpEarned: 0,
+  };
+}
+
 export function startRun(cat: Catalog, game: GameState, munusId: Id, seed: number): GameReduceResult {
   if (game.run) return reject(game, 'A munus is already under way');
   if (game.domus.interlude) return reject(game, 'Finish the Interlude first');
@@ -193,25 +215,7 @@ export function startRun(cat: Catalog, game: GameState, munusId: Id, seed: numbe
     ...(preset ? { presetKit: true } : {}),
     visited: [],
     alert: 0,
-    party: members.map((c) => {
-      const maxHp = characterMaxHp(cat, c!);
-      const deck = c!.baseDeck.slice();
-      for (const sw of preset?.[c!.id] ?? []) {
-        const i = deck.indexOf(sw.replace);
-        if (i >= 0) deck[i] = sw.with;
-      }
-      return {
-        characterId: c!.id,
-        hp: maxHp,
-        maxHp,
-        // Night Terrors (§6.6): every munus starts with more Stress.
-        stress: Math.min(RULES.stressMax, c!.stressCarry + (c!.scars.includes('night-terrors') ? RULES.scarNightTerrorsStress : 0)),
-        scars: [...c!.scars],
-        afflictions: [],
-        deck: deck.map((defId) => ({ defId, origin: 'base' as const })),
-        xpEarned: 0,
-      };
-    }),
+    party: members.map((c) => newMember(cat, c!, preset)),
     denars: 0,
     components: 0,
     rng: { seed: mix(seed, 0x52554e), cursor: 0 },
@@ -219,8 +223,21 @@ export function startRun(cat: Catalog, game: GameState, munusId: Id, seed: numbe
   return { state: s, events: [{ type: 'RunStarted', payload: { munusId, party: s.run.party.map((p) => p.characterId) } }] };
 }
 
+/** Tablinum (campaign L2): sign a contract from the board; the run starts in its Preparation (setup). */
+function signContract(cat: Catalog, game: GameState, index: number): GameReduceResult {
+  const offers = contractOffers(cat, game);
+  if (!offers.length) return reject(game, 'No contracts on the board');
+  const offer = offers[index];
+  if (!offer) return reject(game, 'No such contract');
+  const res = startRun(cat, game, offer.munusId, offer.seed);
+  if (res.state === game) return res;
+  res.state.run!.contract = { ...offer };
+  return { state: res.state, events: [{ type: 'ContractSigned', payload: { ...offer } }, ...res.events] };
+}
+
 export function reduceGame(cat: Catalog, game: GameState, action: GameAction): GameReduceResult {
   if (action.type === 'startRun') return startRun(cat, game, action.munusId, action.seed);
+  if (action.type === 'signContract') return signContract(cat, game, action.index);
   if (action.type === 'assignTessera' || action.type === 'payKalends' || action.type === 'missKalends' || action.type === 'endInterlude')
     return reduceDomus(cat, game, action);
   const run = game.run;
@@ -302,6 +319,19 @@ export function reduceGame(cat: Catalog, game: GameState, action: GameAction): G
       const mem = s.run!.party.find((p) => p.characterId === ch.id)!;
       mem.deck = sch.baseDeck.map((defId) => ({ defId, origin: 'base' as const }));
       return { state: s, events: [{ type: 'KitConfigured', payload: { characterId: ch.id, index: action.index, cardId: action.cardId } }] };
+    }
+
+    case 'pickParty': {
+      if (run.phase.kind !== 'setup') return reject(game, 'The crew has already set out');
+      if (m.party.length) return reject(game, 'This crew is fixed');
+      const ids = [...new Set(action.characterIds)];
+      const active = game.domus.roster.filter((c) => c.status === 'active');
+      if (ids.length !== Math.min(3, active.length)) return reject(game, `Pick ${Math.min(3, active.length)} clients`);
+      const chosen = ids.map((id) => active.find((c) => c.id === id));
+      if (chosen.some((c) => !c)) return reject(game, 'That client cannot go');
+      const s = structuredClone(game);
+      s.run!.party = chosen.map((c) => newMember(cat, c!, undefined));
+      return { state: s, events: [{ type: 'PartyPicked', payload: { party: ids } }] };
     }
 
     case 'setOut': {
@@ -432,13 +462,17 @@ export function runPayout(cat: Catalog, game: GameState): RunPayout | undefined 
   const outcome = run.phase.outcome;
   const m = munusOf(cat, run);
   const kept = outcome !== 'failed';
+  const fullFee = run.contract?.denars ?? m.contract.denars;
+  // §7.9: walking out at a refuge pays 40% of a contract (the Munus Zero pays nothing for it, C33).
+  const fee = outcome === 'success' ? fullFee : outcome === 'extracted' && run.contract ? Math.round(fullFee * RULES.extractFeePct) : 0;
+  const contractXp = run.contract?.xp ?? m.contract.xp;
   return {
     outcome,
-    fee: outcome === 'success' ? m.contract.denars : 0,
+    fee,
     loot: kept ? { denars: run.denars, components: run.components } : { denars: 0, components: 0 },
     clients: run.party.map((mem) => {
       const ch = game.domus.roster.find((c) => c.id === mem.characterId);
-      const xp = mem.dead ? 0 : mem.xpEarned + (outcome === 'success' ? m.contract.xp : 0);
+      const xp = mem.dead ? 0 : mem.xpEarned + (outcome === 'success' ? contractXp : 0);
       const before = ch?.level ?? 1;
       return { characterId: mem.characterId, xp, levelBefore: before, levelAfter: Math.max(before, levelFor((ch?.xp ?? 0) + xp)), dead: !!mem.dead };
     }),
@@ -479,6 +513,11 @@ function closeRun(cat: Catalog, game: GameState, outcome: 'success' | 'extracted
   d.gauges.denars += denars;
   d.components += pay.loot.components;
   d.prototypes.push(...pay.prototypes);
+  if (outcome === 'extracted' && run.contract) {
+    // §7.9: the patron remembers a job left half done.
+    d.gauges.dignitas = clampGauge(d.gauges.dignitas + RULES.extractDignitas, -100, 100);
+    d.gauges.invidia = clampGauge(d.gauges.invidia + RULES.extractInvidia, 0, 100);
+  }
   if (outcome === 'failed') {
     d.gauges.denars = Math.floor(d.gauges.denars * (1 - WIPE.denarsPct));
     d.gauges.fides = clampGauge(d.gauges.fides + WIPE.fides, 0, 100);

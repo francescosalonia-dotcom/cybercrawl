@@ -42,6 +42,7 @@ Stati: `open` → `in progress` → `delivered` → `verified`. Priorità: P1 = 
 | REQ-015 | `card.gladiator.rusted-trident`, `card.gladiator.crowd-pleaser`, `card.augur.echo-shard`, `card.augur.hush-daemon`, `card.medicus.back-alley-suture`, `card.medicus.sedative-mist` | `cards/<id>.png` | Le 6 carte Prototype (carte della run) offerte come ricompensa nel Munus Zero. | P2 | open | Claude, 2026-12-20 |
 | REQ-016 | `bg.latibulum` | `latibulum` → `environments/latibulum.webp` | Sfondo del rifugio (nodo 3 del Munus Zero): scelta fra Rest, Calm, Extract. Ora sfondo scuro in codice. | P1 | open | Claude, 2026-12-20 |
 | REQ-017 | `portrait.marcus-vell` | `characters/marcus-vell-portrait.png` | Ritratto del Publican sulla carta evento *The Quiet Tax* (nodo 4 del Munus Zero). Ora iniziali in codice. | P1 | open | Claude, 2026-12-20 |
+| REQ-018 | `icon.patron.cornelia`, `icon.patron.claudia`, `icon.patron.flavia`, `icon.patron.collegia`, `icon.patron.augurum` | `icons/patron-<id>.png` | Sigilli dei patroni sulla bacheca dei contratti del Tablinum (Lustrum I). Ora iniziali in un cerchio tratteggiato. | P2 | open | Claude, 2026-12-20 |
 
 ### Dettagli
 
@@ -68,3 +69,10 @@ Stati: `open` → `in progress` → `delivered` → `verified`. Priorità: P1 = 
 **REQ-016 · Latibulum.** Cantina sotto un'insula della Subura, vuota: volte in travertino rattoppate con canaline di cavi, tre brande militari, una sola lampada sulfurea, pioggia che cade da una grata sulla strada, un rack di server spento usato come mensola. Rome/cyber ≈ 45/55. Fondale 16:9 a schermo intero: la fascia centrale ospita quattro pannelli di scelta, il 20% in basso la striscia del party, quindi tenerle quiete. Nessun personaggio, nessun testo.
 
 **REQ-017 · Marcus Vell, Publican.** Faccendiere ben pasciuto: toga scurita dalla pioggia sopra un giubbotto balistico, anello con sigillo-dati, un occhio di cromo come una moneta, sorriso facile. Sembra un alleato. Rome/cyber ≈ 45/55. Ritratto 512×512, vista di 3/4 verso chi guarda, occhi al 40% dell'altezza, mostrato a 280 px. Nessun testo.
+
+**REQ-018 · Sigilli dei patroni.** Cinque sigilli di ceralacca visti di fronte, 256×256 con trasparenza, mostrati in un cerchio da 96 px sulla carta del contratto. Nessuna lettera né scritta. Rome/cyber ≈ 40/60.
+- *Cornelia* (creditore militare): aquila legionaria che stringe un atto arrotolato, bordo a circuito.
+- *Claudia* (creditore biotech): serpente attorno a un impianto chirurgico, bordo a codice a barre.
+- *Flavia* (spettacoli): maschera d'arena sopra una lente da ripresa.
+- *Collegia* (corporazioni di strada): martello e gancio da carico incrociati su una grata di tombino, ceralacca rossa scadente.
+- *Augurum* (sacerdoti della rete): teschio d'uccello con un connettore nell'orbita.

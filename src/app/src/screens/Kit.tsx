@@ -47,8 +47,10 @@ export function SetupScreen() {
     <main className="kit">
       <header className="map__head kit__head">
         <div>
-          <span className="domus__kicker">BEFORE SETTING OUT</span>
-          <h1>The kit</h1>
+          <span className="domus__kicker">
+            {vm.contract ? `${vm.contract.patron.toUpperCase()} · FEE ${vm.contract.fee.toLocaleString('en-US')}` : 'BEFORE SETTING OUT'}
+          </span>
+          <h1>{vm.contract ? vm.contract.name : 'The kit'}</h1>
         </div>
         <button type="button" className="aes-action" autoFocus onClick={() => void act({ type: 'setOut' })}>
           SET OUT
@@ -60,6 +62,25 @@ export function SetupScreen() {
           : 'Swap Core cards for advanced ones you own. At least one copy of each Core stays.'}
       </p>
       {notice ? <p className="kit__notice" role="alert">{notice}</p> : null}
+      {vm.roster ? (
+        <div className="il__who" role="group" aria-label="Who goes">
+          <span>Who goes? Pick three.</span>
+          {vm.roster.map((c) => {
+            const next = c.picked ? vm.roster!.filter((x) => x.picked && x.id !== c.id) : [...vm.roster!.filter((x) => x.picked).slice(-2), c];
+            return (
+              <button
+                key={c.id}
+                type="button"
+                className={`kit__chip ${c.picked ? 'kit__chip--on' : ''}`}
+                aria-pressed={c.picked}
+                onClick={() => next.length === 3 && void act({ type: 'pickParty', characterIds: next.map((x) => x.id) })}
+              >
+                {c.name} · {c.className}
+              </button>
+            );
+          })}
+        </div>
+      ) : null}
       <section className="kit__cols">
         {vm.members.map((m) => (
           <article key={m.id} className="kit__member">

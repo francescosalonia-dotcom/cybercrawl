@@ -15,6 +15,8 @@ import mzFlatline from './data/encounters/mz-flatline.json';
 import mzTarget from './data/encounters/mz-target.json';
 import munusZero from './data/munera/munus-zero.json';
 import streetJob from './data/munera/street-job.json';
+import ostiaRetrieval from './data/munera/ostia-retrieval.json';
+import suburaCulling from './data/munera/subura-culling.json';
 import rewards from './data/rewards.json';
 import runEvents from './data/events/run.json';
 import locationsData from './data/domus/locations.json';
@@ -91,7 +93,7 @@ export function buildCatalog(): Catalog {
     if (cat.encounters[enc.id]) throw new Error(`Duplicate encounter id: ${enc.id}`);
     cat.encounters[enc.id] = enc;
   }
-  for (const raw of [munusZero, streetJob]) {
+  for (const raw of [munusZero, streetJob, ostiaRetrieval, suburaCulling]) {
     const m = munusSchema.parse(raw) as MunusDef;
     if (cat.munera[m.id]) throw new Error(`Duplicate munus id: ${m.id}`);
     if (m.generate) {
@@ -102,6 +104,7 @@ export function buildCatalog(): Catalog {
       for (const r of [...g.rewards, ...(g.target.reward ? [g.target.reward] : [])]) if (!cat.rewards[r]) throw new Error(`munus ${m.id}: unknown reward ${r}`);
       for (let a = 1; a <= g.acts; a++) if (!g.pools.some((p) => p.act === a)) throw new Error(`munus ${m.id}: no encounter pool for act ${a}`);
       if (m.nodes.length) throw new Error(`munus ${m.id}: generated munera have no authored nodes`);
+      if (!m.patrons?.length || !m.fee || !m.pitch) throw new Error(`munus ${m.id}: a contract needs patrons, fee and pitch`);
       cat.munera[m.id] = m;
       continue;
     }

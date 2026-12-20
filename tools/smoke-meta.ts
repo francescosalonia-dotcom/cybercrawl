@@ -243,7 +243,7 @@ try {
     await page.screenshot({ path: `${OUT}/30-finale.png` });
     await page.getByRole('button', { name: 'BACK TO THE DOMUS' }).click();
     if (await page.getByRole('button', { name: /MUNUS ZERO/ }).count()) fail('Munus Zero offered again after completion');
-    await page.getByRole('button', { name: 'TAKE A STREET JOB' }).waitFor();
+    await page.getByRole('button', { name: "THE PUBLICAN'S BOARD" }).waitFor();
     await page.getByText('LUSTRUM I · MUNUS 1 OF 4').waitFor();
     await page.getByRole('meter', { name: /Exactores Arrive: \d of 6/ }).waitFor();
   } else {
@@ -277,9 +277,15 @@ try {
   await page.getByRole('button', { name: 'TAKE THE SEAL' }).waitFor();
   console.log('✓ new house: save cleared');
 
-  // Cursus L1: a generated map with three acts and branches, saved with the run.
+  // Cursus L2: the Tablinum board, three contracts, one signed; L1: its generated map.
   await page.goto(`${BASE}?lustrum=1&motion=reduced`);
-  await page.getByRole('button', { name: 'TAKE A STREET JOB' }).click();
+  await page.getByRole('button', { name: "THE PUBLICAN'S BOARD" }).click();
+  const offers = page.getByRole('list', { name: 'Contracts' }).getByRole('listitem');
+  if ((await offers.count()) !== 3) fail(`board: ${await offers.count()} contracts`);
+  await page.screenshot({ path: `${OUT}/32-contract-board.png` });
+  const firstTitle = await offers.first().getByRole('heading').innerText();
+  await offers.first().getByRole('button', { name: 'SIGN' }).click();
+  await page.getByRole('heading', { name: new RegExp(firstTitle) }).waitFor();
   await page.getByRole('button', { name: 'SET OUT' }).click();
   await page.getByRole('list', { name: 'Acts' }).waitFor();
   const reachable = page.locator('.node--reachable button');
@@ -304,7 +310,7 @@ try {
   if ((await mapOf()) !== before || before === undefined) fail('generated map changed on reload');
   await reachable.first().click();
   await page.locator('.hand .card').first().waitFor();
-  console.log(`✓ street job: generated map, ${open} ways in, ${hidden} stops hidden, same map after reload, first fight opens`);
+  console.log(`✓ contract board: 3 offers, "${firstTitle}" signed; generated map, ${open} ways in, ${hidden} stops hidden, same map after reload, first fight opens`);
   await page.goto(`${BASE}?motion=reduced`);
   await page.evaluate(() => indexedDB.deleteDatabase('aes-alienum'));
 

@@ -1,27 +1,100 @@
 {
   "id": "street-job",
-  "name": "Street Job · Subura",
+  "name": "Raid · The Tax Office",
   "kind": "raid",
+  "patrons": [
+    "cornelia"
+  ],
+  "districts": [
+    "subura"
+  ],
+  "lustra": [
+    1
+  ],
+  "fee": [
+    1000,
+    1400
+  ],
+  "risk": 2,
+  "pitch": "Cornelia wants a tax office emptied. Quietly, if you can.",
   "party": [],
-  "contract": { "denars": 1000, "xp": 40 },
+  "contract": {
+    "denars": 1200,
+    "xp": 40
+  },
   "background": "bg.subura-causeway",
   "generate": {
     "acts": 3,
     "cols": 3,
-    "lanes": [2, 3],
-    "weights": { "combat": 55, "elite": 12, "event": 12, "curio": 0, "market": 0, "ferrer": 0, "latibulum": 6 },
-    "pools": [
-      { "act": 1, "encounters": ["mz-cutter", "subura-opening"], "elites": [] },
-      { "act": 2, "encounters": ["subura-opening", "subura-crowd"], "elites": ["vigiles-optio"] },
-      { "act": 3, "encounters": ["subura-opening", "subura-crowd"], "elites": ["vigiles-optio"] }
+    "lanes": [
+      2,
+      3
     ],
-    "events": ["quiet-tax"],
-    "rewards": ["mz-n2", "mz-n5", "mz-n6"],
-    "target": { "encounter": "vigiles-optio", "reward": "mz-n6", "label": "The Optio's Post" },
+    "weights": {
+      "combat": 55,
+      "elite": 12,
+      "event": 12,
+      "curio": 0,
+      "market": 0,
+      "ferrer": 0,
+      "latibulum": 6
+    },
+    "pools": [
+      {
+        "act": 1,
+        "encounters": [
+          "mz-cutter",
+          "subura-opening"
+        ],
+        "elites": []
+      },
+      {
+        "act": 2,
+        "encounters": [
+          "subura-opening",
+          "subura-crowd"
+        ],
+        "elites": [
+          "vigiles-optio"
+        ]
+      },
+      {
+        "act": 3,
+        "encounters": [
+          "subura-opening",
+          "subura-crowd"
+        ],
+        "elites": [
+          "vigiles-optio"
+        ]
+      }
+    ],
+    "events": [
+      "quiet-tax"
+    ],
+    "rewards": [
+      "mz-n2",
+      "mz-n5",
+      "mz-n6"
+    ],
+    "target": {
+      "encounter": "vigiles-optio",
+      "reward": "mz-n6",
+      "label": "The Optio's Post"
+    },
     "loot": {
-      "combat": { "denars": 20, "components": 1 },
-      "elite": { "denars": 80, "components": 2 },
-      "target": { "denars": 150, "components": 3 }
+      "combat": {
+        "denars": 20,
+        "components": 1
+      },
+      "elite": {
+        "denars": 80,
+        "components": 2
+      },
+      "target": {
+        "denars": 150,
+        "components": 3
+      }
     }
   }
 }
