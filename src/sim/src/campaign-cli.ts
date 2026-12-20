@@ -23,9 +23,10 @@ const median = (xs: number[]) => {
 
 console.log(`Lustrum I · ${houses} houses per bot · D14 target: Lustrum closed without Damnatio in 55–65%`);
 let failed = false;
+const rows: Array<Record<string, number | string>> = [];
 for (const bot of bots) {
   const ends = { closed: 0, damnatio: 0, stalled: 0 };
-  let munera = 0, success = 0, wipes = 0, deaths = 0, missed = 0, anyMissed = 0, trios = 0;
+  let munera = 0, success = 0, extracted = 0, boss = 0, bossWon = 0, wipes = 0, deaths = 0, missed = 0, anyMissed = 0, trios = 0;
   const denars: number[] = [];
   const fellAt = new Map<number, number>();
   const errors: string[] = [];
@@ -38,6 +39,11 @@ for (const bot of bots) {
     for (const m of r.munera) {
       munera++;
       if (m.outcome === 'success') success++;
+      if (m.outcome === 'extracted') extracted++;
+      if (cat.munera[m.munusId]?.kind === 'boss') {
+        boss++;
+        if (m.outcome === 'success') bossWon++;
+      }
       if (m.outcome === 'failed') wipes++;
       deaths += m.deaths;
       if (m.kalends === 'missed') missed++;
@@ -46,22 +52,42 @@ for (const bot of bots) {
     }
   }
   console.log(`\nbot: ${bot}`);
-  console.table({
+  const row = {
     'Lustrum closed %': pct(ends.closed, houses),
     'Damnatio %': pct(ends.damnatio, houses),
     stalled: ends.stalled,
     'munus completed %': pct(success, munera),
+    'munus extracted %': pct(extracted, munera),
+    'boss munus completed %': pct(bossWon, boss),
     'wipe every N munera': wipes ? Math.round((10 * munera) / wipes) / 10 : '-',
     'deaths per munus': Math.round((100 * deaths) / Math.max(1, munera)) / 100,
     'houses with a missed Kalends %': pct(anyMissed, houses),
     'Kalends missed %': pct(missed, munera),
     'Starter Trios': trios,
     'median denars after Kalends': median(denars),
-  });
+  };
+  rows.push(row);
+  console.table(row);
   if (fellAt.size) console.log('Damnatio after munus:', Object.fromEntries([...fellAt.entries()].sort((a, b) => a[0] - b[0])));
   if (errors.length || ends.stalled) {
     failed = true;
     console.log(`errors (${errors.length}):`, errors.slice(0, 10));
   }
+}
+// D14 is judged on the mean of the two bots for house outcomes, on the heuristic bot for what happens
+// inside a munus (DECISIONS C62: the greedy bot cannot survive a three-act map).
+if (rows.length === 2) {
+  const [g, h] = rows as [Record<string, number>, Record<string, number>];
+  const mean = (k: string) => Math.round(((Number(g[k]) + Number(h[k])) / 2) * 10) / 10;
+  console.log('\nD14 check');
+  console.table({
+    'Lustrum closed % (mean)': { value: mean('Lustrum closed %'), band: '55–65' },
+    'houses with a missed Kalends % (mean)': { value: mean('houses with a missed Kalends %'), band: '30–40' },
+    'median denars after Kalends (mean)': { value: mean('median denars after Kalends'), band: '200–1200' },
+    'munus completed % (heuristic)': { value: h['munus completed %'], band: '70–80' },
+    'boss munus completed % (heuristic)': { value: h['boss munus completed %'], band: '50–60' },
+    'deaths per munus (heuristic)': { value: h['deaths per munus'], band: '~0.5' },
+    'wipe every N munera (heuristic)': { value: h['wipe every N munera'], band: '6–8' },
+  });
 }
 if (failed) process.exit(1);

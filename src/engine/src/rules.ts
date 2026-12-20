@@ -59,6 +59,8 @@ export const RULES = {
   maxKitSwaps: 4,
   /** Latibulum (plan §2, S4). Rest: heal this share of max HP (rounded down). PROVISIONAL. */
   latibulumRestPct: 0.25,
+  /** L17: Rest on a contract's generated map (three acts, ~13 nodes) heals more than in the Munus Zero. PROVISIONAL. */
+  latibulumRestPctContract: 0.4,
   /** Latibulum Calm: Stress removed from each living client, and Vigiles Alert lowered. PROVISIONAL. */
   latibulumCalmStress: 25,
   latibulumCalmAlert: 20,
@@ -134,6 +136,8 @@ export const RULES = {
   devoutLarariumStress: 10,
   echoGlitchPct: 25,
   scarsToBreak: 4,
+  /** Sim only (L17): under contract, the run bot Extracts at a refuge when the party's HP (dead count as 0) is below this share of max HP. */
+  botExtractHpShare: 0.3,
   /** Sim only: denars a bot keeps aside after the Kalends before hiring. */
   botRecruitReserve: 300,
   backpackSlots: 12,
