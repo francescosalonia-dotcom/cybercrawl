@@ -44,6 +44,7 @@ Stati: `open` → `in progress` → `delivered` → `verified`. Priorità: P1 = 
 | REQ-017 | `portrait.marcus-vell` | `characters/marcus-vell-portrait.png` | Ritratto del Publican sulla carta evento *The Quiet Tax* (nodo 4 del Munus Zero). Ora iniziali in codice. | P1 | open | Claude, 2026-12-20 |
 | REQ-018 | `icon.patron.cornelia`, `icon.patron.claudia`, `icon.patron.flavia`, `icon.patron.collegia`, `icon.patron.augurum` | `icons/patron-<id>.png` | Sigilli dei patroni sulla bacheca dei contratti del Tablinum (Lustrum I). Ora iniziali in un cerchio tratteggiato. | P2 | open | Claude, 2026-12-20 |
 | REQ-022 | `bg.damnatio` | `environments/damnatio.webp` | Schermata di Damnatio Memoriae, fine della casata (campagna L3). Ora carta scura senza immagine. | P2 | open | Claude, 2026-12-20 |
+| REQ-023 | `icon.alert.30`, `icon.alert.60`, `icon.alert.90`, `icon.alert.lockdown` | `icons/alert-<id>.png` | Badge delle soglie del Vigiles Alert accanto al misuratore (mappa e rifugio, campagna L4). Ora tacche sul misuratore. | P3 | open | Claude, 2026-12-20 |
 
 ### Dettagli
 
@@ -79,3 +80,5 @@ Stati: `open` → `in progress` → `delivered` → `verified`. Priorità: P1 = 
 - *Augurum* (sacerdoti della rete): teschio d'uccello con un connettore nell'orbita.
 
 **REQ-022 · Damnatio Memoriae.** Architrave di travertino sotto la pioggia con il nome della casata scalpellato via: solo segni freschi di scalpello, nessuna lettera leggibile. Un cavo dati tagliato pende dove brillava il sigillo della casata; una striscia di sigillo dei Vigiles attraversa una porta serrata. Nessuna figura. 3840×1600, metà sinistra quieta per il testo. Rome/cyber ≈ 40/60.
+
+**REQ-023 · Soglie del Vigiles Alert.** Quattro badge 128×128 con trasparenza, leggibili a 28 px, nessun numero né scritta. Rome/cyber ≈ 35/65. *30* un elmo dei Vigiles in più che esce dalla pioggia (rinforzi); *60* due manganelli a scarica incrociati sotto il faro di un drone (pattuglie); *90* un vexillum fatto di scudi antisommossa e cavi (le coorti); *lockdown* una porta di travertino chiusa con una sbarra-sigillo giallo zolfo.

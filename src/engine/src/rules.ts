@@ -62,6 +62,15 @@ export const RULES = {
   /** Latibulum Calm: Stress removed from each living client, and Vigiles Alert lowered. PROVISIONAL. */
   latibulumCalmStress: 25,
   latibulumCalmAlert: 20,
+  /** §7.4 Vigiles Alert (campaign L4). PROVISIONAL. Loot +10% per 20 points; patrols at 60 turn this
+   *  share of normal fights into elite fights with +20% loot; a reinforcement arrives this many ticks
+   *  after the last enemy; starting Alert = Invidia / divisor (§9.4). */
+  alertLootStep: 0.1,
+  alertPatrolPct: 35,
+  alertPatrolLoot: 1.2,
+  alertReinforceDelay: 2,
+  alertInvidiaDivisor: 5,
+  maxEnemies: 4,
   /** §8.1 client tesserae per Interlude (plus the house's own). */
   maxClientTesserae: 5,
   /** §6.3 cumulative XP for levels 1–6. */

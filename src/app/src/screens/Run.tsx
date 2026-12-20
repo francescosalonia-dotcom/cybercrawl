@@ -6,6 +6,28 @@ import { useMeta } from '../game/meta-store';
 import { buildDebrief, buildMapView, buildRefuge, stubNode, type PartyVM } from '../game/present-run';
 import { useGame } from '../game/store';
 
+/** Vigiles Alert with its §7.4 thresholds marked (campaign L4). */
+function AlertGauge({ value, note }: { value: number; note: string }) {
+  const tier = value >= 100 ? 'lockdown' : value >= 90 ? '90' : value >= 60 ? '60' : value >= 30 ? '30' : '';
+  const icon = tier ? artUrl(`icon.alert.${tier}`) : undefined;
+  return (
+    <div className={`gauge gauge--alert ${value >= 100 ? 'gauge--lockdown' : ''}`} title="Vigiles Alert: the city notices you">
+      <span>VIGILES ALERT</span>
+      <b>{value}</b>
+      <div className="alert__bar" role="meter" aria-label="Vigiles Alert" aria-valuemin={0} aria-valuemax={100} aria-valuenow={value}>
+        <i style={{ width: `${Math.min(100, value)}%` }} />
+        {[30, 60, 90].map((t) => (
+          <em key={t} className={value >= t ? 'on' : ''} style={{ left: `${t}%` }} />
+        ))}
+      </div>
+      <small className="alert__note">
+        {icon ? <img src={icon} alt="" width={28} height={28} /> : null}
+        {note}
+      </small>
+    </div>
+  );
+}
+
 function PartyStrip({ party }: { party: PartyVM[] }) {
   return (
     <ul className="party" aria-label="Party">
@@ -62,10 +84,7 @@ export function MapScreen() {
             {vm.loot.denars} <small>DENARS</small> · {vm.loot.components} <small>COMP.</small>
           </b>
         </div>
-        <div className="gauge gauge--alert" title="Vigiles Alert: the city notices you">
-          <span>VIGILES ALERT</span>
-          <b>{vm.alert}</b>
-        </div>
+        <AlertGauge value={vm.alert} note={vm.alertNote} />
       </header>
       {vm.acts ? (
         <ol className="map__acts" aria-label="Acts">
@@ -158,10 +177,7 @@ export function RefugeScreen() {
           <span className="domus__kicker">REFUGE</span>
           <h1>{vm.label}</h1>
         </div>
-        <div className="gauge gauge--alert" title="Vigiles Alert: the city notices you">
-          <span>VIGILES ALERT</span>
-          <b>{vm.alert}</b>
-        </div>
+        <AlertGauge value={vm.alert} note={vm.alertNote} />
       </header>
       <p className="kit__intro">One night here. Choose one.</p>
       {notice ? (

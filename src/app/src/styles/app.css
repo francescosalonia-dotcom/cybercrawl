@@ -651,3 +651,12 @@ a.link:hover, .link:hover { color: var(--aes-sulfur); }
 .damnatio { background: #0d0c0a center / cover no-repeat; }
 .damnatio h1 { color: var(--aes-mist); }
 .il__warn--last { color: var(--aes-sulfur); font-weight: 700; }
+/* Vigiles Alert thresholds (campaign L4). */
+.gauge--alert { min-width: 300px; }
+.alert__bar { position: relative; height: 8px; margin: 4px 0 2px; background: var(--aes-steel); }
+.alert__bar i { position: absolute; inset: 0 auto 0 0; background: var(--aes-sulfur); }
+.alert__bar em { position: absolute; top: -3px; width: 2px; height: 14px; background: var(--aes-mist); }
+.alert__bar em.on { background: var(--aes-ink, #111); }
+.alert__note { font: 500 13px var(--aes-data); color: var(--aes-mist); }
+.gauge--lockdown { outline: 3px solid var(--aes-sulfur); }
+.gauge--lockdown .alert__note { color: var(--aes-sulfur); font-weight: 700; }
