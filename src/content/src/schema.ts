@@ -176,7 +176,27 @@ export const munusSchema = z.object({
   id: z.string(),
   name: z.string(),
   kind: z.enum(['raid', 'retrieval', 'dataRun', 'spectacle', 'culling', 'tutorial']),
-  start: z.string(),
+  /** Authored maps only; generated munera leave it empty. */
+  start: z.string().default(''),
+  generate: z
+    .object({
+      acts: z.union([z.literal(1), z.literal(2), z.literal(3)]),
+      cols: z.number().int().min(1).max(6),
+      lanes: z.tuple([z.number().int().min(1).max(3), z.number().int().min(1).max(3)]).refine(([a, b]) => a <= b, 'lanes: min ≤ max'),
+      weights: z.partialRecord(nodeType, z.number().min(0)).optional(),
+      pools: z
+        .array(z.object({ act: z.union([z.literal(1), z.literal(2), z.literal(3)]), encounters: z.array(z.string()).min(1), elites: z.array(z.string()) }))
+        .min(1),
+      events: z.array(z.string()),
+      rewards: z.array(z.string()),
+      target: z.object({ encounter: z.string(), reward: z.string().optional(), label: z.string().max(24).optional() }),
+      loot: z.object({
+        combat: z.object({ denars: z.number().int().min(0), components: z.number().int().min(0) }),
+        elite: z.object({ denars: z.number().int().min(0), components: z.number().int().min(0) }),
+        target: z.object({ denars: z.number().int().min(0), components: z.number().int().min(0) }),
+      }),
+    })
+    .optional(),
   party: z.array(z.string()),
   contract: z.object({ denars: z.number().int().min(0), xp: z.number().int().min(0) }),
   background: z.string().optional(),
@@ -202,7 +222,7 @@ export const munusSchema = z.object({
         loot: z.object({ denars: z.number().int().min(0), components: z.number().int().min(0) }).optional(),
       }),
     )
-    .min(1),
+    .default([]),
 });
 
 /* Event cards (GDD §9.3, §12.6) */

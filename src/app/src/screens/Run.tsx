@@ -50,7 +50,7 @@ export function MapScreen() {
   const vm = useMemo(() => buildMapView(catalog, game), [game]);
   const bg = artUrl(vm.background);
   return (
-    <main className="map" style={bg ? { backgroundImage: `linear-gradient(rgba(20,30,43,.86), rgba(20,30,43,.94)), url(${bg})` } : undefined}>
+    <main className={`map ${vm.wide ? 'map--wide' : ''}`} style={bg ? { backgroundImage: `linear-gradient(rgba(20,30,43,.86), rgba(20,30,43,.94)), url(${bg})` } : undefined}>
       <header className="map__head">
         <div>
           <span className="domus__kicker">MUNUS</span>
@@ -67,6 +67,15 @@ export function MapScreen() {
           <b>{vm.alert}</b>
         </div>
       </header>
+      {vm.acts ? (
+        <ol className="map__acts" aria-label="Acts">
+          {vm.acts.map((a) => (
+            <li key={a.act} className={a.current ? 'map__act--on' : ''} style={{ left: a.x0, width: a.x1 - a.x0 }}>
+              <span>ACT {['', 'I', 'II', 'III'][a.act]}</span> {a.name}
+            </li>
+          ))}
+        </ol>
+      ) : null}
       <svg className="map__edges" width="1920" height="1080" aria-hidden="true">
         {vm.edges.map((e, i) => (
           <line
@@ -81,11 +90,11 @@ export function MapScreen() {
       </svg>
       <ol className="map__nodes" aria-label="Map">
         {vm.nodes.map((n) => (
-          <li key={n.id} className={`node node--${n.state} node--${n.type}`} style={{ left: n.x, top: n.y }}>
+          <li key={n.id} className={`node node--${n.state} node--${n.hidden ? 'hidden' : n.type}`} style={{ left: n.x, top: n.y }}>
             <button
               type="button"
               disabled={n.state !== 'reachable'}
-              aria-label={`${n.kind}${n.label ? `: ${n.label}` : ''}${n.state === 'sealed' ? ' (sealed)' : ''}`}
+              aria-label={`${n.hidden ? 'Unknown stop' : n.kind}${n.label ? `: ${n.label}` : ''}${n.state === 'sealed' ? ' (sealed)' : ''}`}
               onClick={() => void act({ type: 'enterNode', nodeId: n.id })}
             >
               <span className="node__kind">{n.state === 'sealed' ? 'SEALED' : n.kind}</span>

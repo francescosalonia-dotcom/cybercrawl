@@ -614,3 +614,15 @@ a.link:hover, .link:hover { color: var(--aes-sulfur); }
 .party__scars small { text-transform: none; color: var(--aes-steel); }
 
 .il__warn { margin: 8px 0; font: 500 16px var(--aes-data); letter-spacing: .06em; color: var(--aes-sulfur); }
+
+/* Generated maps (campaign L1): thirteen columns, three acts */
+.map--wide .node button { width: 84px; height: 84px; border-width: 3px; }
+.map--wide .node__kind { font-size: 15px; }
+.map--wide .node--target button { width: 100px; height: 100px; }
+.map--wide .node--hidden button { border-style: dashed; opacity: .7; }
+.map--wide .node--hidden .node__kind { font-size: 28px; }
+.map__acts { list-style: none; margin: 0; padding: 0; position: absolute; top: 170px; bottom: 300px; left: 0; right: 0; pointer-events: none; }
+.map__acts li { position: absolute; top: 0; bottom: 0; border-top: 2px solid var(--aes-steel); padding-top: 8px; text-align: center;
+  font: 500 14px var(--aes-data); letter-spacing: .14em; color: var(--aes-steel); }
+.map__acts li span { color: var(--aes-mist); margin-right: 6px; }
+.map__acts li.map__act--on { border-top-color: var(--aes-sulfur); color: var(--aes-sulfur); background: linear-gradient(rgba(213,235,25,.05), transparent 40%); }

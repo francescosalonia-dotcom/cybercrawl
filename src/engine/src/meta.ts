@@ -220,8 +220,11 @@ export interface MunusDef {
   id: Id;
   name: string;
   kind: 'raid' | 'retrieval' | 'dataRun' | 'spectacle' | 'culling' | 'tutorial';
+  /** Authored map (Munus Zero); empty when the map is generated. */
   nodes: NodeDef[];
   start: Id;
+  /** Generated map (campaign munera). */
+  generate?: MapGenDef;
   /** Character ids that must go (Munus Zero); empty = player choice (later). */
   party: Id[];
   contract: { denars: number; xp: number };
@@ -230,6 +233,36 @@ export interface MunusDef {
   deckPreset?: Record<Id, Array<{ replace: Id; with: Id }>>;
   /** Munus Zero: who the Publican sends on credit when a client of `party` dies (plan §2.1, D4). */
   standIns?: Array<{ id: Id; classId: ClassId; name: string; hook?: string }>;
+}
+
+/**
+ * How to generate a munus map (GDD §7.1–7.2; campaign plan §3.3, L1). A munus with `generate` gets a
+ * fresh map at startRun, saved in the run (`run.map`), so a save survives content changes.
+ */
+export interface MapGenDef {
+  acts: 1 | 2 | 3;
+  /** Choice columns per act, before the act's Latibulum (Cursus D3: 3 + refuge = 4 columns). */
+  cols: number;
+  /** Nodes per choice column, min and max (2–3, §7.1). */
+  lanes: [number, number];
+  /** Node weights over RULES.mapWeights (§7.2); 0 turns a type off. */
+  weights?: Partial<Record<NodeType, number>>;
+  /** Encounters by act; elites for Elite nodes. */
+  pools: Array<{ act: 1 | 2 | 3; encounters: Id[]; elites: Id[] }>;
+  events: Id[];
+  /** Card offers drawn for fights (fixed offers until the rarity pools of L5). */
+  rewards: Id[];
+  target: { encounter: Id; reward?: Id; label?: string };
+  /** Loot per won fight; combat denars scale with the act. */
+  loot: Record<'combat' | 'elite' | 'target', { denars: number; components: number }>;
+}
+
+/** A generated (or authored) map: nodes, entry nodes, and the refuge that closes each act. */
+export interface MapDef {
+  nodes: NodeDef[];
+  /** Nodes open before the first step. */
+  start: Id[];
+  acts: Array<{ act: 1 | 2 | 3; latibulum: Id }>;
 }
 
 /** A fixed card offer (later: pools by rarity, §7.6). */
@@ -330,6 +363,8 @@ export interface RunState {
   munusId: Id;
   seed: number;
   phase: RunPhase;
+  /** Generated map, saved with the run (absent for authored munera such as the Munus Zero). */
+  map?: MapDef;
   /** Last node entered (start = before the first node). */
   position?: Id;
   visited: Id[];

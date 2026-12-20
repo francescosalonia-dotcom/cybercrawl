@@ -1,6 +1,6 @@
 # Piano tecnico · Fase 3, Cursus (la campagna vera)
 
-Stato: **domande D1–D16 decise da Francesco il 2026-12-20** (§8). **Fatto:** L0 (C45: il passo del ciclo si ricava dallo stato e la Kalends resta in coda all'Interlude). Fonti: GDD §4, §6–§10, §11, §12.4–12.7, §13.6; `docs/MUNUS-ZERO-PLAN.md` (formato e architettura su cui si costruisce); `docs/DECISIONS.md` fino a C44; codice su `main` dopo la PR 16.
+Stato: **domande D1–D16 decise da Francesco il 2026-12-20** (§8). **Fatto:** L0 (C45: il passo del ciclo si ricava dallo stato e la Kalends resta in coda all'Interlude), L1 (C46: i template di munus sono `MunusDef` con `generate`, non un tipo a parte; 4 colonne per atto = 3 di scelta + Latibulum). Fonti: GDD §4, §6–§10, §11, §12.4–12.7, §13.6; `docs/MUNUS-ZERO-PLAN.md` (formato e architettura su cui si costruisce); `docs/DECISIONS.md` fino a C44; codice su `main` dopo la PR 16.
 
 Il Gate 2 è chiuso (playtest del Munus Zero riuscito, 2026-12-20). Questa fase porta il gioco da una run guidata a **una campagna**: munera generati su mappe a nodi con bivi, la Domus con tutti i luoghi, carte evento e orologi del mondo, il ciclo del Lustrum con Kalends, boss e Comitia, e le tre classi mancanti.
 
