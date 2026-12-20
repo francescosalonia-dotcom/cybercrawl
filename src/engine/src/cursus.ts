@@ -121,7 +121,9 @@ export function chooseComitia(game: GameState, patron: Faction): { state: GameSt
   const sd = s.domus;
   const principal = sd.debt.reduce((n, l) => n + l.principal, 0);
   sd.debt = [{ creditor: patron, principal, rate: RULES.comitiaRate, missed: 0 }];
-  sd.alliances[patron] = Math.min(100, (sd.alliances[patron] ?? 0) + RULES.comitiaAlliance);
+  // Redesign I3: an Opus finished for this patron's side weighs in their favour.
+  const opusBonus = (patron === 'collegia' && sd.flags['opus-sextus-protection-done']) || (patron === 'flavia' && sd.flags['opus-aurelia-votes-done']) ? RULES.comitiaOpusAlliance : 0;
+  sd.alliances[patron] = Math.min(100, (sd.alliances[patron] ?? 0) + RULES.comitiaAlliance + opusBonus);
   sd.cursus.comitia = { ...sd.cursus.comitia, '1': patron };
   delete sd.cursus.comitiaDue;
   sd.flags[`comitia1-${patron}`] = true;

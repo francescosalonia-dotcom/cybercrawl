@@ -180,6 +180,8 @@ export interface OpusDef {
   conditions: Condition[];
   /** Appears once another Opus has this much progress. */
   requires?: { opus: Id; progress: number };
+  /** A successful munus for this patron adds one segment (Q4, at most +1 per munus). */
+  munusPatron?: Faction;
   /** Starting it (first tessera) closes these. */
   excludes?: Id[];
   /** Paid on a complication or a costly success. */
@@ -297,7 +299,11 @@ export type InterludeEffect =
   /** Lararium (campaign L13): Memoria for the house (§8.6). */
   | { op: 'memoria'; delta: number }
   /** Subura (campaign L14): the acting client picks up a trait (e.g. Hooked). */
-  | { op: 'clientTrait'; trait: Id };
+  | { op: 'clientTrait'; trait: Id }
+  /** Redesign I3: the acting client's class rare Prototype joins the collection. */
+  | { op: 'collectRare' }
+  /** Redesign I3: every implant on the Claudia's pledge is the house's for good. */
+  | { op: 'unpeg' };
 
 export interface GameState {
   /** Shape version of GameState itself (save migrations are keyed on SaveFile.version). */

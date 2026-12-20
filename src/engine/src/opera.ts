@@ -86,12 +86,21 @@ function finish(cat: Catalog, s: GameState, def: OpusDef, how: 'done' | 'failed'
  * Put a tessera's band into an Opus (already validated and paid for by the caller). Applies the band's
  * cost, closes excluded Opera on the first tessera, completes the Opus when full. Mutates `s`.
  */
-export function advanceOpus(cat: Catalog, s: GameState, opusId: Id, band: TesseraBand, apply: Apply, advanceClock: (id: Id, by: number) => GameEvent[]): GameEvent[] {
+export function advanceOpus(
+  cat: Catalog,
+  s: GameState,
+  opusId: Id,
+  band: TesseraBand,
+  apply: Apply,
+  advanceClock: (id: Id, by: number) => GameEvent[],
+  opts: { fromMunus?: boolean } = {},
+): GameEvent[] {
   registerOpera(cat, s);
   const def = cat.opera[opusId]!;
   const st = s.domus.opera![opusId]!;
   const out: GameEvent[] = [];
-  if (!st.started) {
+  // A munus pushes an Opus without starting it (no tessera: nothing excluded, no Interlude limit).
+  if (!st.started && !opts.fromMunus) {
     st.started = true;
     for (const x of def.excludes ?? []) {
       const opera = s.domus.opera!;
@@ -101,7 +110,7 @@ export function advanceOpus(cat: Catalog, s: GameState, opusId: Id, band: Tesser
       out.push({ type: 'OpusClosed', payload: { opusId: x, by: opusId } });
     }
   }
-  st.investedNow = true;
+  if (!opts.fromMunus) st.investedNow = true;
   if (band === 'complication' || band === 'costly') out.push(...apply(def.cost[band]));
   const step = OPUS_STEP[band];
   const before = opusProgress(s, def);

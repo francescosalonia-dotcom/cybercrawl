@@ -92,6 +92,8 @@ Otto Opere, una o due per luogo, ricavate dagli archi dei personaggi del GDD §8
 | **Aurelia's Votes** | Thermae · Voice | 6 · entro 3 Interlude | Alleanza Curia +10, Invidia −15 una volta (immunità) | Dignitas −10, Aurelia ostile | Esclude *Sextus's Protection*; flag per l'opzione Flavia ai Comitia |
 | **The Voice in the Net** | Lararium · Resolve | 4 · aperta, solo con un caduto nei Manes | Scena con il caduto (ultime parole), Memoria +3, Mens +10 | — | Apre la catena di Quintilla (Lustrum II) |
 
+**Come sono state costruite (I3, C65):** *Gallus's Edge* è il Prototype raro della classe del cliente che chiude l'Opera, non una carta nuova; il Pignus Vitae riusa il beneficio della Devotio (prima Flatline stabilizzata gratis) una volta; *Where the Pegs Go* riscatta tutti i pegni e, se fallisce, dà Invidia +6 e Claudia −5 invece del rincaro; le flag per i Comitia diventano +10 di alleanza in più quando si sceglie Collegia o Flavia; *The Voice in the Net* si chiama *A Voice in Numinet* (nome entro 4 parole). Un contratto riuscito per i Collegia o la Flavia avanza di un segmento l'Opera di quel patrono (Q4).
+
 Le azioni a un dado di oggi restano tutte (Negotiate, Stabilize, Upgrade, Recruit, Hold audience, Fit, Remove, Treat, Detox, Offer, Consult, Blow off steam, Sell, Browse, Forumnet, Footage, Court a Toga). *Hold audience* continua a mettere una scena sul tavolo; alcune Opere nascono proprio da quelle scene.
 
 ## 4. Gli orologi del mondo

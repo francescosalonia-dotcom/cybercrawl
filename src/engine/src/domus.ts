@@ -144,7 +144,7 @@ interface ActionTarget {
   scarId?: Id;
 }
 
-function applyInterludeEffects(cat: Catalog, s: GameState, effects: readonly InterludeEffect[], target: ActionTarget): GameEvent[] {
+export function applyInterludeEffects(cat: Catalog, s: GameState, effects: readonly InterludeEffect[], target: ActionTarget): GameEvent[] {
   const { prototypeIndex, cardId } = target;
   const who = target.characterId ? s.domus.roster.find((c) => c.id === target.characterId) : undefined;
   const out: GameEvent[] = [];
@@ -234,6 +234,23 @@ function applyInterludeEffects(cat: Catalog, s: GameState, effects: readonly Int
         break;
       case 'scene':
         out.push(...drawScene(cat, s));
+        break;
+      // Redesign I3: Gallus's last work, the rare Prototype of the acting client's class, clean.
+      case 'collectRare': {
+        const card = who ? Object.values(cat.cards).find((c) => c.classId === who.classId && c.rarity === 'rare' && c.source === 'prototype' && !c.id.endsWith('+')) : undefined;
+        if (!card) break;
+        s.profile.collection[card.id] = (s.profile.collection[card.id] ?? 0) + 1;
+        out.push({ type: 'CardCollected', payload: { cardId: card.id, by: 'opus' } });
+        break;
+      }
+      // Redesign I3: the Claudia's pledges are bought out; the implants stay at a missed Kalends.
+      case 'unpeg':
+        for (const c of d.roster)
+          for (const f of c.implants ?? [])
+            if (f.pegged) {
+              delete f.pegged;
+              out.push({ type: 'PledgeCleared', payload: { characterId: c.id, implantId: f.id } });
+            }
         break;
       default:
         out.push(...applyEffects(cat, s, [e]));
@@ -348,13 +365,15 @@ export function reduceDomus(cat: Catalog, game: GameState, action: GameAction): 
       if (a.target === 'scar' && !(action.scarId && ch.scars.includes(action.scarId))) return reject(game, 'Pick a Scar to treat');
       // Implants are paid up front, whatever the roll; on the Claudia's pledge they cost nothing now (§6.5).
       const denars = (a.cost?.denars ?? 0) + (a.target === 'implant' && !action.pegged ? (cat.implants[action.implantId!]?.price ?? 0) : 0);
-      if ((a.cost?.components ?? 0) > game.domus.components) return reject(game, 'Not enough Components');
+      // Redesign I3: with Gallus blind, every Upgrade eats one more Component until the Lustrum turns.
+      const components = (a.cost?.components ?? 0) + (a.id === 'fabrica.upgrade' && game.domus.flags.gallusBlind ? RULES.gallusBlindComponents : 0);
+      if (components > game.domus.components) return reject(game, 'Not enough Components');
       if (denars > game.domus.gauges.denars) return reject(game, `Not enough denars: ${denars}`);
       const s = structuredClone(game);
       const d = s.domus;
       const sil = d.interlude!;
       sil.tesserae.find((x) => x.id === t.id)!.used = true;
-      d.components -= a.cost?.components ?? 0;
+      d.components -= components;
       d.gauges.denars -= denars;
       // Ataraxia (§9.1, L14): a numb house argues badly.
       const stat = testStat(game, a.stat, ch.stats[a.stat]);
@@ -481,6 +500,9 @@ export function reduceDomus(cat: Catalog, game: GameState, action: GameAction): 
           if (d.lustrum < 3) {
             d.lustrum = (d.lustrum + 1) as 1 | 2 | 3;
             d.cursus.munus = 0;
+            // Redesign I3: Opus effects that last "for a Lustrum" end here.
+            delete d.flags.gallusBlind;
+            delete d.flags.sextusProtection;
             events.push({ type: 'LustrumBegins', payload: { lustrum: d.lustrum } });
           }
         }

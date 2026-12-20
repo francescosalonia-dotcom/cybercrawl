@@ -9,12 +9,30 @@
     "clock": "fathers-ledger",
     "conditions": [],
     "cost": {
-      "complication": [{ "op": "gauge", "gauge": "mens", "delta": -3 }],
+      "complication": [
+        {
+          "op": "gauge",
+          "gauge": "mens",
+          "delta": -3
+        }
+      ],
       "costly": []
     },
-    "success": [{ "op": "flag", "key": "fathersLedger", "value": true }, { "op": "memoria", "delta": 2 }],
+    "success": [
+      {
+        "op": "flag",
+        "key": "fathersLedger",
+        "value": true
+      },
+      {
+        "op": "memoria",
+        "delta": 2
+      }
+    ],
     "failure": [],
-    "thenCard": { "success": "crisis-fathers-ledger" },
+    "thenCard": {
+      "success": "crisis-fathers-ledger"
+    },
     "bandText": {
       "complication": "Old names, bad nights: Mens −3.",
       "costly": "A page turns.",
@@ -31,14 +49,59 @@
     "text": "Vell will buy the loudest line, if the house looks worth it. He won't wait long.",
     "segments": 4,
     "deadline": 2,
-    "conditions": [{ "op": "eq", "path": "domus.lustrum", "value": 1 }, { "op": "gte", "path": "domus.cursus.munus", "value": 1 }],
+    "conditions": [
+      {
+        "op": "eq",
+        "path": "domus.lustrum",
+        "value": 1
+      },
+      {
+        "op": "gte",
+        "path": "domus.cursus.munus",
+        "value": 1
+      }
+    ],
     "cost": {
-      "complication": [{ "op": "gauge", "gauge": "invidia", "delta": 2 }],
-      "costly": [{ "op": "denars", "amount": -100 }]
+      "complication": [
+        {
+          "op": "gauge",
+          "gauge": "invidia",
+          "delta": 2
+        }
+      ],
+      "costly": [
+        {
+          "op": "denars",
+          "amount": -100
+        }
+      ]
     },
-    "success": [{ "op": "rate", "delta": -0.01 }, { "op": "flag", "key": "vellAlly", "value": true }],
-    "failure": [{ "op": "rate", "delta": 0.005 }, { "op": "flag", "key": "vellSold", "value": true }],
-    "thenCard": { "success": "vell-consolidates", "failure": "rufus-holds-the-note" },
+    "success": [
+      {
+        "op": "rate",
+        "delta": -0.01
+      },
+      {
+        "op": "flag",
+        "key": "vellAlly",
+        "value": true
+      }
+    ],
+    "failure": [
+      {
+        "op": "rate",
+        "delta": 0.005
+      },
+      {
+        "op": "flag",
+        "key": "vellSold",
+        "value": true
+      }
+    ],
+    "thenCard": {
+      "success": "vell-consolidates",
+      "failure": "rufus-holds-the-note"
+    },
     "bandText": {
       "complication": "He smiles less. Invidia +2.",
       "costly": "He nods, for a dinner: −100 denars.",
@@ -47,5 +110,380 @@
     },
     "successText": "Vell buys the line: rate −1%.",
     "failureText": "Vell sold the note to the Cornelia: rate +0.5%."
+  },
+  {
+    "id": "gallus-last-work",
+    "name": "Gallus's Last Work",
+    "place": "fabrica",
+    "stat": "craft",
+    "text": "Gallus wants one more blade off his bench before his eyes go. Lend him steady hands.",
+    "segments": 5,
+    "rival": {
+      "name": "Gallus's Sight",
+      "segments": 4,
+      "perInterlude": 1
+    },
+    "conditions": [
+      {
+        "op": "gte",
+        "path": "domus.lustrum",
+        "value": 1
+      }
+    ],
+    "cost": {
+      "complication": [
+        {
+          "op": "components",
+          "delta": -1
+        }
+      ],
+      "costly": [
+        {
+          "op": "clientStress",
+          "delta": 5
+        }
+      ]
+    },
+    "success": [
+      {
+        "op": "collectRare"
+      },
+      {
+        "op": "memoria",
+        "delta": 1
+      }
+    ],
+    "failure": [
+      {
+        "op": "flag",
+        "key": "gallusBlind",
+        "value": true
+      }
+    ],
+    "thenCard": {
+      "failure": "gallus-goes-dark"
+    },
+    "bandText": {
+      "complication": "A slip: one Component lost.",
+      "costly": "It holds; the hands shake: +5 Stress.",
+      "success": "Steel takes shape.",
+      "exceptional": "Clean work, twice over."
+    },
+    "successText": "A rare Prototype of the client's class joins the collection.",
+    "failureText": "Gallus goes blind: Upgrade costs one more Component this Lustrum."
+  },
+  {
+    "id": "pegs",
+    "name": "Where the Pegs Go",
+    "place": "valetudinarium",
+    "stat": "craft",
+    "text": "Livia knows where pledged chrome ends up. Help her trace it, quietly.",
+    "segments": 5,
+    "deadline": 3,
+    "conditions": [
+      {
+        "op": "gte",
+        "path": "domus.lustrum",
+        "value": 1
+      }
+    ],
+    "excludes": [
+      "prisca-bargain"
+    ],
+    "cost": {
+      "complication": [
+        {
+          "op": "gauge",
+          "gauge": "invidia",
+          "delta": 3
+        }
+      ],
+      "costly": [
+        {
+          "op": "denars",
+          "amount": -100
+        }
+      ]
+    },
+    "success": [
+      {
+        "op": "unpeg"
+      },
+      {
+        "op": "flag",
+        "key": "pegsKnown",
+        "value": true
+      }
+    ],
+    "failure": [
+      {
+        "op": "gauge",
+        "gauge": "invidia",
+        "delta": 6
+      },
+      {
+        "op": "alliance",
+        "faction": "claudia",
+        "delta": -5
+      }
+    ],
+    "thenCard": {
+      "success": "livia-pegs"
+    },
+    "bandText": {
+      "complication": "Someone noticed: Invidia +3.",
+      "costly": "A bribe opens a door: −100 denars.",
+      "success": "A serial number, a name.",
+      "exceptional": "A whole ledger of names."
+    },
+    "successText": "Every pledged implant is yours for good.",
+    "failureText": "The Claudia notice: Invidia +6, Claudia −5."
+  },
+  {
+    "id": "prisca-bargain",
+    "name": "Prisca's Bargain",
+    "place": "valetudinarium",
+    "stat": "voice",
+    "text": "Dr. Prisca sells the Pignus Vitae at half price, to a house that sounds reliable.",
+    "segments": 3,
+    "deadline": 2,
+    "conditions": [
+      {
+        "op": "gte",
+        "path": "domus.lustrum",
+        "value": 1
+      }
+    ],
+    "excludes": [
+      "pegs"
+    ],
+    "cost": {
+      "complication": [
+        {
+          "op": "alliance",
+          "faction": "claudia",
+          "delta": -2
+        }
+      ],
+      "costly": [
+        {
+          "op": "denars",
+          "amount": -150
+        }
+      ]
+    },
+    "success": [
+      {
+        "op": "flag",
+        "key": "pignus",
+        "value": true
+      },
+      {
+        "op": "alliance",
+        "faction": "claudia",
+        "delta": 5
+      }
+    ],
+    "failure": [
+      {
+        "op": "alliance",
+        "faction": "claudia",
+        "delta": -10
+      }
+    ],
+    "bandText": {
+      "complication": "She frowns: Claudia −2.",
+      "costly": "She wants a deposit: −150 denars.",
+      "success": "She writes a figure.",
+      "exceptional": "She shakes your hand."
+    },
+    "successText": "Pignus Vitae: the next munus, the first Flatline stabilizes free.",
+    "failureText": "Prisca takes offence: Claudia −10."
+  },
+  {
+    "id": "sextus-protection",
+    "name": "Sextus's Protection",
+    "place": "subura",
+    "stat": "streets",
+    "text": "The Collegia keep the street quiet, for a share and a favour later.",
+    "segments": 5,
+    "deadline": 3,
+    "conditions": [
+      {
+        "op": "gte",
+        "path": "domus.lustrum",
+        "value": 1
+      }
+    ],
+    "excludes": [
+      "aurelia-votes"
+    ],
+    "munusPatron": "collegia",
+    "cost": {
+      "complication": [
+        {
+          "op": "gauge",
+          "gauge": "dignitas",
+          "delta": -3
+        }
+      ],
+      "costly": [
+        {
+          "op": "denars",
+          "amount": -120
+        }
+      ]
+    },
+    "success": [
+      {
+        "op": "alliance",
+        "faction": "collegia",
+        "delta": 10
+      },
+      {
+        "op": "clock",
+        "clock": "collegia-uprising",
+        "delta": -2
+      },
+      {
+        "op": "flag",
+        "key": "sextusProtection",
+        "value": true
+      }
+    ],
+    "failure": [
+      {
+        "op": "clock",
+        "clock": "collegia-uprising",
+        "delta": 2
+      }
+    ],
+    "thenCard": {
+      "success": "sextus-shakes"
+    },
+    "bandText": {
+      "complication": "Seen with the wrong crowd: Dignitas −3.",
+      "costly": "His share, up front: −120 denars.",
+      "success": "A nod in the taberna.",
+      "exceptional": "Drinks on the Collegia."
+    },
+    "successText": "Collegia +10, the Uprising falls back 2 and stays still this Lustrum.",
+    "failureText": "Sextus walks away: Uprising +2."
+  },
+  {
+    "id": "aurelia-votes",
+    "name": "Aurelia's Votes",
+    "place": "thermae",
+    "stat": "voice",
+    "text": "Aurelia Nerva trades immunity for votes. Win her over before the Curia sits.",
+    "segments": 6,
+    "deadline": 3,
+    "conditions": [
+      {
+        "op": "gte",
+        "path": "domus.lustrum",
+        "value": 1
+      }
+    ],
+    "excludes": [
+      "sextus-protection"
+    ],
+    "munusPatron": "flavia",
+    "cost": {
+      "complication": [
+        {
+          "op": "gauge",
+          "gauge": "invidia",
+          "delta": 3
+        }
+      ],
+      "costly": [
+        {
+          "op": "denars",
+          "amount": -150
+        }
+      ]
+    },
+    "success": [
+      {
+        "op": "alliance",
+        "faction": "curia",
+        "delta": 10
+      },
+      {
+        "op": "gauge",
+        "gauge": "invidia",
+        "delta": -15
+      }
+    ],
+    "failure": [
+      {
+        "op": "gauge",
+        "gauge": "dignitas",
+        "delta": -10
+      },
+      {
+        "op": "flag",
+        "key": "aureliaHostile",
+        "value": true
+      }
+    ],
+    "thenCard": {
+      "failure": "aurelia-cold"
+    },
+    "bandText": {
+      "complication": "Gossip in the steam: Invidia +3.",
+      "costly": "A gift for her clients: −150 denars.",
+      "success": "She listens.",
+      "exceptional": "She laughs at your joke."
+    },
+    "successText": "Curia +10, and her immunity: Invidia −15.",
+    "failureText": "Aurelia turns: Dignitas −10."
+  },
+  {
+    "id": "voice-in-the-net",
+    "name": "A Voice in Numinet",
+    "place": "lararium",
+    "stat": "resolve",
+    "text": "Quintilla hears one of your dead in the static. Sit with her and listen.",
+    "segments": 4,
+    "conditions": [
+      {
+        "op": "gte",
+        "path": "domus.manes.length",
+        "value": 1
+      }
+    ],
+    "cost": {
+      "complication": [
+        {
+          "op": "clientStress",
+          "delta": 8
+        }
+      ],
+      "costly": []
+    },
+    "success": [
+      {
+        "op": "memoria",
+        "delta": 3
+      },
+      {
+        "op": "gauge",
+        "gauge": "mens",
+        "delta": 10
+      }
+    ],
+    "failure": [],
+    "thenCard": {
+      "success": "quintilla-voice"
+    },
+    "bandText": {
+      "complication": "Too close to the dead: +8 Stress.",
+      "costly": "A word, maybe.",
+      "success": "A word, clearly.",
+      "exceptional": "A whole sentence."
+    },
+    "successText": "The dead speak once: Memoria +3, Mens +10."
   }
 ]

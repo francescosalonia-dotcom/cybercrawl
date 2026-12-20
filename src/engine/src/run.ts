@@ -6,8 +6,9 @@
 import { createCombat, reduce as reduceCombat } from './combat';
 import { kitSwapProblem, ownerOf, takeProblem } from './deck';
 import { applyEffects, eventAvailable } from './events';
-import { drawDomusEvents, reduceDomus, startInterlude } from './domus';
-import { registerOpera } from './opera';
+import { applyInterludeEffects, drawDomusEvents, reduceDomus, startInterlude } from './domus';
+import { advanceOpus, openOpera, registerOpera } from './opera';
+import { advanceClock } from './clocks';
 import { ALERT, alertLootMult, lockdown, patrolEncounter, reinforce, startingAlert } from './alert';
 import { chooseComitia, contractOffers } from './cursus';
 import { drawOffer, offersFor } from './rewards';
@@ -143,7 +144,8 @@ export function encounterFromRun(cat: Catalog, game: GameState, enc: EncounterDe
     ...(hasImago(game, 'gladiator') && !used0.toll ? { toll: RULES.gladiatorToll } : {}),
     ...(hasImago(game, 'physician') && !used0.stabilize ? { freeStabilize: true } : {}),
     // Devotio (§9.1, L14): the first Flatline of the munus is stabilized for free.
-    ...(game.domus.lustrum > 0 && hasThreshold(game, 'devotio') && !used0.devotio ? { devotio: true } : {}),
+    // Redesign I3: Prisca's Bargain (Pignus Vitae) gives the same, once.
+    ...(game.domus.lustrum > 0 && (hasThreshold(game, 'devotio') || game.domus.flags.pignus) && !used0.devotio ? { devotio: true } : {}),
   };
   return {
     ...enc,
@@ -165,7 +167,7 @@ function harvestCombat(cat: Catalog, run: RunState, combat: CombatState, game: G
   if (hasImago(game, 'legate')) usedB.legate = true;
   if (hasImago(game, 'gladiator') && !combat.boons?.toll) usedB.toll = true;
   if (hasImago(game, 'physician') && !combat.boons?.freeStabilize) usedB.stabilize = true;
-  if (game.domus.lustrum > 0 && hasThreshold(game, 'devotio') && !combat.boons?.devotio) usedB.devotio = true;
+  if (game.domus.lustrum > 0 && (hasThreshold(game, 'devotio') || game.domus.flags.pignus) && !combat.boons?.devotio) usedB.devotio = true;
   const xp = Object.values(combat.units)
     .filter((u) => u.side === 'enemy' && (u.dead || u.hp <= 0))
     .reduce((n, u) => n + (cat.enemies[u.defId]?.xp ?? 0), 0);
@@ -799,6 +801,8 @@ function closeRun(cat: Catalog, game: GameState, outcome: 'success' | 'extracted
     snitchEvents.push({ type: 'SnitchTalked', payload: { characterId: ch.id, invidia: RULES.traitSnitchInvidia } });
   }
   s.profile.lifetime.munera += 1;
+  // Redesign I3: Prisca's pledge is spent once its free stabilization was used in this munus.
+  if (run.boonsUsed?.devotio && d.flags.pignus && !hasThreshold(game, 'devotio')) delete d.flags.pignus;
   if (m.kind === 'tutorial') {
     s.profile.lifetime.munusZeroAttempts += 1;
     if (outcome === 'success') s.profile.flags.munusZeroDone = true;
@@ -819,6 +823,13 @@ function closeRun(cat: Catalog, game: GameState, outcome: 'success' | 'extracted
   il.events.push(...drawDomusEvents(cat, s));
   // Redesign I2: Opera that appear now start their deadline with this Interlude.
   il.events.push(...registerOpera(cat, s));
+  // Redesign I3 (Q4): a job done well for a patron moves that patron's Opus by one segment (its card, if full, goes on the table).
+  const patron = run.contract?.patron;
+  if (outcome === 'success' && patron) {
+    const apply = (fx: Parameters<typeof applyInterludeEffects>[2]) => applyInterludeEffects(cat, s, fx, {});
+    for (const o of openOpera(cat, s).filter((x) => x.munusPatron === patron))
+      il.events.push(...advanceOpus(cat, s, o.id, 'success', apply, (id, by) => advanceClock(s, id, by), { fromMunus: true }));
+  }
   return {
     state: s,
     events: [

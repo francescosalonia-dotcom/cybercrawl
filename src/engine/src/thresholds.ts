@@ -104,7 +104,8 @@ export function interludeThresholds(cat: Catalog, s: GameState): GameEvent[] {
     }
   }
   // §8.4: the Collegia stir while the house leans to the Plebs.
-  if (d.gauges.dignitas < 0) {
+  // Redesign I3: Sextus's Protection holds the street quiet for the rest of the Lustrum.
+  if (d.gauges.dignitas < 0 && !d.flags.sextusProtection) {
     out.push(...advanceClock(s, CLOCK.uprising, 1));
     if (clockFull(s, CLOCK.uprising)) d.flags.uprising = true;
   }
