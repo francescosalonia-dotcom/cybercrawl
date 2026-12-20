@@ -3,6 +3,7 @@
  * Pure functions of (catalog, input); no browser, no storage.
  */
 import type { Character, GameState, NewGameDef } from './meta';
+import { RULES } from './rules';
 import type { Catalog } from './types';
 
 export function newGame(cat: Catalog, def: NewGameDef, seed: number): GameState {
@@ -49,11 +50,12 @@ export function newGame(cat: Catalog, def: NewGameDef, seed: number): GameState 
   };
 }
 
-/** Max HP outside combat: class base (+6 at levels 2, 3, 5 — GDD §6.3). Scars are applied in S6. */
+/** Max HP outside combat: class base (+6 at levels 2, 3, 5 — GDD §6.3), less Cold Lungs (§6.6). */
 export function characterMaxHp(cat: Catalog, ch: Character): number {
   const base = cat.classes[ch.classId]?.hp ?? 0;
   const bonus = [2, 3, 5].filter((l) => ch.level >= l).length * 6;
-  return base + bonus;
+  const scars = ch.scars.includes('cold-lungs') ? RULES.scarColdLungsMaxHp : 0;
+  return Math.max(1, base + bonus - scars);
 }
 
 /** Interest due at the next Kalends (§9.2), rounded per line. */

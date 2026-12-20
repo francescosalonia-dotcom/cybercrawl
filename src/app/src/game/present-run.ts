@@ -1,4 +1,5 @@
 /** Adapter: run state → map, stub and debrief view models. Pure; no rules here. */
+import { scarTexts } from '@aes/content';
 import { munusOf, nodeOf, reachableNodes, reduceGame, type Catalog, type GameState, type LatibulumChoice, type NodeType } from '@aes/engine';
 
 export const NODE_LABEL: Record<NodeType, string> = {
@@ -30,7 +31,7 @@ export interface PartyVM {
   maxHp: number;
   stress: number;
   dead: boolean;
-  scars: string[];
+  scars: Array<{ id: string; name: string; text: string }>;
   afflictions: string[];
 }
 
@@ -61,7 +62,7 @@ export function buildParty(cat: Catalog, g: GameState): PartyVM[] {
       maxHp: m.maxHp,
       stress: m.stress,
       dead: !!m.dead,
-      scars: m.scars.map((s) => s.replace(/-/g, ' ')),
+      scars: m.scars.map((s) => ({ id: s, name: s.replace(/-/g, ' '), text: scarTexts[s] ?? '' })),
       afflictions: m.afflictions.map((a) => a.replace(/-/g, ' ')),
     };
   });

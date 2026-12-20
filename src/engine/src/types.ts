@@ -205,6 +205,8 @@ export interface EncounterAlly {
   maxHp?: number;
   scars?: Id[];
   afflictions?: Id[];
+  /** Run only: enter at most this share of max HP (Munus Zero node 5). */
+  hpPct?: number;
 }
 
 export interface EncounterEnemy {
@@ -217,6 +219,8 @@ export interface EncounterEnemy {
   patternStart?: number;
   /** Pin the first intent's target (scenario replays). */
   firstTarget?: Id;
+  /** Scripted first intent, outside the pattern; the pattern then starts at patternStart (Munus Zero node 5). */
+  firstIntent?: Id;
 }
 
 export interface EncounterDef {
@@ -226,6 +230,8 @@ export interface EncounterDef {
   allies: EncounterAlly[];
   enemies: EncounterEnemy[];
   background?: string;
+  /** The first Scar of this fight is this one instead of a roll (Munus Zero node 5, plan §3.4). */
+  scriptedScar?: Id;
 }
 
 /* ------------------------------------------------------------------ */
@@ -330,6 +336,8 @@ export interface CombatState {
   serial: number;
   /** Turn counter for logs/analytics. */
   turn: number;
+  /** Scripted Scar not yet given (EncounterDef.scriptedScar). */
+  scriptedScar?: Id;
 }
 
 export type CombatAction =

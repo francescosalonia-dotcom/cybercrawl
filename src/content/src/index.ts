@@ -21,6 +21,7 @@ import intents from './data/intents.json';
 import programs from './data/programs.json';
 import glossaryData from './data/glossary.json';
 import scars from './data/scars.json';
+import scarTextsData from './data/scar-texts.json';
 import newGameData from './data/domus/new-game.json';
 import startingRoster from './data/characters/starting-roster.json';
 import {
@@ -107,7 +108,11 @@ export function parseEncounter(raw: unknown, cat: Catalog): EncounterDef {
     for (const d of [...(a.deck ?? []), ...(a.openingHand ?? []), ...(a.drawOrder ?? [])])
       if (!cat.cards[d]) throw new Error(`encounter ${enc.id}: unknown card ${d}`);
   }
-  for (const e of enc.enemies) if (!cat.enemies[e.enemyId]) throw new Error(`encounter ${enc.id}: unknown enemy ${e.enemyId}`);
+  for (const e of enc.enemies) {
+    if (!cat.enemies[e.enemyId]) throw new Error(`encounter ${enc.id}: unknown enemy ${e.enemyId}`);
+    if (e.firstIntent && !cat.intents[e.firstIntent]) throw new Error(`encounter ${enc.id}: unknown intent ${e.firstIntent}`);
+  }
+  if (enc.scriptedScar && !cat.scars.includes(enc.scriptedScar)) throw new Error(`encounter ${enc.id}: unknown scar ${enc.scriptedScar}`);
   return enc;
 }
 
@@ -170,3 +175,7 @@ const laresSchema = z.array(
   }),
 );
 export const laresLines: LaresLine[] = laresSchema.parse(laresData);
+
+/** One line per Scar for tooltips (GDD §6.6). Every Scar in scars.json must have one. */
+export const scarTexts: Record<string, string> = z.record(z.string(), z.string().max(60)).parse(scarTextsData);
+for (const id of scars) if (!scarTexts[id]) throw new Error(`scar-texts.json: missing ${id}`);

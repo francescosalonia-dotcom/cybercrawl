@@ -104,6 +104,7 @@ export function createCombat(cat: Catalog, enc: EncounterDef): ReduceResult {
     alert: 0,
     serial: 0,
     turn: 0,
+    ...(enc.scriptedScar ? { scriptedScar: enc.scriptedScar } : {}),
   };
   const c: Ctx = { s, cat, ev: [] };
 
@@ -155,13 +156,16 @@ export function createCombat(cat: Catalog, enc: EncounterDef): ReduceResult {
     // Hands are always visible ahead of time (DECISIONS C18): without a scripted
     // opening hand, every ally draws its first hand at combat start.
     const deck = s.units[a.unitId]!.deck!;
-    if (!a.openingHand) deck.hand.push(...deck.draw.splice(0, RULES.handSize));
+    // Tremor (§6.6): the first hand of each fight is one card short.
+    if (!a.openingHand) deck.hand.push(...deck.draw.splice(0, RULES.handSize - (a.scars?.includes('tremor') ? 1 : 0)));
   }
 
   for (const e of enc.enemies) {
     const def = cat.enemies[e.enemyId];
     if (!def) throw new Error(`Unknown enemy ${e.enemyId}`);
-    const patternIndex = (e.patternStart ?? 0) % def.pattern.length;
+    const start = (e.patternStart ?? 0) % def.pattern.length;
+    // A scripted first intent sits before the pattern: the next one is pattern[start].
+    const patternIndex = e.firstIntent ? (start - 1 + def.pattern.length) % def.pattern.length : start;
     s.units[e.unitId] = {
       id: e.unitId,
       side: 'enemy',
@@ -182,7 +186,7 @@ export function createCombat(cat: Catalog, enc: EncounterDef): ReduceResult {
       scars: [],
       resolveStepsCrossed: 0,
       reactionDebt: 0,
-      intent: { intentId: def.pattern[patternIndex] as Id, patternIndex },
+      intent: { intentId: e.firstIntent ?? (def.pattern[patternIndex] as Id), patternIndex },
     };
   }
   emit(c, 'CombatStarted', { encounterId: enc.id });
@@ -671,7 +675,9 @@ function playCardInternal(
     tempoLeft: a && !opts.asReaction ? a.tempoLeft : undefined,
   });
 
-  if (def.strain) changeStress(c, u, def.strain, 'strain');
+  // Burned Fibula (§6.6): Net cards give 1 more Strain.
+  const strain = (def.strain ?? 0) + (def.tags.includes('net') && u.scars.includes('burned-fibula') ? 1 : 0);
+  if (strain) changeStress(c, u, strain, 'strain');
 
   // Sync (§5.3): another ally played a card with the tag within the window.
   let effects: Effect[] = def.effects.map((e) => ({ ...e }));
@@ -824,7 +830,8 @@ function applyEffectTo(c: Ctx, src: Unit | undefined, targets: Unit[], eff: Effe
       for (const t of targets) if (isUp(t)) delayUnit(c, t, eff.ticks);
       break;
     case 'accelerate':
-      for (const t of targets) if (isUp(t)) accelerateUnit(c, t, eff.ticks);
+      // Shattered Knee (§6.6): the caster's Accelerate is worth 1 less.
+      for (const t of targets) if (isUp(t)) accelerateUnit(c, t, Math.max(0, eff.ticks - (src?.scars.includes('shattered-knee') ? 1 : 0)));
       break;
     case 'interrupt':
       for (const t of targets) if (isUp(t)) interruptUnit(c, t);
@@ -989,11 +996,22 @@ function revive(c: Ctx, u: Unit, pct: number): void {
 }
 
 function rollScar(c: Ctx, u: Unit): void {
-  const pool = c.cat.scars.filter((s) => !u.scars.includes(s));
-  const scar = pick(c.s.rng, pool);
+  const scripted = c.s.scriptedScar && !u.scars.includes(c.s.scriptedScar) ? c.s.scriptedScar : undefined;
+  const scar = scripted ?? pick(c.s.rng, c.cat.scars.filter((s) => !u.scars.includes(s)));
+  if (scripted) delete c.s.scriptedScar;
   if (scar) {
     u.scars.push(scar);
-    emit(c, 'ScarRolled', { unitId: u.id, scar });
+    emit(c, 'ScarRolled', { unitId: u.id, scar, scripted: !!scripted });
+    applyScarOnGain(c, u, scar);
+  }
+}
+
+/** Scars that change a unit at once (§6.6). The others act where their rule applies. */
+function applyScarOnGain(c: Ctx, u: Unit, scar: Id): void {
+  if (scar === 'cold-lungs') {
+    u.maxHp = Math.max(1, u.maxHp - RULES.scarColdLungsMaxHp);
+    u.hp = Math.min(u.hp, u.maxHp);
+    emit(c, 'MaxHpChanged', { unitId: u.id, delta: -RULES.scarColdLungsMaxHp, maxHp: u.maxHp });
   }
 }
 

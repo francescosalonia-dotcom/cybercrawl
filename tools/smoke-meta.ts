@@ -167,6 +167,27 @@ try {
   if (house.gauges.denars !== 1700 || house.flags.vell_leverage !== true) fail(`Sign not saved: ${JSON.stringify(house.gauges)}`);
   console.log('✓ event: The Quiet Tax shown with arrows, survives reload, Sign saved (denars 1700, Vell leverage)');
 
+  // S6: Garum Alley, the scripted Flatline.
+  await page.getByRole('button', { name: /^FIGHT: Garum Alley/ }).click();
+  await page.locator('.hand .card').first().waitFor();
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${OUT}/27-flatline-start.png` });
+  await playFight(page);
+  if (await page.locator('.end__title--defeat').count()) fail('lost node 5 in the smoke run');
+  await page.getByRole('button', { name: 'CONTINUE' }).click();
+  await page.waitForTimeout(300);
+  const varro = await page.evaluate(async () => {
+    const req = indexedDB.open('aes-alienum');
+    const db: IDBDatabase = await new Promise((res) => (req.onsuccess = () => res(req.result)));
+    const row: any = await new Promise((res) => {
+      const g = db.transaction('saves').objectStore('saves').get('auto');
+      g.onsuccess = () => res(g.result);
+    });
+    return row.file.game.run.party[0];
+  });
+  if (!varro.scars.includes('cold-lungs') || varro.maxHp !== 42) fail(`Varro should carry Cold Lungs: ${JSON.stringify(varro)}`);
+  console.log(`✓ node 5: Varro flatlined, came back with Cold Lungs (max HP ${varro.maxHp}), fight won`);
+
   await page.getByRole('button', { name: 'NEW HOUSE' }).click().catch(() => undefined);
   await page.goto(`${BASE}?motion=reduced`);
   await page.evaluate(() => indexedDB.deleteDatabase('aes-alienum'));
