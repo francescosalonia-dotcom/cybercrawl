@@ -546,7 +546,7 @@ export function reduceGame(cat: Catalog, game: GameState, action: GameAction): G
       for (const mem of r.party) {
         if (mem.dead) continue;
         const before = { hp: mem.hp, stress: mem.stress };
-        if (choice === 'rest') mem.hp = Math.min(mem.maxHp, mem.hp + Math.floor(mem.maxHp * RULES.latibulumRestPct));
+        if (choice === 'rest') mem.hp = Math.min(mem.maxHp, mem.hp + Math.floor(mem.maxHp * (run.contract ? RULES.latibulumRestPctContract : RULES.latibulumRestPct)));
         else mem.stress = Math.max(0, mem.stress - RULES.latibulumCalmStress);
         changes.push({ characterId: mem.characterId, hp: mem.hp - before.hp, stress: mem.stress - before.stress });
       }

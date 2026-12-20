@@ -48,7 +48,7 @@
   {"id": "lanista.lash", "name": "Lash", "label": "Lash 16 · Weak", "kind": "attack", "target": "randomAlly", "delay": 4, "effects": [{"op": "damage", "amount": 16}, {"op": "status", "status": "weak", "stacks": 1, "duration": 4}]},
   {"id": "lanista.spur", "name": "Spur", "label": "Spur: Accelerate all 2", "kind": "special", "target": "allEnemies", "delay": 4, "effects": [{"op": "accelerate", "ticks": 2}]},
   {"id": "lanista.verdict", "name": "Verdict", "label": "Verdict 26", "kind": "attack", "target": "randomAlly", "delay": 6, "heavy": true, "effects": [{"op": "damage", "amount": 26}]},
-  {"id": "brutus.net-trident", "name": "Net and Trident", "label": "Net and Trident 18", "kind": "attack", "target": "randomAlly", "delay": 4, "heavy": true, "effects": [{"op": "damage", "amount": 18}]},
+  {"id": "brutus.net-trident", "name": "Net and Trident", "label": "Net and Trident 30", "kind": "attack", "target": "randomAlly", "delay": 4, "heavy": true, "effects": [{"op": "damage", "amount": 30}]},
   {"id": "brutus.roar", "name": "Roar", "label": "Roar: Weak all", "kind": "debuff", "target": "allAllies", "delay": 4, "effects": [{"op": "status", "status": "weak", "stacks": 1, "duration": 6}]},
   {"id": "brutus.call", "name": "Call Gladiators", "label": "Call Gladiators", "kind": "summon", "target": "self", "delay": 6, "effects": [{"op": "summon", "enemyId": "subura-cutter", "count": 2, "to": "self"}]}
 ]
