@@ -15,7 +15,7 @@ Specifiche complete di ogni chiave: `public/assets/manifest.json` (fonte unica) 
 3. Cambia lo stato della richiesta qui sotto in `delivered`, con data e branch/PR. Il gioco usa l'asset da solo: nessuna modifica al codice.
 4. Il codice verifica in gioco e imposta `verified` (o riapre con una nota).
 
-Stati: `open` → `in progress` → `delivered` → `verified`. Priorità: P1 = visibile nei combattimenti giocabili adesso · P2 = serve presto · P3 = quando c'è tempo.
+Stati: `proposed` (design non ancora approvato: **non lavorarla**) → `open` → `in progress` → `delivered` → `verified`. Priorità: P1 = visibile nei combattimenti giocabili adesso · P2 = serve presto · P3 = quando c'è tempo.
 
 ## Specifiche comuni
 
@@ -53,6 +53,9 @@ Stati: `open` → `in progress` → `delivered` → `verified`. Priorità: P1 = 
 | REQ-029 | `bg.ostia-docks`, `bg.subura-market` | `environments/<id>.webp` | Fondali di combattimento per Ostia e il mercato della Subura (campagna L9). Ora carta scura. | P1 | open | Claude, 2026-12-20 |
 | REQ-030 | `card.implant.mantis-burst`, `card.implant.cut-down` | `cards/<id>.png` | Carte Implant delle Mantis Blades (campagna L12). Ora riquadro segnaposto. | P2 | open | Claude, 2026-12-20 |
 | REQ-041 | `unit.brutus`, `bg.ludus-arena` | `characters/brutus-idle.png`, `environments/ludus-arena.webp` | Brutus Kael, boss del Lustrum I, e l'arena del Ludus (campagna L16). Ora usa lo sprite dell'Enforcer (`standIn`) e carta scura. | P1 | open | Claude, 2026-12-20 |
+| REQ-050 | `bg.domus.city` | `environments/domus-city.webp` | Panorama dell'Interlude: Domus Vettia in sezione + città, con i luoghi come segnaposti (docs/INTERLUDE-REDESIGN.md §6). | P2 | proposed | Claude, 2026-12-20 |
+| REQ-051 | `bg.place.<luogo>` ×8 | `environments/place-<luogo>.webp` | Fondali dei luoghi della Domus e della città per la vista del luogo (docs/INTERLUDE-REDESIGN.md §6). | P2 | proposed | Claude, 2026-12-20 |
+| REQ-052 | `portrait.<personaggio>` ×8 | `characters/portrait-<nome>.png` | Ritratti dei personaggi della Domus nella vista del luogo (docs/INTERLUDE-REDESIGN.md §6). | P3 | proposed | Claude, 2026-12-20 |
 
 ### Dettagli
 
