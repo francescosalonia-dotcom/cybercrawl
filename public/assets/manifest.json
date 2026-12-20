@@ -2007,6 +2007,282 @@
    "status": "missing",
    "placeholder": null,
    "notes": "Vigiles Alert threshold badge next to the Alert meter on the map and in refuges (campaign L4), shown at 28 px. Until delivered the meter shows plain tick marks."
+  },
+  {
+   "key": "card.gladiator.chain-sweep",
+   "file": "cards/gladiator.chain-sweep.png",
+   "group": "Card art",
+   "subject": "Chain Sweep. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Prototype (common) in the campaign reward pools (L5)."
+  },
+  {
+   "key": "card.gladiator.pit-fighter",
+   "file": "cards/gladiator.pit-fighter.png",
+   "group": "Card art",
+   "subject": "Pit Fighter. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Prototype (uncommon) in the campaign reward pools (L5)."
+  },
+  {
+   "key": "card.gladiator.iron-oath",
+   "file": "cards/gladiator.iron-oath.png",
+   "group": "Card art",
+   "subject": "Iron Oath. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Prototype (uncommon) in the campaign reward pools (L5)."
+  },
+  {
+   "key": "card.gladiator.sand-and-blood",
+   "file": "cards/gladiator.sand-and-blood.png",
+   "group": "Card art",
+   "subject": "Sand and Blood. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Prototype (rare) in the campaign reward pools (L5)."
+  },
+  {
+   "key": "card.augur.packet-storm",
+   "file": "cards/augur.packet-storm.png",
+   "group": "Card art",
+   "subject": "Packet Storm. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Prototype (common) in the campaign reward pools (L5)."
+  },
+  {
+   "key": "card.augur.backdoor",
+   "file": "cards/augur.backdoor.png",
+   "group": "Card art",
+   "subject": "Backdoor. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Prototype (common) in the campaign reward pools (L5)."
+  },
+  {
+   "key": "card.augur.mirror-daemon",
+   "file": "cards/augur.mirror-daemon.png",
+   "group": "Card art",
+   "subject": "Mirror Daemon. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Prototype (uncommon) in the campaign reward pools (L5)."
+  },
+  {
+   "key": "card.augur.oracle-burn",
+   "file": "cards/augur.oracle-burn.png",
+   "group": "Card art",
+   "subject": "Oracle Burn. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Prototype (rare) in the campaign reward pools (L5)."
+  },
+  {
+   "key": "card.medicus.field-graft",
+   "file": "cards/medicus.field-graft.png",
+   "group": "Card art",
+   "subject": "Field Graft. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Prototype (common) in the campaign reward pools (L5)."
+  },
+  {
+   "key": "card.medicus.bone-saw",
+   "file": "cards/medicus.bone-saw.png",
+   "group": "Card art",
+   "subject": "Bone Saw. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Prototype (common) in the campaign reward pools (L5)."
+  },
+  {
+   "key": "card.medicus.adrenal-spike",
+   "file": "cards/medicus.adrenal-spike.png",
+   "group": "Card art",
+   "subject": "Adrenal Spike. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Prototype (uncommon) in the campaign reward pools (L5)."
+  },
+  {
+   "key": "card.medicus.lazarus-rig",
+   "file": "cards/medicus.lazarus-rig.png",
+   "group": "Card art",
+   "subject": "Lazarus Rig. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Prototype (rare) in the campaign reward pools (L5)."
   }
  ]
 }

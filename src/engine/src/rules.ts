@@ -71,6 +71,10 @@ export const RULES = {
   alertReinforceDelay: 2,
   alertInvidiaDivisor: 5,
   maxEnemies: 4,
+  /** §7.6 Prototype rarity common/uncommon/rare by Alert tier (campaign L5). PROVISIONAL above 0. */
+  rarityByAlert: { 0: [60, 32, 8], 30: [55, 35, 10], 60: [50, 36, 14], 90: [40, 38, 22], 100: [40, 38, 22] } as Record<0 | 30 | 60 | 90 | 100, [number, number, number]>,
+  /** Cards in one offer (§7.6). */
+  offerSize: 3,
   /** §8.1 client tesserae per Interlude (plus the house's own). */
   maxClientTesserae: 5,
   /** §6.3 cumulative XP for levels 1–6. */

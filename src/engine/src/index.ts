@@ -31,3 +31,4 @@ export { advanceClock, clockFull, CLOCK } from './clocks';
 export { generateMap } from './mapgen';
 export { contractOffers, awaitingContract, lustrumTargetNext, damnatioReason, rebuildHouse, MUNERA_PER_LUSTRUM } from './cursus';
 export { ALERT, alertTier, alertLootMult, lockdown, startingAlert, patrolEncounter, reinforce, type AlertTier } from './alert';
+export { rarityWeights, rollRarity, prototypePool, drawOffer, offersFor } from './rewards';

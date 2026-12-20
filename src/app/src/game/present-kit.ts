@@ -93,8 +93,10 @@ export function buildKitView(
 }
 
 export interface RewardVM {
-  cards: Array<{ card: CardVM; ownerId: string; ownerName: string }>;
+  cards: Array<{ card: CardVM; ownerId: string; ownerName: string; rarity: string }>;
   owners: Record<string, { name: string; deck: DeckRowVM[] }>;
+  /** Offers still waiting after this one (elites give two, §7.6). */
+  more: number;
 }
 
 export function buildRewardView(cat: Catalog, g: GameState): RewardVM | undefined {
@@ -106,7 +108,8 @@ export function buildRewardView(cat: Catalog, g: GameState): RewardVM | undefine
     const owner = ownerOf(cat, g, id)!;
     const ch = g.domus.roster.find((c) => c.id === owner.characterId)!;
     owners[owner.characterId] = { name: ch.name, deck: owner.deck.map((c, i) => row(cat, c.defId, i, c.origin)) };
-    return { card: cardVM(cat.cards[id]!, ch.name.split(' ')[0] ?? ch.name), ownerId: owner.characterId, ownerName: ch.name };
+    const rarity = cat.cards[id]!.rarity;
+    return { card: cardVM(cat.cards[id]!, ch.name.split(' ')[0] ?? ch.name), ownerId: owner.characterId, ownerName: ch.name, rarity: rarity.toUpperCase() };
   });
-  return { cards, owners };
+  return { cards, owners, more: run.offers.length - 1 };
 }

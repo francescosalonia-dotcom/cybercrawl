@@ -9,6 +9,7 @@ import { applyEffects, eventAvailable } from './events';
 import { reduceDomus, startInterlude } from './domus';
 import { ALERT, alertLootMult, lockdown, patrolEncounter, reinforce, startingAlert } from './alert';
 import { contractOffers } from './cursus';
+import { drawOffer, offersFor } from './rewards';
 import { characterMaxHp } from './game';
 import type { Character, GameAction, GameState, MapDef, MunusDef, NodeDef, RunMember, RunState } from './meta';
 import { generateMap } from './mapgen';
@@ -315,13 +316,24 @@ export function reduceGame(cat: Catalog, game: GameState, action: GameAction): G
           r.components += loot.components;
           events.push({ type: 'LootGained', payload: { nodeId: node.id, ...loot } });
         }
-        const reward = node.reward ? cat.rewards[node.reward] : undefined;
-        const cards = (reward?.cards ?? []).filter((id) => ownerOf(cat, s, id));
-        if (cards.length) {
-          r.offers.push({ nodeId: node.id, cards });
-          r.phase = { kind: 'reward', nodeId: node.id };
-          events.push({ type: 'CardOffered', payload: { nodeId: node.id, cards } });
-        } else r.phase = afterNode(node);
+        if (m.generate) {
+          // §7.6 (L5): offers drawn from the Prototype pools by rarity, over the crew's classes.
+          const { count, rareFirst } = offersFor(node, r, m.kind === 'boss');
+          for (let k = 0; k < count; k++) {
+            const cards = drawOffer(cat, s, r, r.rng, rareFirst && k === 0).filter((id) => ownerOf(cat, s, id));
+            if (!cards.length) continue;
+            r.offers.push({ nodeId: node.id, cards });
+            events.push({ type: 'CardOffered', payload: { nodeId: node.id, cards } });
+          }
+        } else {
+          const reward = node.reward ? cat.rewards[node.reward] : undefined;
+          const cards = (reward?.cards ?? []).filter((id) => ownerOf(cat, s, id));
+          if (cards.length) {
+            r.offers.push({ nodeId: node.id, cards });
+            events.push({ type: 'CardOffered', payload: { nodeId: node.id, cards } });
+          }
+        }
+        r.phase = r.offers.length ? { kind: 'reward', nodeId: node.id } : afterNode(node);
       }
       return { state: s, events };
     }
