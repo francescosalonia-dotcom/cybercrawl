@@ -2,7 +2,7 @@ import type { EncounterKey } from '@aes/content';
 import type { CombatAction, CombatState, GameEvent } from '@aes/engine';
 import { create } from 'zustand';
 import { encounterFor, engine } from './engine';
-import { logLine, type Selection } from './present';
+import { logLine, selectionAction, type Selection } from './present';
 
 export interface FxItem {
   id: number;
@@ -193,10 +193,8 @@ export const useGame = create<Store>((set, get) => ({
   confirm() {
     const { selection } = get();
     if (!selection.cardId) return;
-    const action: CombatAction = selection.reactionBy
-      ? { type: 'playReaction', unitId: selection.reactionBy, cardId: selection.cardId, ...(selection.targetId ? { targetId: selection.targetId } : {}) }
-      : { type: 'playCard', cardId: selection.cardId, ...(selection.targetId ? { targetId: selection.targetId } : {}) };
-    get().dispatch(action);
+    const action = selectionAction(selection);
+    if (action) get().dispatch(action);
   },
 
   endTurn() {

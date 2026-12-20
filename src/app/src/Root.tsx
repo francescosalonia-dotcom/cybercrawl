@@ -3,6 +3,7 @@ import { App } from './App';
 import { LaresBar } from './components/Lares';
 import { Stage } from './components/Stage';
 import { useMeta } from './game/meta-store';
+import { ItemsScreen } from './screens/Backpack';
 import { DamnatioScreen } from './screens/Damnatio';
 import { DomusScreen } from './screens/Domus';
 import { EventScreen } from './screens/Event';
@@ -40,6 +41,8 @@ function GameRoot() {
         <SetupScreen />
       ) : phase === 'reward' ? (
         <RewardScreen />
+      ) : phase === 'items' ? (
+        <ItemsScreen />
       ) : phase === 'map' ? (
         <MapScreen />
       ) : phase === 'event' ? (

@@ -384,3 +384,21 @@ describe('Design decisions 2026-12-20 (DECISIONS A1–A11)', () => {
     expect(catalog.enemies['vigiles-enforcer']!.faction).toBe('vigiles');
   });
 });
+
+describe('purgeGlitches (campaign L6, Cooling Gel)', () => {
+  it('removes every Glitch from the target ally’s draw, hand and discard', () => {
+    let s = structuredClone(startOpening().state);
+    while (!s.active) s = engine.reduce(s, { type: 'advance' }).state;
+    const a = s.units[s.active.unitId]!;
+    for (const [i, pile] of (['draw', 'hand', 'discard'] as const).entries()) {
+      const id = `${a.id}.g${i}`;
+      s.cards[id] = { id, defId: 'glitch.static', ownerId: a.id };
+      a.deck![pile].push(id);
+    }
+    s.items = [{ itemId: 'cooling-gel', qty: 1 }];
+    const r = engine.reduce(s, { type: 'useItem', itemId: 'cooling-gel', targetId: a.id });
+    expect(r.events).toContainEqual({ type: 'GlitchesPurged', payload: expect.objectContaining({ unitId: a.id, count: 3 }) });
+    const d = r.state.units[a.id]!.deck!;
+    for (const id of [...d.draw, ...d.hand, ...d.discard]) expect(r.state.cards[id]!.defId).not.toBe('glitch.static');
+  });
+});

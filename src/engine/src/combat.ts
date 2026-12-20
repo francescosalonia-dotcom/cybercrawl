@@ -3,6 +3,7 @@ import { nextFloat, pick, rollD6, shuffle } from './rng';
 import { RULES } from './rules';
 import type {
   CardDef,
+  ItemDef,
   Catalog,
   CombatAction,
   CombatState,
@@ -105,6 +106,8 @@ export function createCombat(cat: Catalog, enc: EncounterDef): ReduceResult {
     serial: 0,
     turn: 0,
     ...(enc.scriptedScar ? { scriptedScar: enc.scriptedScar } : {}),
+    ...(enc.items?.length ? { items: enc.items.map((i) => ({ ...i })) } : {}),
+    ...(enc.votives?.length ? { votives: [...enc.votives] } : {}),
   };
   const c: Ctx = { s, cat, ev: [] };
 
@@ -191,6 +194,14 @@ export function createCombat(cat: Catalog, enc: EncounterDef): ReduceResult {
     };
   }
   emit(c, 'CombatStarted', { encounterId: enc.id });
+  // Votives (campaign L6): combatStart effects, each ally as caster and target.
+  for (const vid of s.votives ?? []) {
+    const v = cat.items[vid]?.votive;
+    if (v?.trigger !== 'combatStart') continue;
+    emit(c, 'VotiveTriggered', { itemId: vid, trigger: 'combatStart' });
+    for (const u of Object.values(s.units).filter((x) => x.side === 'ally'))
+      for (const eff of v.effects) applyEffectTo(c, u, [u], eff, { isAttack: false, furor: false });
+  }
   // Choose first-intent targets after every unit exists.
   for (const e of enc.enemies) {
     const u = s.units[e.unitId] as Unit;
@@ -232,6 +243,13 @@ export function reduce(cat: Catalog, state: CombatState, action: CombatAction): 
       }
       const asReaction = c.s.active?.unitId !== action.unitId;
       playCardInternal(c, action.unitId, action.cardId, action.targetId, { asReaction });
+      break;
+    }
+    case 'useItem': {
+      const check = itemUsability(cat, state, action.itemId);
+      if (!check.playable) return reject(check.reason ?? 'Cannot use that now');
+      if (check.needsTarget && (!action.targetId || !check.targets.includes(action.targetId))) return reject('Invalid target');
+      useItemInternal(c, action.itemId, action.targetId);
       break;
     }
     case 'endTurn': {
@@ -560,6 +578,61 @@ function givesBlock(def: CardDef): boolean {
  * Whether a card can be played now, at what cost, and on whom.
  * Pure query: never mutates the state. Reasons are player-facing English.
  */
+/** Can the acting ally use this consumable now (campaign L6)? Same shape as card playability. */
+export function itemUsability(cat: Catalog, s: CombatState, itemId: Id): Playability {
+  const def = cat.items[itemId];
+  const use = def?.use;
+  const no = (reason: string): Playability => ({ playable: false, reason, cost: use?.tempo ?? 0, needsTarget: false, targets: [] });
+  if (!def || !use) return no('Not a consumable');
+  if (s.result) return no('Combat is over');
+  if (!(s.items ?? []).some((i) => i.itemId === itemId && i.qty > 0)) return no('None left in the backpack');
+  const a = s.active;
+  const caster = a ? s.units[a.unitId] : undefined;
+  if (!a || !caster) return no('No ally is acting');
+  if (use.tempo > a.tempoLeft) return no(`Not enough Tempo (${use.tempo} needed, ${a.tempoLeft} left)`);
+  const pseudo = itemCard(def);
+  const { needsTarget, targets } = validTargets(s, caster, pseudo);
+  if (use.target === 'allyFlatlined' && targets.length === 0) return no('No ally in Flatline');
+  if (needsTarget && targets.length === 0) return no('No valid target');
+  return { playable: true, cost: use.tempo, needsTarget, targets };
+}
+
+/** A consumable seen as a card, so targeting and effects reuse the card rules. */
+function itemCard(def: ItemDef): CardDef {
+  return {
+    id: def.id,
+    name: def.name,
+    classId: 'neutral',
+    type: 'skill',
+    cost: def.use?.tempo ?? 0,
+    target: def.use?.target ?? 'none',
+    tags: [],
+    rarity: 'common',
+    effects: def.use?.effects ?? [],
+    keywords: [],
+    source: 'system',
+    text: def.text,
+  };
+}
+
+function useItemInternal(c: Ctx, itemId: Id, targetId: Id | undefined): void {
+  const def = c.cat.items[itemId]!;
+  const a = c.s.active!;
+  const u = c.s.units[a.unitId] as Unit;
+  const tempo = def.use!.tempo;
+  a.tempoLeft -= tempo;
+  a.tempoSpent += tempo;
+  const slot = c.s.items!.find((i) => i.itemId === itemId)!;
+  slot.qty -= 1;
+  c.s.items = c.s.items!.filter((i) => i.qty > 0);
+  emit(c, 'ItemUsed', { unitId: u.id, itemId, targetId, tempo, tempoLeft: a.tempoLeft });
+  const pseudo = itemCard(def);
+  for (const eff of pseudo.effects) {
+    if (c.s.result) break;
+    applyEffectTo(c, u, resolveEffectTargets(c, u, targetId, pseudo, eff), eff, { isAttack: false, furor: false });
+  }
+}
+
 export function cardPlayability(
   cat: Catalog,
   s: CombatState,
@@ -693,6 +766,17 @@ function playCardInternal(
       effects = mergeBonus(effects, sync.bonus);
     }
   }
+
+  // Votives (campaign L6): the first attack of the fight carries the firstAttack effects.
+  if (def.type === 'attack' && !c.s.attacked?.length && c.s.votives?.length) {
+    for (const vid of c.s.votives) {
+      const v = c.cat.items[vid]?.votive;
+      if (v?.trigger !== 'firstAttack') continue;
+      emit(c, 'VotiveTriggered', { itemId: vid, trigger: 'firstAttack', unitId });
+      effects = mergeBonus(effects, v.effects);
+    }
+  }
+  if (def.type === 'attack') c.s.attacked = [...(c.s.attacked ?? []), unitId];
 
   const targetsAlly = def.target === 'ally' || def.target === 'allyFlatlined';
   let fizzled = false;
@@ -865,6 +949,18 @@ function applyEffectTo(c: Ctx, src: Unit | undefined, targets: Unit[], eff: Effe
       break;
     case 'revive':
       for (const t of targets) if (t.flatline && !t.dead) revive(c, t, eff.hpPct);
+      break;
+    case 'purgeGlitches':
+      for (const t of targets) {
+        const d = t.deck;
+        if (!d) continue;
+        const isGlitch = (iid: Id) => c.cat.cards[c.s.cards[iid]?.defId ?? '']?.type === 'glitch';
+        const n = [...d.draw, ...d.hand, ...d.discard].filter(isGlitch).length;
+        d.draw = d.draw.filter((x) => !isGlitch(x));
+        d.hand = d.hand.filter((x) => !isGlitch(x));
+        d.discard = d.discard.filter((x) => !isGlitch(x));
+        emit(c, 'GlitchesPurged', { unitId: t.id, count: n });
+      }
       break;
     case 'install': {
       const owner = targets[0];

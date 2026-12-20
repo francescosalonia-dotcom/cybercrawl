@@ -664,3 +664,23 @@ a.link:hover, .link:hover { color: var(--aes-sulfur); }
 .rarity { font-weight: 700; color: var(--aes-mist); }
 .rarity--uncommon { color: #e8e3d4; }
 .rarity--rare { color: var(--aes-sulfur); }
+/* Backpack consumables in combat (campaign L6). */
+.items { position: absolute; right: 28px; bottom: 372px; display: flex; gap: 8px; align-items: center; z-index: 5; }
+.items__label { font: 500 12px var(--aes-data); letter-spacing: .12em; color: var(--aes-mist); }
+.items__btn { font: 600 15px var(--aes-data); padding: 6px 12px; background: var(--aes-panel); color: var(--aes-paper, #eee); border: 1px solid var(--aes-steel); cursor: pointer; }
+.items__btn:disabled { opacity: .45; cursor: default; }
+.items__btn--on { border-color: var(--aes-sulfur); color: var(--aes-sulfur); }
+/* Backpack (campaign L6). */
+.bp { background: var(--aes-panel); border-top: 4px solid var(--aes-steel); padding: 10px 16px; min-width: 360px; }
+.bp--compact { position: absolute; left: 56px; top: 690px; max-width: 900px; display: flex; gap: 24px; align-items: flex-start; }
+.bp h2 { white-space: nowrap; margin: 0 0 6px; font: 500 13px var(--aes-data); letter-spacing: .12em; color: var(--aes-mist); }
+.bp h2 small { margin-left: 8px; color: var(--aes-sulfur); }
+.bp ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.bp li { display: flex; align-items: center; gap: 8px; font: 500 15px var(--aes-body); }
+.bp li small { color: var(--aes-mist); }
+.bp__icon { width: 28px; height: 28px; display: inline-grid; place-items: center; font: 700 11px var(--aes-data); }
+.bp__icon.placeholder { border: 1px dashed var(--aes-steel); color: var(--aes-mist); }
+.bp__icon img { width: 28px; height: 28px; }
+.bp__empty { color: var(--aes-mist); }
+.items-full .bp { margin: 18px 0; max-width: 1100px; }
+.items-full__actions { display: flex; gap: 24px; align-items: center; }

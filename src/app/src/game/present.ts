@@ -168,11 +168,50 @@ function intentVM(cat: Catalog, s: CombatState, u: Unit): IntentVM | undefined {
 }
 
 /** What the current selection would do, simulated on a copy. */
+/** The action a selection stands for: a card, a reaction, or a backpack item (`item:<id>`, L6). */
+export function selectionAction(sel: Selection): CombatAction | undefined {
+  if (!sel.cardId) return undefined;
+  const target = sel.targetId ? { targetId: sel.targetId } : {};
+  if (sel.cardId.startsWith('item:')) return { type: 'useItem', itemId: sel.cardId.slice(5), ...target };
+  return sel.reactionBy ? { type: 'playReaction', unitId: sel.reactionBy, cardId: sel.cardId, ...target } : { type: 'playCard', cardId: sel.cardId, ...target };
+}
+
+export interface ItemVM {
+  id: string;
+  name: string;
+  qty: number;
+  text: string;
+  usable: boolean;
+  reason?: string;
+  selected: boolean;
+}
+
+/** Consumables carried into the fight (campaign L6). */
+export function buildItems(eng: Engine, s: CombatState, sel: Selection): ItemVM[] {
+  return (s.items ?? []).map((i) => {
+    const def = eng.catalog.items[i.itemId];
+    const p = eng.playability(s, `item:${i.itemId}`);
+    return {
+      id: i.itemId,
+      name: def?.name ?? i.itemId,
+      qty: i.qty,
+      text: def?.text ?? '',
+      usable: p.playable,
+      ...(p.playable ? {} : { reason: p.reason ?? 'Unavailable' }),
+      selected: sel.cardId === `item:${i.itemId}`,
+    };
+  });
+}
+
 export function selectionPreview(eng: Engine, s: CombatState, sel: Selection): { action?: CombatAction; preview?: Preview } {
   if (!sel.cardId) return {};
   const p = eng.playability(s, sel.cardId, sel.reactionBy ? { asReaction: true, unitId: sel.reactionBy } : {});
   if (!p.playable) return {};
   if (p.needsTarget && !sel.targetId) return {};
+  if (sel.cardId.startsWith('item:')) {
+    const action = selectionAction(sel)!;
+    return { action, preview: eng.preview(s, action) };
+  }
   const action: CombatAction = sel.reactionBy
     ? { type: 'playReaction', unitId: sel.reactionBy, cardId: sel.cardId, ...(sel.targetId ? { targetId: sel.targetId } : {}) }
     : { type: 'playCard', cardId: sel.cardId, ...(sel.targetId ? { targetId: sel.targetId } : {}) };
@@ -353,7 +392,10 @@ export function buildView(eng: Engine, s: CombatState, sel: Selection, hoverCard
 
   let confirm: ConfirmVM | undefined;
   if (selCard && p) {
-    const def = cat.cards[s.cards[selCard]!.defId]!;
+    const item = selCard.startsWith('item:') ? cat.items[selCard.slice(5)] : undefined;
+    const def: CardDef = item
+      ? { id: item.id, name: item.name, classId: 'neutral', type: 'skill', cost: item.use?.tempo ?? 0, target: item.use?.target ?? 'none', tags: [], rarity: 'common', effects: item.use?.effects ?? [], keywords: [], source: 'system', text: item.text }
+      : cat.cards[s.cards[selCard]!.defId]!;
     const target = sel.targetId ? s.units[sel.targetId] : undefined;
     const lines = preview?.ok ? describeChanges(cat, s, preview.after, preview.events) : [];
     confirm = {
@@ -420,7 +462,7 @@ export function buildView(eng: Engine, s: CombatState, sel: Selection, hoverCard
     }
   }
 
-  const forecastName = selCard ? cat.cards[s.cards[selCard]?.defId ?? '']?.name : hoverDef?.name;
+  const forecastName = selCard ? (selCard.startsWith('item:') ? cat.items[selCard.slice(5)]?.name : cat.cards[s.cards[selCard]?.defId ?? '']?.name) : hoverDef?.name;
   return {
     tick: s.tick,
     timeline,

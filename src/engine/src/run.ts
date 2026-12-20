@@ -10,6 +10,7 @@ import { reduceDomus, startInterlude } from './domus';
 import { ALERT, alertLootMult, lockdown, patrolEncounter, reinforce, startingAlert } from './alert';
 import { contractOffers } from './cursus';
 import { drawOffer, offersFor } from './rewards';
+import { addItem, componentRoom, consumablesOf, dropOne, gainItem, hasRoomFor, returnConsumables, rollDrops, shardValue } from './items';
 import { characterMaxHp } from './game';
 import type { Character, GameAction, GameState, MapDef, MunusDef, NodeDef, RunMember, RunState } from './meta';
 import { generateMap } from './mapgen';
@@ -121,9 +122,12 @@ export function encounterFromRun(cat: Catalog, game: GameState, enc: EncounterDe
     slot += 1;
     allies.push(toAlly(m, { slot, nextAt: slot }));
   }
+  const items = consumablesOf(cat, run);
   return {
     ...enc,
     seed,
+    ...(items.length ? { items } : {}),
+    ...(run.votives?.length ? { votives: [...run.votives] } : {}),
     allies,
     enemies: enc.enemies.map((e) => (e.firstTarget ? { ...e, firstTarget: idMap.get(e.firstTarget) ?? e.firstTarget } : e)),
   };
@@ -302,6 +306,7 @@ export function reduceGame(cat: Catalog, game: GameState, action: GameAction): G
       const r = s.run!;
       const node = nodeOf(map, (run.phase as { nodeId: Id }).nodeId)!;
       const result = run.combat.result;
+      returnConsumables(cat, r, r.combat!.items);
       harvestCombat(cat, r, r.combat!);
       delete r.combat;
       const events: GameEvent[] = [{ type: 'CombatCollected', payload: { nodeId: node.id, result } }];
@@ -311,11 +316,15 @@ export function reduceGame(cat: Catalog, game: GameState, action: GameAction): G
           // §7.4: the risk pays, +10% per 20 Alert; a patrol pays +20% more.
           // The Munus Zero keeps its Gate 2 balance (C49): no Alert bonus there.
           const mult = m.kind === 'tutorial' ? 1 : alertLootMult(r.alert) * (r.patrols?.includes(node.id) ? RULES.alertPatrolLoot : 1);
-          const loot = { denars: Math.round(node.loot.denars * mult), components: Math.round(node.loot.components * mult) };
+          const found = Math.round(node.loot.components * mult);
+          // §7.5: Components take backpack room (10 per slot); what does not fit stays behind.
+          const loot = { denars: Math.round(node.loot.denars * mult), components: Math.min(found, componentRoom(cat, r)) };
           r.denars += loot.denars;
           r.components += loot.components;
           events.push({ type: 'LootGained', payload: { nodeId: node.id, ...loot } });
+          if (found > loot.components) events.push({ type: 'LootLeft', payload: { nodeId: node.id, components: found - loot.components } });
         }
+        if (m.generate) for (const itemId of rollDrops(cat, r, node)) events.push(...gainItem(cat, s, r, itemId));
         if (m.generate) {
           // §7.6 (L5): offers drawn from the Prototype pools by rarity, over the crew's classes.
           const { count, rareFirst } = offersFor(node, r, m.kind === 'boss');
@@ -333,7 +342,7 @@ export function reduceGame(cat: Catalog, game: GameState, action: GameAction): G
             events.push({ type: 'CardOffered', payload: { nodeId: node.id, cards } });
           }
         }
-        r.phase = r.offers.length ? { kind: 'reward', nodeId: node.id } : afterNode(node);
+        r.phase = r.itemOffers?.length ? { kind: 'items', nodeId: node.id } : r.offers.length ? { kind: 'reward', nodeId: node.id } : afterNode(node);
       }
       return { state: s, events };
     }
@@ -446,6 +455,27 @@ export function reduceGame(cat: Catalog, game: GameState, action: GameAction): G
       };
     }
 
+    case 'dropItem': {
+      if (!['map', 'latibulum', 'items', 'reward'].includes(run.phase.kind)) return reject(game, 'Not now');
+      const s = structuredClone(game);
+      if (!dropOne(s.run!, action.itemId)) return reject(game, 'Not in the backpack');
+      return { state: s, events: [{ type: 'ItemDropped', payload: { itemId: action.itemId } }] };
+    }
+
+    case 'takeItem':
+    case 'leaveItem': {
+      if (run.phase.kind !== 'items' || !run.itemOffers?.length) return reject(game, 'Nothing found');
+      const itemId = run.itemOffers[0]!;
+      if (action.type === 'takeItem' && !hasRoomFor(cat, run, itemId)) return reject(game, 'The backpack is full: drop something first');
+      const s = structuredClone(game);
+      const r = s.run!;
+      if (action.type === 'takeItem') addItem(r, itemId);
+      r.itemOffers = r.itemOffers!.slice(1);
+      const node = nodeOf(map, run.phase.nodeId)!;
+      if (!r.itemOffers.length) r.phase = r.offers.length ? { kind: 'reward', nodeId: node.id } : afterNode(node);
+      return { state: s, events: [{ type: action.type === 'takeItem' ? 'ItemGained' : 'ItemLeft', payload: { itemId } }] };
+    }
+
     case 'continue': {
       if (run.phase.kind !== 'stub') return reject(game, 'Nothing to leave');
       const node = nodeOf(map, run.phase.nodeId)!;
@@ -502,7 +532,8 @@ export function runPayout(cat: Catalog, game: GameState): RunPayout | undefined 
   return {
     outcome,
     fee,
-    loot: kept ? { denars: run.denars, components: run.components } : { denars: 0, components: 0 },
+    // Shards are sold at home (campaign L6): their value joins the loot denars.
+    loot: kept ? { denars: run.denars + shardValue(cat, run), components: run.components } : { denars: 0, components: 0 },
     clients: run.party.map((mem) => {
       const ch = game.domus.roster.find((c) => c.id === mem.characterId);
       const xp = mem.dead ? 0 : mem.xpEarned + (outcome === 'success' ? contractXp : 0);
@@ -546,6 +577,11 @@ function closeRun(cat: Catalog, game: GameState, outcome: 'success' | 'extracted
   d.gauges.denars += denars;
   d.components += pay.loot.components;
   d.prototypes.push(...pay.prototypes);
+  // Votives with a price (Pretz Badge): paid when the munus ends.
+  for (const vid of run.votives ?? []) {
+    const inv = cat.items[vid]?.votive?.invidia;
+    if (inv) d.gauges.invidia = clampGauge(d.gauges.invidia + inv, 0, 100);
+  }
   if (outcome === 'extracted' && run.contract) {
     // §7.9: the patron remembers a job left half done.
     d.gauges.dignitas = clampGauge(d.gauges.dignitas + RULES.extractDignitas, -100, 100);

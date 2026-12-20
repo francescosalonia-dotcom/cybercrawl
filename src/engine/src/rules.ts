@@ -75,6 +75,14 @@ export const RULES = {
   rarityByAlert: { 0: [60, 32, 8], 30: [55, 35, 10], 60: [50, 36, 14], 90: [40, 38, 22], 100: [40, 38, 22] } as Record<0 | 30 | 60 | 90 | 100, [number, number, number]>,
   /** Cards in one offer (§7.6). */
   offerSize: 3,
+  /** §7.5 backpack (campaign L6). Drops are PROVISIONAL: consumable chance after a normal / big
+   *  (elite, patrol, Target) fight, shard chance, and the share of shards that are Dataurum. */
+  backpackSlots: 12,
+  componentsPerSlot: 10,
+  dropConsumable: 20,
+  dropConsumableBig: 50,
+  dropShard: 12,
+  dropDataurum: 20,
   /** §8.1 client tesserae per Interlude (plus the house's own). */
   maxClientTesserae: 5,
   /** §6.3 cumulative XP for levels 1–6. */

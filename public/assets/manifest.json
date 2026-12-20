@@ -2283,6 +2283,351 @@
    "status": "missing",
    "placeholder": null,
    "notes": "Prototype (rare) in the campaign reward pools (L5)."
+  },
+  {
+   "key": "item.stim-injector",
+   "file": "items/stim-injector.png",
+   "group": "Icon",
+   "subject": "Stim Injector: Accelerate 3 an ally. +10 Stress to them. Rome/cyber ≈ 40/60. No text.",
+   "size": [
+    256,
+    256
+   ],
+   "ratio": "1:1",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "front, centred",
+   "anchor": "centre",
+   "states": [
+    "default"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Backpack consumable (campaign L6), shown at 28–64 px. Until delivered the backpack shows the item's initials in a dashed box."
+  },
+  {
+   "key": "item.crash-kit",
+   "file": "items/crash-kit.png",
+   "group": "Icon",
+   "subject": "Crash Kit: Bring an ally back from Flatline at 25% HP. Cancel the Toll. Rome/cyber ≈ 40/60. No text.",
+   "size": [
+    256,
+    256
+   ],
+   "ratio": "1:1",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "front, centred",
+   "anchor": "centre",
+   "states": [
+    "default"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Backpack consumable (campaign L6), shown at 28–64 px. Until delivered the backpack shows the item's initials in a dashed box."
+  },
+  {
+   "key": "item.mulse-tab",
+   "file": "items/mulse-tab.png",
+   "group": "Icon",
+   "subject": "Mulse Tab: An ally loses 30 Stress. Rome/cyber ≈ 40/60. No text.",
+   "size": [
+    256,
+    256
+   ],
+   "ratio": "1:1",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "front, centred",
+   "anchor": "centre",
+   "states": [
+    "default"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Backpack consumable (campaign L6), shown at 28–64 px. Until delivered the backpack shows the item's initials in a dashed box."
+  },
+  {
+   "key": "item.cooling-gel",
+   "file": "items/cooling-gel.png",
+   "group": "Icon",
+   "subject": "Cooling Gel: Remove every Glitch from an ally's deck for this fight. Rome/cyber ≈ 40/60. No text.",
+   "size": [
+    256,
+    256
+   ],
+   "ratio": "1:1",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "front, centred",
+   "anchor": "centre",
+   "states": [
+    "default"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Backpack consumable (campaign L6), shown at 28–64 px. Until delivered the backpack shows the item's initials in a dashed box."
+  },
+  {
+   "key": "item.tiber-water-vial",
+   "file": "items/tiber-water-vial.png",
+   "group": "Icon",
+   "subject": "Tiber-water Vial: When the munus starts, the crew loses 10 Stress. Rome/cyber ≈ 40/60. No text.",
+   "size": [
+    256,
+    256
+   ],
+   "ratio": "1:1",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "front, centred",
+   "anchor": "centre",
+   "states": [
+    "default"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Backpack votive (campaign L6), shown at 28–64 px. Until delivered the backpack shows the item's initials in a dashed box."
+  },
+  {
+   "key": "item.pretz-badge",
+   "file": "items/pretz-badge.png",
+   "group": "Icon",
+   "subject": "Pretz Badge: Alert -15 now. Invidia +2 when the munus ends. Rome/cyber ≈ 40/60. No text.",
+   "size": [
+    256,
+    256
+   ],
+   "ratio": "1:1",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "front, centred",
+   "anchor": "centre",
+   "states": [
+    "default"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Backpack votive (campaign L6), shown at 28–64 px. Until delivered the backpack shows the item's initials in a dashed box."
+  },
+  {
+   "key": "item.cracked-gladius",
+   "file": "items/cracked-gladius.png",
+   "group": "Icon",
+   "subject": "Cracked Gladius: The first attack of every fight deals 4 more. Rome/cyber ≈ 40/60. No text.",
+   "size": [
+    256,
+    256
+   ],
+   "ratio": "1:1",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "front, centred",
+   "anchor": "centre",
+   "states": [
+    "default"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Backpack votive (campaign L6), shown at 28–64 px. Until delivered the backpack shows the item's initials in a dashed box."
+  },
+  {
+   "key": "item.mars-ex-voto",
+   "file": "items/mars-ex-voto.png",
+   "group": "Icon",
+   "subject": "Mars Ex-voto: The first attack of every fight leaves its target Weak for 4 ticks. Rome/cyber ≈ 40/60. No text.",
+   "size": [
+    256,
+    256
+   ],
+   "ratio": "1:1",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "front, centred",
+   "anchor": "centre",
+   "states": [
+    "default"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Backpack votive (campaign L6), shown at 28–64 px. Until delivered the backpack shows the item's initials in a dashed box."
+  },
+  {
+   "key": "item.gilded-fibula-pin",
+   "file": "items/gilded-fibula-pin.png",
+   "group": "Icon",
+   "subject": "Gilded Fibula Pin: Every fight starts with one more card in each hand. Rome/cyber ≈ 40/60. No text.",
+   "size": [
+    256,
+    256
+   ],
+   "ratio": "1:1",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "front, centred",
+   "anchor": "centre",
+   "states": [
+    "default"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Backpack votive (campaign L6), shown at 28–64 px. Until delivered the backpack shows the item's initials in a dashed box."
+  },
+  {
+   "key": "item.saints-knucklebone",
+   "file": "items/saints-knucklebone.png",
+   "group": "Icon",
+   "subject": "Saint's Knucklebone: Every fight starts with 4 Block on each ally. Rome/cyber ≈ 40/60. No text.",
+   "size": [
+    256,
+    256
+   ],
+   "ratio": "1:1",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "front, centred",
+   "anchor": "centre",
+   "states": [
+    "default"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Backpack votive (campaign L6), shown at 28–64 px. Until delivered the backpack shows the item's initials in a dashed box."
+  },
+  {
+   "key": "item.bronze-lar",
+   "file": "items/bronze-lar.png",
+   "group": "Icon",
+   "subject": "Bronze Lar: Every fight starts with each ally 4 Stress lighter. Rome/cyber ≈ 40/60. No text.",
+   "size": [
+    256,
+    256
+   ],
+   "ratio": "1:1",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "front, centred",
+   "anchor": "centre",
+   "states": [
+    "default"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Backpack votive (campaign L6), shown at 28–64 px. Until delivered the backpack shows the item's initials in a dashed box."
+  },
+  {
+   "key": "item.ostia-shell",
+   "file": "items/ostia-shell.png",
+   "group": "Icon",
+   "subject": "Ostia Shell: Every fight starts with each ally Accelerated by 1. Rome/cyber ≈ 40/60. No text.",
+   "size": [
+    256,
+    256
+   ],
+   "ratio": "1:1",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "front, centred",
+   "anchor": "centre",
+   "states": [
+    "default"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Backpack votive (campaign L6), shown at 28–64 px. Until delivered the backpack shows the item's initials in a dashed box."
+  },
+  {
+   "key": "item.data-shard",
+   "file": "items/data-shard.png",
+   "group": "Icon",
+   "subject": "Data Shard: Stolen records. Worth 60 denars to the right fence. Rome/cyber ≈ 40/60. No text.",
+   "size": [
+    256,
+    256
+   ],
+   "ratio": "1:1",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "front, centred",
+   "anchor": "centre",
+   "states": [
+    "default"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Backpack shard (campaign L6), shown at 28–64 px. Until delivered the backpack shows the item's initials in a dashed box."
+  },
+  {
+   "key": "item.dataurum-shard",
+   "file": "items/dataurum-shard.png",
+   "group": "Icon",
+   "subject": "Dataurum Shard: Gilded data. Worth 200 denars, and questions. Rome/cyber ≈ 40/60. No text.",
+   "size": [
+    256,
+    256
+   ],
+   "ratio": "1:1",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "front, centred",
+   "anchor": "centre",
+   "states": [
+    "default"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Backpack shard (campaign L6), shown at 28–64 px. Until delivered the backpack shows the item's initials in a dashed box."
+  },
+  {
+   "key": "item.components",
+   "file": "items/components.png",
+   "group": "Icon",
+   "subject": "A handful of salvaged components: screws, a cracked chip, copper coil. Rome/cyber ≈ 30/70. No text.",
+   "size": [
+    256,
+    256
+   ],
+   "ratio": "1:1",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "front, centred",
+   "anchor": "centre",
+   "states": [
+    "default"
+   ],
+   "variants": [],
+   "priority": "P3",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Components row in the backpack (campaign L6)."
   }
  ]
 }
