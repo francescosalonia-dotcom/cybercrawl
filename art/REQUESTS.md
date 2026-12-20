@@ -1,0 +1,55 @@
+# Richieste di asset · coda arte ↔ codice
+
+Questo file è il canale tra chi scrive il codice (Claude) e chi produce l'arte (GPT/Codex).
+**L'agente arte lo legge all'inizio di ogni sessione**, lavora le richieste `open` in ordine di priorità e le segna `delivered`.
+**L'agente codice aggiunge una richiesta ogni volta che introduce un asset nuovo** (unità, carta, effetto, icona) e la chiude quando l'ha verificata in gioco.
+
+Specifiche complete di ogni chiave: `public/assets/manifest.json` (fonte unica) e `docs/ASSET-INVENTORY.md`. Identità visiva: `docs/ART.md` / `art/art-bible`.
+
+## Come si consegna
+
+1. Esporta il file in `public/assets/<cartella>/` (es. `public/assets/characters/lookout-idle.png`).
+2. Aggiungi la voce nel file runtime giusto: unità e sfondi in `art/subura.runtime.json` (o un nuovo `art/<nome>.runtime.json`), carte in `art/cards.runtime.json`.
+   - Unità: chiave = campo `runtime` del manifest (es. `"lookout.idle"`), con `src`, `width`, `height`, `pivot` `[x, y]` normalizzato ai piedi, `facing`.
+   - Carte: chiave = chiave del manifest (es. `"card.gladiator.shield-bash"`), con `src`.
+3. Cambia lo stato della richiesta qui sotto in `delivered`, con data e branch/PR. Il gioco usa l'asset da solo: nessuna modifica al codice.
+4. Il codice verifica in gioco e imposta `verified` (o riapre con una nota).
+
+Stati: `open` → `in progress` → `delivered` → `verified`. Priorità: P1 = visibile nei combattimenti giocabili adesso · P2 = serve presto · P3 = quando c'è tempo.
+
+## Specifiche comuni
+
+| Tipo | Canvas | Formato | Orientamento · pivot | Note |
+|---|---|---|---|---|
+| Unità (sprite) | 960×1280 o simile, 3:4 | PNG-32 con alpha | nemici guardano a **sinistra**, alleati a destra · pivot ai piedi, al centro (≈ `[0.5, 0.98]`) | Stessa scala di tutte le unità (adulto ≈ 1150 px). Niente ombra a terra né testo. |
+| Carta (illustrazione) | 768×768, 1:1 | PNG o WebP, opaco | soggetto al centro, dettagli nel 70% centrale | Niente testo, niente cornice. |
+| Ritratto | 512×512, 1:1 | PNG opaco | 3/4, sguardo verso il lato avversario, occhi al 40% | Leggibile a 48 px. |
+| Effetto | 512×512 | PNG-32 con alpha | centrato | Una sola tinta d'accento `#d5eb19`. |
+
+## Coda
+
+| ID | Chiave manifest | Chiave runtime / file | Scopo | Priorità | Stato | Richiesto da |
+|---|---|---|---|---|---|---|
+| REQ-001 | `unit.lookout` | `lookout.idle` → `characters/lookout-idle.png` | Subura Lookout, rinforzo nell'apertura. Ora usa lo sprite del Cutter. | P1 | open | Claude, 2026-12-20 |
+| REQ-002 | `unit.optio` | `optio.idle` → `characters/optio-idle.png` | Vigiles Optio, élite dello scontro `vigiles-optio`. Ora usa lo sprite dell'Enforcer. | P1 | open | Claude, 2026-12-20 |
+| REQ-003 | `unit.junkie` | `junkie.idle` → `characters/junkie-idle.png` | Garum Junkie, rinforzo nell'apertura. Ora è una sagoma in codice. | P1 | open | Claude, 2026-12-20 |
+| REQ-004 | `card.gladiator.shield-bash` | `cards/gladiator.shield-bash.png` | Carta Core del Gladiator (2 copie in ogni mazzo). | P1 | open | Claude, 2026-12-20 |
+| REQ-005 | `card.augur.janus-gate` | `cards/augur.janus-gate.png` | Program dell'Augur nel mazzo dell'apertura. | P1 | open | Claude, 2026-12-20 |
+| REQ-006 | `portrait.*` (5) | `characters/<unità>-portrait.png` | Ritratti di Augur, Gladiator, Medicus, Cutter, Enforcer (oggi ritaglio dello sprite). | P2 | open | Claude, 2026-12-20 |
+| REQ-007 | carte senza arte (11) | `cards/<id>.png` | Terminus, Blood for the Crowd, Stim Dart, Anaesthetic, Cauterize, Static, Lethe, Libitina, Thumbs Down, Mantis Burst, Pharmakon Overdose. | P2 | open | Claude, 2026-12-20 |
+| REQ-008 | `fx.impact`, `fx.sync`, `fx.interrupt`, `fx.flatline` | `effects/*.png` | Effetti di combattimento (oggi animazioni CSS). | P3 | open | Claude, 2026-12-20 |
+| REQ-009 | `unit.drone` | `drone.idle` → `characters/drone-idle.png` | Spectacast Drone, solo nello scontro di prova `subura-crowd`. | P3 | open | Claude, 2026-12-20 |
+
+### Dettagli
+
+**REQ-001 · Subura Lookout.** Apprendista Cutter adolescente, magro, cappuccio rattoppato troppo grande, dita cromate economiche, uno shiv. Rome/cyber ≈ 35/65. Deve leggersi più piccolo e giovane del Cutter, non una sua copia.
+
+**REQ-002 · Vigiles Optio (élite).** Ufficiale dei Vigiles in lorica potenziata più pesante, elmo crestato con visiera sulfurea, lungo bastone a scarica, mantello di maglia di cavi. Rome/cyber ≈ 35/65. Deve sembrare più grosso e più importante dell'Enforcer (la UI lo mostra già più grande, con etichetta ELITE).
+
+**REQ-003 · Garum Junkie.** Tossico della Subura, scavato, tunica fradicia e rattoppata, iniettore economico al collo con fiala ambrata, dita cromate tremanti, bottiglia rotta. Rome/cyber ≈ 40/60.
+
+**REQ-004 · Shield Bash.** Scutum ammaccato che si schianta su un teppista della Subura, schegge di cromo. Testo carta: "Deal 4 damage. Weak for 4 ticks."
+
+**REQ-005 · Janus Gate.** Program: una porta a due volti di Giano che si chiude davanti a un colpo. Testo carta: "Program, 12 ticks: first enemy hit on each ally deals 6 less. Strain 4."
+
+**REQ-006 / REQ-007 / REQ-008 / REQ-009.** Soggetti e specifiche nelle rispettive voci del manifest.

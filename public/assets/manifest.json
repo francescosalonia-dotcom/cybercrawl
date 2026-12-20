@@ -162,8 +162,9 @@
    "priority": "P1",
    "status": "missing",
    "placeholder": "placeholders/units/cutter.webp",
-   "notes": "STAND-IN: until its own sprite exists the game shows the Cutter sprite (runtime cutter.idle). When lookout.idle is exported, set \"runtime\": \"lookout.idle\".",
-   "runtime": "cutter.idle"
+   "notes": "Request REQ-001 in art/REQUESTS.md. Ship art/*.runtime.json entry \"lookout.idle\"; the game switches automatically.",
+   "runtime": "lookout.idle",
+   "standIn": "cutter.idle"
   },
   {
    "key": "unit.enforcer",
@@ -216,8 +217,9 @@
    "priority": "P1",
    "status": "missing",
    "placeholder": "placeholders/units/enforcer.webp",
-   "notes": "STAND-IN: until its own sprite exists the game shows the Enforcer sprite (runtime enforcer.idle). When optio.idle is exported, set \"runtime\": \"optio.idle\". Elite: must read bigger than the Enforcer.",
-   "runtime": "enforcer.idle"
+   "notes": "Request REQ-002 in art/REQUESTS.md. Elite: must read bigger than the Enforcer. Ship runtime entry \"optio.idle\"; the game switches automatically.",
+   "runtime": "optio.idle",
+   "standIn": "enforcer.idle"
   },
   {
    "key": "portrait.augur",
@@ -487,7 +489,7 @@
    "priority": "P1",
    "status": "missing",
    "placeholder": null,
-   "notes": "Shown ≈ 180 px at 1080p."
+   "notes": "Request REQ-004 in art/REQUESTS.md. In every Gladiator starter deck."
   },
   {
    "key": "card.gladiator.gladius-thrust",
@@ -705,10 +707,10 @@
     "base"
    ],
    "variants": [],
-   "priority": "P2",
+   "priority": "P1",
    "status": "missing",
    "placeholder": null,
-   "notes": "In the starter decks, drawn after the scripted opening hand."
+   "notes": "Request REQ-005 in art/REQUESTS.md. In the opening Augur deck."
   },
   {
    "key": "card.gladiator.retiarius-net",
@@ -1500,7 +1502,7 @@
    "key": "unit.junkie",
    "file": "characters/junkie-idle.png",
    "group": "Unit",
-   "subject": "Garum Junkie (4-enemy UI test only)",
+   "subject": "Garum Junkie: gaunt Subura addict in a soaked patched tunic, cheap neck injector with an amber stim vial, twitching chrome fingers, broken bottle. Rome/cyber ≈ 40/60.",
    "size": [
     960,
     1280
@@ -1511,13 +1513,16 @@
    "orientation": "faces left",
    "anchor": "bottom-centre at the feet",
    "states": [
-    "idle"
+    "idle",
+    "attack (P2)",
+    "hit (P2)",
+    "flatline/down (P2)"
    ],
    "variants": [],
-   "priority": "P3",
+   "priority": "P1",
    "status": "missing",
    "placeholder": null,
-   "notes": "Code silhouette fallback.",
+   "notes": "Request REQ-003 in art/REQUESTS.md. Now a reinforcement in the opening fight. Ship runtime entry \"junkie.idle\".",
    "runtime": "junkie.idle"
   },
   {

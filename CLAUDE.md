@@ -27,6 +27,8 @@ pnpm screenshots:ui      # con pnpm dev attivo: tooltip, ventaglio, vista pianif
 
 Repo condiviso github.com/francescosalonia-dotcom/cybercrawl. Il codice sta in `src/` e `tests/`; `art/` e i file in `public/assets/{environments,characters,...}` li produce l'arte (GPT): non modificarli. Lavora su branch e apri PR, mai push su main.
 
+**Coda richieste arte:** `art/REQUESTS.md` (regola anche in `AGENTS.md`, letto da GPT/Codex). Quando introduci un asset nuovo nel manifest, aggiungi lì una richiesta con chiave, scopo, specifiche e priorità; quando l'arte la segna `delivered`, verificala in gioco e segnala `verified`. Un'unità senza arte può usare lo sprite di un'altra con il campo `standIn` del manifest: alla consegna della chiave `runtime` il gioco passa da solo all'arte nuova.
+
 ## Architettura (non negoziabile)
 
 ```
