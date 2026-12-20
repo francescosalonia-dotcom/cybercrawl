@@ -2,11 +2,13 @@
  * Game-level store: the GameState (profile + domus, run from S1) and its automatic save.
  * Combat keeps its own store (store.ts); this one decides which screen is shown.
  */
-import { loadNewGame } from '@aes/content';
-import { newGame, reduceGame, type CombatState, type GameAction, type GameState } from '@aes/engine';
+import { laresLines, loadNewGame, type LaresLine } from '@aes/content';
+import { newGame, reduceGame, type CombatState, type GameAction, type GameEvent, type GameState } from '@aes/engine';
 import { create } from 'zustand';
 import { catalog } from './engine';
+import { laresFor } from './guide';
 import { createSaveStore, type SaveStore } from './storage';
+import { setCombatEventSink } from './store';
 
 export type MetaStatus = 'loading' | 'empty' | 'ready' | 'error';
 
@@ -17,6 +19,11 @@ interface MetaStore {
   error?: string;
   /** Why the last action was refused (shown by the screen, cleared on the next success). */
   notice?: string;
+  /** Current Lares line (first guided attempt only) and lines already spoken this session. */
+  lares?: LaresLine;
+  laresSeen: string[];
+  hear(events: GameEvent[]): void;
+  dismissLares(): void;
   boot(): Promise<void>;
   newGame(seed?: number): Promise<void>;
   /** Replace the state and save it (every meta action goes through here). */
@@ -36,6 +43,19 @@ function store(): SaveStore {
 
 export const useMeta = create<MetaStore>((set, get) => ({
   status: 'loading',
+  laresSeen: [],
+
+  hear(events) {
+    const run = get().game?.run;
+    if (!run?.presetKit) return;
+    const nodeId = 'nodeId' in run.phase ? run.phase.nodeId : run.position;
+    const line = laresFor(laresLines, events, { ...(nodeId ? { nodeId } : {}), seen: new Set(get().laresSeen) });
+    if (line) set((st) => ({ lares: line, laresSeen: [...st.laresSeen, line.id] }));
+  },
+
+  dismissLares() {
+    set({ lares: undefined });
+  },
 
   async boot() {
     try {
@@ -71,6 +91,7 @@ export const useMeta = create<MetaStore>((set, get) => ({
     }
     set({ notice: undefined });
     await get().commit(state);
+    get().hear(events);
     return true;
   },
 
@@ -82,6 +103,7 @@ export const useMeta = create<MetaStore>((set, get) => ({
     const { state, events } = reduceGame(catalog, withCombat, { type: 'collect' });
     if (events[0]?.type === 'ActionRejected') return;
     await get().commit(state);
+    get().hear(events);
   },
 
   async abandon() {
@@ -89,3 +111,5 @@ export const useMeta = create<MetaStore>((set, get) => ({
     set({ status: 'empty', game: undefined, savedAt: undefined });
   },
 }));
+
+setCombatEventSink((events) => useMeta.getState().hear(events));

@@ -73,6 +73,7 @@ try {
   await page.getByRole('button', { name: 'BEGIN MUNUS ZERO' }).click();
   await page.getByRole('heading', { name: 'The kit' }).waitFor();
   await page.getByText(/Lares: Arena Roar for Shield Bash/).waitFor();
+  await page.getByText('I packed the bags. One old favourite each. Go.').waitFor();
   await page.screenshot({ path: `${OUT}/23-kit.png` });
   await page.getByRole('button', { name: 'SET OUT' }).click();
   console.log('✓ kit: Lares preset shown, set out');
@@ -82,7 +83,12 @@ try {
   await page.screenshot({ path: `${OUT}/21-map.png` });
   await page.getByRole('button', { name: /^FIGHT: Causeway Steps/ }).click();
   await page.locator('.hand .card').first().waitFor();
-  console.log('✓ map: node 1 opens a run combat');
+  await page.getByText('Every card costs Tempo. Spend less, and you act sooner.').waitFor();
+  const firstHand = await page.locator('.hand .card__title').allInnerTexts();
+  if (firstHand.join() !== 'PING,MERCURIUS,SOMNUS,VULCANUS') fail(`node 1 hand not piloted: ${firstHand}`);
+  await page.waitForLoadState('networkidle');
+  await page.screenshot({ path: `${OUT}/25-node1-lares.png` });
+  console.log('✓ map: node 1 opens a piloted run combat, the Lares speaks');
   await page.reload();
   await page.locator('.hand .card').first().waitFor();
   console.log('✓ reload mid-fight: the fight restarts from its start');

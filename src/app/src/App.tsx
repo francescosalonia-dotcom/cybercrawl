@@ -7,6 +7,7 @@ import { encounterFor, engine } from './game/engine';
 import { buildInspect, buildView } from './game/present';
 import { useGame } from './game/store';
 import { useMeta } from './game/meta-store';
+import { LaresBar } from './components/Lares';
 
 function EndOverlay({ result }: { result: 'victory' | 'defeat' }) {
   const mode = useGame((s) => s.mode);
@@ -211,6 +212,7 @@ export function App() {
           <ConfirmPanel vm={vm} inspect={inspectVm} />
         </section>
         <Menu />
+        <LaresBar />
         {vm.result ? <EndOverlay result={vm.result} /> : null}
       </div>
     </div>

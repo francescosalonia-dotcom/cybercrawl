@@ -79,6 +79,18 @@ function intentDef(cat: Catalog, id: Id): IntentDef {
 /* Setup                                                              */
 /* ================================================================== */
 
+/** Piloted draws: move the named cards (first match each) to the top of the pile, in order. */
+function stackTop(s: CombatState, pile: Id[], order: Id[] | undefined): Id[] {
+  if (!order?.length) return pile;
+  const rest = pile.slice();
+  const top: Id[] = [];
+  for (const defId of order) {
+    const i = rest.findIndex((iid) => s.cards[iid]?.defId === defId);
+    if (i >= 0) top.push(rest.splice(i, 1)[0] as Id);
+  }
+  return [...top, ...rest];
+}
+
 export function createCombat(cat: Catalog, enc: EncounterDef): ReduceResult {
   const s: CombatState = {
     version: 1,
@@ -137,7 +149,7 @@ export function createCombat(cat: Catalog, enc: EncounterDef): ReduceResult {
       scars: [...(a.scars ?? [])],
       resolveStepsCrossed: 0,
       reactionDebt: 0,
-      deck: { draw: shuffle(s.rng, pool), hand, discard: [], exhausted: [] },
+      deck: { draw: stackTop(s, shuffle(s.rng, pool), a.drawOrder), hand, discard: [], exhausted: [] },
       ...(a.openingHand ? { openingHandPending: true } : {}),
     };
     // Hands are always visible ahead of time (DECISIONS C18): without a scripted

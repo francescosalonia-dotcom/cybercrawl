@@ -4,9 +4,15 @@
   "seed": 2101,
   "background": "bg.subura-causeway",
   "allies": [
-    { "unitId": "augur", "classId": "augur", "slot": 1, "nextAt": 0 },
-    { "unitId": "gladiator", "classId": "gladiator", "slot": 2, "nextAt": 1 },
-    { "unitId": "medicus", "classId": "medicus", "slot": 3, "nextAt": 3 }
+    { "unitId": "augur", "classId": "augur", "slot": 1, "nextAt": 0,
+      "openingHand": ["augur.ping", "augur.mercurius", "augur.somnus", "augur.vulcanus"],
+      "drawOrder": ["augur.ping", "augur.janus-gate", "augur.mercurius", "augur.somnus"] },
+    { "unitId": "gladiator", "classId": "gladiator", "slot": 2, "nextAt": 1,
+      "openingHand": ["gladiator.gladius-thrust", "gladiator.shield-bash", "gladiator.execute", "gladiator.scutum-up"],
+      "drawOrder": ["gladiator.gladius-thrust", "gladiator.execute", "gladiator.arena-roar", "gladiator.scutum-up"] },
+    { "unitId": "medicus", "classId": "medicus", "slot": 3, "nextAt": 3,
+      "openingHand": ["medicus.scalpel", "medicus.patch", "medicus.triage", "medicus.stabilize"],
+      "drawOrder": ["medicus.scalpel", "medicus.patch", "medicus.triage", "medicus.stabilize"] }
   ],
   "enemies": [
     { "unitId": "cutter", "enemyId": "subura-cutter", "slot": 1, "nextAt": 2, "firstTarget": "gladiator" }

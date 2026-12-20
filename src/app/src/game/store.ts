@@ -48,6 +48,12 @@ interface Store {
 
 let serial = 0;
 
+/** Run mode: the meta store listens to combat events (Lares guidance). */
+let eventSink: ((events: GameEvent[]) => void) | undefined;
+export function setCombatEventSink(fn: ((events: GameEvent[]) => void) | undefined) {
+  eventSink = fn;
+}
+
 function initial(key: EncounterKey, seed?: number) {
   const enc = encounterFor(key, seed);
   const { state, events } = engine.start(enc);
@@ -134,6 +140,7 @@ export const useGame = create<Store>((set, get) => ({
     const before = get().combat;
     const { state, events } = engine.reduce(before, action);
     if (events[0]?.type === 'ActionRejected') return false;
+    if (get().mode === 'run') eventSink?.(events);
     const lines = events
       .map((e) => logLine(engine.catalog, state, e))
       .filter((t): t is string => !!t)

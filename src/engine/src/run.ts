@@ -90,8 +90,10 @@ export function encounterFromRun(cat: Catalog, game: GameState, enc: EncounterDe
     if (!m) continue;
     used.add(m.characterId);
     idMap.set(a.unitId, m.characterId);
-    const { unitId: _u, classId: _c, deck: _d, hp: _h, stress: _s, level: _l, ...rest } = a;
-    allies.push(toAlly(m, rest));
+    const { unitId: _u, classId: _c, deck: _d, hp: _h, stress: _s, level: _l, openingHand, drawOrder, ...rest } = a;
+    // Scripted hands only while the Lares guides (first Munus Zero attempt, plan §2.1).
+    const guided = run.presetKit ? { ...(openingHand ? { openingHand } : {}), ...(drawOrder ? { drawOrder } : {}) } : {};
+    allies.push(toAlly(m, { ...rest, ...guided }));
   }
   let slot = Math.max(0, ...allies.map((a) => a.slot));
   for (const m of alive) {
@@ -236,6 +238,7 @@ export function reduceGame(cat: Catalog, game: GameState, action: GameAction): G
         if (cards.length) {
           r.offers.push({ nodeId: node.id, cards });
           r.phase = { kind: 'reward', nodeId: node.id };
+          events.push({ type: 'CardOffered', payload: { nodeId: node.id, cards } });
         } else r.phase = afterNode(node);
       }
       return { state: s, events };

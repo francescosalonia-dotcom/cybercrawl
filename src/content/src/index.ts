@@ -15,6 +15,7 @@ import mzFlatline from './data/encounters/mz-flatline.json';
 import mzTarget from './data/encounters/mz-target.json';
 import munusZero from './data/munera/munus-zero.json';
 import rewards from './data/rewards.json';
+import laresData from './data/munera/lares.json';
 import intents from './data/intents.json';
 import programs from './data/programs.json';
 import glossaryData from './data/glossary.json';
@@ -99,7 +100,7 @@ export function parseEncounter(raw: unknown, cat: Catalog): EncounterDef {
   const enc = encounterSchema.parse(raw) as EncounterDef;
   for (const a of enc.allies) {
     if (!cat.classes[a.classId]) throw new Error(`encounter ${enc.id}: unknown class ${a.classId}`);
-    for (const d of [...(a.deck ?? []), ...(a.openingHand ?? [])])
+    for (const d of [...(a.deck ?? []), ...(a.openingHand ?? []), ...(a.drawOrder ?? [])])
       if (!cat.cards[d]) throw new Error(`encounter ${enc.id}: unknown card ${d}`);
   }
   for (const e of enc.enemies) if (!cat.enemies[e.enemyId]) throw new Error(`encounter ${enc.id}: unknown enemy ${e.enemyId}`);
@@ -140,3 +141,28 @@ export function loadNewGame(cat: Catalog): NewGameDef {
   byId(roster, 'character');
   return { ...base, roster } as NewGameDef;
 }
+
+/** Lares lines (plan §3.5): presentation only, matched against domain events by app/game/guide.ts. */
+export interface LaresLine {
+  id: string;
+  on: string;
+  node?: string;
+  match?: Record<string, string | number | boolean>;
+  lte?: Record<string, number>;
+  gte?: Record<string, number>;
+  text: string;
+}
+
+const laresSchema = z.array(
+  z.object({
+    id: z.string(),
+    on: z.string(),
+    node: z.string().optional(),
+    match: z.record(z.string(), z.union([z.string(), z.number(), z.boolean()])).optional(),
+    lte: z.record(z.string(), z.number()).optional(),
+    gte: z.record(z.string(), z.number()).optional(),
+    // Voice rules: dialogue ≤ 14 words.
+    text: z.string().refine((t) => t.split(/\s+/).length <= 14, 'Lares line over 14 words'),
+  }),
+);
+export const laresLines: LaresLine[] = laresSchema.parse(laresData);
