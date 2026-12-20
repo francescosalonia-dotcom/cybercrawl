@@ -181,6 +181,9 @@ export const munusSchema = z.object({
   contract: z.object({ denars: z.number().int().min(0), xp: z.number().int().min(0) }),
   background: z.string().optional(),
   deckPreset: z.record(z.string(), z.array(z.object({ replace: z.string(), with: z.string() }))).optional(),
+  standIns: z
+    .array(z.object({ id: z.string(), classId, name: z.string(), hook: z.string().optional() }))
+    .optional(),
   nodes: z
     .array(
       z.object({

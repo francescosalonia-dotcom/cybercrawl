@@ -7,7 +7,7 @@ import { kalendsDue } from './game';
 import type { Character, GameAction, GameState, InterludeEffect, InterludeState, LocationActionDef, Tessera, TesseraBand } from './meta';
 import { rollD6 } from './rng';
 import { RULES } from './rules';
-import type { Catalog, GameEvent, Id } from './types';
+import type { Catalog, ClassId, GameEvent, Id } from './types';
 
 export interface DomusReduceResult {
   state: GameState;
@@ -181,6 +181,7 @@ export function reduceDomus(cat: Catalog, game: GameState, action: GameAction): 
       d.prototypes = [];
       delete d.interlude;
       const events: GameEvent[] = [{ type: 'InterludeEnded', payload: { prototypesLost: lost } }];
+      if (d.lustrum === 0 && !s.profile.flags.munusZeroDone) events.push(...sendStandIns(cat, s));
       if (s.profile.flags.munusZeroDone && d.lustrum === 0) {
         d.lustrum = 1;
         events.push({ type: 'LustrumBegins', payload: { lustrum: 1 } });
@@ -190,6 +191,56 @@ export function reduceDomus(cat: Catalog, game: GameState, action: GameAction): 
     default:
       return reject(game, 'Not now');
   }
+}
+
+/**
+ * Munus Zero (plan §2.1, D4): the dead are dead, and the Publican fills each empty class of the
+ * fixed party with a client on credit, so the next attempt can start. Mutates the clone `s`.
+ */
+/** Classes of the Munus Zero crew left with no active client (the Publican fills them at the end of the Interlude). */
+export function standInsDue(cat: Catalog, game: GameState): ClassId[] {
+  const m = Object.values(cat.munera).find((x) => x.kind === 'tutorial');
+  if (!m?.standIns || game.domus.lustrum > 0 || game.profile.flags.munusZeroDone) return [];
+  const d = game.domus;
+  const classes = m.party.map((id) => d.roster.find((c) => c.id === id)?.classId).filter((c): c is ClassId => !!c);
+  return classes.filter((classId) => !d.roster.some((c) => c.classId === classId && c.status === 'active'));
+}
+
+function sendStandIns(cat: Catalog, s: GameState): GameEvent[] {
+  const m = Object.values(cat.munera).find((x) => x.kind === 'tutorial');
+  if (!m?.standIns) return [];
+  const d = s.domus;
+  const events: GameEvent[] = [];
+  for (const classId of standInsDue(cat, s)) {
+    const pool = m.standIns.filter((x) => x.classId === classId);
+    const cls = cat.classes[classId];
+    if (!pool.length || !cls) continue;
+    // Fresh names first; once the pool is spent the Publican sends them again under a new id.
+    const sent = d.roster.filter((c) => pool.some((x) => c.id === x.id || c.id.startsWith(`${x.id}-`))).length;
+    const pick = pool[sent % pool.length]!;
+    const id = sent < pool.length ? pick.id : `${pick.id}-${Math.floor(sent / pool.length) + 1}`;
+    d.roster.push({
+      id,
+      name: pick.name,
+      classId,
+      level: 1,
+      xp: 0,
+      stats: { ...cls.stats },
+      traits: [],
+      scars: [],
+      baseDeck: [...cls.starterDeck],
+      status: 'active',
+      origin: 'nexus',
+      stressCarry: 0,
+      afflictions: [],
+      ...(pick.hook ? { hook: pick.hook } : {}),
+    });
+    const line = d.debt.find((l) => l.creditor === 'collegia');
+    if (line) line.principal += RULES.standInDebt;
+    else d.debt.push({ creditor: 'collegia', principal: RULES.standInDebt, rate: RULES.standInRate, missed: 0 });
+    events.push({ type: 'StandInSent', payload: { characterId: id, classId, debt: RULES.standInDebt } });
+  }
+  return events;
 }
 
 /** Plain-language result of a band, for tests and bots: is the action a success? */

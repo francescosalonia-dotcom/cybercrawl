@@ -165,9 +165,14 @@ export function startRun(cat: Catalog, game: GameState, munusId: Id, seed: numbe
   if (game.domus.interlude) return reject(game, 'Finish the Interlude first');
   const m = cat.munera[munusId];
   if (!m) return reject(game, `Unknown munus ${munusId}`);
-  const members = (m.party.length ? m.party : game.domus.roster.filter((c) => c.status === 'active').slice(0, 3).map((c) => c.id))
-    .map((id) => game.domus.roster.find((c) => c.id === id))
-    .filter((c) => c && c.status === 'active');
+  const active = game.domus.roster.filter((c) => c.status === 'active');
+  const members: Array<(typeof active)[number] | undefined> = [];
+  for (const id of m.party.length ? m.party : active.slice(0, 3).map((c) => c.id)) {
+    const c = game.domus.roster.find((x) => x.id === id);
+    // A dead client of a fixed party is replaced by an active client of the same class (stand-in, D4).
+    const pick = c?.status === 'active' ? c : active.find((x) => x.classId === c?.classId && !members.includes(x) && !m.party.includes(x.id));
+    if (pick) members.push(pick);
+  }
   if (members.length === 0) return reject(game, 'No client can go');
   const s = structuredClone(game);
   const preset = m.kind === 'tutorial' && m.deckPreset && game.profile.lifetime.munusZeroAttempts === 0 ? m.deckPreset : undefined;

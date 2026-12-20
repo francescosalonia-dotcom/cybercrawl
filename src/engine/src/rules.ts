@@ -58,7 +58,7 @@ export const RULES = {
   /** PROVISIONAL (D2): advanced cards allowed in the base kit at run start. */
   maxKitSwaps: 4,
   /** Latibulum (plan §2, S4). Rest: heal this share of max HP (rounded down). PROVISIONAL. */
-  latibulumRestPct: 0.4,
+  latibulumRestPct: 0.25,
   /** Latibulum Calm: Stress removed from each living client, and Vigiles Alert lowered. PROVISIONAL. */
   latibulumCalmStress: 25,
   latibulumCalmAlert: 20,
@@ -71,6 +71,9 @@ export const RULES = {
   scarNightTerrorsStress: 10,
   /** §5.1 timeline length shown to the player. */
   timelineLength: 10,
+  /** Munus Zero (plan §2.1, D4): debt for a client the Publican sends on credit, to the Collegia at 2%. PROVISIONAL. */
+  standInDebt: 1500,
+  standInRate: 0.02,
   /** Sync memory, longer than any Sync window in the catalogue. */
   recentPlaysWindow: 12,
 } as const;

@@ -199,6 +199,7 @@ export function InterludeScreen() {
         ) : (
           <p>{vm.kalends.state === 'paid' ? 'Paid. The creditors are quiet, for now.' : 'Missed. The debt grew, and they noticed.'}</p>
         )}
+        {vm.standIns ? <p className="il__standins">{vm.standIns}</p> : null}
         <button type="button" className="aes-action il__end" disabled={!vm.done} onClick={() => void act({ type: 'endInterlude' })}>
           END THE INTERLUDE
         </button>
