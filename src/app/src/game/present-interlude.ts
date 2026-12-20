@@ -1,5 +1,5 @@
 /** Adapter: Interlude state → view model (tesserae, locations, Prototypes, Kalends). Pure; no rules here. */
-import { bandFor, kalendsToPay, type Catalog, type GameState, type Stats, type TesseraBand } from '@aes/engine';
+import { bandFor, kalendsToPay, RULES, standInsDue, type Catalog, type GameState, type Stats, type TesseraBand } from '@aes/engine';
 import { GAUGE_LABEL } from './present-event';
 
 export const BAND_LABEL: Record<TesseraBand, string> = {
@@ -41,6 +41,8 @@ export interface InterludeVM {
   prototypes: Array<{ index: number; name: string; owner: string; text: string }>;
   kalends: { state: 'due' | 'paid' | 'missed'; toPay: number; canPay: boolean; deferred: string[] };
   last?: string;
+  /** Munus Zero: who the Publican will send on credit for the dead (plan §2.1). */
+  standIns?: string;
   done: boolean;
 }
 
@@ -58,6 +60,7 @@ export function buildInterlude(cat: Catalog, g: GameState): InterludeVM | undefi
   const first = (id: string) => (id === 'domus' ? 'House' : (g.domus.roster.find((c) => c.id === id)?.name.split(' ')[0] ?? id));
   const statName = (s?: string) => (s ? s.toUpperCase() : undefined);
   const toPay = kalendsToPay(g);
+  const standIns = standInsDue(cat, g);
   const last = il.last;
   const lastAction = last ? Object.values(cat.locations).flatMap((l) => l.actions).find((a) => a.id === last.actionId) : undefined;
   return {
@@ -76,7 +79,7 @@ export function buildInterlude(cat: Catalog, g: GameState): InterludeVM | undefi
         ...(a.cost?.components ? { cost: `${a.cost.components} Component${a.cost.components > 1 ? 's' : ''}` } : {}),
         ...(a.closed ? { closed: a.closed } : {}),
         needsPrototype: a.target === 'prototype',
-        free: !a.stat,
+        free: !a.stat && !a.closed,
         ...(a.bandText ? { bands: (['complication', 'costly', 'success', 'exceptional'] as const).map((b) => ({ band: b, range: RANGES[b], text: a.bandText![b] })) } : {}),
         times: il.done.filter((d) => d === a.id).length,
       })),
@@ -90,6 +93,11 @@ export function buildInterlude(cat: Catalog, g: GameState): InterludeVM | undefi
     kalends: { state: il.kalends, toPay, canPay: toPay <= g.domus.gauges.denars, deferred: il.deferred },
     ...(last && lastAction
       ? { last: `${first(last.characterId)} · ${lastAction.name}: ${last.roll} + ${last.stat}${last.total !== last.roll + last.stat ? ' − 1' : ''} = ${last.total} · ${BAND_LABEL[last.band]}. ${lastAction.bandText?.[last.band] ?? ''}` }
+      : {}),
+    ...(standIns.length
+      ? {
+          standIns: `The Publican will send ${standIns.map((c) => `a ${cat.classes[c]?.name ?? c}`).join(', ')} on credit. Debt +${(RULES.standInDebt * standIns.length).toLocaleString('en-US')}.`,
+        }
       : {}),
     done: il.kalends !== 'due',
   };

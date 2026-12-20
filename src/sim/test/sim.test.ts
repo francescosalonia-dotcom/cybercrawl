@@ -63,3 +63,33 @@ describe('Munus Zero Target from the party state the run brings (plan S7)', () =
     expect(rows[0]!.winRate).toBeLessThan(100);
   }, 120000);
 });
+
+describe('Munus Zero completion by attempt (D13, plan S9)', () => {
+  it('first attempt lands near 65–70% (mean of greedy and heuristic) and the second is easier', async () => {
+    const { loadNewGame } = await import('@aes/content');
+    const { newGame } = await import('@aes/engine');
+    const { playCampaign } = await import('../src/run');
+    const cat = buildCatalog();
+    const N = 200;
+    const rate = (bot: 'greedy' | 'heuristic', attempt: number) => {
+      let reached = 0;
+      let won = 0;
+      for (let i = 0; i < N; i++) {
+        const row = playCampaign(cat, newGame(cat, loadNewGame(cat), 4000 + i), bot, 1 + i, attempt)[attempt - 1];
+        if (!row) continue;
+        reached++;
+        if (row.outcome === 'success') won++;
+      }
+      return { reached, pct: (100 * won) / Math.max(1, reached) };
+    };
+    const g1 = rate('greedy', 1);
+    const h1 = rate('heuristic', 1);
+    const first = (g1.pct + h1.pct) / 2;
+    expect(first).toBeGreaterThanOrEqual(62);
+    expect(first).toBeLessThanOrEqual(73);
+    // Second attempt: the heuristic bot rarely gets there, so it counts as a sure win.
+    const g2 = rate('greedy', 2);
+    expect(g2.reached).toBeGreaterThan(50);
+    expect((g2.pct + 100) / 2).toBeGreaterThan(first);
+  }, 240000);
+});

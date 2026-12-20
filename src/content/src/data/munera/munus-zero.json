@@ -6,6 +6,14 @@
   "party": ["varro", "iunia", "aemilia"],
   "contract": { "denars": 400, "xp": 30 },
   "background": "bg.subura-causeway",
+  "standIns": [
+    { "id": "brutus", "classId": "gladiator", "name": "Brutus Lien", "hook": "Sold twice already. Still standing." },
+    { "id": "livia", "classId": "augur", "name": "Livia Static", "hook": "Hears the Numinet hum in her teeth." },
+    { "id": "septima", "classId": "medicus", "name": "Septima Gauze", "hook": "Stitches fast, asks for nothing, writes everything down." },
+    { "id": "decimus", "classId": "gladiator", "name": "Decimus Rook", "hook": "Fought in three arenas. Banned from two." },
+    { "id": "oppia", "classId": "augur", "name": "Oppia Wire", "hook": "Reads omens in packet loss." },
+    { "id": "galla", "classId": "medicus", "name": "Galla Suture", "hook": "Cheap hands, steady ones. Mostly steady." }
+  ],
   "deckPreset": {
     "iunia": [{ "replace": "augur.ping", "with": "augur.janus-gate" }],
     "varro": [{ "replace": "gladiator.shield-bash", "with": "gladiator.arena-roar" }]

@@ -11,6 +11,7 @@
     "test:watch": "vitest",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p src/app/tsconfig.json --noEmit",
     "sim": "tsx src/sim/src/cli.ts",
+    "sim:run": "tsx src/sim/src/run-cli.ts",
     "replay": "tsx src/sim/src/replay-cli.ts",
     "validate:content": "tsx src/content/src/validate-cli.ts",
     "screenshots": "tsx tools/screenshots.ts",

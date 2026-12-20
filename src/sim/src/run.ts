@@ -175,3 +175,71 @@ export function playInterlude(cat: Catalog, start: GameState): { game: GameState
   step({ type: 'endInterlude' });
   return { game, events: log };
 }
+
+/**
+ * Kit policy for later attempts (D2, plan §2.1): put every stabilized card the profile owns into
+ * the kit of a client of its class, replacing a spare Core copy. The engine checks the limits.
+ */
+export function configureKits(cat: Catalog, start: GameState): GameState {
+  let game = start;
+  if (!game.run || game.run.phase.kind !== 'setup' || game.run.presetKit) return game;
+  for (const [cardId, owned] of Object.entries(game.profile.collection)) {
+    for (let n = 0; n < owned; n++) {
+      let placed = false;
+      for (const m of game.run!.party) {
+        const ch = game.domus.roster.find((c) => c.id === m.characterId)!;
+        if (ch.baseDeck.filter((id) => id === cardId).length > n) {
+          placed = true;
+          break;
+        }
+        for (let i = ch.baseDeck.length - 1; i >= 0 && !placed; i--) {
+          if (cat.cards[ch.baseDeck[i]!]?.source !== 'core') continue;
+          const r = reduceGame(cat, game, { type: 'configureDeck', characterId: ch.id, index: i, cardId });
+          if (r.events[0]?.type !== 'ActionRejected') {
+            game = r.state;
+            placed = true;
+          }
+        }
+        if (placed) break;
+      }
+    }
+  }
+  return game;
+}
+
+export interface AttemptRow {
+  attempt: number;
+  outcome: RunReport['outcome'];
+  deaths: number;
+  flatlines: number;
+  collection: number;
+  debt: number;
+}
+
+/**
+ * Munus Zero as a roguelite (D13): attempts until one succeeds (or `maxAttempts`), each followed by
+ * the Interlude bot. Returns one row per attempt.
+ */
+export function playCampaign(cat: Catalog, start: GameState, bot: BotName, seed: number, maxAttempts = 6): AttemptRow[] {
+  let game = start;
+  const rows: AttemptRow[] = [];
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    const s = reduceGame(cat, game, { type: 'startRun', munusId: 'munus-zero', seed: seed * 31 + attempt });
+    if (s.events[0]?.type === 'ActionRejected') break;
+    game = configureKits(cat, s.state);
+    const { game: after, report } = playRun(cat, game, bot, seed * 977 + attempt);
+    game = after;
+    if (game.run?.phase.kind === 'debrief') game = reduceGame(cat, game, { type: 'closeRun' }).state;
+    game = playInterlude(cat, game).game;
+    rows.push({
+      attempt,
+      outcome: report.outcome,
+      deaths: report.deaths,
+      flatlines: report.flatlines,
+      collection: Object.values(game.profile.collection).reduce((n, k) => n + k, 0),
+      debt: game.domus.debt.reduce((n, l) => n + l.principal, 0),
+    });
+    if (report.outcome === 'success' || report.outcome === 'stalled') break;
+  }
+  return rows;
+}

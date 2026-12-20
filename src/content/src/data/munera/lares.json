@@ -17,5 +17,5 @@
   { "id": "n6-start", "node": "n6", "on": "CombatStarted", "text": "The Optio. Bring him down and the contract closes." },
   { "id": "il-start", "on": "InterludeStarted", "text": "Each tessera is a day of someone's time. Spend them well." },
   { "id": "il-stabilize", "on": "PrototypeStabilized", "text": "That one is ours now. It comes on every munus." },
-  { "id": "il-kalends", "on": "KalendsPaid", "text": "Paid. The Flavii smile. It never lasts." }
+  { "id": "il-kalends", "on": "KalendsPaid", "text": "Paid. The creditors smile. It never lasts." }
 ]

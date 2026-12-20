@@ -540,6 +540,7 @@ a.link:hover, .link:hover { color: var(--aes-sulfur); }
 .il__protos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .il__protos label { display: grid; grid-template-columns: 24px 1fr; gap: 2px 8px; font: 400 17px var(--aes-body); cursor: pointer; background: var(--aes-ink); padding: 8px 10px; }
 .il__pname { font-style: normal; }
+.il__standins { margin: 12px 0 0; font: 400 16px var(--aes-body); color: var(--aes-paper); border-left: 3px solid var(--aes-steel); padding-left: 10px; }
 .il__protos span { grid-column: 2; font-size: 14px; color: var(--aes-mist); }
 .act { background: var(--aes-ink); padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; border-left: 5px solid var(--aes-sulfur); }
 .act--closed { border-left-color: var(--aes-steel); opacity: .6; }

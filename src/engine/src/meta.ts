@@ -189,6 +189,8 @@ export interface MunusDef {
   background?: string;
   /** Kit the Lares sets on the first attempt (Munus Zero): swaps applied to the run deck only. */
   deckPreset?: Record<Id, Array<{ replace: Id; with: Id }>>;
+  /** Munus Zero: who the Publican sends on credit when a client of `party` dies (plan §2.1, D4). */
+  standIns?: Array<{ id: Id; classId: ClassId; name: string; hook?: string }>;
 }
 
 /** A fixed card offer (later: pools by rarity, §7.6). */

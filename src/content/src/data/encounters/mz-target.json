@@ -35,7 +35,13 @@
       "enemyId": "vigiles-optio",
       "slot": 2,
       "nextAt": 4,
-      "hp": 120
+      "hp": 100
+    },
+    {
+      "unitId": "lookout",
+      "enemyId": "subura-lookout",
+      "slot": 3,
+      "nextAt": 6
     }
   ]
 }

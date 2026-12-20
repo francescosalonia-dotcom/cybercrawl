@@ -1,6 +1,6 @@
 # Piano tecnico · Fase 2, Munus Zero
 
-Stato: **domande D1–D15 decise da Francesco** (2026-12-20, vedi §7), **S0–S8 fatte** (C21–C42). Prossima: S9. Nessun codice ancora. Fonti: GDD §4, §6.4, §6.6, §7, §8, §9, §12.4–12.7, §15.2; `docs/DECISIONS.md` (in particolare la sezione E sul mazzo); codice su `main` dopo le PR 4 e 5.
+Stato: **domande D1–D15 decise da Francesco** (2026-12-20, vedi §7), **S0–S9 fatte** (C21–C44). Munus Zero completo; il deploy di produzione resta da fare (bloccato dalle regole di sicurezza della sessione, serve il via di Francesco). Nessun codice ancora. Fonti: GDD §4, §6.4, §6.6, §7, §8, §9, §12.4–12.7, §15.2; `docs/DECISIONS.md` (in particolare la sezione E sul mazzo); codice su `main` dopo le PR 4 e 5.
 
 Il Gate 1 (un combattimento) è chiuso. Questa fase porta il gioco dal singolo combattimento alla **prima run guidata completa**: sette nodi, un Interlude nella Domus e la prima Kalends. Alla fine si deve poter giocare dall'inizio della run fino al pagamento degli interessi senza ricaricare la pagina, con salvataggio a ogni nodo.
 
