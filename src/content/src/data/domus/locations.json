@@ -1,0 +1,111 @@
+[
+  {
+    "id": "tablinum",
+    "name": "Tablinum",
+    "actions": [
+      {
+        "id": "tablinum.read-ledger",
+        "name": "Read the ledger",
+        "text": "Every line, every rate, every collateral. Free."
+      },
+      {
+        "id": "tablinum.negotiate",
+        "name": "Negotiate terms",
+        "text": "Lean on the biggest creditor's clerk.",
+        "stat": "voice",
+        "outcomes": {
+          "complication": [
+            {
+              "op": "gauge",
+              "gauge": "invidia",
+              "delta": 4
+            }
+          ],
+          "costly": [
+            {
+              "op": "deferKalends"
+            },
+            {
+              "op": "rate",
+              "delta": 0.005
+            }
+          ],
+          "success": [
+            {
+              "op": "rate",
+              "delta": -0.005
+            }
+          ],
+          "exceptional": [
+            {
+              "op": "rate",
+              "delta": -0.005
+            },
+            {
+              "op": "gauge",
+              "gauge": "fides",
+              "delta": 3
+            }
+          ]
+        },
+        "bandText": {
+          "complication": "The clerk is insulted. Invidia up.",
+          "costly": "This Kalends waits, but the rate rises.",
+          "success": "Rate down half a point.",
+          "exceptional": "Rate down, and word gets round: Fides up."
+        }
+      }
+    ]
+  },
+  {
+    "id": "fabrica",
+    "name": "Fabrica",
+    "actions": [
+      {
+        "id": "fabrica.stabilize",
+        "name": "Stabilize a Prototype",
+        "text": "Solder a street card into something you can trust. One Component.",
+        "stat": "craft",
+        "cost": {
+          "components": 1
+        },
+        "target": "prototype",
+        "outcomes": {
+          "complication": [],
+          "costly": [
+            {
+              "op": "stabilize",
+              "flaw": true
+            }
+          ],
+          "success": [
+            {
+              "op": "stabilize"
+            }
+          ],
+          "exceptional": [
+            {
+              "op": "stabilize"
+            },
+            {
+              "op": "components",
+              "delta": 1
+            }
+          ]
+        },
+        "bandText": {
+          "complication": "Component burned. The Prototype stays.",
+          "costly": "It holds, with a Flaw: +1 Strain.",
+          "success": "Clean. It joins the collection.",
+          "exceptional": "Clean, and a Component saved."
+        }
+      },
+      {
+        "id": "fabrica.upgrade",
+        "name": "Upgrade a card",
+        "text": "Push a card past its make.",
+        "closed": "The bench needs a master first."
+      }
+    ]
+  }
+]

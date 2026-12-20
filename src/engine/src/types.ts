@@ -7,7 +7,7 @@
  * (no classes, functions or cycles) so it can go through JSON.stringify.
  */
 
-import type { MunusDef, RewardDef, EventCardDef } from './meta';
+import type { MunusDef, RewardDef, EventCardDef, LocationDef } from './meta';
 
 export type Id = string;
 export type Tick = number;
@@ -179,6 +179,8 @@ export interface Catalog {
   rewards: Record<Id, RewardDef>;
   /** Event cards by id (GDD §9.3). */
   events: Record<Id, EventCardDef>;
+  /** Domus locations by id (GDD §8.3). */
+  locations: Record<Id, LocationDef>;
 }
 
 /* ------------------------------------------------------------------ */
@@ -207,6 +209,8 @@ export interface EncounterAlly {
   afflictions?: Id[];
   /** Run only: enter at most this share of max HP (Munus Zero node 5). */
   hpPct?: number;
+  /** Cards stabilized with a Flaw (§8.3): +1 Strain when played. */
+  flawed?: Id[];
 }
 
 export interface EncounterEnemy {
@@ -291,6 +295,8 @@ export interface Unit {
   furor?: { turnsLeft: number };
   afflictions: Id[];
   virtues: Id[];
+  /** Card defs that carry a Flaw (+1 Strain). */
+  flawed?: Id[];
   scars: Id[];
   /** Resolve thresholds already crossed this combat. */
   resolveStepsCrossed: number;

@@ -1,0 +1,223 @@
+import { useMemo, useState } from 'react';
+import { catalog } from '../game/engine';
+import { useMeta } from '../game/meta-store';
+import { buildDomusView } from '../game/present-domus';
+import { BAND_LABEL, buildInterlude, forecastTessera, type ActionVM, type InterludeVM, type TesseraVM } from '../game/present-interlude';
+
+const QUALITY: Record<TesseraVM['quality'], string> = {
+  healthy: '',
+  cracked: 'CRACKED · max 4',
+  unstable: 'UNSTABLE · −1',
+  burned: 'BURNED',
+};
+
+function Action({
+  a,
+  vm,
+  tessera,
+  clientId,
+  prototype,
+  onUse,
+}: {
+  a: ActionVM;
+  vm: InterludeVM;
+  tessera?: TesseraVM;
+  clientId?: string;
+  prototype?: number;
+  onUse: () => void;
+}) {
+  const who = vm.clients.find((c) => c.id === (tessera?.ownerId === 'domus' ? clientId : tessera?.ownerId));
+  const fc = tessera && who && a.stat ? forecastTessera(tessera, who.stats[a.stat]) : undefined;
+  const blocked = a.closed ?? (a.needsPrototype && prototype === undefined ? 'No Prototype waiting.' : undefined);
+  return (
+    <article className={`act ${a.closed ? 'act--closed' : ''}`}>
+      <header>
+        <h3>{a.name}</h3>
+        {a.statLabel ? <span className="act__stat">{a.statLabel}</span> : <span className="act__stat">FREE</span>}
+      </header>
+      <p>{a.closed ?? a.text}</p>
+      {a.cost ? <p className="act__cost">Costs {a.cost}</p> : null}
+      {a.bands ? (
+        <ul className="act__bands">
+          {a.bands.map((b) => (
+            <li key={b.band} className={fc?.band === b.band ? 'act__band--on' : ''}>
+              <b>{b.range}</b> {b.text}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {!a.free && !a.closed ? (
+        <button type="button" className="aes-action" disabled={!fc || !!blocked} onClick={onUse}>
+          {fc && who ? `${who.name.toUpperCase()}: ${fc.total} · ${BAND_LABEL[fc.band]}` : blocked ? blocked.toUpperCase() : 'PICK A TESSERA'}
+        </button>
+      ) : null}
+    </article>
+  );
+}
+
+export function InterludeScreen() {
+  const game = useMeta((s) => s.game)!;
+  const act = useMeta((s) => s.act);
+  const notice = useMeta((s) => s.notice);
+  const vm = useMemo(() => buildInterlude(catalog, game), [game]);
+  const ledger = useMemo(() => buildDomusView(catalog, game), [game]);
+  const [tid, setTid] = useState<string | undefined>();
+  const [clientId, setClientId] = useState<string | undefined>();
+  const [proto, setProto] = useState(0);
+  if (!vm) return null;
+  const tessera = vm.tesserae.find((t) => t.id === tid && !t.used);
+  const prototype = vm.prototypes[proto] ? proto : vm.prototypes[0] ? 0 : undefined;
+  const use = (a: ActionVM) => {
+    if (!tessera) return;
+    void act({
+      type: 'assignTessera',
+      tesseraId: tessera.id,
+      actionId: a.id,
+      ...(tessera.ownerId === 'domus' && clientId ? { characterId: clientId } : {}),
+      ...(a.needsPrototype && prototype !== undefined ? { prototypeIndex: prototype } : {}),
+    });
+    setTid(undefined);
+  };
+  const loc = (id: string) => vm.locations.find((l) => l.id === id)!;
+  return (
+    <main className="il">
+      <header className="ev__gauges">
+        <div className="il__title">
+          <span className="domus__kicker">INTERLUDE · DOMUS VETTIA</span>
+          <h1>Between munera</h1>
+        </div>
+        {vm.gauges.map((g) => (
+          <div key={g.key} className="ev__gauge">
+            <span>{g.label.toUpperCase()}</span>
+            <b>{g.value}</b>
+          </div>
+        ))}
+        <div className="ev__gauge">
+          <span>COMPONENTS</span>
+          <b>{vm.components}</b>
+        </div>
+      </header>
+
+      <section className="il__tesserae" aria-label="Tesserae">
+        <span className="kit__label">TESSERAE · pick one, then an action</span>
+        <div className="il__dice">
+          {vm.tesserae.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              className={`die die--${t.quality} ${t.used ? 'die--used' : ''}`}
+              aria-pressed={tid === t.id}
+              aria-label={`${t.owner}'s tessera: ${t.value}${QUALITY[t.quality] ? `, ${QUALITY[t.quality]}` : ''}${t.used ? ', spent' : ''}`}
+              disabled={t.used || t.quality === 'burned'}
+              onClick={() => setTid(tid === t.id ? undefined : t.id)}
+            >
+              <b>{t.value}</b>
+              <span>{t.owner}</span>
+              {QUALITY[t.quality] ? <small>{QUALITY[t.quality]}</small> : null}
+            </button>
+          ))}
+        </div>
+        {tessera?.ownerId === 'domus' ? (
+          <div className="il__who" role="group" aria-label="Who uses the house tessera">
+            <span>House tessera: who acts?</span>
+            {vm.clients.map((c) => (
+              <button key={c.id} type="button" className={`kit__chip ${clientId === c.id ? 'kit__chip--on' : ''}`} onClick={() => setClientId(c.id)}>
+                {c.name} · V{c.stats.voice} C{c.stats.craft}
+              </button>
+            ))}
+          </div>
+        ) : null}
+        {notice ? (
+          <p className="kit__notice il__notice" role="alert">
+            {notice}
+          </p>
+        ) : vm.last ? (
+          <p className="il__last" role="status">
+            {vm.last}
+          </p>
+        ) : null}
+      </section>
+
+      <section className="il__loc il__loc--tablinum" aria-label="Tablinum">
+        <h2>TABLINUM</h2>
+        <table className="il__ledger">
+          <tbody>
+            {ledger.debt.map((l) => (
+              <tr key={l.creditor}>
+                <td>{l.creditor}</td>
+                <td>{l.principal.toLocaleString('en-US')}</td>
+                <td>{l.ratePct}</td>
+                <td>{l.interest}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {loc('tablinum')
+          .actions.filter((a) => !a.free)
+          .map((a) => (
+            <Action key={a.id} a={a} vm={vm} tessera={tessera} clientId={clientId} prototype={prototype} onUse={() => use(a)} />
+          ))}
+      </section>
+
+      <section className="il__loc il__loc--fabrica" aria-label="Fabrica">
+        <h2>FABRICA</h2>
+        {vm.prototypes.length ? (
+          <ul className="il__protos" aria-label="Prototypes waiting">
+            {vm.prototypes.map((p) => (
+              <li key={p.index}>
+                <label>
+                  <input type="radio" name="proto" checked={prototype === p.index} onChange={() => setProto(p.index)} />
+                  <em className="il__pname"><b>{p.name}</b> <small>({p.owner})</small></em>
+                  <span>{p.text}</span>
+                </label>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="kit__empty">No Prototype waiting.</p>
+        )}
+        {loc('fabrica').actions.map((a) => (
+          <Action key={a.id} a={a} vm={vm} tessera={tessera} clientId={clientId} prototype={prototype} onUse={() => use(a)} />
+        ))}
+      </section>
+
+      <section className="il__kalends" aria-label="Kalends">
+        <h2>KALENDS</h2>
+        {vm.kalends.state === 'due' ? (
+          <>
+            <p>
+              Interest due: <b>{vm.kalends.toPay} denars</b>
+              {vm.kalends.deferred.length ? <small> (deferred: {vm.kalends.deferred.join(', ')})</small> : null}
+            </p>
+            <button type="button" className="aes-action" disabled={!vm.kalends.canPay} onClick={() => void act({ type: 'payKalends' })}>
+              PAY {vm.kalends.toPay}
+            </button>
+            <button type="button" className="link" onClick={() => void act({ type: 'missKalends' })}>
+              Miss it (interest onto the debt)
+            </button>
+          </>
+        ) : (
+          <p>{vm.kalends.state === 'paid' ? 'Paid. The creditors are quiet, for now.' : 'Missed. The debt grew, and they noticed.'}</p>
+        )}
+        <button type="button" className="aes-action il__end" disabled={!vm.done} onClick={() => void act({ type: 'endInterlude' })}>
+          END THE INTERLUDE
+        </button>
+        {vm.prototypes.length && vm.done ? <small>Prototypes not stabilized are lost when the Interlude ends.</small> : null}
+      </section>
+    </main>
+  );
+}
+
+export function FinaleScreen({ onClose }: { onClose: () => void }) {
+  return (
+    <main className="stub finale">
+      <span className="domus__kicker">MUNUS ZERO · CLOSED</span>
+      <h1>Lustrum I begins</h1>
+      <p>The seal still opens doors. The debt is still yours.</p>
+      <p>The next five years open in a later build.</p>
+      <button type="button" className="aes-action" autoFocus onClick={onClose}>
+        BACK TO THE DOMUS
+      </button>
+    </main>
+  );
+}

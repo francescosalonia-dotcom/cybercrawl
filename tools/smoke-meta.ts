@@ -220,6 +220,42 @@ try {
   if (won && (domus.domus.prototypes.length < 2 || domus.domus.components !== 4)) fail(`debrief not applied: ${JSON.stringify(domus.domus.prototypes)}`);
   console.log(`✓ target ${won ? 'won' : 'lost'}; debrief survives reload; home with ${domus.domus.prototypes.length} Prototypes, ${domus.domus.components} Components`);
 
+  // S8: the Interlude and the Kalends.
+  await page.getByRole('heading', { name: 'Between munera' }).waitFor();
+  await page.reload();
+  await page.getByRole('heading', { name: 'Between munera' }).waitFor();
+  if (won) {
+    await page.getByRole('button', { name: /^Iunia's tessera/ }).click();
+    await page.getByRole('region', { name: 'Fabrica' }).getByRole('button', { name: /^IUNIA: / }).click();
+    await page.getByRole('status').filter({ hasText: 'Stabilize' }).waitFor();
+  }
+  await page.waitForLoadState('networkidle');
+  await page.screenshot({ path: `${OUT}/29-interlude.png` });
+  const pay = page.getByRole('button', { name: /^PAY \d+/ });
+  if (await pay.isEnabled()) await pay.click();
+  else await page.getByRole('button', { name: /^Miss it/ }).click();
+  await page.getByRole('button', { name: 'END THE INTERLUDE' }).click();
+  if (won) {
+    await page.getByRole('heading', { name: 'Lustrum I begins' }).waitFor();
+    await page.screenshot({ path: `${OUT}/30-finale.png` });
+    await page.getByRole('button', { name: 'BACK TO THE DOMUS' }).click();
+    if (await page.getByRole('button', { name: 'LUSTRUM I · LATER BUILD' }).isEnabled()) fail('Munus Zero offered again after completion');
+  } else {
+    await page.getByRole('button', { name: 'TRY MUNUS ZERO AGAIN' }).waitFor();
+  }
+  const after = await page.evaluate(async () => {
+    const req = indexedDB.open('aes-alienum');
+    const db: IDBDatabase = await new Promise((res) => (req.onsuccess = () => res(req.result)));
+    const row: any = await new Promise((res) => {
+      const g = db.transaction('saves').objectStore('saves').get('auto');
+      g.onsuccess = () => res(g.result);
+    });
+    return row.file.game;
+  });
+  if (after.domus.interlude || after.domus.prototypes.length) fail('Interlude not closed in the save');
+  if (won && (after.domus.lustrum !== 1 || Object.keys(after.profile.collection).length < 1)) fail(`Lustrum/collection wrong: ${JSON.stringify(after.profile)}`);
+  console.log(`✓ interlude: tessera on the Fabrica, Kalends settled, ended; ${won ? 'Lustrum I begins, ' : ''}collection ${JSON.stringify(after.profile.collection)}`);
+
   await page.getByRole('button', { name: 'NEW HOUSE' }).click().catch(() => undefined);
   await page.goto(`${BASE}?motion=reduced`);
   await page.evaluate(() => indexedDB.deleteDatabase('aes-alienum'));

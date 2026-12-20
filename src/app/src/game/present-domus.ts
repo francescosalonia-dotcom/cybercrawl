@@ -27,6 +27,7 @@ export interface DomusVM {
   totalDebt: number;
   kalendsDue: number;
   attempts: number;
+  munusZeroDone: boolean;
 }
 
 export function buildDomusView(cat: Catalog, g: GameState): DomusVM {
@@ -74,5 +75,6 @@ export function buildDomusView(cat: Catalog, g: GameState): DomusVM {
     totalDebt: totalDebt(g),
     kalendsDue: kalendsDue(g),
     attempts: g.profile.lifetime.munusZeroAttempts,
+    munusZeroDone: !!g.profile.flags.munusZeroDone,
   };
 }

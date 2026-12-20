@@ -241,3 +241,37 @@ export const eventCardSchema = z.object({
   weight: z.number().min(0),
   once: z.boolean().optional(),
 });
+
+/* Domus locations (GDD §8.3) */
+const interludeEffectSchema = z.union([
+  eventEffectSchema,
+  z.object({ op: z.literal('stabilize'), flaw: z.boolean().optional() }),
+  z.object({ op: z.literal('components'), delta: z.number().int() }),
+  z.object({ op: z.literal('rate'), delta: z.number().min(-0.1).max(0.1) }),
+  z.object({ op: z.literal('deferKalends') }),
+]);
+
+export const locationSchema = z.object({
+  id: z.string().regex(/^[a-z][a-z0-9-]*$/),
+  name: z.string(),
+  actions: z.array(
+    z.object({
+      id: z.string(),
+      name: z.string().refine(wordsMax(4), 'action name: at most 4 words'),
+      text: z.string().max(90),
+      stat: z.enum(['brawn', 'craft', 'voice', 'streets', 'resolve']).optional(),
+      cost: z.object({ components: z.number().int().min(0).optional(), denars: z.number().int().min(0).optional() }).optional(),
+      target: z.literal('prototype').optional(),
+      closed: z.string().optional(),
+      bandText: z.object({ complication: z.string().max(48), costly: z.string().max(48), success: z.string().max(48), exceptional: z.string().max(48) }).optional(),
+      outcomes: z
+        .object({
+          complication: z.array(interludeEffectSchema),
+          costly: z.array(interludeEffectSchema),
+          success: z.array(interludeEffectSchema),
+          exceptional: z.array(interludeEffectSchema),
+        })
+        .optional(),
+    }),
+  ),
+});

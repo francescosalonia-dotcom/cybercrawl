@@ -55,6 +55,8 @@ export interface Character {
 export interface Profile {
   /** Advanced cards unlocked for good, with owned copies. */
   collection: Record<Id, number>;
+  /** Stabilized with a Flaw (§8.3, 4–5): copies of these cards give +1 Strain. */
+  flawed?: Record<Id, number>;
   memoria: number;
   flags: Record<string, boolean | number>;
   lifetime: { munera: number; deaths: number; munusZeroAttempts: number };
@@ -71,8 +73,71 @@ export interface DomusState {
   prototypes: Array<{ cardId: Id; ownerId: Id }>;
   flags: Record<string, boolean | number>;
   seenEvents: Id[];
+  /** Between munera (§8): open after every debrief until endInterlude. */
+  interlude?: InterludeState;
   rng: RngState;
 }
+
+/* ------------------------------------------------------------------ */
+/* Interlude (GDD §8; plan §3.6)                                       */
+/* ------------------------------------------------------------------ */
+
+export type TesseraQuality = 'healthy' | 'cracked' | 'unstable' | 'burned';
+
+export interface Tessera {
+  id: Id;
+  /** Client whose die it is, or the house's own (the Lares). */
+  ownerId: Id | 'domus';
+  value: number;
+  quality: TesseraQuality;
+  used: boolean;
+}
+
+export interface InterludeState {
+  tesserae: Tessera[];
+  /** Location actions already resolved (by action id, with repeats). */
+  done: Id[];
+  kalends: 'due' | 'paid' | 'missed';
+  /** Creditors whose interest this Kalends was deferred by Negotiate (4–5). */
+  deferred: Faction[];
+  /** Last resolution, for the screen. */
+  last?: { actionId: Id; characterId: Id; roll: number; stat: number; total: number; band: TesseraBand };
+}
+
+export type TesseraBand = 'complication' | 'costly' | 'success' | 'exceptional';
+
+/** Location data (content/locations.json). Outcomes reuse event effects, plus Fabrica ops. */
+export interface LocationDef {
+  id: Id;
+  name: string;
+  actions: LocationActionDef[];
+}
+
+export interface LocationActionDef {
+  id: Id;
+  /** ≤ 4 words. */
+  name: string;
+  text: string;
+  stat?: keyof Stats;
+  cost?: { components?: number; denars?: number };
+  /** Needs a pending Prototype as target (Fabrica). */
+  target?: 'prototype';
+  /** Shown but closed in this build, with the reason. */
+  closed?: string;
+  /** One line per band for the screen. */
+  bandText?: Record<TesseraBand, string>;
+  outcomes?: Record<TesseraBand, InterludeEffect[]>;
+}
+
+export type InterludeEffect =
+  | EventEffect
+  /** Fabrica: the targeted Prototype enters the collection (with a Flaw: +1 Strain). */
+  | { op: 'stabilize'; flaw?: boolean }
+  | { op: 'components'; delta: number }
+  /** Tablinum: change the biggest creditor's rate (e.g. −0.005). */
+  | { op: 'rate'; delta: number }
+  /** Tablinum: the biggest creditor's interest this Kalends goes onto the principal, not missed. */
+  | { op: 'deferKalends' };
 
 export interface GameState {
   /** Shape version of GameState itself (save migrations are keyed on SaveFile.version). */
@@ -260,8 +325,13 @@ export type GameAction =
   | { type: 'latibulum'; choice: LatibulumChoice }
   /** Leave a stub node. */
   | { type: 'continue' }
-  /** From the debrief back to the Domus. */
-  | { type: 'closeRun' };
+  /** From the debrief back to the Domus (opens the Interlude). */
+  | { type: 'closeRun' }
+  /** Interlude: use a tessera on a location action; `characterId` for the house tessera, `prototypeIndex` for the Fabrica. */
+  | { type: 'assignTessera'; tesseraId: Id; actionId: Id; characterId?: Id; prototypeIndex?: number }
+  | { type: 'payKalends' }
+  | { type: 'missKalends' }
+  | { type: 'endInterlude' };
 
 /* ------------------------------------------------------------------ */
 /* Content that seeds a new game                                      */

@@ -26,3 +26,4 @@ export { reduceGame, startRun, encounterFromRun, reachableNodes, munusOf, nodeOf
 export type { GameReduceResult, RunPayout } from './run';
 export { kitSwapProblem, takeProblem, ownerOf, coreCards } from './deck';
 export { checkCondition, eventAvailable, applyEffects, readPath } from './events';
+export { reduceDomus, startInterlude, bandFor, kalendsToPay, locationAction } from './domus';

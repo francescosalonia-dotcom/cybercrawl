@@ -148,6 +148,7 @@ export function createCombat(cat: Catalog, enc: EncounterDef): ReduceResult {
       afflictions: [...(a.afflictions ?? [])],
       virtues: [],
       scars: [...(a.scars ?? [])],
+      ...(a.flawed?.length ? { flawed: [...a.flawed] } : {}),
       resolveStepsCrossed: 0,
       reactionDebt: 0,
       deck: { draw: stackTop(s, shuffle(s.rng, pool), a.drawOrder), hand, discard: [], exhausted: [] },
@@ -676,7 +677,8 @@ function playCardInternal(
   });
 
   // Burned Fibula (§6.6): Net cards give 1 more Strain.
-  const strain = (def.strain ?? 0) + (def.tags.includes('net') && u.scars.includes('burned-fibula') ? 1 : 0);
+  const strain =
+    (def.strain ?? 0) + (def.tags.includes('net') && u.scars.includes('burned-fibula') ? 1 : 0) + (u.flawed?.includes(def.id) ? 1 : 0);
   if (strain) changeStress(c, u, strain, 'strain');
 
   // Sync (§5.3): another ally played a card with the tag within the window.

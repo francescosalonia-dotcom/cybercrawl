@@ -5,6 +5,7 @@ import { Stage } from './components/Stage';
 import { useMeta } from './game/meta-store';
 import { DomusScreen } from './screens/Domus';
 import { EventScreen } from './screens/Event';
+import { FinaleScreen, InterludeScreen } from './screens/Interlude';
 import { DebriefScreen, MapScreen, RefugeScreen, RunCombat, StubScreen } from './screens/Run';
 import { RewardScreen, SetupScreen } from './screens/Kit';
 import { TitleScreen } from './screens/Title';
@@ -17,6 +18,9 @@ const reduced = params.get('motion') === 'reduced' || matchMedia('(prefers-reduc
 function GameRoot() {
   const status = useMeta((s) => s.status);
   const phase = useMeta((s) => s.game?.run?.phase.kind);
+  const interlude = useMeta((s) => !!s.game?.domus.interlude);
+  const finale = useMeta((s) => s.finale);
+  const closeFinale = useMeta((s) => s.closeFinale);
   const boot = useMeta((s) => s.boot);
   useEffect(() => {
     void boot();
@@ -41,6 +45,10 @@ function GameRoot() {
         <StubScreen />
       ) : phase === 'debrief' ? (
         <DebriefScreen />
+      ) : finale ? (
+        <FinaleScreen onClose={closeFinale} />
+      ) : interlude ? (
+        <InterludeScreen />
       ) : (
         <DomusScreen />
       )}
