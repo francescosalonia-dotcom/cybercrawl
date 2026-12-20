@@ -462,6 +462,38 @@ a.link:hover, .link:hover { color: var(--aes-sulfur); }
 .refuge__stay { background: none; border: 0; color: var(--aes-mist); font: 400 19px var(--aes-body); text-decoration: underline; cursor: pointer; padding: 0; }
 .party__afflictions { font: 600 14px var(--aes-body); color: var(--aes-sulfur); text-transform: capitalize; }
 
+/* ---------- Event card (S5) ---------- */
+.ev { position: absolute; inset: 0; background: var(--aes-ink); }
+.ev__gauges { position: absolute; left: 56px; right: 56px; top: 40px; display: flex; gap: 18px; align-items: flex-end;
+  border-bottom: 2px solid var(--aes-steel); padding-bottom: 16px; }
+.ev__gauges .domus__kicker { margin-right: auto; }
+.ev__gauge { min-width: 150px; padding: 8px 14px; background: var(--aes-panel); border-top: 4px solid var(--aes-steel); display: flex; flex-direction: column; gap: 2px; }
+.ev__gauge span { font: 500 13px var(--aes-data); letter-spacing: .12em; color: var(--aes-mist); }
+.ev__gauge b { font: 700 32px/1 var(--aes-title); }
+.ev__card { position: absolute; left: 50%; top: 200px; transform: translateX(-50%); width: 1180px; display: grid; grid-template-columns: 280px 1fr; gap: 40px;
+  background: var(--aes-paper); color: var(--aes-ink); padding: 36px 40px; border-left: 12px solid var(--aes-sulfur); }
+.ev__portrait { width: 280px; height: 280px; background: var(--aes-ink); display: grid; place-items: center; overflow: hidden; }
+.ev__portrait img { width: 100%; height: 100%; object-fit: cover; }
+.ev__portrait span { font: 700 120px/1 var(--aes-title); color: var(--aes-sulfur); letter-spacing: .04em; }
+.ev__body { display: flex; flex-direction: column; gap: 10px; justify-content: center; }
+.ev__body .domus__kicker { color: var(--aes-steel); }
+.ev__body h1 { margin: 0; font: 700 64px/1 var(--aes-title); }
+.ev__body blockquote { margin: 10px 0 0; font: 400 34px/1.3 var(--aes-body); }
+.ev__choices { position: absolute; left: 50%; top: 600px; transform: translateX(-50%); width: 1180px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+.ev__choice { display: flex; flex-direction: column; gap: 16px; align-items: flex-start; }
+.ev__choice--right { align-items: flex-end; }
+.ev__choice .aes-action { cursor: pointer; font-size: 34px; padding: .4em 1.6em; }
+.ev__arrows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.ev__choice--right .ev__arrows { align-items: flex-end; }
+.ev__arrow { display: flex; gap: 12px; align-items: center; font: 600 22px var(--aes-body); }
+.ev__marks { font-size: 18px; letter-spacing: .1em; min-width: 66px; }
+.ev__choice--right .ev__arrow { flex-direction: row-reverse; }
+.ev__choice--right .ev__marks { text-align: right; }
+.ev__arrow--good .ev__marks { color: var(--aes-sulfur); }
+.ev__arrow--bad { color: var(--aes-mist); }
+.ev__arrow--bad .ev__marks { color: var(--aes-paper); }
+.ev__hidden { font: italic 400 19px var(--aes-body); color: var(--aes-mist); }
+
 /* ---------- Kit and rewards (S2) ---------- */
 .kit { position: absolute; inset: 0; padding: 0 56px; }
 .kit__head .aes-action { cursor: pointer; font-size: 26px; padding: .4em 1.4em; }

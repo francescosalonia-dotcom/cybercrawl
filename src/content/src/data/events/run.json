@@ -1,0 +1,17 @@
+[
+  {
+    "id": "quiet-tax",
+    "category": "street",
+    "speaker": "marcus-vell",
+    "speakerName": "Marcus Vell",
+    "speakerRole": "Publican",
+    "text": "Your seal still opens doors. Mine opens wallets. Let's trade.",
+    "left": { "label": "Refuse.", "effects": [{ "op": "gauge", "gauge": "dignitas", "delta": 6 }, { "op": "gauge", "gauge": "invidia", "delta": 4 }] },
+    "right": {
+      "label": "Sign.",
+      "effects": [{ "op": "denars", "amount": 900 }, { "op": "gauge", "gauge": "fides", "delta": -10 }, { "op": "flag", "key": "vell_leverage", "value": true }]
+    },
+    "conditions": [{ "op": "flag", "key": "vell_leverage", "value": false }],
+    "weight": 1
+  }
+]

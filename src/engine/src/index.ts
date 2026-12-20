@@ -25,3 +25,4 @@ export type { SaveFile, Migration } from './save';
 export { reduceGame, startRun, encounterFromRun, reachableNodes, munusOf, nodeOf } from './run';
 export type { GameReduceResult } from './run';
 export { kitSwapProblem, takeProblem, ownerOf, coreCards } from './deck';
+export { checkCondition, eventAvailable, applyEffects, readPath } from './events';

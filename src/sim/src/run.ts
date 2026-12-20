@@ -56,6 +56,10 @@ export function playRun(
       case 'stub':
         step({ type: 'continue' });
         break;
+      case 'event':
+        // Policy (plan §3.9): a coin flip on the bot's own RNG.
+        step({ type: 'chooseEvent', side: rand() < 0.5 ? 'left' : 'right' });
+        break;
       case 'latibulum': {
         // Policy (plan §3.9): Calm when mean Stress of the living is above 40, otherwise Rest.
         const alive = run.party.filter((p) => !p.dead);

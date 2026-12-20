@@ -113,8 +113,8 @@ describe('card gains in the run (DECISIONS E, D2, D3)', () => {
     g = act(g, { type: 'takeCard', cardId: 'gladiator.rusted-trident', mode: 'add' }).state;
     g = act(g, { type: 'enterNode', nodeId: 'n3' }).state; // refuge
     g = act(g, { type: 'latibulum', choice: 'rest' }).state;
-    g = act(g, { type: 'enterNode', nodeId: 'n4' }).state;
-    g = act(g, { type: 'continue' }).state;
+    g = act(g, { type: 'enterNode', nodeId: 'n4' }).state; // The Quiet Tax
+    g = act(g, { type: 'chooseEvent', side: 'left' }).state;
     g = act(g, { type: 'enterNode', nodeId: 'n5' }).state;
     const c = g.run!.combat!;
     const varroCards = Object.values(c.cards).filter((x) => x.ownerId === 'varro').map((x) => x.defId);

@@ -7,7 +7,7 @@
  * (no classes, functions or cycles) so it can go through JSON.stringify.
  */
 
-import type { MunusDef, RewardDef } from './meta';
+import type { MunusDef, RewardDef, EventCardDef } from './meta';
 
 export type Id = string;
 export type Tick = number;
@@ -177,6 +177,8 @@ export interface Catalog {
   munera: Record<Id, MunusDef>;
   /** Card offers by id. */
   rewards: Record<Id, RewardDef>;
+  /** Event cards by id (GDD §9.3). */
+  events: Record<Id, EventCardDef>;
 }
 
 /* ------------------------------------------------------------------ */

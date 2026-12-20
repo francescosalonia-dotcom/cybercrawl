@@ -145,6 +145,28 @@ try {
   if (!(hp(hpAfter) > hp(hpBefore) || /HP (\d+)\/\1/.test(hpBefore))) fail(`Rest did not heal: ${hpBefore} → ${hpAfter}`);
   console.log(`✓ refuge: reload keeps it, Refine refused, Extract asks first, Rest heals (${hpBefore} → ${hpAfter})`);
 
+  // S5: The Quiet Tax.
+  await page.getByRole('button', { name: /^EVENT: The Publican/ }).click();
+  await page.getByRole('heading', { name: 'Marcus Vell' }).waitFor();
+  await page.reload();
+  await page.getByRole('heading', { name: 'Marcus Vell' }).waitFor();
+  if (/\d{3}/.test(await page.locator('.ev__choices').innerText())) fail('event effects show numbers');
+  await page.waitForLoadState('networkidle');
+  await page.screenshot({ path: `${OUT}/26-event.png` });
+  await page.getByRole('button', { name: 'SIGN' }).click();
+  await page.getByRole('button', { name: /^FIGHT: Garum Alley/ }).waitFor();
+  const house = await page.evaluate(async () => {
+    const req = indexedDB.open('aes-alienum');
+    const db: IDBDatabase = await new Promise((res) => (req.onsuccess = () => res(req.result)));
+    const row: any = await new Promise((res) => {
+      const g = db.transaction('saves').objectStore('saves').get('auto');
+      g.onsuccess = () => res(g.result);
+    });
+    return row.file.game.domus;
+  });
+  if (house.gauges.denars !== 1700 || house.flags.vell_leverage !== true) fail(`Sign not saved: ${JSON.stringify(house.gauges)}`);
+  console.log('✓ event: The Quiet Tax shown with arrows, survives reload, Sign saved (denars 1700, Vell leverage)');
+
   await page.getByRole('button', { name: 'NEW HOUSE' }).click().catch(() => undefined);
   await page.goto(`${BASE}?motion=reduced`);
   await page.evaluate(() => indexedDB.deleteDatabase('aes-alienum'));
