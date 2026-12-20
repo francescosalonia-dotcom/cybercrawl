@@ -30,18 +30,18 @@ Stati: `proposed` (design non ancora approvato: **non lavorarla**) → `open` �
 
 | ID | Chiave manifest | Chiave runtime / file | Scopo | Priorità | Stato | Richiesto da |
 |---|---|---|---|---|---|---|
-| REQ-001 | `unit.lookout` | `lookout.idle` → `characters/lookout-idle.png` | Subura Lookout, rinforzo nell'apertura. Ora usa lo sprite del Cutter. | P1 | open | Claude, 2026-12-20 |
-| REQ-002 | `unit.optio` | `optio.idle` → `characters/optio-idle.png` | Vigiles Optio, élite dello scontro `vigiles-optio`. Ora usa lo sprite dell'Enforcer. | P1 | open | Claude, 2026-12-20 |
-| REQ-003 | `unit.junkie` | `junkie.idle` → `characters/junkie-idle.png` | Garum Junkie, rinforzo nell'apertura. Ora è una sagoma in codice. | P1 | open | Claude, 2026-12-20 |
-| REQ-004 | `card.gladiator.shield-bash` | `cards/gladiator.shield-bash.png` | Carta Core del Gladiator (2 copie in ogni mazzo). | P1 | open | Claude, 2026-12-20 |
-| REQ-005 | `card.augur.janus-gate` | `cards/augur.janus-gate.png` | Program dell'Augur nel mazzo dell'apertura. | P1 | open | Claude, 2026-12-20 |
-| REQ-006 | `portrait.*` (5) | `characters/<unità>-portrait.png` | Ritratti di Augur, Gladiator, Medicus, Cutter, Enforcer (oggi ritaglio dello sprite). | P2 | open | Claude, 2026-12-20 |
-| REQ-007 | carte senza arte (11) | `cards/<id>.png` | Terminus, Blood for the Crowd, Stim Dart, Anaesthetic, Cauterize, Static, Lethe, Libitina, Thumbs Down, Mantis Burst, Pharmakon Overdose. | P2 | open | Claude, 2026-12-20 |
+| REQ-001 | `unit.lookout` | `lookout.idle` → `characters/lookout-idle.png` | Subura Lookout, rinforzo nell'apertura. Ora usa lo sprite del Cutter. | P1 | verified | Claude, 2026-12-20 |
+| REQ-002 | `unit.optio` | `optio.idle` → `characters/optio-idle.png` | Vigiles Optio, élite dello scontro `vigiles-optio`. Ora usa lo sprite dell'Enforcer. | P1 | verified | Claude, 2026-12-20 |
+| REQ-003 | `unit.junkie` | `junkie.idle` → `characters/junkie-idle.png` | Garum Junkie, rinforzo nell'apertura. Ora è una sagoma in codice. | P1 | verified | Claude, 2026-12-20 |
+| REQ-004 | `card.gladiator.shield-bash` | `cards/gladiator.shield-bash.png` | Carta Core del Gladiator (2 copie in ogni mazzo). | P1 | verified | Claude, 2026-12-20 |
+| REQ-005 | `card.augur.janus-gate` | `cards/augur.janus-gate.png` | Program dell'Augur nel mazzo dell'apertura. | P1 | verified | Claude, 2026-12-20 |
+| REQ-006 | `portrait.*` (5) | `characters/<unità>-portrait.png` | Ritratti di Augur, Gladiator, Medicus, Cutter, Enforcer (oggi ritaglio dello sprite). | P2 | delivered | Claude, 2026-12-20 |
+| REQ-007 | carte senza arte (11) | `cards/<id>.png` | Terminus, Blood for the Crowd, Stim Dart, Anaesthetic, Cauterize, Static, Lethe, Libitina, Thumbs Down, Mantis Burst, Pharmakon Overdose. | P2 | delivered | Claude, 2026-12-20 |
 | REQ-008 | `fx.impact`, `fx.sync`, `fx.interrupt`, `fx.flatline` | `effects/*.png` | Effetti di combattimento (oggi animazioni CSS). | P3 | open | Claude, 2026-12-20 |
 | REQ-009 | `unit.drone` | `drone.idle` → `characters/drone-idle.png` | Spectacast Drone, solo nello scontro di prova `subura-crowd`. | P3 | open | Claude, 2026-12-20 |
-| REQ-015 | `card.gladiator.rusted-trident`, `card.gladiator.crowd-pleaser`, `card.augur.echo-shard`, `card.augur.hush-daemon`, `card.medicus.back-alley-suture`, `card.medicus.sedative-mist` | `cards/<id>.png` | Le 6 carte Prototype (carte della run) offerte come ricompensa nel Munus Zero. | P2 | open | Claude, 2026-12-20 |
-| REQ-016 | `bg.latibulum` | `latibulum` → `environments/latibulum.webp` | Sfondo del rifugio (nodo 3 del Munus Zero): scelta fra Rest, Calm, Extract. Ora sfondo scuro in codice. | P1 | open | Claude, 2026-12-20 |
-| REQ-017 | `portrait.marcus-vell` | `characters/marcus-vell-portrait.png` | Ritratto del Publican sulla carta evento *The Quiet Tax* (nodo 4 del Munus Zero). Ora iniziali in codice. | P1 | open | Claude, 2026-12-20 |
+| REQ-015 | `card.gladiator.rusted-trident`, `card.gladiator.crowd-pleaser`, `card.augur.echo-shard`, `card.augur.hush-daemon`, `card.medicus.back-alley-suture`, `card.medicus.sedative-mist` | `cards/<id>.png` | Le 6 carte Prototype (carte della run) offerte come ricompensa nel Munus Zero. | P2 | delivered | Claude, 2026-12-20 |
+| REQ-016 | `bg.latibulum` | `latibulum` → `environments/latibulum.webp` | Sfondo del rifugio (nodo 3 del Munus Zero): scelta fra Rest, Calm, Extract. Ora sfondo scuro in codice. | P1 | delivered | Claude, 2026-12-20 |
+| REQ-017 | `portrait.marcus-vell` | `characters/marcus-vell-portrait.png` | Ritratto del Publican sulla carta evento *The Quiet Tax* (nodo 4 del Munus Zero). Ora iniziali in codice. | P1 | delivered | Claude, 2026-12-20 |
 | REQ-018 | `icon.patron.cornelia`, `icon.patron.claudia`, `icon.patron.flavia`, `icon.patron.collegia`, `icon.patron.augurum` | `icons/patron-<id>.png` | Sigilli dei patroni sulla bacheca dei contratti del Tablinum (Lustrum I). Ora iniziali in un cerchio tratteggiato. | P2 | open | Claude, 2026-12-20 |
 | REQ-022 | `bg.damnatio` | `environments/damnatio.webp` | Schermata di Damnatio Memoriae, fine della casata (campagna L3). Ora carta scura senza immagine. | P2 | open | Claude, 2026-12-20 |
 | REQ-023 | `icon.alert.30`, `icon.alert.60`, `icon.alert.90`, `icon.alert.lockdown` | `icons/alert-<id>.png` | Badge delle soglie del Vigiles Alert accanto al misuratore (mappa e rifugio, campagna L4). Ora tacche sul misuratore. | P3 | open | Claude, 2026-12-20 |
@@ -58,6 +58,16 @@ Stati: `proposed` (design non ancora approvato: **non lavorarla**) → `open` �
 | REQ-052 | `portrait.<personaggio>` ×8 | `characters/portrait-<nome>.png` | Ritratti dei personaggi della Domus nella vista del luogo (docs/INTERLUDE-REDESIGN.md §6). | P3 | open | Claude, 2026-12-20 |
 
 ### Dettagli
+
+**Consegna REQ-006–007 · 2026-12-20 · branch `art/p1-reinforcements-cards` · PR #17.** Cinque ritratti PNG opachi 512×512 in `art/portraits.runtime.json` e undici carte PNG opache 768×768 in `art/cards.runtime.json`. Prompt, provenienza e controlli in `art/portraits-{production,validation}.json` e `art/remaining-cards-{production,validation}.json`; tavole `art/portraits-review.png` e `art/remaining-cards-review.png`. Stato `delivered`, verifica in gioco da assegnare.
+
+**REQ-006 · Passaggio al codice.** `src/app/src/components/Hud.tsx`, `Timeline`, preferisce ancora `sprite.url` e il renderer del ritaglio quando esiste `sprite.pivot`. Per mostrare i nuovi ritratti occorre preferire la chiave `portrait.*` con immagine dedicata quando disponibile, mantenendo il ritaglio dello sprite come fallback. Gli asset sono consegnati e registrati; questo aggancio resta di competenza dell’agente codice.
+
+**Consegna REQ-015 · 2026-12-20 · branch `art/p1-reinforcements-cards` · PR #17.** Sei carte Prototype esportate in PNG opaco 768×768 e registrate in `art/cards.runtime.json`. Prompt e provenienza: `art/prototype-production.json`; controlli: `art/prototype-validation.json`; tavola a colori e miniature a 120 px in colore/grigio: `art/prototype-review.png`. Stato `delivered`, verifica in gioco ancora da assegnare.
+
+**Consegna REQ-016–017 · 2026-12-20 · branch `art/p1-reinforcements-cards` · PR #17.** Latibulum e Marcus Vell esportati e registrati in `art/munus-zero.runtime.json`. Prompt e dimensioni native/esportate: `art/munus-zero-production.json`; controlli: `art/munus-zero-validation.json`. Nuove consegne `delivered`, in attesa di verifica in gioco; REQ-001–005 restano `verified` su indicazione di Francesco.
+
+**Consegna REQ-001–005 · 2026-12-20 · branch `art/p1-reinforcements-cards`.** Cinque PNG esportati e registrati in `art/subura.runtime.json` e `art/cards.runtime.json`. Prompt e provenienza: `art/p1-production.json`; controlli tecnici: `art/p1-validation.json`; anteprima su fondi chiaro/scuro e a 120 px in grigio: `art/p1-review.png`. Asset considerati verificati su indicazione esplicita di Francesco in questa sessione (2026-12-20).
 
 **REQ-001 · Subura Lookout.** Apprendista Cutter adolescente, magro, cappuccio rattoppato troppo grande, dita cromate economiche, uno shiv. Rome/cyber ≈ 35/65. Deve leggersi più piccolo e giovane del Cutter, non una sua copia.
 
