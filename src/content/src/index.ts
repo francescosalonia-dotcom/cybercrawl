@@ -25,6 +25,8 @@ import itemsData from './data/items.json';
 import curiosData from './data/curios.json';
 import rewards from './data/rewards.json';
 import runEvents from './data/events/run.json';
+import domusEvents from './data/events/domus.json';
+import traits from './data/traits.json';
 import locationsData from './data/domus/locations.json';
 import clocksData from './data/domus/clocks.json';
 import laresData from './data/munera/lares.json';
@@ -79,12 +81,27 @@ export function buildCatalog(): Catalog {
     encounters: {},
     munera: {},
     rewards: byId(z.array(z.object({ id: z.string(), cards: z.array(z.string()).min(1).max(4) })).parse(rewards), 'reward'),
-    events: byId(z.array(eventCardSchema).parse(runEvents) as EventCardDef[], 'event'),
+    events: byId(
+      z.array(eventCardSchema).parse([...runEvents, ...(domusEvents as unknown[]).map((e) => ({ ...(e as object), scope: 'domus' }))]) as EventCardDef[],
+      'event',
+    ),
+    traits: byId(z.array(z.object({ id: z.string(), name: z.string(), text: z.string() })).parse(traits), 'trait'),
     locations: byId(z.array(locationSchema).parse(locationsData) as LocationDef[], 'location'),
     clocks: byId(z.array(clockSchema).parse(clocksData) as ClockDef[], 'clock'),
     items: byId(z.array(itemSchema).parse(itemsData) as ItemDef[], 'item'),
     curios: byId(z.array(curioSchema).parse(curiosData) as CurioDef[], 'curio'),
   };
+  // Campaign L10: every event effect names things that exist.
+  for (const ev of Object.values(cat.events))
+    for (const e of [...ev.left.effects, ...ev.right.effects]) {
+      const bad =
+        (e.op === 'trait' && !cat.traits[e.trait]) ||
+        (e.op === 'recruit' && ((e.trait && !cat.traits[e.trait]) || !cat.classes[e.classId])) ||
+        (e.op === 'scar' && !cat.scars.includes(e.scar)) ||
+        (e.op === 'item' && !cat.items[e.itemId]) ||
+        (e.op === 'clock' && !cat.clocks[e.clock]);
+      if (bad) problems0.push(`event ${ev.id}: bad ${e.op} effect`);
+    }
   for (const c of Object.values(cat.curios))
     for (const o of [c.complication, c.costly, c.success]) for (const it of o.items ?? []) if (!cat.items[it]) problems0.push(`curio ${c.id}: unknown item ${it}`);
   for (const r of Object.values(cat.rewards))

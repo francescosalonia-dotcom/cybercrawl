@@ -27,6 +27,8 @@ export interface EventVM {
   text: string;
   choices: [EventChoiceVM, EventChoiceVM];
   gauges: Array<{ key: keyof Gauges; label: string; value: number }>;
+  /** Campaign L10: a Domus card at the Interlude (answered with chooseDomusEvent), with how many more wait. */
+  domus?: { more: number };
 }
 
 export const GAUGE_LABEL: Record<keyof Gauges, string> = {
@@ -38,7 +40,23 @@ export const GAUGE_LABEL: Record<keyof Gauges, string> = {
 };
 
 /** Higher is better for every gauge except Invidia (§9.1). */
-const HIGH_IS_GOOD: Record<string, boolean> = { denars: true, fides: true, mens: true, dignitas: true, invidia: false, stress: false, hp: true, alert: false, debt: false };
+const HIGH_IS_GOOD: Record<string, boolean> = {
+  denars: true,
+  fides: true,
+  mens: true,
+  dignitas: true,
+  invidia: false,
+  stress: false,
+  hp: true,
+  alert: false,
+  debt: false,
+  alliance: true,
+  threat: false,
+  story: true,
+  item: true,
+  client: true,
+  scar: false,
+};
 
 export function arrowSize(delta: number, scale: 'gauge' | 'denars' = 'gauge'): 1 | 2 | 3 {
   const a = Math.abs(delta);
@@ -60,20 +78,32 @@ export function arrowsFor(effects: readonly EventEffect[]): ArrowVM[] {
     else if (e.op === 'hp') push(e.target === 'party' ? 'Crew HP' : 'HP', 'hp', e.amount);
     else if (e.op === 'alert') push('Alert', 'alert', e.delta);
     else if (e.op === 'debt') push('Debt', 'debt', e.delta, 'denars');
+    else if (e.op === 'alliance') push(`${e.faction[0]!.toUpperCase()}${e.faction.slice(1)}`, 'alliance', e.delta);
+    else if (e.op === 'clock') push(CLOCK_LABEL[e.clock] ?? 'A clock', e.clock === 'fathers-ledger' ? 'story' : 'threat', e.delta * 5);
+    else if (e.op === 'item') push('An item', 'item', 1);
+    else if (e.op === 'recruit') push('A new client', 'client', 1);
+    else if (e.op === 'scar') push('A Scar', 'scar', 1);
   }
   return out;
 }
 
+const CLOCK_LABEL: Record<string, string> = {
+  'exactores-arrive': 'Exactores',
+  'collegia-uprising': 'Uprising',
+  'fathers-ledger': "Father's Ledger",
+};
+
 export function buildEvent(cat: Catalog, g: GameState): EventVM | undefined {
   const run = g.run;
-  if (run?.phase.kind !== 'event') return undefined;
-  const def = cat.events[run.phase.eventId];
+  const pending = g.domus.interlude?.events;
+  const eventId = run?.phase.kind === 'event' ? run.phase.eventId : !run && pending?.length ? pending[0] : undefined;
+  const def = eventId ? cat.events[eventId] : undefined;
   if (!def) return undefined;
   const choice = (side: 'left' | 'right'): EventChoiceVM => ({
     side,
     label: def[side].label,
     arrows: arrowsFor(def[side].effects),
-    hidden: def[side].effects.some((e) => e.op === 'flag'),
+    hidden: def[side].effects.some((e) => e.op === 'flag' || e.op === 'trait'),
   });
   return {
     speaker: def.speaker,
@@ -83,5 +113,6 @@ export function buildEvent(cat: Catalog, g: GameState): EventVM | undefined {
     text: def.text,
     choices: [choice('left'), choice('right')],
     gauges: (Object.keys(GAUGE_LABEL) as Array<keyof Gauges>).map((key) => ({ key, label: GAUGE_LABEL[key], value: g.domus.gauges[key] })),
+    ...(!run && pending?.length ? { domus: { more: pending.length - 1 } } : {}),
   };
 }

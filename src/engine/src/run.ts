@@ -6,7 +6,7 @@
 import { createCombat, reduce as reduceCombat } from './combat';
 import { kitSwapProblem, ownerOf, takeProblem } from './deck';
 import { applyEffects, eventAvailable } from './events';
-import { reduceDomus, startInterlude } from './domus';
+import { drawDomusEvents, reduceDomus, startInterlude } from './domus';
 import { ALERT, alertLootMult, lockdown, patrolEncounter, reinforce, startingAlert } from './alert';
 import { contractOffers } from './cursus';
 import { drawOffer, offersFor } from './rewards';
@@ -250,7 +250,15 @@ export function reduceGame(cat: Catalog, game: GameState, action: GameAction): G
   if (game.domus.cursus.ended) return reject(game, 'The house has fallen');
   if (action.type === 'startRun') return startRun(cat, game, action.munusId, action.seed);
   if (action.type === 'signContract') return signContract(cat, game, action.index);
-  if (action.type === 'assignTessera' || action.type === 'payKalends' || action.type === 'missKalends' || action.type === 'endInterlude')
+  if (
+    action.type === 'assignTessera' ||
+    action.type === 'payKalends' ||
+    action.type === 'missKalends' ||
+    action.type === 'endInterlude' ||
+    action.type === 'chooseDomusEvent' ||
+    action.type === 'fortuna' ||
+    action.type === 'burnTessera'
+  )
     return reduceDomus(cat, game, action);
   const run = game.run;
   if (!run) return reject(game, 'No munus under way');
@@ -387,7 +395,20 @@ export function reduceGame(cat: Catalog, game: GameState, action: GameAction): G
 
     case 'setOut': {
       if (run.phase.kind !== 'setup') return reject(game, 'The crew has already set out');
-      return { state: { ...game, run: { ...run, phase: { kind: 'map' } } }, events: [{ type: 'SetOut', payload: {} }] };
+      if (!game.domus.stash?.length) return { state: { ...game, run: { ...run, phase: { kind: 'map' } } }, events: [{ type: 'SetOut', payload: {} }] };
+      // Campaign L10: what the house found between munera goes in the backpack (Votives at once; no room, it stays home).
+      const s = structuredClone(game);
+      const r = s.run!;
+      r.phase = { kind: 'map' };
+      const events: GameEvent[] = [{ type: 'SetOut', payload: {} }];
+      const left: Id[] = [];
+      for (const itemId of s.domus.stash!) {
+        if (cat.items[itemId]?.kind !== 'votive' && !hasRoomFor(cat, r, itemId)) left.push(itemId);
+        else events.push(...gainItem(cat, s, r, itemId));
+      }
+      if (left.length) s.domus.stash = left;
+      else delete s.domus.stash;
+      return { state: s, events };
     }
 
     case 'takeCard':
@@ -698,6 +719,7 @@ function closeRun(cat: Catalog, game: GameState, outcome: 'success' | 'extracted
   // Every munus, won or not, is followed by an Interlude (plan §2.1).
   const il = startInterlude(s, newScars);
   s.domus.interlude = il.interlude;
+  il.events.push(...drawDomusEvents(cat, s));
   return {
     state: s,
     events: [

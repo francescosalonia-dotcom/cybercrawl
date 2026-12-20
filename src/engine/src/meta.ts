@@ -83,6 +83,8 @@ export interface DomusState {
   clocks: Clock[];
   /** Standing with each force, 0–10 (§10.3). Missing = 0. */
   alliances: Partial<Record<Faction, number>>;
+  /** Campaign L10: items found at home, packed into the next munus's backpack. */
+  stash?: Id[];
   /** Irreversible choices at the end of each Lustrum (§4, §10). */
   comitia: { i?: Faction; ii?: 'law' | 'force' | 'faith' | 'crowd' };
   rng: RngState;
@@ -148,6 +150,10 @@ export interface InterludeState {
   deferred: Faction[];
   /** Last resolution, for the screen. */
   last?: { actionId: Id; characterId: Id; roll: number; stat: number; total: number; band: TesseraBand };
+  /** Campaign L10: Domus event cards drawn for this Interlude, answered in order before anything else. */
+  events?: Id[];
+  /** Campaign L10: the Fortuna token is spent (one per Interlude). */
+  fortunaUsed?: boolean;
 }
 
 export type TesseraBand = 'complication' | 'costly' | 'success' | 'exceptional';
@@ -319,7 +325,18 @@ export type EventEffect =
   /** Run only: Vigiles Alert, 0–100. */
   | { op: 'alert'; delta: number }
   /** Principal owed to one creditor. */
-  | { op: 'debt'; creditor: Faction; delta: number };
+  | { op: 'debt'; creditor: Faction; delta: number }
+  /** Campaign L10: standing with a faction (−100..100). */
+  | { op: 'alliance'; faction: Faction; delta: number }
+  /** Campaign L10: a new client joins the roster (named by the card). */
+  | { op: 'recruit'; classId: ClassId; name: string; level?: number; trait?: Id; origin?: Character['origin'] }
+  /** Campaign L10: move a world clock. */
+  | { op: 'clock'; clock: Id; delta: number }
+  /** Campaign L10: an item; in a run it goes in the backpack, at home it waits in the stash for the next munus. */
+  | { op: 'item'; itemId: Id }
+  /** Campaign L10: a trait or a Scar for one client at random (run crew, or active roster at home). */
+  | { op: 'trait'; trait: Id }
+  | { op: 'scar'; scar: Id };
 
 export interface EventChoice {
   /** ≤ 4 words. */
@@ -341,6 +358,8 @@ export interface EventCardDef {
   conditions: Condition[];
   weight: number;
   once?: boolean;
+  /** Campaign L10: run deck (map event nodes) or Domus deck (drawn at the Interlude). Default run. */
+  scope?: 'run' | 'domus';
 }
 
 export interface CardOffer {
@@ -486,6 +505,12 @@ export type GameAction =
   | { type: 'leaveItem' }
   /** From the debrief back to the Domus (opens the Interlude). */
   | { type: 'closeRun' }
+  /** Campaign L10: answer the first Domus event card of the Interlude. */
+  | { type: 'chooseDomusEvent'; side: 'left' | 'right' }
+  /** Campaign L10: the Fortuna token (once per Interlude): reroll a tessera, or move it by one. */
+  | { type: 'fortuna'; tesseraId: Id; mode: 'reroll' | 'up' | 'down' }
+  /** Campaign L10: burn denars or Mens to move a tessera by one. */
+  | { type: 'burnTessera'; tesseraId: Id; pay: 'denars' | 'mens'; dir: 1 | -1 }
   /** Interlude: use a tessera on a location action; `characterId` for the house tessera, `prototypeIndex` for the Fabrica. */
   | { type: 'assignTessera'; tesseraId: Id; actionId: Id; characterId?: Id; prototypeIndex?: number; cardId?: Id }
   | { type: 'payKalends' }

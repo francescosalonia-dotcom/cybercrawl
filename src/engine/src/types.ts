@@ -199,6 +199,8 @@ export interface Catalog {
   locations: Record<Id, LocationDef>;
   /** World clocks by id (GDD §8.4). */
   clocks: Record<Id, ClockDef>;
+  /** Recruit traits (GDD §6.9); their rules arrive with the Atrium (campaign L11). */
+  traits: Record<Id, { id: Id; name: string; text: string }>;
   /** Backpack items by id (GDD §7.5, §11.5; campaign L6). */
   items: Record<Id, ItemDef>;
   /** Curios by id (GDD §7.7; campaign L7). */

@@ -40,6 +40,9 @@ export interface InterludeVM {
   clients: Array<{ id: string; name: string; stats: Stats }>;
   locations: Array<{ id: string; name: string; actions: ActionVM[] }>;
   prototypes: Array<{ index: number; name: string; owner: string; text: string }>;
+  /** Campaign L10: Fortuna token left this Interlude, and what burning costs. */
+  fortuna: boolean;
+  burn: { denars: number; mens: number };
   /** Collection cards the Fabrica can upgrade for good (campaign L8). */
   upgradable: Array<{ id: string; name: string; upText: string }>;
   kalends: { state: 'due' | 'paid' | 'missed'; toPay: number; canPay: boolean; deferred: string[]; missedInARow: number; exactores: string };
@@ -91,6 +94,8 @@ export function buildInterlude(cat: Catalog, g: GameState): InterludeVM | undefi
         times: il.done.filter((d) => d === a.id).length,
       })),
     })),
+    fortuna: !il.fortunaUsed,
+    burn: { denars: RULES.burnDenars, mens: RULES.burnMens },
     upgradable: upgradableInCollection(cat, g).map((id) => ({ id, name: cat.cards[id]?.name ?? id, upText: cat.cards[`${id}+`]?.text ?? '' })),
     prototypes: g.domus.prototypes.map((p, index) => ({
       index,

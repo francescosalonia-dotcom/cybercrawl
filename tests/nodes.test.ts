@@ -122,7 +122,8 @@ describe('Refine and Fabrica Upgrade (campaign L8)', () => {
     const idx = m.deck.findIndex((c) => c.defId === 'gladiator.rusted-trident');
     const s = structuredClone(ok(g, { type: 'latibulum', choice: 'refine', characterId: m.characterId, cardIndex: idx }).state);
     s.run!.phase = { kind: 'debrief', outcome: 'success' };
-    let home = ok(s, { type: 'closeRun' }).state;
+    let home = ok(s, { type: "closeRun" }).state;
+    if (home.domus.interlude) delete home.domus.interlude.events;
     const pi = home.domus.prototypes.findIndex((p) => p.cardId === 'gladiator.rusted-trident');
     expect(home.domus.prototypes[pi]!.upgraded).toBe(true);
     home = structuredClone(home);

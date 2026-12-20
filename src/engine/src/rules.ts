@@ -93,6 +93,11 @@ export const RULES = {
   ferrerPatchPrice: 50,
   ferrerCalmStress: 20,
   ferrerCalmPrice: 40,
+  /** Interlude (campaign L10, §8.1, §9.3, PROVISIONAL): burning a tessera by one; Domus event cards. */
+  burnDenars: 50,
+  burnMens: 5,
+  domusEventSecondPct: 50,
+  domusEventMensBelow: 40,
   backpackSlots: 12,
   componentsPerSlot: 10,
   dropConsumable: 20,

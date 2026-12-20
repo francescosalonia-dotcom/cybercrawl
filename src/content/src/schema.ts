@@ -266,6 +266,19 @@ export const eventEffectSchema = z.discriminatedUnion('op', [
   z.object({ op: z.literal('hp'), target: z.enum(['party', 'random']), amount: z.number().int() }),
   z.object({ op: z.literal('alert'), delta: z.number().int() }),
   z.object({ op: z.literal('debt'), creditor: faction, delta: z.number().int() }),
+  z.object({ op: z.literal('alliance'), faction, delta: z.number().int() }),
+  z.object({
+    op: z.literal('recruit'),
+    classId: z.enum(['gladiator', 'augur', 'medicus', 'faber', 'mimus', 'speculator']),
+    name: z.string().min(1).max(32),
+    level: z.number().int().min(1).max(6).optional(),
+    trait: z.string().optional(),
+    origin: z.enum(['nexus', 'auctoratus', 'vet', 'starter']).optional(),
+  }),
+  z.object({ op: z.literal('clock'), clock: z.string(), delta: z.number().int() }),
+  z.object({ op: z.literal('item'), itemId: z.string() }),
+  z.object({ op: z.literal('trait'), trait: z.string() }),
+  z.object({ op: z.literal('scar'), scar: z.string() }),
 ]);
 
 const eventChoiceSchema = z.object({
@@ -285,6 +298,7 @@ export const eventCardSchema = z.object({
   conditions: z.array(eventConditionSchema),
   weight: z.number().min(0),
   once: z.boolean().optional(),
+  scope: z.enum(['run', 'domus']).optional(),
 });
 
 /* Domus locations (GDD §8.3) */
