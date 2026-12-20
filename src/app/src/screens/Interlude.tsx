@@ -277,7 +277,62 @@ export function InterludeScreen() {
             ))}
           </ul>
         ) : null}
+        {vm.talents.length ? (
+          <div className="il__talents" aria-label="Talents waiting">
+            {vm.talents.map((t) => (
+              <div key={t.clientId} className="il__talent">
+                <b>{t.client} has earned a talent</b>
+                {t.choices.map((c) => (
+                  <button key={c.id} type="button" className="kit__chip" title={c.text} onClick={() => void act({ type: 'chooseTalent', characterId: t.clientId, talentId: c.id })}>
+                    {c.name}: {c.text}
+                  </button>
+                ))}
+              </div>
+            ))}
+          </div>
+        ) : null}
+        <h3 className="il__sub">
+          IMAGINES <small>MEMORIA {vm.lararium.memoria}</small>
+        </h3>
+        <ul className="il__imagines" aria-label="Imagines">
+          {vm.lararium.imagines.map((i) => (
+            <li key={i.id} className={i.owned ? 'imago imago--owned' : 'imago'}>
+              <span>
+                <b>{i.name}</b> <small>{i.branch}</small> {i.text}
+              </span>
+              {i.owned ? (
+                <em>RAISED</em>
+              ) : (
+                <button type="button" className="kit__chip" disabled={!!i.blocked} title={i.blocked} onClick={() => void act({ type: 'buyImago', imagoId: i.id })}>
+                  RAISE · {i.cost}
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
         {loc('atrium').actions.map((a) => (
+          <Action key={a.id} a={a} vm={vm} tessera={tessera} clientId={clientId} prototype={prototype} card={card} onUse={() => use(a)} />
+        ))}
+      </section>
+
+      <section className="il__loc il__loc--lararium" aria-label="Lararium">
+        <h2>LARARIUM</h2>
+        {vm.lararium.manes.length ? (
+          <ul className="il__manes" aria-label="Manes">
+            {vm.lararium.manes.map((m, i) => (
+              <li key={i}>
+                <b>{m.name}</b> <small>{m.className} · L{m.level}</small>
+                <q>{m.lastWords}</q>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="kit__empty">No lamp burns here yet.</p>
+        )}
+        {vm.lararium.engrams.length ? (
+          <p className="il__engrams">Engrams: {vm.lararium.engrams.map((e) => `${e.card} (${e.name})`).join(', ')}</p>
+        ) : null}
+        {loc('lararium').actions.map((a) => (
           <Action key={a.id} a={a} vm={vm} tessera={tessera} clientId={clientId} prototype={prototype} card={card} onUse={() => use(a)} />
         ))}
       </section>

@@ -1,0 +1,14 @@
+[
+  { "id": "gladiator.secutor-guard", "name": "Secutor's Guard", "classId": "gladiator", "level": 2, "startBlock": 5, "text": "Every fight starts with 5 Block." },
+  { "id": "gladiator.retiarius-feet", "name": "Retiarius Feet", "classId": "gladiator", "level": 2, "startAccelerate": 1, "text": "Accelerate 1 at the start of every fight." },
+  { "id": "gladiator.secutor-wall", "name": "Secutor's Wall", "classId": "gladiator", "level": 4, "maxHp": 8, "text": "+8 max HP." },
+  { "id": "gladiator.retiarius-edge", "name": "Retiarius Edge", "classId": "gladiator", "level": 4, "bladeBonus": 2, "text": "Blade cards deal +2 damage." },
+  { "id": "augur.haruspex-calm", "name": "Haruspex Calm", "classId": "augur", "level": 2, "stats": { "resolve": 1 }, "text": "+1 Resolve." },
+  { "id": "augur.auspex-reach", "name": "Auspex Reach", "classId": "augur", "level": 2, "sight": 1, "text": "See the next intent of every enemy." },
+  { "id": "augur.haruspex-loop", "name": "Haruspex Loop", "classId": "augur", "level": 4, "programStrainMult": 0.75, "text": "Program Strain ×0.75." },
+  { "id": "augur.auspex-array", "name": "Auspex Array", "classId": "augur", "level": 4, "numenSlots": { "amount": 1, "classes": ["augur"] }, "text": "One more Numen slot." },
+  { "id": "medicus.field-hands", "name": "Field Hands", "classId": "medicus", "level": 2, "startBlock": 3, "text": "Every fight starts with 3 Block." },
+  { "id": "medicus.pharmacist", "name": "Pharmacist", "classId": "medicus", "level": 2, "itemStressMult": 0.5, "text": "Stress from consumables is halved." },
+  { "id": "medicus.iron-stomach", "name": "Iron Stomach", "classId": "medicus", "level": 4, "maxHp": 8, "text": "+8 max HP." },
+  { "id": "medicus.quick-kit", "name": "Quick Kit", "classId": "medicus", "level": 4, "startAccelerate": 1, "text": "Accelerate 1 at the start of every fight." }
+]

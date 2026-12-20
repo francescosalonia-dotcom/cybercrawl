@@ -1,5 +1,5 @@
 /** Adapter: Interlude state → view model (tesserae, locations, Prototypes, Kalends). Pure; no rules here. */
-import { chromeLoad, implantProblem, actionClosed, bandFor, hireProblem, householdUpkeep, kalendsToPay, livingClients, RULES, standInsDue, upgradableInCollection, type Catalog, type GameState, type Stats, type TesseraBand } from '@aes/engine';
+import { chromeLoad, imagoProblem, talentChoices, implantProblem, actionClosed, bandFor, hireProblem, householdUpkeep, kalendsToPay, livingClients, RULES, standInsDue, upgradableInCollection, type Catalog, type GameState, type Stats, type TesseraBand } from '@aes/engine';
 import { GAUGE_LABEL } from './present-event';
 
 export const BAND_LABEL: Record<TesseraBand, string> = {
@@ -61,6 +61,15 @@ export interface InterludeVM {
     roster: string;
     recruits: Array<{ index: number; name: string; className: string; origin: string; level: number; traits: Array<{ name: string; text: string; good: boolean }>; hook: string; price: number; upkeep?: number; blocked?: string }>;
   };
+  /** Lararium (campaign L13): the fallen, their Engrams, Memoria and the Imagines. */
+  lararium: {
+    memoria: number;
+    manes: Array<{ name: string; className: string; level: number; lastWords: string }>;
+    engrams: Array<{ name: string; card: string }>;
+    imagines: Array<{ id: string; name: string; branch: string; cost: number; text: string; owned: boolean; blocked?: string }>;
+  };
+  /** Talents waiting to be chosen, per client (levels 2 and 4). */
+  talents: Array<{ clientId: string; client: string; choices: Array<{ id: string; name: string; text: string }> }>;
   /** Collection cards the Fabrica can upgrade for good (campaign L8). */
   upgradable: Array<{ id: string; name: string; upText: string }>;
   kalends: { state: 'due' | 'paid' | 'missed'; toPay: number; upkeep: number; canPay: boolean; deferred: string[]; missedInARow: number; exactores: string };
@@ -144,6 +153,19 @@ export function buildInterlude(cat: Catalog, g: GameState): InterludeVM | undefi
         };
       }),
     },
+    lararium: {
+      memoria: g.profile.memoria,
+      manes: (g.domus.manes ?? []).map((m) => ({ name: m.name, className: cat.classes[m.classId]?.name ?? m.classId, level: m.level, lastWords: m.lastWords })),
+      engrams: (g.profile.engrams ?? []).map((e) => ({ name: e.characterName, card: `${cat.cards[e.cardId]?.name ?? e.cardId}+` })),
+      imagines: Object.values(cat.imagines).map((i) => {
+        const owned = !!g.profile.imagines?.includes(i.id);
+        const blocked = owned ? undefined : imagoProblem(cat, g, i.id);
+        return { id: i.id, name: i.name, branch: i.branch.toUpperCase(), cost: i.cost, text: i.text, owned, ...(blocked ? { blocked } : {}) };
+      }),
+    },
+    talents: livingClients(g)
+      .map((c) => ({ clientId: c.id, client: c.name.split(' ')[0] ?? c.name, choices: talentChoices(cat, c).map((id) => ({ id, name: cat.talents[id]?.name ?? id, text: cat.talents[id]?.text ?? '' })) }))
+      .filter((t) => t.choices.length > 0),
     fortuna: !il.fortunaUsed,
     burn: { denars: RULES.burnDenars, mens: RULES.burnMens },
     upgradable: upgradableInCollection(cat, g).map((id) => ({ id, name: cat.cards[id]?.name ?? id, upText: cat.cards[`${id}+`]?.text ?? '' })),

@@ -1,0 +1,79 @@
+/**
+ * Death and legacy (campaign plan L13, GDD §6.7, §8.6): Manes, Engram, Memoria, mourning, Imagines
+ * and talents. Pure helpers over clones; randomness on the run's or the house's rng.
+ */
+import type { Character, GameState, RunMember } from './meta';
+import { nextInt } from './rng';
+import { RULES } from './rules';
+import type { Catalog, GameEvent, Id, RngState } from './types';
+
+export function hasImago(game: GameState, id: Id): boolean {
+  return !!game.profile.imagines?.includes(id);
+}
+
+/** Memoria for a closed munus (§8.6): by outcome, plus the levels of the fallen (§6.7). */
+export function memoriaFor(outcome: 'success' | 'extracted' | 'failed', boss: boolean, fallenLevels: number[]): number {
+  const base = outcome === 'success' ? RULES.memoriaSuccess + (boss ? RULES.memoriaBoss : 0) : outcome === 'extracted' ? RULES.memoriaExtracted : RULES.memoriaFailed;
+  return base + fallenLevels.reduce((n, l) => n + l, 0);
+}
+
+/**
+ * The Engram's card (§6.7): the fallen client's most played card in that munus, preferring cards
+ * beyond the Core; ties go to the first in deck order. Deterministic. Undefined if nothing was played.
+ */
+export function engramCard(cat: Catalog, mem: RunMember): Id | undefined {
+  const plays = mem.plays ?? {};
+  const order = [...new Set(mem.deck.map((c) => cat.cards[c.defId]?.baseId ?? c.defId))];
+  const ranked = order.filter((id) => (plays[id] ?? 0) > 0).sort((a, b) => (plays[b] ?? 0) - (plays[a] ?? 0));
+  return ranked.find((id) => cat.cards[id]?.source !== 'core') ?? ranked[0];
+}
+
+/** One client dies for good: Manes, Engram, mourning (Memoria is counted by the caller). Mutates the clone. */
+export function mourn(cat: Catalog, s: GameState, ch: Character, mem: RunMember, rng: RngState): GameEvent[] {
+  const out: GameEvent[] = [];
+  const words = cat.lastWords[ch.classId] ?? cat.lastWords.any ?? [''];
+  const lastWords = words[nextInt(rng, words.length)] ?? '';
+  (s.domus.manes ??= []).push({ characterId: ch.id, name: ch.name, classId: ch.classId, level: ch.level, lastWords, lustrum: s.domus.lustrum });
+  out.push({ type: 'ManesJoined', payload: { characterId: ch.id, name: ch.name, lastWords } });
+  const cardId = engramCard(cat, mem);
+  if (cardId && cat.cards[`${cardId}+`]) {
+    const trait = ch.traits[0];
+    (s.profile.engrams ??= []).push({ characterName: ch.name, classId: ch.classId, cardId, ...(trait ? { trait } : {}) });
+    // The Engram (§6.7): the card joins the collection and every copy plays as +, with the Echo flaw.
+    s.profile.collection[cardId] = (s.profile.collection[cardId] ?? 0) + 1;
+    (s.profile.upgraded ??= {})[cardId] = true;
+    out.push({ type: 'EngramForged', payload: { characterId: ch.id, cardId } });
+  }
+  return out;
+}
+
+/** Cards with the Echo flaw (§6.7): Engram cards; playing one may add a Glitch. */
+export function echoCards(game: GameState): Id[] {
+  return [...new Set((game.profile.engrams ?? []).map((e) => e.cardId))];
+}
+
+/** Talents a client may pick now: their class's tier at each level reached and not yet chosen. */
+export function talentChoices(cat: Catalog, ch: Character): Id[] {
+  const have = new Set(ch.talents ?? []);
+  const tiers = ([2, 4] as const).filter((l) => ch.level >= l && !Object.values(cat.talents).some((t) => t.classId === ch.classId && t.level === l && have.has(t.id)));
+  const tier = tiers[0];
+  if (!tier) return [];
+  return Object.values(cat.talents)
+    .filter((t) => t.classId === ch.classId && t.level === tier)
+    .map((t) => t.id);
+}
+
+/** Why an Imago cannot be raised now, or undefined. */
+export function imagoProblem(cat: Catalog, game: GameState, id: Id): string | undefined {
+  const def = cat.imagines[id];
+  if (!def) return 'No such Imago';
+  if (game.domus.lustrum === 0) return 'The Atrium opens with Lustrum I.';
+  if (hasImago(game, id)) return 'That mask already hangs in the Atrium';
+  if (game.profile.memoria < def.cost) return `Needs ${def.cost} Memoria`;
+  return undefined;
+}
+
+/** Lowered interest with the Quaestor Imago (§8.6). */
+export function effectiveRate(game: GameState, rate: number): number {
+  return hasImago(game, 'quaestor') ? Math.max(0, Math.round((rate - RULES.quaestorRateCut) * 10000) / 10000) : rate;
+}

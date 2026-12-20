@@ -119,6 +119,20 @@ export const RULES = {
   traitSnitchInvidia: 3,
   /** Campaign L12 (§6.5–6.6): Aurum upkeep per implant at the Kalends; the fourth Scar breaks a client. PROVISIONAL. */
   aurumUpkeep: 40,
+  /** Campaign L13 (§6.7, §8.6): Memoria per munus and per fallen level, mourning, Imago numbers. PROVISIONAL. */
+  memoriaSuccess: 2,
+  memoriaBoss: 3,
+  memoriaExtracted: 1,
+  memoriaFailed: 1,
+  mourningFides: -8,
+  quaestorRateCut: 0.0025,
+  spyRevealsPerAct: 1,
+  legateTempo: 1,
+  gladiatorToll: 3,
+  vestalStress: 10,
+  poetMult: 1.5,
+  devoutLarariumStress: 10,
+  echoGlitchPct: 25,
   scarsToBreak: 4,
   /** Sim only: denars a bot keeps aside after the Kalends before hiring. */
   botRecruitReserve: 300,

@@ -389,6 +389,18 @@ describe('Design decisions 2026-12-20 (DECISIONS A1–A11)', () => {
     const s = play(cold, 'augur', 'Janus Gate');
     expect(s.units.augur!.stress - base.units.augur!.stress).toBe(cut(catalog.cards['augur.janus-gate']!.strain!) + cut(RULES.programInstallStrain));
   });
+  it('Echo (§6.7, L13): an Engram card sometimes drags a Glitch in after it', () => {
+    let glitches = 0;
+    for (let seed = 1; seed <= 40; seed++) {
+      const s = withHand(startOpening().state, 'augur', ['augur.janus-gate']);
+      s.units.augur!.echo = ['augur.janus-gate'];
+      s.rng = { seed, cursor: 0 };
+      const r = step(s, { type: 'playCard', cardId: cardInHand(s, 'augur', 'Janus Gate') });
+      if (r.events.some((e) => e.type === 'EchoGlitch')) glitches += 1;
+    }
+    expect(glitches).toBeGreaterThan(0);
+    expect(glitches).toBeLessThan(40);
+  });
   it('A9: the Vigiles Enforcer belongs to the Vigiles faction', () => {
     expect(catalog.enemies['vigiles-enforcer']!.faction).toBe('vigiles');
   });

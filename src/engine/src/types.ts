@@ -201,6 +201,12 @@ export interface Catalog {
   clocks: Record<Id, ClockDef>;
   /** Recruit traits (GDD §6.9, campaign L11): good or bad for recruit rolls, stat changes applied once on gain. */
   traits: Record<Id, { id: Id; name: string; text: string; polarity: 'good' | 'bad'; stats?: Partial<Record<'brawn' | 'craft' | 'voice' | 'streets' | 'resolve', number>> }>;
+  /** Campaign L13: class talents (§6.3), same mod fields as implants. */
+  talents: Record<Id, TalentDef>;
+  /** Campaign L13: the eight Imagines (§8.6). */
+  imagines: Record<Id, { id: Id; name: string; branch: 'gens' | 'arma' | 'mens'; cost: number; text: string }>;
+  /** Campaign L13: last words of the fallen, by class. */
+  lastWords: Record<string, string[]>;
   /** Campaign L12: the six implants of GDD §6.5. */
   implants: Record<Id, ImplantDef>;
   /** Campaign L11: names and hooks for Atrium recruits. */
@@ -265,6 +271,10 @@ export interface EncounterAlly {
   traits?: Id[];
   /** Campaign L12: implants fitted (their combat mods are read from the catalog). */
   implants?: Id[];
+  /** Campaign L13: talents chosen (same mod fields as implants). */
+  talents?: Id[];
+  /** Campaign L13: Engram cards with the Echo flaw (a Glitch may follow when played). */
+  echo?: Id[];
 }
 
 export interface EncounterEnemy {
@@ -293,6 +303,18 @@ export interface EncounterDef {
   /** Run layer (L6): consumables carried in and Votives in effect. */
   items?: Array<{ itemId: Id; qty: number }>;
   votives?: Id[];
+  /** Campaign L13: once-per-munus boons from the Imagines (Legate, Gladiator, Physician). */
+  boons?: CombatBoons;
+}
+
+/** Imago boons a fight starts with (GDD §8.6, campaign L13). */
+export interface CombatBoons {
+  /** Legate: +Tempo on every ally turn of this fight. */
+  tempo?: number;
+  /** Gladiator: the first Flatline of the munus gets this much more Toll (spent when used). */
+  toll?: number;
+  /** Physician: one Stabilize costs 0 (spent when used). */
+  freeStabilize?: boolean;
 }
 
 /* ------------------------------------------------------------------ */
@@ -353,6 +375,12 @@ export interface Unit {
   afflictions: Id[];
   virtues: Id[];
   /** Card defs that carry a Flaw (+1 Strain). */
+  /** Campaign L13: Engram cards with the Echo flaw. */
+  echo?: Id[];
+  /** Campaign L13: talents with combat mods. */
+  talents?: Id[];
+  /** Campaign L13: cards played this fight, by base card id (for the Engram). */
+  plays?: Record<Id, number>;
   /** Campaign L12: implants fitted on this ally. */
   implants?: Id[];
   /** Campaign L11: traits that act in combat (Cold: 10% less Stress). */
@@ -404,6 +432,8 @@ export interface CombatState {
   /** Turn counter for logs/analytics. */
   turn: number;
   /** Scripted Scar not yet given (EncounterDef.scriptedScar). */
+  /** Campaign L13: Imago boons still unspent in this fight. */
+  boons?: CombatBoons;
   scriptedScar?: Id;
   /** Consumables carried in the backpack (campaign L6): used with `useItem`, handed back to the run after the fight. */
   items?: Array<{ itemId: Id; qty: number }>;
@@ -433,18 +463,8 @@ export interface ReduceResult {
 }
 
 /** An implant (GDD §6.5, campaign L12). Combat mods are fields the engine reads, not free effects. */
-export interface ImplantDef {
-  id: Id;
-  name: string;
-  slot: 'eyes' | 'arms' | 'nerves' | 'skin' | 'legs' | 'organs';
-  kind: 'ferro' | 'aurum';
-  load: number;
-  price: number;
-  text: string;
-  /** Implant cards added to every fight, outside the deck limit. */
-  cards?: Id[];
-  /** Dignitas once, when fitted (Aurum). */
-  dignitas?: number;
+/** Combat mods shared by implants and talents (campaign L12–L13). */
+export interface UnitMods {
   maxHp?: number;
   startBlock?: number;
   startAccelerate?: number;
@@ -458,4 +478,28 @@ export interface ImplantDef {
   itemStressMult?: number;
   /** Intents seen ahead for every enemy. */
   sight?: number;
+}
+
+/** A class talent (GDD §6.3, campaign L13): chosen at level 2 or 4 between two of the same tier. */
+export interface TalentDef extends UnitMods {
+  id: Id;
+  name: string;
+  classId: ClassId;
+  level: 2 | 4;
+  text: string;
+  stats?: Partial<Record<'brawn' | 'craft' | 'voice' | 'streets' | 'resolve', number>>;
+}
+
+export interface ImplantDef extends UnitMods {
+  id: Id;
+  name: string;
+  slot: 'eyes' | 'arms' | 'nerves' | 'skin' | 'legs' | 'organs';
+  kind: 'ferro' | 'aurum';
+  load: number;
+  price: number;
+  text: string;
+  /** Implant cards added to every fight, outside the deck limit. */
+  cards?: Id[];
+  /** Dignitas once, when fitted (Aurum). */
+  dignitas?: number;
 }

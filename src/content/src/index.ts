@@ -1,4 +1,4 @@
-import type { Catalog, ClockDef, CurioDef, ImplantDef, EncounterDef, ItemDef, EventCardDef, LocationDef, MunusDef, NewGameDef } from '@aes/engine';
+import type { Catalog, ClockDef, CurioDef, ImplantDef, TalentDef, EncounterDef, ItemDef, EventCardDef, LocationDef, MunusDef, NewGameDef } from '@aes/engine';
 import { z } from 'zod';
 import augurCards from './data/cards/augur.json';
 import gladiatorCards from './data/cards/gladiator.json';
@@ -6,6 +6,9 @@ import medicusCards from './data/cards/medicus.json';
 import systemCards from './data/cards/system.json';
 import implantCards from './data/cards/implant.json';
 import implantsData from './data/implants.json';
+import talentsData from './data/talents.json';
+import imaginesData from './data/imagines.json';
+import lastWordsData from './data/last-words.json';
 import classes from './data/classes.json';
 import conditions from './data/conditions.json';
 import enemies from './data/enemies.json';
@@ -44,6 +47,8 @@ import startingRoster from './data/characters/starting-roster.json';
 import {
   cardSchema,
   implantSchema,
+  talentSchema,
+  imagoSchema,
   clockSchema,
   itemSchema,
   curioSchema,
@@ -114,6 +119,9 @@ export function buildCatalog(): Catalog {
     items: byId(z.array(itemSchema).parse(itemsData) as ItemDef[], 'item'),
     curios: byId(z.array(curioSchema).parse(curiosData) as CurioDef[], 'curio'),
     implants: byId(z.array(implantSchema).parse(implantsData) as ImplantDef[], 'implant'),
+    talents: byId(z.array(talentSchema).parse(talentsData) as TalentDef[], 'talent'),
+    imagines: byId(z.array(imagoSchema).parse(imaginesData), 'imago'),
+    lastWords: z.record(z.string(), z.array(z.string().max(60)).min(1)).parse(lastWordsData),
   };
   // Campaign L10: every event effect names things that exist.
   for (const ev of Object.values(cat.events))
