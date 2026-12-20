@@ -139,7 +139,7 @@ describe('Gauge thresholds (GDD §9.1, campaign L14)', () => {
     expect(ok(poor, { type: 'payKalends' }).state.domus.gauges.invidia).toBe(20);
   });
 
-  it("Collegia Uprising fills on the Plebs side and closes the Subura; Father's Ledger turns at the Tablinum and Atrium", () => {
+  it("Collegia Uprising fills on the Plebs side and closes the Subura; Father's Ledger fills as an Opus (redesign I2)", () => {
     const r = closeWith({ dignitas: -10 }, 2111, (s) => (s.domus.clocks.find((c) => c.id === 'collegia-uprising')!.filled = 5));
     expect(r.state.domus.flags.uprising).toBe(true);
     expect(r.state.domus.interlude!.events![0]).toBe('crisis-uprising');
@@ -149,8 +149,14 @@ describe('Gauge thresholds (GDD §9.1, campaign L14)', () => {
     expect(reason(h, { type: 'assignTessera', tesseraId: t.id, actionId: 'subura.steam' })).toMatch(/revolt/);
     const g = home();
     g.domus.clocks.find((c) => c.id === 'fathers-ledger')!.filled = 5;
-    const neg = operate(g, 'tablinum.negotiate', 6);
-    expect(neg.state.domus.flags.fathersLedger).toBe(true);
+    // Negotiating no longer turns a page by itself (C64): the Ledger takes tesserae by choice.
+    expect(operate(g, 'tablinum.negotiate', 6).state.domus.flags.fathersLedger).toBeUndefined();
+    const s2 = structuredClone(g);
+    const t2 = s2.domus.interlude!.tesserae.find((x) => x.ownerId !== 'domus')!;
+    Object.assign(t2, { value: 6, quality: 'healthy' });
+    const read = ok(s2, { type: 'investOpus', tesseraId: t2.id, opusId: 'fathers-ledger' });
+    expect(read.state.domus.flags.fathersLedger).toBe(true);
+    expect(read.state.domus.interlude!.events).toEqual(['crisis-fathers-ledger']);
   });
 });
 

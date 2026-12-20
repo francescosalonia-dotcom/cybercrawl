@@ -6,7 +6,8 @@ import { fitImplant, implantProblem, removeImplant, repossessPledges, setScars }
 import { effectiveRate, hasImago, imagoProblem, talentChoices } from './legacy';
 import { testStat, wealthAtKalends } from './thresholds';
 import { drawScene, hire, hireProblem, householdUpkeep, rollRecruits, settleHousehold } from './atrium';
-import { advanceClock, CLOCK, clockFull } from './clocks';
+import { advanceClock, CLOCK } from './clocks';
+import { advanceOpus, opusProblem, registerOpera, settleOpera, syncOpera } from './opera';
 import { damnatioReason, MUNERA_PER_LUSTRUM } from './cursus';
 import { applyEffects, applyTraitStats, eventAvailable } from './events';
 import { kalendsDue } from './game';
@@ -62,14 +63,16 @@ export function drawDomusEvents(cat: Catalog, s: GameState): GameEvent[] {
   const d = s.domus;
   let count = 1 + (nextInt(d.rng, 100) < RULES.domusEventSecondPct ? 1 : 0) + (d.gauges.mens < RULES.domusEventMensBelow ? 1 : 0);
   const picked: Id[] = [];
+  // Redesign I2: an Opus's consequence (`due`) goes on the table before anything else, and takes no draw.
+  for (const e of Object.values(cat.events)) if (e.scope === 'domus' && e.due && eventAvailable(s, e)) picked.push(e.id);
   // §9.3 (L14): a Crisis at a gauge's extreme always takes the first place on the table.
-  const crises = Object.values(cat.events).filter((e) => e.scope === 'domus' && e.category === 'crisis' && eventAvailable(s, e));
+  const crises = Object.values(cat.events).filter((e) => e.scope === 'domus' && e.category === 'crisis' && !picked.includes(e.id) && eventAvailable(s, e));
   if (crises.length) {
     picked.push(crises[nextInt(d.rng, crises.length)]!.id);
     count -= 1;
   }
   while (count-- > 0) {
-    const deck = Object.values(cat.events).filter((e) => e.scope === 'domus' && !picked.includes(e.id) && eventAvailable(s, e));
+    const deck = Object.values(cat.events).filter((e) => e.scope === 'domus' && !e.due && !picked.includes(e.id) && eventAvailable(s, e));
     const total = deck.reduce((n, e) => n + e.weight, 0);
     if (total <= 0) break;
     let roll = nextFloat(d.rng) * total;
@@ -289,7 +292,9 @@ export function reduceDomus(cat: Catalog, game: GameState, action: GameAction): 
       if (!s.domus.seenEvents.includes(def.id)) s.domus.seenEvents.push(def.id);
       const choice = def[action.side];
       const applied = applyEffects(cat, s, choice.effects);
-      return { state: s, events: [{ type: 'EventChosen', payload: { eventId: def.id, side: action.side, label: choice.label } }, ...applied, ...fall(s)] };
+      // Redesign I2: a card can fill a clock-backed Opus (the Father's Ledger) or open a new one.
+      const opera = [...syncOpera(cat, s, (fx) => applyInterludeEffects(cat, s, fx, {})), ...registerOpera(cat, s)];
+      return { state: s, events: [{ type: 'EventChosen', payload: { eventId: def.id, side: action.side, label: choice.label } }, ...applied, ...opera, ...fall(s)] };
     }
     case 'fortuna':
     case 'burnTessera': {
@@ -378,11 +383,35 @@ export function reduceDomus(cat: Catalog, game: GameState, action: GameAction): 
         delete d.flags.footage;
         events.push({ type: 'FootageSold', payload: { denars: extra } });
       }
-      // §8.4 (L14): every tessera spent at the Tablinum or the Atrium turns a page of the Father's Ledger.
-      if (d.lustrum > 0 && (a.id.startsWith('tablinum.') || a.id.startsWith('atrium.'))) {
-        events.push(...advanceClock(s, CLOCK.ledger, 1));
-        if (clockFull(s, CLOCK.ledger)) d.flags.fathersLedger = true;
-      }
+      // Redesign I2: the Father's Ledger is an Opus now (tesserae go into it by choice, C64); a card may still fill it.
+      events.push(...syncOpera(cat, s, (fx) => applyInterludeEffects(cat, s, fx, { characterId: ch.id })), ...registerOpera(cat, s));
+      return { state: s, events };
+    }
+    case 'investOpus': {
+      const t = il.tesserae.find((x) => x.id === action.tesseraId);
+      if (!t) return reject(game, 'No such tessera');
+      if (t.used) return reject(game, 'That tessera is spent');
+      if (t.quality === 'burned') return reject(game, 'That tessera is burned');
+      const problem = opusProblem(cat, game, action.opusId);
+      if (problem) return reject(game, problem);
+      const def = cat.opera[action.opusId]!;
+      const charId = t.ownerId === 'domus' ? action.characterId : t.ownerId;
+      const ch = game.domus.roster.find((c) => c.id === charId && c.status === 'active');
+      if (!ch) return reject(game, t.ownerId === 'domus' ? 'Pick a client for the house tessera' : 'That client cannot act');
+      const s = structuredClone(game);
+      const sil = s.domus.interlude!;
+      sil.tesserae.find((x) => x.id === t.id)!.used = true;
+      const stat = testStat(game, def.stat, ch.stats[def.stat]);
+      const total = t.value + stat - (t.quality === 'unstable' ? 1 : 0);
+      const band = bandFor(total);
+      sil.done.push(`opus.${def.id}`);
+      sil.last = { actionId: `opus.${def.id}`, characterId: ch.id, roll: t.value, stat, total, band };
+      const events: GameEvent[] = [
+        { type: 'TesseraResolved', payload: { actionId: `opus.${def.id}`, characterId: ch.id, roll: t.value, stat, quality: t.quality, total, band } },
+      ];
+      const apply = (fx: readonly InterludeEffect[]) => applyInterludeEffects(cat, s, fx, { characterId: ch.id });
+      events.push(...advanceOpus(cat, s, def.id, band, apply, (id, by) => advanceClock(s, id, by)));
+      events.push(...registerOpera(cat, s), ...fall(s));
       return { state: s, events };
     }
     case 'payKalends': {
@@ -428,6 +457,8 @@ export function reduceDomus(cat: Catalog, game: GameState, action: GameAction): 
       d.prototypes = [];
       delete d.interlude;
       const events: GameEvent[] = [{ type: 'InterludeEnded', payload: { prototypesLost: lost } }];
+      // Redesign I2: Opera deadlines count down and rivals tick; the late ones fail now.
+      events.push(...settleOpera(cat, s, (fx) => applyInterludeEffects(cat, s, fx, {})));
       if (d.lustrum === 0 && !s.profile.flags.munusZeroDone) events.push(...sendStandIns(cat, s, standInsDue(cat, s), RULES.standInDebt));
       if (s.profile.flags.munusZeroDone && d.lustrum === 0) {
         d.lustrum = 1;

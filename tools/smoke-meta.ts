@@ -551,6 +551,21 @@ try {
   }
   await page.screenshot({ path: `${OUT}/47-city.png` });
   console.log('✓ City: Subura, Forum and Thermae in the Interlude; Forumnet read');
+
+  // Redesign I2: an Opus takes a tessera and its clock moves; Vell's Offer shows its deadline.
+  await page.goto(`${BASE}?lustrum=1&munus=1&interlude=1&motion=reduced`);
+  await goPlace(page, 'Tablinum');
+  const tab = page.getByRole('region', { name: 'Tablinum' });
+  await tab.getByRole('article', { name: "Opus: Vell's Offer" }).getByText('2 INTERLUDES LEFT', { exact: false }).waitFor();
+  await page.getByRole('region', { name: 'Tesserae' }).locator('button:not([disabled])').first().click();
+  if (await page.getByRole('group', { name: 'Who uses the house tessera' }).count())
+    await page.getByRole('group', { name: 'Who uses the house tessera' }).getByRole('button').first().click();
+  await page.screenshot({ path: `${OUT}/48-opus.png` });
+  await tab.getByRole('article', { name: "Opus: Your Father's Ledger" }).getByRole('button').click();
+  await page.getByText(/Your Father's Ledger: /).first().waitFor();
+  await goCity(page);
+  await page.getByRole('region', { name: 'Clocks' }).getByText(/Your Father's Ledger: /).waitFor();
+  console.log("✓ Opus: a tessera into Your Father's Ledger; Vell's Offer shows 2 Interludes left");
   await page.goto(`${BASE}?motion=reduced`);
   await page.evaluate(() => indexedDB.deleteDatabase('aes-alienum'));
 

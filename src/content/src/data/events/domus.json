@@ -108,5 +108,15 @@
     "text": "The last page. Your father did not borrow. He sold the house's name.",
     "left": { "label": "Burn the page.", "effects": [{ "op": "gauge", "gauge": "mens", "delta": 8 }, { "op": "flag", "key": "ledgerRead", "value": true }] },
     "right": { "label": "Keep it.", "effects": [{ "op": "gauge", "gauge": "dignitas", "delta": -5 }, { "op": "gauge", "gauge": "fides", "delta": 5 }, { "op": "flag", "key": "ledgerRead", "value": true }] },
-    "conditions": [{ "op": "flag", "key": "fathersLedger" }], "weight": 5, "once": true }
+    "conditions": [{ "op": "flag", "key": "fathersLedger" }], "weight": 5, "once": true },
+  { "id": "vell-consolidates", "category": "political", "speaker": "marcus-vell", "speakerName": "Marcus Vell", "speakerRole": "Publican",
+    "text": "One line, one rate, one friend. Don't make me regret it.",
+    "left": { "label": "Shake on it.", "effects": [{ "op": "gauge", "gauge": "fides", "delta": 3 }] },
+    "right": { "label": "Count the fingers.", "effects": [{ "op": "gauge", "gauge": "invidia", "delta": -2 }] },
+    "conditions": [{ "op": "flag", "key": "vellAlly" }], "weight": 0, "once": true },
+  { "id": "rufus-holds-the-note", "category": "political", "speaker": "rufus", "speakerName": "Tribune Rufus", "speakerRole": "Cornelia envoy",
+    "text": "The Cornelia hold your note now. We expect punctuality, and loyalty.",
+    "left": { "label": "Yes, Tribune.", "effects": [{ "op": "gauge", "gauge": "dignitas", "delta": -3 }, { "op": "alliance", "faction": "cornelia", "delta": 5 }] },
+    "right": { "label": "We'll see.", "effects": [{ "op": "gauge", "gauge": "invidia", "delta": 4 }, { "op": "alliance", "faction": "cornelia", "delta": -5 }] },
+    "conditions": [{ "op": "flag", "key": "opus-vell-offer-failed" }], "weight": 0, "once": true, "due": true }
 ]

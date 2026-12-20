@@ -3,7 +3,7 @@ import { artUrl } from '../game/assets';
 import { catalog } from '../game/engine';
 import { useMeta } from '../game/meta-store';
 import { buildDomusView } from '../game/present-domus';
-import { BAND_LABEL, buildInterlude, forecastTessera, type ActionVM, type InterludeVM, type TesseraVM } from '../game/present-interlude';
+import { BAND_LABEL, buildInterlude, forecastTessera, type ActionVM, type InterludeVM, type OpusVM, type TesseraVM } from '../game/present-interlude';
 
 const QUALITY: Record<TesseraVM['quality'], string> = {
   healthy: '',
@@ -79,12 +79,77 @@ function Action({ a, vm, picks, onUse, style }: { a: ActionVM; vm: InterludeVM; 
   );
 }
 
+/** Interlude redesign I2: an Opus card, with its progress clock and what this tessera would add. */
+function OpusCard({ o, vm, picks, onUse, style }: { o: OpusVM; vm: InterludeVM; picks: Picks; onUse: () => void; style?: CSSProperties }) {
+  const { tessera, clientId } = picks;
+  const who = vm.clients.find((c) => c.id === (tessera?.ownerId === 'domus' ? clientId : tessera?.ownerId));
+  const fc = tessera && who ? forecastTessera(tessera, who.stats[o.stat]) : undefined;
+  const band = fc ? o.bands.find((b) => b.band === fc.band) : undefined;
+  const blocked = o.once && o.investedNow ? 'One tessera per Interlude here.' : undefined;
+  const tag = [
+    'OPUS',
+    o.left !== undefined ? `${o.left} INTERLUDE${o.left === 1 ? '' : 'S'} LEFT` : undefined,
+    o.rival ? `VS ${o.rival.name.toUpperCase()} ${o.rival.filled}/${o.rival.segments}` : undefined,
+    o.once ? 'ONE TESSERA PER INTERLUDE' : undefined,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  return (
+    <article className="act act--card act--opus" style={style} aria-label={`Opus: ${o.name}`}>
+      <div className="act__tag">{tag}</div>
+      <header>
+        <h3>{o.name}</h3>
+        <span className="act__stat">{o.statLabel}</span>
+      </header>
+      <p>{o.text}</p>
+      <div className="opus__prog">
+        <span className="seg seg--opus" aria-label={`${o.progress} of ${o.segments}`}>
+          {Array.from({ length: o.segments }, (_, i) => (
+            <i key={i} className={i < o.progress ? 'seg--on' : band && i < o.progress + band.step ? 'seg--next' : ''} />
+          ))}
+        </span>
+        <b>
+          {o.progress}/{o.segments}
+        </b>
+      </div>
+      {fc && who && band ? (
+        <p className={`act__fc act__fc--${fc.band}`} role="status">
+          <b>
+            {who.name.toUpperCase()} {tessera!.value} + {who.stats[o.stat]}
+            {tessera!.quality === 'unstable' ? ' − 1' : ''} = {fc.total} · {BAND_LABEL[fc.band]} · +{band.step}
+          </b>
+          <span>{band.text}</span>
+        </p>
+      ) : null}
+      <ul className="act__bands" aria-label="Outcomes">
+        {o.bands.map((b) => (
+          <li key={b.band} className={fc?.band === b.band ? 'act__band--on' : ''}>
+            <b>{b.range}</b> +{b.step} · {b.text}
+          </li>
+        ))}
+        <li>
+          <b>FULL</b> {o.successText}
+        </li>
+        {o.failureText ? (
+          <li>
+            <b>LATE</b> {o.failureText}
+          </li>
+        ) : null}
+      </ul>
+      {o.closes.length ? <p className="opus__excl">Starting this closes {o.closes.map((n) => `"${n}"`).join(', ')}.</p> : null}
+      <button type="button" className="aes-action act__go" disabled={!fc || !!blocked} onClick={onUse}>
+        {blocked ? blocked.toUpperCase() : fc && who && band ? `${who.name.toUpperCase()}: ${fc.total} · +${band.step}` : 'PICK A TESSERA'}
+      </button>
+    </article>
+  );
+}
+
 /** Card slots around the focal point of a place, by number of cards (1920×1080 stage). */
 const FOCAL = { x: 1180, y: 250 };
 const SLOTS: Record<number, Array<[number, number]>> = {
   1: [[880, 470]],
   2: [[480, 420], [1280, 420]],
-  3: [[480, 330], [1280, 330], [880, 700]],
+  3: [[480, 290], [1280, 290], [880, 650]],
   4: [[480, 230], [1280, 230], [480, 640], [1280, 640]],
 };
 const CARD_W = 600;
@@ -205,6 +270,11 @@ export function InterludeScreen() {
       ...(a.needs === 'fitted' && fitted ? { implantId: fitted } : {}),
       ...(a.needs === 'scar' && scar ? { scarId: scar } : {}),
     });
+    setTid(undefined);
+  };
+  const invest = (o: OpusVM) => {
+    if (!tessera) return;
+    void act({ type: 'investOpus', tesseraId: tessera.id, opusId: o.id, ...(tessera.ownerId === 'domus' && clientId ? { characterId: clientId } : {}) });
     setTid(undefined);
   };
   const here = place ? vm.locations.find((l) => l.id === place) : undefined;
@@ -483,11 +553,12 @@ export function InterludeScreen() {
 
   if (here) {
     const actions = here.actions.filter((a) => !(a.free && a.id === 'tablinum.read-ledger'));
-    const slots = slotsFor(actions.length);
-    const focal = actions.length === 4 ? { x: FOCAL.x, y: 560 } : FOCAL;
+    const operaHere = vm.opera.filter((o) => o.place === here.id);
+    const slots = slotsFor(actions.length + operaHere.length);
+    const focal = actions.length + operaHere.length >= 4 ? { x: FOCAL.x, y: 560 } : FOCAL;
     const bg = artUrl(here.view?.art) ?? artUrl(here.view?.fallback);
     const portrait = artUrl(here.view?.host?.portrait);
-    const clocksHere = vm.clocks.filter((c) => (here.id === 'tablinum' && c.id === 'exactores-arrive') || (here.id === 'tablinum' && c.id === 'fathers-ledger') || (here.id === 'subura' && c.id === 'collegia-uprising'));
+    const clocksHere = vm.clocks.filter((c) => (here.id === 'tablinum' && c.id === 'exactores-arrive') || (here.id === 'subura' && c.id === 'collegia-uprising'));
     return (
       <main className={`il il--place place place--${here.id}`} data-art-key={here.view?.art}>
         <div className="place__bg" style={bg ? { backgroundImage: `url(${bg})` } : undefined} />
@@ -528,6 +599,10 @@ export function InterludeScreen() {
           {actions.map((a, i) => (
             <Action key={a.id} a={a} vm={vm} picks={picks} onUse={() => use(a)} style={{ left: slots[i]![0], top: slots[i]![1], width: CARD_W }} />
           ))}
+          {operaHere.map((o, j) => {
+            const slot = slots[actions.length + j] ?? slots[slots.length - 1]!;
+            return <OpusCard key={o.id} o={o} vm={vm} picks={picks} onUse={() => invest(o)} style={{ left: slot[0], top: slot[1], width: CARD_W }} />;
+          })}
         </section>
       </main>
     );
@@ -576,6 +651,7 @@ export function InterludeScreen() {
               <span className="pin__ring">
                 <PlaceIcon id={l.id} />
                 {l.waiting ? <span className="pin__bang">!</span> : null}
+                {vm.opera.some((o) => o.place === l.id) ? <span className="pin__opus" title="An Opus is open here" /> : null}
               </span>
               <span className="pin__label">
                 {l.name.toUpperCase()}
@@ -587,7 +663,16 @@ export function InterludeScreen() {
 
       <section className="city__clocks" aria-label="Clocks">
         <span className="kit__label">CLOCKS</span>
-        {vm.clocks.map((c) => (
+        {vm.opera
+          .filter((o) => o.left !== undefined || o.rival || o.progress > 0)
+          .map((o) => (
+            <div key={`opus-${o.id}`} className="clk clk--opus" title={o.text}>
+              <span>{o.name}</span>
+              <Segments filled={o.progress} segments={o.segments} />
+              <em>{o.left !== undefined ? `${o.left} left` : o.rival ? `${o.rival.name} ${o.rival.filled}/${o.rival.segments}` : ''}</em>
+            </div>
+          ))}
+        {vm.clocks.filter((c) => !vm.opera.some((o) => o.id === c.id)).map((c) => (
           <div key={c.id} className={`clk clk--${c.kind}`} title={c.text}>
             <span>{c.name}</span>
             <Segments filled={c.filled} segments={c.segments} />

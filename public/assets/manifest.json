@@ -386,7 +386,7 @@
    "priority": "P1",
    "status": "missing",
    "placeholder": null,
-   "notes": "Speaker portrait on the event card The Quiet Tax (Munus Zero node 4). Shown at 280 px. Until delivered the card shows his initials."
+   "notes": "Speaker portrait on the event card The Quiet Tax (Munus Zero node 4). Shown at 280 px. Until delivered the card shows his initials. Also the Tablinum host in the Interlude place view (REQ-052)."
   },
   {
    "key": "card.augur.ping",
@@ -3345,29 +3345,6 @@
    "status": "missing",
    "placeholder": null,
    "notes": "Interlude place view (REQ-051). Until delivered the place is dark paper with grain."
-  },
-  {
-   "key": "portrait.vell",
-   "file": "characters/portrait-vell.png",
-   "group": "Portrait",
-   "subject": "Marcus Vell, the Publican: sleek, friendly, ledger implant behind one ear. Half-length, facing right, no text. Rome/cyber ≈ 45/55.",
-   "size": [
-    768,
-    1024
-   ],
-   "ratio": "3:4",
-   "format": "PNG-32 with alpha",
-   "alpha": true,
-   "orientation": "Half-length bust, facing right (towards screen centre)",
-   "anchor": "bottom-centre",
-   "states": [
-    "base"
-   ],
-   "variants": [],
-   "priority": "P3",
-   "status": "missing",
-   "placeholder": null,
-   "notes": "Domus character in the Interlude place view (REQ-052). Until delivered: an empty frame with the name."
   },
   {
    "key": "portrait.lares",

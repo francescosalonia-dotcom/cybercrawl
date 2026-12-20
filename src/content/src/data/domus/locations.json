@@ -63,10 +63,10 @@
       ],
       "tagline": "Where the house keeps its debts.",
       "host": {
-        "id": "vell",
+        "id": "marcus-vell",
         "name": "Marcus Vell",
         "line": "Every line in that ledger has a name. Some still breathe.",
-        "portrait": "portrait.vell"
+        "portrait": "portrait.marcus-vell"
       },
       "art": "bg.place.tablinum"
     }

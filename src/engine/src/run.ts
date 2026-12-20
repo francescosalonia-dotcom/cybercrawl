@@ -7,6 +7,7 @@ import { createCombat, reduce as reduceCombat } from './combat';
 import { kitSwapProblem, ownerOf, takeProblem } from './deck';
 import { applyEffects, eventAvailable } from './events';
 import { drawDomusEvents, reduceDomus, startInterlude } from './domus';
+import { registerOpera } from './opera';
 import { ALERT, alertLootMult, lockdown, patrolEncounter, reinforce, startingAlert } from './alert';
 import { chooseComitia, contractOffers } from './cursus';
 import { drawOffer, offersFor } from './rewards';
@@ -289,6 +290,7 @@ export function reduceGame(cat: Catalog, game: GameState, action: GameAction): G
   }
   if (
     action.type === 'assignTessera' ||
+    action.type === 'investOpus' ||
     action.type === 'payKalends' ||
     action.type === 'missKalends' ||
     action.type === 'endInterlude' ||
@@ -815,6 +817,8 @@ function closeRun(cat: Catalog, game: GameState, outcome: 'success' | 'extracted
   // §9.1 (L14): the gauges' extremes bite before the Domus cards are drawn.
   il.events.push(...interludeThresholds(cat, s));
   il.events.push(...drawDomusEvents(cat, s));
+  // Redesign I2: Opera that appear now start their deadline with this Interlude.
+  il.events.push(...registerOpera(cat, s));
   return {
     state: s,
     events: [
