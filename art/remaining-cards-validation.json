@@ -1,0 +1,120 @@
+{
+  "request": "REQ-007",
+  "date": "2026-12-20",
+  "checks": "keys and dimensions match current main manifest; opaque RGB PNG; runtime paths exist; no duplicate runtime keys",
+  "assets": [
+    {
+      "key": "card.augur.terminus",
+      "file": "public/assets/cards/augur.terminus.png",
+      "dimensions": [
+        768,
+        768
+      ],
+      "mode": "RGB",
+      "bytes": 1294636
+    },
+    {
+      "key": "card.augur.lethe",
+      "file": "public/assets/cards/augur.lethe.png",
+      "dimensions": [
+        768,
+        768
+      ],
+      "mode": "RGB",
+      "bytes": 1446360
+    },
+    {
+      "key": "card.augur.libitina",
+      "file": "public/assets/cards/augur.libitina.png",
+      "dimensions": [
+        768,
+        768
+      ],
+      "mode": "RGB",
+      "bytes": 1409499
+    },
+    {
+      "key": "card.gladiator.thumbs-down",
+      "file": "public/assets/cards/gladiator.thumbs-down.png",
+      "dimensions": [
+        768,
+        768
+      ],
+      "mode": "RGB",
+      "bytes": 1394315
+    },
+    {
+      "key": "card.gladiator.blood-for-the-crowd",
+      "file": "public/assets/cards/gladiator.blood-for-the-crowd.png",
+      "dimensions": [
+        768,
+        768
+      ],
+      "mode": "RGB",
+      "bytes": 1458191
+    },
+    {
+      "key": "card.gladiator.mantis-burst",
+      "file": "public/assets/cards/gladiator.mantis-burst.png",
+      "dimensions": [
+        768,
+        768
+      ],
+      "mode": "RGB",
+      "bytes": 1475235
+    },
+    {
+      "key": "card.medicus.stim-dart",
+      "file": "public/assets/cards/medicus.stim-dart.png",
+      "dimensions": [
+        768,
+        768
+      ],
+      "mode": "RGB",
+      "bytes": 1416347
+    },
+    {
+      "key": "card.medicus.anaesthetic",
+      "file": "public/assets/cards/medicus.anaesthetic.png",
+      "dimensions": [
+        768,
+        768
+      ],
+      "mode": "RGB",
+      "bytes": 1426438
+    },
+    {
+      "key": "card.medicus.cauterize",
+      "file": "public/assets/cards/medicus.cauterize.png",
+      "dimensions": [
+        768,
+        768
+      ],
+      "mode": "RGB",
+      "bytes": 1446084
+    },
+    {
+      "key": "card.medicus.pharmakon-overdose",
+      "file": "public/assets/cards/medicus.pharmakon-overdose.png",
+      "dimensions": [
+        768,
+        768
+      ],
+      "mode": "RGB",
+      "bytes": 1457365
+    },
+    {
+      "key": "card.glitch.static",
+      "file": "public/assets/cards/glitch.static.png",
+      "dimensions": [
+        768,
+        768
+      ],
+      "mode": "RGB",
+      "bytes": 1441033
+    }
+  ],
+  "in_game": "pending gameplay verification",
+  "tests": "App test/typecheck unavailable: local dependencies missing and npm registry DNS failed in preceding delivery; no code changes.",
+  "visual_review": "Reviewed at 300 and 120 px, color and grayscale. Distinct actions and silhouettes; Terminus unwinged; Stim Dart annotation removed; Mantis Burst explicitly depicts equipped implant variant only."
+}

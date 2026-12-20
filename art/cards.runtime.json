@@ -103,5 +103,60 @@
     "src": "/assets/cards/medicus.sedative-mist.png",
     "opening": false,
     "origin": "new"
+  },
+  "card.augur.terminus": {
+    "src": "/assets/cards/augur.terminus.png",
+    "opening": false,
+    "origin": "new"
+  },
+  "card.augur.lethe": {
+    "src": "/assets/cards/augur.lethe.png",
+    "opening": false,
+    "origin": "new"
+  },
+  "card.augur.libitina": {
+    "src": "/assets/cards/augur.libitina.png",
+    "opening": false,
+    "origin": "new"
+  },
+  "card.gladiator.thumbs-down": {
+    "src": "/assets/cards/gladiator.thumbs-down.png",
+    "opening": false,
+    "origin": "new"
+  },
+  "card.gladiator.blood-for-the-crowd": {
+    "src": "/assets/cards/gladiator.blood-for-the-crowd.png",
+    "opening": false,
+    "origin": "new"
+  },
+  "card.gladiator.mantis-burst": {
+    "src": "/assets/cards/gladiator.mantis-burst.png",
+    "opening": false,
+    "origin": "new"
+  },
+  "card.medicus.stim-dart": {
+    "src": "/assets/cards/medicus.stim-dart.png",
+    "opening": false,
+    "origin": "new"
+  },
+  "card.medicus.anaesthetic": {
+    "src": "/assets/cards/medicus.anaesthetic.png",
+    "opening": false,
+    "origin": "new"
+  },
+  "card.medicus.cauterize": {
+    "src": "/assets/cards/medicus.cauterize.png",
+    "opening": false,
+    "origin": "new"
+  },
+  "card.medicus.pharmakon-overdose": {
+    "src": "/assets/cards/medicus.pharmakon-overdose.png",
+    "opening": false,
+    "origin": "new"
+  },
+  "card.glitch.static": {
+    "src": "/assets/cards/glitch.static.png",
+    "opening": false,
+    "origin": "new"
   }
 }

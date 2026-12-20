@@ -1,0 +1,115 @@
+{
+  "request": "REQ-006",
+  "date": "2026-12-20",
+  "branch": "art/p1-reinforcements-cards",
+  "tool": "image_gen (built-in)",
+  "export": "RGB PNG 512x512 opaque, Lanczos downsampling only.",
+  "assets": [
+    {
+      "id": "augur",
+      "key": "portrait.augur",
+      "file": "public/assets/characters/augur-portrait.png",
+      "source": "exec-2fcf68d5-b6fd-40c8-8d33-e2ab5cd972a5.png",
+      "initial_source": "exec-a03f337b-bf39-4949-8236-89e407ae8b0c.png",
+      "prompt": "Use case: stylized-concept. Production head-and-shoulders game portrait for AES ALIENUM Rome 2111. Use the existing unit image as identity and costume authority, not as a scene to copy. Same exact individual and equipment, no redesign. Refined Italian graphic-novel fine ink, engraved crosshatching, stippling, grainy paper, cool diffuse overcast lighting, desaturated skin, worn wet materials. Palette #F3F2EC ivory, #C1CAD1 mist, #697C8D steel and #141E2B ink, restrained muted brass, #D5EB19 the ONLY saturated accent. Square 1:1 OPAQUE illustration. Head and shoulders in three-quarter view; crown including any hood/helmet fully inside top margin about 10%, line through eyes or visor at 40% of square height, chin about 63%, shoulders across lower portion. Face large and clear, ordinary portrait distance, no excessive empty space above head, preserve visible class technology on collar and shoulders. Quiet pale cool mist background, almost no detail, strong dark silhouette. Must read at 120 px and 48 px, with recognizable Roman silhouette and tech function even in grayscale. Exactly one person and one head. No hands, weapons, other people, text, letters, labels, logos, numerals, UI, border, frame, watermark, cyan, purple or holograms. AUGUR. Face and body angled toward PAGE RIGHT (allied portrait looking toward enemies). Same slender shaved freckled woman, elongated neck, serene closed eyelids, lifted chin, fine brows, ivory cranial plates fitting the skull. Anatomical RIGHT ear carries the large muted-brass listening disk; thick bundled black ribbed neural cables descend from it through visible mechanical sternum coupling and open metal rib rails, framed by dirty ivory Roman drapery. Neutral listening expression, no hand touching the ear in this portrait. Skull profile, listening port and cable-routing architecture immediately recognizable. Match exact facial identity from reference. Rome/cyber 25/75.",
+      "refinement_prompt": "Edit target: this newly generated augur portrait. Change ONLY framing to meet the game's portrait anchor. Current eyes are too high. Reframe with this SAME figure slightly smaller and LOWER in the square, extend the same quiet pale mist ABOVE the crown. Put the eye/eyelid line at 40% of total image height. Preserve exact identity, face shape, expression, right-facing three-quarter direction, all cybernetic anatomy, costume, palette, ink texture and lighting. Keep crown fully visible with roughly 18\u201322% headroom if needed; retain head and shoulders, no hands. Avoid excessive chest below the shoulders. Square OPAQUE full-bleed illustration; no text, labels, frame, watermark, extra features or other people.",
+      "references": [
+        "public/assets/characters/augur-idle.png"
+      ],
+      "facing": "right",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "export_size": [
+        512,
+        512
+      ]
+    },
+    {
+      "id": "gladiator",
+      "key": "portrait.gladiator",
+      "file": "public/assets/characters/gladiator-portrait.png",
+      "source": "exec-e46c66ed-c9ef-49ce-81d8-c216792a284d.png",
+      "initial_source": "exec-35fdca94-47fb-4769-a996-d4d8d96a74df.png",
+      "prompt": "Use case: stylized-concept. Production head-and-shoulders game portrait for AES ALIENUM Rome 2111. Use the existing unit image as identity and costume authority, not as a scene to copy. Same exact individual and equipment, no redesign. Refined Italian graphic-novel fine ink, engraved crosshatching, stippling, grainy paper, cool diffuse overcast lighting, desaturated skin, worn wet materials. Palette #F3F2EC ivory, #C1CAD1 mist, #697C8D steel and #141E2B ink, restrained muted brass, #D5EB19 the ONLY saturated accent. Square 1:1 OPAQUE illustration. Head and shoulders in three-quarter view; crown including any hood/helmet fully inside top margin about 10%, line through eyes or visor at 40% of square height, chin about 63%, shoulders across lower portion. Face large and clear, ordinary portrait distance, no excessive empty space above head, preserve visible class technology on collar and shoulders. Quiet pale cool mist background, almost no detail, strong dark silhouette. Must read at 120 px and 48 px, with recognizable Roman silhouette and tech function even in grayscale. Exactly one person and one head. No hands, weapons, other people, text, letters, labels, logos, numerals, UI, border, frame, watermark, cyan, purple or holograms. GLADIATOR. Face and shoulders angled toward PAGE RIGHT (ally looking toward enemies). Preserve this exact mature athletic man: short dark curls, coarse stubble, broad nasal bridge, scar at anatomical RIGHT brow, low guarded eyelids and steady determined neutral expression. Layered Roman lorica is visibly a load-bearing powered exoskeleton with exposed right shoulder actuator, ribbed cables and the upper mechanical right arm attachment at lower portrait edge. Torn charcoal cloak frames the shoulder, tiny functional sulfur contacts only. No sword or shield in frame. Class identity is mechanical shoulder plus Roman layered armor, not an ancient warrior with a LED. Reference 1 identity/costume authority, reference 2 face and fine metal texture. Rome/cyber 40/60.",
+      "refinement_prompt": "Edit target: this newly generated gladiator portrait. Change ONLY framing to meet the game's portrait anchor. Current eyes are too high. Reframe with this SAME figure slightly smaller and LOWER in the square, extend the same quiet pale mist ABOVE the crown. Put the eye/eyelid line at 40% of total image height. Preserve exact identity, face shape, expression, right-facing three-quarter direction, all cybernetic anatomy, costume, palette, ink texture and lighting. Keep crown fully visible with roughly 18\u201322% headroom if needed; retain head and shoulders, no hands. Avoid excessive chest below the shoulders. Square OPAQUE full-bleed illustration; no text, labels, frame, watermark, extra features or other people.",
+      "references": [
+        "public/assets/characters/gladiator-idle.png",
+        "public/assets/cards/gladiator.scutum-up.png"
+      ],
+      "facing": "right",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "export_size": [
+        512,
+        512
+      ]
+    },
+    {
+      "id": "medicus",
+      "key": "portrait.medicus",
+      "file": "public/assets/characters/medicus-portrait.png",
+      "source": "exec-cfd5061b-9d4f-47db-9b3e-e6d53587b8d2.png",
+      "initial_source": "exec-b020fe85-422f-41cb-916b-a4e6f590d914.png",
+      "prompt": "Use case: stylized-concept. Production head-and-shoulders game portrait for AES ALIENUM Rome 2111. Use the existing unit image as identity and costume authority, not as a scene to copy. Same exact individual and equipment, no redesign. Refined Italian graphic-novel fine ink, engraved crosshatching, stippling, grainy paper, cool diffuse overcast lighting, desaturated skin, worn wet materials. Palette #F3F2EC ivory, #C1CAD1 mist, #697C8D steel and #141E2B ink, restrained muted brass, #D5EB19 the ONLY saturated accent. Square 1:1 OPAQUE illustration. Head and shoulders in three-quarter view; crown including any hood/helmet fully inside top margin about 10%, line through eyes or visor at 40% of square height, chin about 63%, shoulders across lower portion. Face large and clear, ordinary portrait distance, no excessive empty space above head, preserve visible class technology on collar and shoulders. Quiet pale cool mist background, almost no detail, strong dark silhouette. Must read at 120 px and 48 px, with recognizable Roman silhouette and tech function even in grayscale. Exactly one person and one head. No hands, weapons, other people, text, letters, labels, logos, numerals, UI, border, frame, watermark, cyan, purple or holograms. MEDICUS. Head and shoulders angled toward PAGE RIGHT (ally looking toward enemies). Preserve same young woman: dark messy high bun and loose damp curls, freckles, small hoop earrings, focused calm expression, diagnostic optical eyepiece fixed over anatomical RIGHT eye with temple mount and tiny sulfur lens. Keep the whole bun visible above the eye line. Angular transparent crinkled rain poncho over dark medical uniform, plain dark cross on visible sleeve, upper chrome surgical exospine at shoulder with the tops of exactly three serum cylinders glimpsed behind. Do not frame the full robotic overhead tool, it must not compete with the face or force excess headroom. Eye line at 40% includes her diagnostic lens. Class function must remain obvious in grayscale: protruding clinical optic and articulated medical spinal harness. Reference 1 identity/costume, reference 2 precise face and ink style. Rome/cyber 35/65.",
+      "refinement_prompt": "Edit target: this medicus portrait. Change ONLY composition/framing. The top of the hair bun is currently clipped. Pull back very slightly and lower the figure so the complete bun fits with a small 5\u20138% top margin, and the diagnostic eye/eye line remains around 40\u201342% of square height. Preserve exact identity, facial or helmet features, original page-facing direction, all mechanical equipment, three serum cylinders for Medicus, palette, materials, expression and fine ink style. Square OPAQUE image, no new elements, text, frame or watermark.",
+      "references": [
+        "public/assets/characters/medicus-idle.png",
+        "public/assets/cards/medicus.scalpel.png"
+      ],
+      "facing": "right",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "export_size": [
+        512,
+        512
+      ]
+    },
+    {
+      "id": "cutter",
+      "key": "portrait.cutter",
+      "file": "public/assets/characters/cutter-portrait.png",
+      "source": "exec-52f74321-6414-470d-9249-7fd285f46aa3.png",
+      "initial_source": "exec-52f74321-6414-470d-9249-7fd285f46aa3.png",
+      "prompt": "Use case: stylized-concept. Production head-and-shoulders game portrait for AES ALIENUM Rome 2111. Use the existing unit image as identity and costume authority, not as a scene to copy. Same exact individual and equipment, no redesign. Refined Italian graphic-novel fine ink, engraved crosshatching, stippling, grainy paper, cool diffuse overcast lighting, desaturated skin, worn wet materials. Palette #F3F2EC ivory, #C1CAD1 mist, #697C8D steel and #141E2B ink, restrained muted brass, #D5EB19 the ONLY saturated accent. Square 1:1 OPAQUE illustration. Head and shoulders in three-quarter view; crown including any hood/helmet fully inside top margin about 10%, line through eyes or visor at 40% of square height, chin about 63%, shoulders across lower portion. Face large and clear, ordinary portrait distance, no excessive empty space above head, preserve visible class technology on collar and shoulders. Quiet pale cool mist background, almost no detail, strong dark silhouette. Must read at 120 px and 48 px, with recognizable Roman silhouette and tech function even in grayscale. Exactly one person and one head. No hands, weapons, other people, text, letters, labels, logos, numerals, UI, border, frame, watermark, cyan, purple or holograms. SUBURA CUTTER. Head and shoulders angled toward PAGE LEFT (enemy looking toward party). Preserve exact adult street blade identity, lean angular adult male face, short messy dark hair with shaved temple, wary narrowed eyes, tense closed mouth, salvaged matte-black and scratched steel prosthetic jaw integrated along mandible with exposed hinge and cable at cheek. Oversized ragged dark hood and patched Roman tunic cover shoulders, a repaired chrome shoulder/upper arm coupling peeks from torn fabric near lower edge. This is the ADULT CUTTER, not the teenage Lookout: mature features and the characteristic armored mechanical jaw. Keep entire hood and head inside the square, eyes at 40%, chin at 63%; do not crouch or create a full-body view. No knife in portrait. Rome/cyber 35/65.",
+      "references": [
+        "public/assets/characters/cutter-idle.png"
+      ],
+      "facing": "left",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "export_size": [
+        512,
+        512
+      ]
+    },
+    {
+      "id": "enforcer",
+      "key": "portrait.enforcer",
+      "file": "public/assets/characters/enforcer-portrait.png",
+      "source": "exec-30db2b44-a014-434c-b1fe-14cdceb5dd29.png",
+      "initial_source": "exec-21f6ab0d-4fbd-49e8-8bb2-dcc2bdc4d46b.png",
+      "prompt": "Use case: stylized-concept. Production head-and-shoulders game portrait for AES ALIENUM Rome 2111. Use the existing unit image as identity and costume authority, not as a scene to copy. Same exact individual and equipment, no redesign. Refined Italian graphic-novel fine ink, engraved crosshatching, stippling, grainy paper, cool diffuse overcast lighting, desaturated skin, worn wet materials. Palette #F3F2EC ivory, #C1CAD1 mist, #697C8D steel and #141E2B ink, restrained muted brass, #D5EB19 the ONLY saturated accent. Square 1:1 OPAQUE illustration. Head and shoulders in three-quarter view; crown including any hood/helmet fully inside top margin about 10%, line through eyes or visor at 40% of square height, chin about 63%, shoulders across lower portion. Face large and clear, ordinary portrait distance, no excessive empty space above head, preserve visible class technology on collar and shoulders. Quiet pale cool mist background, almost no detail, strong dark silhouette. Must read at 120 px and 48 px, with recognizable Roman silhouette and tech function even in grayscale. Exactly one person and one head. No hands, weapons, other people, text, letters, labels, logos, numerals, UI, border, frame, watermark, cyan, purple or holograms. VIGILES ENFORCER. Helmet and shoulders angled toward PAGE LEFT (enemy looking toward party). Same ordinary Vigiles heavy powered riot unit as reference, NOT the elite Optio. Preserve its rounded uncrested Roman industrial helmet, articulated jaw/neck armor and single narrow horizontal sulfur visor. NO decorative crest or plume. Head remains fully helmeted; do not reveal a human face. Large segmented lorica collar and layered shoulder plates, two visible load-bearing upper shoulder actuators with exposed circular hinges, repaired ribbed conduits connecting helmet, neck and torso. Visor line at 40% of square height, helmet crown at 10%, armored jaw at 63%, massive shoulders fill lower corners. Precisely inked pitted steel and muted brass fasteners, small yellow visor slit/contact as only saturated accent. Helmet silhouette and shoulder machinery must read at 48px, no fine-detail-only identity. No baton, shield or cape of cables, no extra helmet, no rank lettering. Rome/cyber 35/65.",
+      "refinement_prompt": "Edit target: this enforcer portrait. Change ONLY composition/framing. Move the helmet/figure slightly lower so the visor line is at about 40% of square height, with a little more quiet mist above the helmet crown. Keep helmet size and broad shoulder silhouette nearly the same. Preserve exact identity, facial or helmet features, original page-facing direction, all mechanical equipment, three serum cylinders for Medicus, palette, materials, expression and fine ink style. Square OPAQUE image, no new elements, text, frame or watermark.",
+      "references": [
+        "public/assets/characters/enforcer-idle.png"
+      ],
+      "facing": "left",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "export_size": [
+        512,
+        512
+      ]
+    }
+  ]
+}
