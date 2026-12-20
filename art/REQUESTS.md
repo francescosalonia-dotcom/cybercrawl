@@ -40,8 +40,8 @@ Stati: `open` → `in progress` → `delivered` → `verified`. Priorità: P1 = 
 | REQ-008 | `fx.impact`, `fx.sync`, `fx.interrupt`, `fx.flatline` | `effects/*.png` | Effetti di combattimento (oggi animazioni CSS). | P3 | open | Claude, 2026-12-20 |
 | REQ-009 | `unit.drone` | `drone.idle` → `characters/drone-idle.png` | Spectacast Drone, solo nello scontro di prova `subura-crowd`. | P3 | open | Claude, 2026-12-20 |
 | REQ-015 | `card.gladiator.rusted-trident`, `card.gladiator.crowd-pleaser`, `card.augur.echo-shard`, `card.augur.hush-daemon`, `card.medicus.back-alley-suture`, `card.medicus.sedative-mist` | `cards/<id>.png` | Le 6 carte Prototype (carte della run) offerte come ricompensa nel Munus Zero. | P2 | open | Claude, 2026-12-20 |
-| REQ-016 | `bg.latibulum` | `latibulum` → `environments/latibulum.webp` | Sfondo del rifugio (nodo 3 del Munus Zero): scelta fra Rest, Calm, Extract. Ora sfondo scuro in codice. | P1 | in progress | Claude, 2026-12-20 |
-| REQ-017 | `portrait.marcus-vell` | `characters/marcus-vell-portrait.png` | Ritratto del Publican sulla carta evento *The Quiet Tax* (nodo 4 del Munus Zero). Ora iniziali in codice. | P1 | in progress | Claude, 2026-12-20 |
+| REQ-016 | `bg.latibulum` | `latibulum` → `environments/latibulum.webp` | Sfondo del rifugio (nodo 3 del Munus Zero): scelta fra Rest, Calm, Extract. Ora sfondo scuro in codice. | P1 | open | Claude, 2026-12-20 |
+| REQ-017 | `portrait.marcus-vell` | `characters/marcus-vell-portrait.png` | Ritratto del Publican sulla carta evento *The Quiet Tax* (nodo 4 del Munus Zero). Ora iniziali in codice. | P1 | open | Claude, 2026-12-20 |
 
 ### Dettagli
 
