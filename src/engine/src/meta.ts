@@ -154,6 +154,21 @@ export interface InterludeState {
   events?: Id[];
   /** Campaign L10: the Fortuna token is spent (one per Interlude). */
   fortunaUsed?: boolean;
+  /** Campaign L11: recruits waiting in the Atrium after a Recruit roll, until hired or the Interlude ends. */
+  recruits?: RecruitOffer[];
+}
+
+/** One recruit in the Atrium (GDD §6.9). */
+export interface RecruitOffer {
+  name: string;
+  classId: ClassId;
+  origin: 'nexus' | 'auctoratus' | 'vet';
+  level: number;
+  traits: Id[];
+  hook: string;
+  price: number;
+  /** Auctorati: denars due at every Kalends. */
+  upkeep?: number;
 }
 
 export type TesseraBand = 'complication' | 'costly' | 'success' | 'exceptional';
@@ -191,7 +206,11 @@ export type InterludeEffect =
   /** Tablinum: change the biggest creditor's rate (e.g. −0.005). */
   | { op: 'rate'; delta: number }
   /** Tablinum: the biggest creditor's interest this Kalends goes onto the principal, not missed. */
-  | { op: 'deferKalends' };
+  | { op: 'deferKalends' }
+  /** Atrium (campaign L11): this many recruits wait to be hired, optionally at a discount (0.2 = 20% off). */
+  | { op: 'recruits'; count: number; discount?: number }
+  /** Atrium (campaign L11): someone asks to be heard; a scene card joins the Interlude's table. */
+  | { op: 'scene' };
 
 export interface GameState {
   /** Shape version of GameState itself (save migrations are keyed on SaveFile.version). */
@@ -359,7 +378,7 @@ export interface EventCardDef {
   weight: number;
   once?: boolean;
   /** Campaign L10: run deck (map event nodes) or Domus deck (drawn at the Interlude). Default run. */
-  scope?: 'run' | 'domus';
+  scope?: 'run' | 'domus' | 'scene';
 }
 
 export interface CardOffer {
@@ -473,6 +492,8 @@ export type GameAction =
   | { type: 'signContract'; index: number }
   /** Preparation: choose who goes (three active clients, or all of them if fewer). */
   | { type: 'pickParty'; characterIds: Id[] }
+  /** Atrium (campaign L11): hire one of the recruits waiting. */
+  | { type: 'hire'; index: number }
   | { type: 'enterNode'; nodeId: Id }
   | { type: 'combat'; action: CombatAction }
   /** After a combat ends: fold its outcome back into the run. */

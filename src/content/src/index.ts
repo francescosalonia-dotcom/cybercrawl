@@ -27,6 +27,8 @@ import rewards from './data/rewards.json';
 import runEvents from './data/events/run.json';
 import domusEvents from './data/events/domus.json';
 import traits from './data/traits.json';
+import scenes from './data/events/scenes.json';
+import recruitsData from './data/recruits.json';
 import locationsData from './data/domus/locations.json';
 import clocksData from './data/domus/clocks.json';
 import laresData from './data/munera/lares.json';
@@ -82,10 +84,28 @@ export function buildCatalog(): Catalog {
     munera: {},
     rewards: byId(z.array(z.object({ id: z.string(), cards: z.array(z.string()).min(1).max(4) })).parse(rewards), 'reward'),
     events: byId(
-      z.array(eventCardSchema).parse([...runEvents, ...(domusEvents as unknown[]).map((e) => ({ ...(e as object), scope: 'domus' }))]) as EventCardDef[],
+      z.array(eventCardSchema).parse([
+        ...runEvents,
+        ...(domusEvents as unknown[]).map((e) => ({ ...(e as object), scope: 'domus' })),
+        ...(scenes as unknown[]).map((e) => ({ ...(e as object), scope: 'scene' })),
+      ]) as EventCardDef[],
       'event',
     ),
-    traits: byId(z.array(z.object({ id: z.string(), name: z.string(), text: z.string() })).parse(traits), 'trait'),
+    traits: byId(
+      z
+        .array(
+          z.object({
+            id: z.string(),
+            name: z.string(),
+            text: z.string(),
+            polarity: z.enum(['good', 'bad']),
+            stats: z.partialRecord(z.enum(['brawn', 'craft', 'voice', 'streets', 'resolve']), z.number().int()).optional(),
+          }),
+        )
+        .parse(traits),
+      'trait',
+    ) as Catalog['traits'],
+    recruits: z.object({ names: z.array(z.string()).min(10), hooks: z.record(z.string(), z.array(z.string()).min(1)) }).parse(recruitsData),
     locations: byId(z.array(locationSchema).parse(locationsData) as LocationDef[], 'location'),
     clocks: byId(z.array(clockSchema).parse(clocksData) as ClockDef[], 'clock'),
     items: byId(z.array(itemSchema).parse(itemsData) as ItemDef[], 'item'),

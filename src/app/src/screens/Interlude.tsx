@@ -220,12 +220,47 @@ export function InterludeScreen() {
         ))}
       </section>
 
+      <section className="il__loc il__loc--atrium" aria-label="Atrium">
+        <h2>
+          ATRIUM <small className="il__roster">ROSTER {vm.atrium.roster}</small>
+        </h2>
+        {vm.atrium.recruits.length ? (
+          <ul className="il__recruits" aria-label="Recruits">
+            {vm.atrium.recruits.map((r) => (
+              <li key={r.index} className="recruit">
+                <header>
+                  <b>{r.name}</b>
+                  <span>
+                    {r.origin} · {r.className} · L{r.level}
+                  </span>
+                </header>
+                <p className="recruit__hook">{r.hook}</p>
+                <ul className="recruit__traits">
+                  {r.traits.map((t) => (
+                    <li key={t.name} className={t.good ? 'recruit__trait--good' : 'recruit__trait--bad'} title={t.text}>
+                      {t.name}: {t.text}
+                    </li>
+                  ))}
+                </ul>
+                <button type="button" className="aes-action" disabled={!!r.blocked} onClick={() => void act({ type: 'hire', index: r.index })}>
+                  {r.blocked ? r.blocked.toUpperCase() : `HIRE · ${r.price}${r.upkeep ? ` + ${r.upkeep}/KALENDS` : ''}`}
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        {loc('atrium').actions.map((a) => (
+          <Action key={a.id} a={a} vm={vm} tessera={tessera} clientId={clientId} prototype={prototype} card={card} onUse={() => use(a)} />
+        ))}
+      </section>
+
       <section className="il__kalends" aria-label="Kalends">
         <h2>KALENDS</h2>
         {vm.kalends.state === 'due' ? (
           <>
             <p>
-              Interest due: <b>{vm.kalends.toPay} denars</b>
+              {vm.kalends.upkeep ? 'Due' : 'Interest due'}: <b>{vm.kalends.toPay} denars</b>
+              {vm.kalends.upkeep ? <small className="il__upkeep"> (wages and debts {vm.kalends.upkeep})</small> : null}
               {vm.kalends.deferred.length ? <small> (deferred: {vm.kalends.deferred.join(', ')})</small> : null}
             </p>
             <button type="button" className="aes-action" disabled={!vm.kalends.canPay} onClick={() => void act({ type: 'payKalends' })}>

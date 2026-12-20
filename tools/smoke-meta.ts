@@ -470,6 +470,21 @@ try {
   if (await nudge.getByRole('button', { name: 'Reroll' }).isEnabled()) fail('Fortuna still offered after use');
   await page.screenshot({ path: `${OUT}/43-interlude-fortuna.png` });
   console.log('✓ Domus card at home: answered, then the Interlude with Fortuna and Burn');
+
+  // L11: the Atrium sends word out; a recruit is hired and the roster grows.
+  const atrium = page.getByRole('region', { name: 'Atrium' });
+  const dice = page.getByRole('region', { name: 'Tesserae' });
+  if (!(await dice.locator('button[aria-pressed="true"]').count())) await dice.locator('button:not([disabled])').first().click();
+  await atrium.locator('.act').filter({ hasText: 'Recruit' }).getByRole('button').click();
+  const recruits = atrium.getByRole('list', { name: 'Recruits' });
+  await recruits.waitFor();
+  await page.screenshot({ path: `${OUT}/44-atrium-recruits.png` });
+  const hireBtn = recruits.getByRole('button', { name: /^HIRE/ }).first();
+  if (await hireBtn.count()) {
+    await hireBtn.click();
+    await atrium.getByText('ROSTER 4 / 5').waitFor();
+    console.log('✓ Atrium: Recruit roll, a recruit hired, roster 4 / 5');
+  } else console.log('✓ Atrium: Recruit roll shows recruits (none affordable this time)');
   await page.goto(`${BASE}?motion=reduced`);
   await page.evaluate(() => indexedDB.deleteDatabase('aes-alienum'));
 

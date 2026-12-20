@@ -1,5 +1,5 @@
 /** Adapter: Interlude state → view model (tesserae, locations, Prototypes, Kalends). Pure; no rules here. */
-import { bandFor, kalendsToPay, RULES, standInsDue, upgradableInCollection, type Catalog, type GameState, type Stats, type TesseraBand } from '@aes/engine';
+import { actionClosed, bandFor, hireProblem, householdUpkeep, kalendsToPay, livingClients, RULES, standInsDue, upgradableInCollection, type Catalog, type GameState, type Stats, type TesseraBand } from '@aes/engine';
 import { GAUGE_LABEL } from './present-event';
 
 export const BAND_LABEL: Record<TesseraBand, string> = {
@@ -43,9 +43,14 @@ export interface InterludeVM {
   /** Campaign L10: Fortuna token left this Interlude, and what burning costs. */
   fortuna: boolean;
   burn: { denars: number; mens: number };
+  /** Atrium (campaign L11): roster size and recruits waiting. */
+  atrium: {
+    roster: string;
+    recruits: Array<{ index: number; name: string; className: string; origin: string; level: number; traits: Array<{ name: string; text: string; good: boolean }>; hook: string; price: number; upkeep?: number; blocked?: string }>;
+  };
   /** Collection cards the Fabrica can upgrade for good (campaign L8). */
   upgradable: Array<{ id: string; name: string; upText: string }>;
-  kalends: { state: 'due' | 'paid' | 'missed'; toPay: number; canPay: boolean; deferred: string[]; missedInARow: number; exactores: string };
+  kalends: { state: 'due' | 'paid' | 'missed'; toPay: number; upkeep: number; canPay: boolean; deferred: string[]; missedInARow: number; exactores: string };
   last?: string;
   /** Munus Zero: who the Publican will send on credit for the dead (plan §2.1). */
   standIns?: string;
@@ -53,6 +58,8 @@ export interface InterludeVM {
   lastChance?: boolean;
   done: boolean;
 }
+
+const ORIGIN = { nexus: 'NEXUS', auctoratus: 'AUCTORATUS', vet: 'VET' } as const;
 
 const RANGES: Record<TesseraBand, string> = { complication: '≤3', costly: '4–5', success: '6–8', exceptional: '9+' };
 
@@ -86,14 +93,32 @@ export function buildInterlude(cat: Catalog, g: GameState): InterludeVM | undefi
         text: a.text,
         ...(a.stat ? { stat: a.stat, statLabel: statName(a.stat)! } : {}),
         ...(a.cost?.components ? { cost: `${a.cost.components} Component${a.cost.components > 1 ? 's' : ''}` } : {}),
-        ...(a.closed ? { closed: a.closed } : {}),
+        ...(actionClosed(g, a) ? { closed: actionClosed(g, a)! } : {}),
         needsPrototype: a.target === 'prototype',
         needsCard: a.target === 'card',
-        free: !a.stat && !a.closed,
+        free: !a.stat && !actionClosed(g, a),
         ...(a.bandText ? { bands: (['complication', 'costly', 'success', 'exceptional'] as const).map((b) => ({ band: b, range: RANGES[b], text: a.bandText![b] })) } : {}),
         times: il.done.filter((d) => d === a.id).length,
       })),
     })),
+    atrium: {
+      roster: `${livingClients(g).length} / ${RULES.rosterMax}`,
+      recruits: (il.recruits ?? []).map((r, index) => {
+        const blocked = hireProblem(g, r);
+        return {
+          index,
+          name: r.name,
+          className: cat.classes[r.classId]?.name ?? r.classId,
+          origin: ORIGIN[r.origin],
+          level: r.level,
+          traits: r.traits.map((t) => ({ name: cat.traits[t]?.name ?? t, text: cat.traits[t]?.text ?? '', good: cat.traits[t]?.polarity === 'good' })),
+          hook: r.hook,
+          price: r.price,
+          ...(r.upkeep ? { upkeep: r.upkeep } : {}),
+          ...(blocked ? { blocked } : {}),
+        };
+      }),
+    },
     fortuna: !il.fortunaUsed,
     burn: { denars: RULES.burnDenars, mens: RULES.burnMens },
     upgradable: upgradableInCollection(cat, g).map((id) => ({ id, name: cat.cards[id]?.name ?? id, upText: cat.cards[`${id}+`]?.text ?? '' })),
@@ -106,6 +131,7 @@ export function buildInterlude(cat: Catalog, g: GameState): InterludeVM | undefi
     kalends: {
       state: il.kalends,
       toPay,
+      upkeep: householdUpkeep(g),
       canPay: toPay <= g.domus.gauges.denars,
       deferred: il.deferred,
       missedInARow: g.domus.cursus.missedInARow,

@@ -298,7 +298,7 @@ export const eventCardSchema = z.object({
   conditions: z.array(eventConditionSchema),
   weight: z.number().min(0),
   once: z.boolean().optional(),
-  scope: z.enum(['run', 'domus']).optional(),
+  scope: z.enum(['run', 'domus', 'scene']).optional(),
 });
 
 /* Domus locations (GDD §8.3) */
@@ -309,6 +309,8 @@ const interludeEffectSchema = z.union([
   z.object({ op: z.literal('components'), delta: z.number().int() }),
   z.object({ op: z.literal('rate'), delta: z.number().min(-0.1).max(0.1) }),
   z.object({ op: z.literal('deferKalends') }),
+  z.object({ op: z.literal('recruits'), count: z.number().int().min(1).max(3), discount: z.number().min(0).max(0.5).optional() }),
+  z.object({ op: z.literal('scene') }),
 ]);
 
 export const locationSchema = z.object({

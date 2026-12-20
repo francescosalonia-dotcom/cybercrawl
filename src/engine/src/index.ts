@@ -26,7 +26,8 @@ export { reduceGame, startRun, encounterFromRun, reachableNodes, munusOf, nodeOf
 export type { GameReduceResult, RunPayout } from './run';
 export { kitSwapProblem, takeProblem, ownerOf, coreCards } from './deck';
 export { checkCondition, eventAvailable, applyEffects, readPath } from './events';
-export { reduceDomus, startInterlude, bandFor, kalendsToPay, locationAction, standInsDue, upgradableInCollection, drawDomusEvents } from './domus';
+export { reduceDomus, startInterlude, bandFor, kalendsToPay, locationAction, standInsDue, upgradableInCollection, drawDomusEvents, actionClosed } from './domus';
+export { hireProblem, householdUpkeep, livingClients, rollRecruits, drawScene, settleHousehold } from './atrium';
 export { advanceClock, clockFull, CLOCK } from './clocks';
 export { generateMap } from './mapgen';
 export { contractOffers, awaitingContract, lustrumTargetNext, damnatioReason, rebuildHouse, MUNERA_PER_LUSTRUM } from './cursus';

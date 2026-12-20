@@ -147,11 +147,12 @@ export function createCombat(cat: Catalog, enc: EncounterDef): ReduceResult {
       nextAt: a.nextAt,
       level: a.level ?? 1,
       chromeLoad: a.chromeLoad ?? 0,
-      resolveStat: cls.stats.resolve,
+      resolveStat: a.resolve ?? cls.stats.resolve,
       afflictions: [...(a.afflictions ?? [])],
       virtues: [],
       scars: [...(a.scars ?? [])],
       ...(a.flawed?.length ? { flawed: [...a.flawed] } : {}),
+      ...(a.traits?.length ? { traits: [...a.traits] } : {}),
       resolveStepsCrossed: 0,
       reactionDebt: 0,
       deck: { draw: stackTop(s, shuffle(s.rng, pool), a.drawOrder), hand, discard: [], exhausted: [] },
@@ -1203,6 +1204,8 @@ function changeStress(c: Ctx, u: Unit, amount: number, cause: string): void {
     emit(c, 'StressIgnored', { unitId: u.id, amount, cause });
     return;
   }
+  // Cold (§6.9): takes 10% less Stress, rounded in the client's favour.
+  if (amount > 0 && u.traits?.includes('cold')) amount = Math.floor(amount * (1 - RULES.traitColdStressCut));
   const before = u.stress;
   u.stress = Math.max(0, Math.min(RULES.stressMax, u.stress + amount));
   if (u.stress === before) return;

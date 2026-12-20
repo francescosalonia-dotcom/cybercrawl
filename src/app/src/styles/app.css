@@ -539,9 +539,21 @@ a.link:hover, .link:hover { color: var(--aes-sulfur); }
 .il__notice { position: static; }
 .il__loc, .il__kalends { position: absolute; top: 330px; bottom: 36px; background: var(--aes-panel); padding: 18px 22px; display: flex; flex-direction: column; gap: 12px; overflow: auto; }
 .il__loc h2, .il__kalends h2 { margin: 0; font: 700 34px/1 var(--aes-title); letter-spacing: .04em; }
-.il__loc--tablinum { left: 56px; width: 600px; }
-.il__loc--fabrica { left: 676px; width: 640px; }
-.il__kalends { left: 1336px; right: 56px; border-top: 8px solid var(--aes-sulfur); }
+.il__loc--tablinum { left: 56px; width: 440px; }
+.il__loc--fabrica { left: 512px; width: 460px; }
+.il__loc--atrium { left: 988px; width: 460px; }
+.il__kalends { left: 1464px; right: 56px; border-top: 8px solid var(--aes-sulfur); }
+.il__roster { font: 500 14px var(--aes-data); letter-spacing: .12em; color: var(--aes-mist); margin-left: 10px; }
+.il__recruits { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.recruit { background: var(--aes-ink); padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; border-left: 5px solid var(--aes-steel); }
+.recruit header { display: flex; justify-content: space-between; gap: 8px; font: 700 20px var(--aes-title); }
+.recruit header span { font: 500 13px var(--aes-data); letter-spacing: .08em; color: var(--aes-mist); align-self: center; }
+.recruit__hook { margin: 0; font: italic 400 15px var(--aes-body); color: var(--aes-mist); }
+.recruit__traits { list-style: none; margin: 0; padding: 0; font: 400 14px var(--aes-body); }
+.recruit__trait--good { color: var(--aes-sulfur); }
+.recruit__trait--bad { color: var(--aes-paper); }
+.recruit .aes-action { cursor: pointer; font-size: 16px; padding: .35em .8em; align-self: flex-start; }
+.recruit .aes-action:disabled { opacity: .5; cursor: not-allowed; }
 .il__kalends p { margin: 0; font: 400 21px var(--aes-body); }
 .il__kalends b { color: var(--aes-sulfur); }
 .il__kalends .aes-action { cursor: pointer; font-size: 24px; padding: .4em 1em; align-self: flex-start; }
