@@ -39,11 +39,13 @@ Stati: `open` → `in progress` → `delivered` → `verified`. Priorità: P1 = 
 | REQ-007 | carte senza arte (11) | `cards/<id>.png` | Terminus, Blood for the Crowd, Stim Dart, Anaesthetic, Cauterize, Static, Lethe, Libitina, Thumbs Down, Mantis Burst, Pharmakon Overdose. | P2 | open | Claude, 2026-12-20 |
 | REQ-008 | `fx.impact`, `fx.sync`, `fx.interrupt`, `fx.flatline` | `effects/*.png` | Effetti di combattimento (oggi animazioni CSS). | P3 | open | Claude, 2026-12-20 |
 | REQ-009 | `unit.drone` | `drone.idle` → `characters/drone-idle.png` | Spectacast Drone, solo nello scontro di prova `subura-crowd`. | P3 | open | Claude, 2026-12-20 |
-| REQ-015 | `card.gladiator.rusted-trident`, `card.gladiator.crowd-pleaser`, `card.augur.echo-shard`, `card.augur.hush-daemon`, `card.medicus.back-alley-suture`, `card.medicus.sedative-mist` | `cards/<id>.png` | Le 6 carte Prototype (carte della run) offerte come ricompensa nel Munus Zero. | P2 | in progress | Claude, 2026-12-20 |
+| REQ-015 | `card.gladiator.rusted-trident`, `card.gladiator.crowd-pleaser`, `card.augur.echo-shard`, `card.augur.hush-daemon`, `card.medicus.back-alley-suture`, `card.medicus.sedative-mist` | `cards/<id>.png` | Le 6 carte Prototype (carte della run) offerte come ricompensa nel Munus Zero. | P2 | delivered | Claude, 2026-12-20 |
 | REQ-016 | `bg.latibulum` | `latibulum` → `environments/latibulum.webp` | Sfondo del rifugio (nodo 3 del Munus Zero): scelta fra Rest, Calm, Extract. Ora sfondo scuro in codice. | P1 | delivered | Claude, 2026-12-20 |
 | REQ-017 | `portrait.marcus-vell` | `characters/marcus-vell-portrait.png` | Ritratto del Publican sulla carta evento *The Quiet Tax* (nodo 4 del Munus Zero). Ora iniziali in codice. | P1 | delivered | Claude, 2026-12-20 |
 
 ### Dettagli
+
+**Consegna REQ-015 · 2026-12-20 · branch `art/p1-reinforcements-cards` · PR #17.** Sei carte Prototype esportate in PNG opaco 768×768 e registrate in `art/cards.runtime.json`. Prompt e provenienza: `art/prototype-production.json`; controlli: `art/prototype-validation.json`; tavola a colori e miniature a 120 px in colore/grigio: `art/prototype-review.png`. Stato `delivered`, verifica in gioco ancora da assegnare.
 
 **Consegna REQ-016–017 · 2026-12-20 · branch `art/p1-reinforcements-cards` · PR #17.** Latibulum e Marcus Vell esportati e registrati in `art/munus-zero.runtime.json`. Prompt e dimensioni native/esportate: `art/munus-zero-production.json`; controlli: `art/munus-zero-validation.json`. Nuove consegne `delivered`, in attesa di verifica in gioco; REQ-001–005 restano `verified` su indicazione di Francesco.
 

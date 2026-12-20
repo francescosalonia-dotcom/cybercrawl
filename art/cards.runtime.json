@@ -73,5 +73,35 @@
     "src": "/assets/cards/augur.janus-gate.png",
     "opening": true,
     "origin": "new"
+  },
+  "card.gladiator.rusted-trident": {
+    "src": "/assets/cards/gladiator.rusted-trident.png",
+    "opening": false,
+    "origin": "new"
+  },
+  "card.gladiator.crowd-pleaser": {
+    "src": "/assets/cards/gladiator.crowd-pleaser.png",
+    "opening": false,
+    "origin": "new"
+  },
+  "card.augur.echo-shard": {
+    "src": "/assets/cards/augur.echo-shard.png",
+    "opening": false,
+    "origin": "new"
+  },
+  "card.augur.hush-daemon": {
+    "src": "/assets/cards/augur.hush-daemon.png",
+    "opening": false,
+    "origin": "new"
+  },
+  "card.medicus.back-alley-suture": {
+    "src": "/assets/cards/medicus.back-alley-suture.png",
+    "opening": false,
+    "origin": "new"
+  },
+  "card.medicus.sedative-mist": {
+    "src": "/assets/cards/medicus.sedative-mist.png",
+    "opening": false,
+    "origin": "new"
   }
 }
