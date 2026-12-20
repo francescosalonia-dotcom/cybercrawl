@@ -56,7 +56,7 @@ Stati: `proposed` (design non ancora approvato: **non lavorarla**) → `open` �
 | REQ-050 | `bg.domus.city` | `environments/domus-city.webp` | Panorama dell'Interlude: Domus Vettia in sezione + città, con i luoghi come segnaposti (docs/INTERLUDE-REDESIGN.md §6). | P2 | open | Claude, 2026-12-20 |
 | REQ-051 | `bg.place.<luogo>` ×8 | `environments/place-<luogo>.webp` | Fondali dei luoghi della Domus e della città per la vista del luogo (docs/INTERLUDE-REDESIGN.md §6). | P2 | open | Claude, 2026-12-20 |
 | REQ-052 | `portrait.<personaggio>` ×8 | `characters/portrait-<nome>.png` (Vell: `characters/marcus-vell-portrait.png`) | Ritratti dei personaggi della Domus nella vista del luogo (docs/INTERLUDE-REDESIGN.md §6). | P3 | open | Claude, 2026-12-20 |
-| REQ-053 | `bg.title` | `bg.title` → `environments/title-key-art.webp` | **Key art di copertina** sulla schermata del titolo, la prima che vede chi apre il gioco; anche copertina per pagina dello store e social. Ora fondale della Subura scurito (`standIn`). | P1 | open | Francesco, 2026-12-20 |
+| REQ-053 | `bg.title` | `bg.title` → `environments/title-key-art.webp` | **Key art di copertina** sulla schermata del titolo, la prima che vede chi apre il gioco; anche copertina per pagina dello store e social. Ora fondale della Subura scurito (`standIn`). | P1 | in progress | Francesco, 2026-12-20 |
 
 ### Dettagli
 
