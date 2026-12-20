@@ -20,5 +20,13 @@
     "effects": [{ "op": "status", "status": "empowered", "stacks": 1, "duration": 8 }, { "op": "stress", "amount": 20 }],
     "text": "+50% damage for 8 ticks. +20 Stress to them.", "art": "card.medicus.pharmakon-overdose" },
   {"id": "medicus.back-alley-suture", "name": "Back-alley Suture", "classId": "medicus", "type": "skill", "cost": 1, "target": "ally", "tags": ["med"], "rarity": "common", "source": "prototype", "keywords": [], "effects": [{"op": "heal", "amount": 8}, {"op": "stress", "amount": 4}], "text": "Heal 8. +4 Stress to them.", "art": "card.medicus.back-alley-suture"},
-  {"id": "medicus.sedative-mist", "name": "Sedative Mist", "classId": "medicus", "type": "skill", "cost": 2, "target": "none", "tags": ["med"], "rarity": "uncommon", "source": "prototype", "keywords": [], "effects": [{"op": "stress", "amount": -8, "to": "allAllies"}, {"op": "delay", "ticks": 1, "to": "allEnemies"}], "text": "All allies lose 8 Stress. Delay 1 to all enemies.", "art": "card.medicus.sedative-mist"}
+  {"id": "medicus.sedative-mist", "name": "Sedative Mist", "classId": "medicus", "type": "skill", "cost": 2, "target": "none", "tags": ["med"], "rarity": "uncommon", "source": "prototype", "keywords": [], "effects": [{"op": "stress", "amount": -8, "to": "allAllies"}, {"op": "delay", "ticks": 1, "to": "allEnemies"}], "text": "All allies lose 8 Stress. Delay 1 to all enemies.", "art": "card.medicus.sedative-mist"},
+  { "id": "medicus.field-graft", "name": "Field Graft", "classId": "medicus", "type": "skill", "cost": 1, "target": "ally", "tags": ["med"], "rarity": "common", "source": "prototype", "keywords": [],
+    "effects": [{"op": "heal", "amount": 5}, {"op": "block", "amount": 4}], "text": "Heal 5. Gain 4 Block.", "art": "card.medicus.field-graft" },
+  { "id": "medicus.bone-saw", "name": "Bone Saw", "classId": "medicus", "type": "attack", "cost": 2, "target": "enemy", "tags": ["blade"], "rarity": "common", "source": "prototype", "keywords": [],
+    "effects": [{"op": "damage", "amount": 6}, {"op": "status", "status": "bleed", "stacks": 4}], "text": "Deal 6 damage. Bleed 4.", "art": "card.medicus.bone-saw" },
+  { "id": "medicus.adrenal-spike", "name": "Adrenal Spike", "classId": "medicus", "type": "skill", "cost": 1, "target": "ally", "tags": ["med"], "rarity": "uncommon", "source": "prototype", "keywords": [],
+    "effects": [{"op": "status", "status": "empowered", "stacks": 1, "duration": 6}, {"op": "stress", "amount": 8}], "text": "+50% damage for 6 ticks. +8 Stress to them.", "art": "card.medicus.adrenal-spike" },
+  { "id": "medicus.lazarus-rig", "name": "Lazarus Rig", "classId": "medicus", "type": "skill", "cost": 3, "target": "allAllies", "tags": ["med"], "rarity": "rare", "source": "prototype", "keywords": [],
+    "effects": [{"op": "heal", "amount": 10}, {"op": "stress", "amount": -6}], "text": "All allies heal 10 and lose 6 Stress.", "art": "card.medicus.lazarus-rig" }
 ]

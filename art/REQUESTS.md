@@ -45,6 +45,7 @@ Stati: `open` → `in progress` → `delivered` → `verified`. Priorità: P1 = 
 | REQ-018 | `icon.patron.cornelia`, `icon.patron.claudia`, `icon.patron.flavia`, `icon.patron.collegia`, `icon.patron.augurum` | `icons/patron-<id>.png` | Sigilli dei patroni sulla bacheca dei contratti del Tablinum (Lustrum I). Ora iniziali in un cerchio tratteggiato. | P2 | open | Claude, 2026-12-20 |
 | REQ-022 | `bg.damnatio` | `environments/damnatio.webp` | Schermata di Damnatio Memoriae, fine della casata (campagna L3). Ora carta scura senza immagine. | P2 | open | Claude, 2026-12-20 |
 | REQ-023 | `icon.alert.30`, `icon.alert.60`, `icon.alert.90`, `icon.alert.lockdown` | `icons/alert-<id>.png` | Badge delle soglie del Vigiles Alert accanto al misuratore (mappa e rifugio, campagna L4). Ora tacche sul misuratore. | P3 | open | Claude, 2026-12-20 |
+| REQ-024 | `card.<id>` dei 12 Prototype nuovi (vedi dettagli) | `cards/<id>.png` | Illustrazioni delle carte dei pool di ricompensa per rarità (campagna L5). Ora riquadro segnaposto. | P2 | open | Claude, 2026-12-20 |
 
 ### Dettagli
 
@@ -82,3 +83,17 @@ Stati: `open` → `in progress` → `delivered` → `verified`. Priorità: P1 = 
 **REQ-022 · Damnatio Memoriae.** Architrave di travertino sotto la pioggia con il nome della casata scalpellato via: solo segni freschi di scalpello, nessuna lettera leggibile. Un cavo dati tagliato pende dove brillava il sigillo della casata; una striscia di sigillo dei Vigiles attraversa una porta serrata. Nessuna figura. 3840×1600, metà sinistra quieta per il testo. Rome/cyber ≈ 40/60.
 
 **REQ-023 · Soglie del Vigiles Alert.** Quattro badge 128×128 con trasparenza, leggibili a 28 px, nessun numero né scritta. Rome/cyber ≈ 35/65. *30* un elmo dei Vigiles in più che esce dalla pioggia (rinforzi); *60* due manganelli a scarica incrociati sotto il faro di un drone (pattuglie); *90* un vexillum fatto di scudi antisommossa e cavi (le coorti); *lockdown* una porta di travertino chiusa con una sbarra-sigillo giallo zolfo.
+
+**REQ-024 · Prototype della campagna.** 768×768, opache, nessuna scritta né cornice, Rome/cyber ≈ 35/65 (Augur 25/75).
+- `card.gladiator.chain-sweep`: una catena da retiarius che spazza tre teppisti in un arco di scintille.
+- `card.gladiator.pit-fighter`: un pugno corazzato che apre la guardia di un avversario nella sabbia bagnata.
+- `card.gladiator.iron-oath`: scutum piantato a terra, il gladiatore che urla una sfida, fiaccole al neon giallo.
+- `card.gladiator.sand-and-blood`: due fendenti incrociati di gladius in una nube di sabbia e scintille, folla sfocata (rara).
+- `card.augur.packet-storm`: una tempesta di frammenti di dati come grandine sulla strada, nemici marcati in giallo.
+- `card.augur.backdoor`: una porta di servizio che si apre in un muro di travertino pieno di cavi.
+- `card.augur.mirror-daemon`: un demone di specchi rotti che riflette un nemico deformato.
+- `card.augur.oracle-burn`: gli occhi dell'Augur che bruciano di luce sulfurea, un nemico bloccato a metà gesto (rara).
+- `card.medicus.field-graft`: un innesto di pelle sintetica cucito di fretta su un braccio, sotto la pioggia.
+- `card.medicus.bone-saw`: una sega chirurgica a batteria, schizzi scuri, luce fredda.
+- `card.medicus.adrenal-spike`: un autoiniettore piantato nel collo, vene che si illuminano di giallo acido.
+- `card.medicus.lazarus-rig`: un telaio medico portatile con tre cavi che corrono verso tre clienti feriti (rara).

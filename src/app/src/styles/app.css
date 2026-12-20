@@ -660,3 +660,7 @@ a.link:hover, .link:hover { color: var(--aes-sulfur); }
 .alert__note { font: 500 13px var(--aes-data); color: var(--aes-mist); }
 .gauge--lockdown { outline: 3px solid var(--aes-sulfur); }
 .gauge--lockdown .alert__note { color: var(--aes-sulfur); font-weight: 700; }
+/* Prototype rarity on offers (campaign L5). */
+.rarity { font-weight: 700; color: var(--aes-mist); }
+.rarity--uncommon { color: #e8e3d4; }
+.rarity--rare { color: var(--aes-sulfur); }

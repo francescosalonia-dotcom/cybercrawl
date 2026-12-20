@@ -135,7 +135,7 @@ export function RewardScreen() {
     <main className="kit reward">
       <header className="map__head kit__head">
         <div>
-          <span className="domus__kicker">SPOILS</span>
+          <span className="domus__kicker">SPOILS{vm.more ? ` · ${vm.more} MORE AFTER THIS` : ''}</span>
           <h1>Take one card</h1>
         </div>
         <button type="button" className="link" onClick={() => void act({ type: 'skipCard' })}>
@@ -152,7 +152,9 @@ export function RewardScreen() {
             onClickCapture={() => setPick(c.card.id)}
           >
             <CardView c={{ ...c.card, selected: pick === c.card.id }} index={i} readOnly />
-            <span className="reward__owner">FOR {c.ownerName.toUpperCase()}</span>
+            <span className="reward__owner">
+              FOR {c.ownerName.toUpperCase()} · <b className={`rarity rarity--${c.rarity.toLowerCase()}`}>{c.rarity}</b>
+            </span>
           </div>
         ))}
       </section>
