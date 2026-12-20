@@ -13,10 +13,13 @@ import vigilesOptio from './data/encounters/vigiles-optio.json';
 import mzCutter from './data/encounters/mz-cutter.json';
 import mzFlatline from './data/encounters/mz-flatline.json';
 import mzTarget from './data/encounters/mz-target.json';
+import lustrum1Encounters from './data/encounters/lustrum-1.json';
 import munusZero from './data/munera/munus-zero.json';
 import streetJob from './data/munera/street-job.json';
 import ostiaRetrieval from './data/munera/ostia-retrieval.json';
 import suburaCulling from './data/munera/subura-culling.json';
+import ostiaDataRun from './data/munera/ostia-data-run.json';
+import suburaSpectacle from './data/munera/subura-spectacle.json';
 import ludusGate from './data/munera/ludus-gate.json';
 import itemsData from './data/items.json';
 import curiosData from './data/curios.json';
@@ -102,7 +105,7 @@ export function buildCatalog(): Catalog {
     if (cat.encounters[enc.id]) throw new Error(`Duplicate encounter id: ${enc.id}`);
     cat.encounters[enc.id] = enc;
   }
-  for (const raw of [munusZero, streetJob, ostiaRetrieval, suburaCulling, ludusGate]) {
+  for (const raw of [munusZero, streetJob, ostiaRetrieval, suburaCulling, ostiaDataRun, suburaSpectacle, ludusGate]) {
     const m = munusSchema.parse(raw) as MunusDef;
     if (cat.munera[m.id]) throw new Error(`Duplicate munus id: ${m.id}`);
     if (m.generate) {
@@ -155,6 +158,8 @@ export const rawEncounters = {
   'mz-cutter': mzCutter,
   'mz-flatline': mzFlatline,
   'mz-target': mzTarget,
+  // Lustrum I pools (campaign L9): one file, keyed by id.
+  ...(Object.fromEntries(lustrum1Encounters.map((e) => [e.id, e])) as Record<string, unknown>),
 } as const;
 export type EncounterKey = keyof typeof rawEncounters;
 

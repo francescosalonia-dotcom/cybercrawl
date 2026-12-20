@@ -2743,6 +2743,304 @@
    "status": "missing",
    "placeholder": null,
    "notes": "Ferrer screen (campaign L8). Until delivered the screen is plain dark paper."
+  },
+  {
+   "key": "unit.legionary",
+   "file": "characters/legionary-idle.png",
+   "group": "Unit",
+   "subject": "Cohort Legionary: Vigiles line trooper in segmented powered lorica, tall cable-ribbed scutum, short pilum with a shock tip, sulfur visor slit. Rome/cyber ≈ 35/65.",
+   "size": [
+    960,
+    1280
+   ],
+   "ratio": "3:4 canvas",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "faces left (toward party)",
+   "anchor": "bottom-centre at the feet (x 50%, y 100%); feet touch the bottom edge; same scale for all units (adult human ≈ 1150 px tall)",
+   "states": [
+    "idle (P1)",
+    "attack (P2)",
+    "hit (P2)",
+    "flatline/down (P2)"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Request REQ-028 in art/REQUESTS.md (campaign L9). Ship art/*.runtime.json entry \"legionary.idle\"; the game switches automatically.",
+   "runtime": "legionary.idle",
+   "standIn": "enforcer.idle"
+  },
+  {
+   "key": "unit.janus",
+   "file": "characters/janus-idle.png",
+   "group": "Unit",
+   "subject": "Rogue Janus: a feral net daemon riding a stripped courier's body, two faces of cracked mirror-glass on one head, cables trailing from the spine. Rome/cyber ≈ 25/75.",
+   "size": [
+    960,
+    1280
+   ],
+   "ratio": "3:4 canvas",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "faces left (toward party)",
+   "anchor": "bottom-centre at the feet (x 50%, y 100%); feet touch the bottom edge; same scale for all units (adult human ≈ 1150 px tall)",
+   "states": [
+    "idle (P1)",
+    "attack (P2)",
+    "hit (P2)",
+    "flatline/down (P2)"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Request REQ-028 in art/REQUESTS.md (campaign L9). Ship art/*.runtime.json entry \"janus.idle\"; the game switches automatically.",
+   "runtime": "janus.idle",
+   "standIn": "cutter.idle"
+  },
+  {
+   "key": "unit.dockhand",
+   "file": "characters/dockhand-idle.png",
+   "group": "Unit",
+   "subject": "Collegia Dockhand: broad Ostia stevedore in an oilskin apron, hydraulic forearm brace, cargo hook on a chain, guild tattoo on the neck. Rome/cyber ≈ 40/60.",
+   "size": [
+    960,
+    1280
+   ],
+   "ratio": "3:4 canvas",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "faces left (toward party)",
+   "anchor": "bottom-centre at the feet (x 50%, y 100%); feet touch the bottom edge; same scale for all units (adult human ≈ 1150 px tall)",
+   "states": [
+    "idle (P1)",
+    "attack (P2)",
+    "hit (P2)",
+    "flatline/down (P2)"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Request REQ-028 in art/REQUESTS.md (campaign L9). Ship art/*.runtime.json entry \"dockhand.idle\"; the game switches automatically.",
+   "runtime": "dockhand.idle",
+   "standIn": "enforcer.idle"
+  },
+  {
+   "key": "unit.bestiarius",
+   "file": "characters/bestiarius-idle.png",
+   "group": "Unit",
+   "subject": "Flavia Bestiarius: arena beast-hunter in studded leather and a camera-lens helmet, weighted net, venator spear with a sulfur-lit tip. Rome/cyber ≈ 40/60.",
+   "size": [
+    960,
+    1280
+   ],
+   "ratio": "3:4 canvas",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "faces left (toward party)",
+   "anchor": "bottom-centre at the feet (x 50%, y 100%); feet touch the bottom edge; same scale for all units (adult human ≈ 1150 px tall)",
+   "states": [
+    "idle (P1)",
+    "attack (P2)",
+    "hit (P2)",
+    "flatline/down (P2)"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Request REQ-028 in art/REQUESTS.md (campaign L9). Ship art/*.runtime.json entry \"bestiarius.idle\"; the game switches automatically.",
+   "runtime": "bestiarius.idle",
+   "standIn": "cutter.idle"
+  },
+  {
+   "key": "unit.smuggler",
+   "file": "characters/smuggler-idle.png",
+   "group": "Unit",
+   "subject": "Ostia Smuggler: lean dock runner in a salt-stained hooded cloak, smoke grenades on a bandolier, curved dock knife, cheap optic over one eye. Rome/cyber ≈ 40/60.",
+   "size": [
+    960,
+    1280
+   ],
+   "ratio": "3:4 canvas",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "faces left (toward party)",
+   "anchor": "bottom-centre at the feet (x 50%, y 100%); feet touch the bottom edge; same scale for all units (adult human ≈ 1150 px tall)",
+   "states": [
+    "idle (P1)",
+    "attack (P2)",
+    "hit (P2)",
+    "flatline/down (P2)"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Request REQ-028 in art/REQUESTS.md (campaign L9). Ship art/*.runtime.json entry \"smuggler.idle\"; the game switches automatically.",
+   "runtime": "smuggler.idle",
+   "standIn": "cutter.idle"
+  },
+  {
+   "key": "unit.leech",
+   "file": "characters/leech-idle.png",
+   "group": "Unit",
+   "subject": "Numinet Leech: hunched data-junkie wired into a backpack server, IV lines full of glowing fluid, fingers fused to a cracked slate. Rome/cyber ≈ 25/75.",
+   "size": [
+    960,
+    1280
+   ],
+   "ratio": "3:4 canvas",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "faces left (toward party)",
+   "anchor": "bottom-centre at the feet (x 50%, y 100%); feet touch the bottom edge; same scale for all units (adult human ≈ 1150 px tall)",
+   "states": [
+    "idle (P1)",
+    "attack (P2)",
+    "hit (P2)",
+    "flatline/down (P2)"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Request REQ-028 in art/REQUESTS.md (campaign L9). Ship art/*.runtime.json entry \"leech.idle\"; the game switches automatically.",
+   "runtime": "leech.idle",
+   "standIn": "cutter.idle"
+  },
+  {
+   "key": "unit.barker",
+   "file": "characters/barker-idle.png",
+   "group": "Unit",
+   "subject": "Arena Barker: loud Flavia crowd-warmer in a gaudy patched toga, throat amplifier implant, megaphone horn of brass and cable, a bottle in the other hand. Rome/cyber ≈ 45/55.",
+   "size": [
+    960,
+    1280
+   ],
+   "ratio": "3:4 canvas",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "faces left (toward party)",
+   "anchor": "bottom-centre at the feet (x 50%, y 100%); feet touch the bottom edge; same scale for all units (adult human ≈ 1150 px tall)",
+   "states": [
+    "idle (P1)",
+    "attack (P2)",
+    "hit (P2)",
+    "flatline/down (P2)"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Request REQ-028 in art/REQUESTS.md (campaign L9). Ship art/*.runtime.json entry \"barker.idle\"; the game switches automatically.",
+   "runtime": "barker.idle",
+   "standIn": "cutter.idle"
+  },
+  {
+   "key": "unit.foreman",
+   "file": "characters/foreman-idle.png",
+   "group": "Unit",
+   "subject": "Collegia Foreman (elite): huge Ostia dock boss in a loader exo-frame, crane hook for a right arm, guild chain of office, whistle on a cable. Must read bigger than the Dockhand. Rome/cyber ≈ 35/65.",
+   "size": [
+    960,
+    1280
+   ],
+   "ratio": "3:4 canvas",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "faces left (toward party)",
+   "anchor": "bottom-centre at the feet (x 50%, y 100%); feet touch the bottom edge; same scale for all units (adult human ≈ 1150 px tall)",
+   "states": [
+    "idle (P1)",
+    "attack (P2)",
+    "hit (P2)",
+    "flatline/down (P2)"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Request REQ-028 in art/REQUESTS.md (campaign L9). Ship art/*.runtime.json entry \"foreman.idle\"; the game switches automatically.",
+   "runtime": "foreman.idle",
+   "standIn": "enforcer.idle"
+  },
+  {
+   "key": "unit.lanista",
+   "file": "characters/lanista-idle.png",
+   "group": "Unit",
+   "subject": "Flavia Lanista (elite): gladiator-school master in a long scarlet coat over chrome ribs, electrified whip, broadcast drones circling, a showman's grin. Rome/cyber ≈ 40/60.",
+   "size": [
+    960,
+    1280
+   ],
+   "ratio": "3:4 canvas",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "faces left (toward party)",
+   "anchor": "bottom-centre at the feet (x 50%, y 100%); feet touch the bottom edge; same scale for all units (adult human ≈ 1150 px tall)",
+   "states": [
+    "idle (P1)",
+    "attack (P2)",
+    "hit (P2)",
+    "flatline/down (P2)"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Request REQ-028 in art/REQUESTS.md (campaign L9). Ship art/*.runtime.json entry \"lanista.idle\"; the game switches automatically.",
+   "runtime": "lanista.idle",
+   "standIn": "enforcer.idle"
+  },
+  {
+   "key": "bg.ostia-docks",
+   "file": "environments/ostia-docks.webp",
+   "group": "Background",
+   "subject": "Ostia container docks at night in the rain: stacked rusted containers with Collegia guild marks, a gantry crane, travertine quay, wet reflections, a sulfur work-light. Empty, no figures. Rome/cyber ≈ 35/65.",
+   "size": [
+    3840,
+    1600
+   ],
+   "ratio": "2.4:1",
+   "format": "WebP or PNG, opaque",
+   "alpha": false,
+   "orientation": "Panoramic combat backdrop, same horizon and floor line as bg.subura-causeway",
+   "anchor": "centre",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Combat backdrop for a district (campaign L9, REQ-029). Until delivered the fight uses plain dark paper."
+  },
+  {
+   "key": "bg.subura-market",
+   "file": "environments/subura-market.webp",
+   "group": "Background",
+   "subject": "A Subura night market street: patched awnings, stalls of chips and street food, a broken arch with spectacast screens dark, puddles. Empty, no figures. Rome/cyber ≈ 40/60.",
+   "size": [
+    3840,
+    1600
+   ],
+   "ratio": "2.4:1",
+   "format": "WebP or PNG, opaque",
+   "alpha": false,
+   "orientation": "Panoramic combat backdrop, same horizon and floor line as bg.subura-causeway",
+   "anchor": "centre",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Combat backdrop for a district (campaign L9, REQ-029). Until delivered the fight uses plain dark paper."
   }
  ]
 }
