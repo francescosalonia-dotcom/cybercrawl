@@ -1,24 +1,11 @@
 import type { EncounterKey } from '@aes/content';
-import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { STAGE_H, STAGE_W, useStageScale } from './components/Stage';
 import { Battlefield } from './components/Battlefield';
 import { ActivePanel, ConfirmPanel, Hand, ReactionBar, SquadTabs, Timeline } from './components/Hud';
 import { encounterFor, engine } from './game/engine';
 import { buildInspect, buildView } from './game/present';
 import { useGame } from './game/store';
-
-const STAGE_W = 1920;
-const STAGE_H = 1080;
-
-function useStageScale(): number {
-  const [k, setK] = useState(1);
-  useLayoutEffect(() => {
-    const fit = () => setK(Math.min(window.innerWidth / STAGE_W, window.innerHeight / STAGE_H));
-    fit();
-    window.addEventListener('resize', fit);
-    return () => window.removeEventListener('resize', fit);
-  }, []);
-  return k;
-}
 
 function EndOverlay({ result }: { result: 'victory' | 'defeat' }) {
   const start = useGame((s) => s.start);
@@ -80,6 +67,9 @@ function Menu() {
       <button type="button" className="link" aria-expanded={logOpen} onClick={() => setLogOpen((v) => !v)}>
         LOG [ L ]
       </button>
+      <a className="link" href="./" title="Back to the house (saved game)">
+        HOUSE
+      </a>
       {logOpen ? (
         <ol className="log" aria-label="Combat log">
           {log.slice(-40).map((l) => (

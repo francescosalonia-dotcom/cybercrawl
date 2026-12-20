@@ -1,0 +1,43 @@
+/**
+ * Save format (GDD §12.7) and migration chain. Storage itself (IndexedDB) lives in the app;
+ * the engine only turns a GameState into a SaveFile and back.
+ */
+import type { GameState } from './meta';
+
+/** Bump when GameState changes shape, and add a migration from the previous version. */
+export const SAVE_VERSION = 1;
+
+export interface SaveFile {
+  version: number;
+  savedAt: string;
+  game: GameState;
+}
+
+/** migrations[n] turns a version-n save payload into version n+1. */
+export type Migration = (game: Record<string, unknown>) => Record<string, unknown>;
+export const MIGRATIONS: Record<number, Migration> = {};
+
+export function toSave(game: GameState, savedAt: string): SaveFile {
+  return { version: SAVE_VERSION, savedAt, game: structuredClone(game) };
+}
+
+/**
+ * Bring any older save up to SAVE_VERSION and check its basic shape.
+ * Throws a readable error on a save from the future or a damaged file.
+ */
+export function fromSave(raw: unknown, migrations: Record<number, Migration> = MIGRATIONS, target = SAVE_VERSION): GameState {
+  if (!raw || typeof raw !== 'object') throw new Error('Save is not an object');
+  const file = raw as { version?: unknown; game?: unknown };
+  if (typeof file.version !== 'number') throw new Error('Save has no version');
+  if (file.version > target) throw new Error(`Save version ${file.version} is newer than this build (${target})`);
+  if (!file.game || typeof file.game !== 'object') throw new Error('Save has no game');
+  let game = structuredClone(file.game) as Record<string, unknown>;
+  for (let v = file.version; v < target; v++) {
+    const step = migrations[v];
+    if (!step) throw new Error(`No migration from save version ${v}`);
+    game = step(game);
+  }
+  const g = game as unknown as GameState;
+  if (!g.profile || !g.domus || !Array.isArray(g.domus.roster) || !g.domus.gauges) throw new Error('Save is damaged');
+  return g;
+}

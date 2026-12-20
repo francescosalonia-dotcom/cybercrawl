@@ -1,0 +1,76 @@
+/** Adapter: GameState → what the Domus screen shows. Pure; no rules here. */
+import { characterMaxHp, kalendsDue, totalDebt, type Catalog, type GameState } from '@aes/engine';
+
+const CREDITOR: Record<string, string> = { flavia: 'Gens Flavia', claudia: 'Gens Claudia', cornelia: 'Gens Cornelia' };
+const COLLATERAL: Record<string, string> = {
+  flavia: 'Your face, on every Spectacast',
+  claudia: 'Every Ferro implant, pegged',
+  cornelia: 'The deed to the Domus',
+};
+
+export interface DomusVM {
+  title: string;
+  gauges: Array<{ id: string; label: string; value: string }>;
+  roster: Array<{
+    id: string;
+    name: string;
+    className: string;
+    level: number;
+    hook?: string;
+    hp: number;
+    stress: number;
+    art?: string;
+    stats: Array<{ label: string; value: number }>;
+    deck: Array<{ name: string; count: number }>;
+  }>;
+  debt: Array<{ creditor: string; collateral: string; principal: number; interest: number; ratePct: string }>;
+  totalDebt: number;
+  kalendsDue: number;
+}
+
+export function buildDomusView(cat: Catalog, g: GameState): DomusVM {
+  const d = g.domus;
+  return {
+    title: d.lustrum === 0 ? 'MUNUS ZERO' : `LUSTRUM ${['', 'I', 'II', 'III'][d.lustrum]}`,
+    gauges: [
+      { id: 'denars', label: 'DENARS', value: d.gauges.denars.toLocaleString('en-US') },
+      { id: 'fides', label: 'FIDES', value: String(d.gauges.fides) },
+      { id: 'mens', label: 'MENS', value: String(d.gauges.mens) },
+      { id: 'dignitas', label: 'DIGNITAS', value: `${d.gauges.dignitas > 0 ? '+' : ''}${d.gauges.dignitas}` },
+      { id: 'invidia', label: 'INVIDIA', value: String(d.gauges.invidia) },
+    ],
+    roster: d.roster
+      .filter((c) => c.status !== 'dead' && c.status !== 'gone')
+      .map((c) => {
+        const counts = new Map<string, number>();
+        for (const id of c.baseDeck) counts.set(id, (counts.get(id) ?? 0) + 1);
+        return {
+          id: c.id,
+          name: c.name,
+          className: cat.classes[c.classId]?.name ?? c.classId,
+          level: c.level,
+          ...(c.hook ? { hook: c.hook } : {}),
+          hp: characterMaxHp(cat, c),
+          stress: c.stressCarry,
+          ...(cat.classes[c.classId]?.art ? { art: cat.classes[c.classId]!.art! } : {}),
+          stats: [
+            { label: 'BRAWN', value: c.stats.brawn },
+            { label: 'CRAFT', value: c.stats.craft },
+            { label: 'VOICE', value: c.stats.voice },
+            { label: 'STREETS', value: c.stats.streets },
+            { label: 'RESOLVE', value: c.stats.resolve },
+          ],
+          deck: [...counts].map(([id, count]) => ({ name: cat.cards[id]?.name ?? id, count })),
+        };
+      }),
+    debt: d.debt.map((l) => ({
+      creditor: CREDITOR[l.creditor] ?? l.creditor,
+      collateral: COLLATERAL[l.creditor] ?? '',
+      principal: l.principal,
+      interest: Math.round(l.principal * l.rate),
+      ratePct: `${(l.rate * 100).toFixed(1).replace(/\.0$/, '')}%`,
+    })),
+    totalDebt: totalDebt(g),
+    kalendsDue: kalendsDue(g),
+  };
+}

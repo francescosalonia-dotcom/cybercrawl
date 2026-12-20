@@ -1,0 +1,103 @@
+/**
+ * Meta-game state above a single combat (GDD §12.4, §12.7; docs/MUNUS-ZERO-PLAN.md §3–4).
+ *
+ * GameState = profile (permanent across runs) + domus (the house) + run (a munus in progress, from S1).
+ * Same rules as CombatState: plain serialisable JSON, no classes, functions or cycles.
+ */
+import type { ClassId, Faction, Id, RngState } from './types';
+
+export interface Stats {
+  brawn: number;
+  craft: number;
+  voice: number;
+  streets: number;
+  resolve: number;
+}
+
+/** §9.1 house gauges. */
+export interface Gauges {
+  denars: number;
+  fides: number;
+  mens: number;
+  dignitas: number;
+  invidia: number;
+}
+
+/** §9.2 one creditor line. `rate` is the interest per Kalends (0.02 = 2%). */
+export interface DebtLine {
+  creditor: Faction;
+  principal: number;
+  rate: number;
+  /** Consecutive missed Kalends. */
+  missed: number;
+}
+
+export interface Character {
+  id: Id;
+  name: string;
+  classId: ClassId;
+  level: number;
+  xp: number;
+  stats: Stats;
+  traits: Id[];
+  scars: Id[];
+  /** Base kit: 8 cards, 2 copies of each Core, with the swaps chosen at run start (DECISIONS E). */
+  baseDeck: Id[];
+  status: 'active' | 'bench' | 'convalescent' | 'dead' | 'gone';
+  origin: 'nexus' | 'auctoratus' | 'vet' | 'starter';
+  /** Stress at the end of the last munus. */
+  stressCarry: number;
+  afflictions: Id[];
+  /** One-line hook shown in the roster (English). */
+  hook?: string;
+}
+
+export interface Profile {
+  /** Advanced cards unlocked for good, with owned copies. */
+  collection: Record<Id, number>;
+  memoria: number;
+  flags: Record<string, boolean | number>;
+  lifetime: { munera: number; deaths: number; munusZeroAttempts: number };
+}
+
+export interface DomusState {
+  /** 0 = Munus Zero, before Lustrum I. */
+  lustrum: 0 | 1 | 2 | 3;
+  gauges: Gauges;
+  debt: DebtLine[];
+  roster: Character[];
+  components: number;
+  /** Run cards waiting in the Fabrica until the end of the next Interlude (plan D1). */
+  prototypes: Array<{ cardId: Id; ownerId: Id }>;
+  flags: Record<string, boolean | number>;
+  seenEvents: Id[];
+  rng: RngState;
+}
+
+export interface GameState {
+  /** Shape version of GameState itself (save migrations are keyed on SaveFile.version). */
+  version: 1;
+  /** Seed the whole game was started from (debug, bug reports). */
+  seed: number;
+  profile: Profile;
+  domus: DomusState;
+}
+
+/* ------------------------------------------------------------------ */
+/* Content that seeds a new game                                      */
+/* ------------------------------------------------------------------ */
+
+export interface CharacterSeed {
+  id: Id;
+  name: string;
+  classId: ClassId;
+  origin: Character['origin'];
+  traits?: Id[];
+  hook?: string;
+}
+
+export interface NewGameDef {
+  gauges: Gauges;
+  debt: Array<Omit<DebtLine, 'missed'>>;
+  roster: CharacterSeed[];
+}

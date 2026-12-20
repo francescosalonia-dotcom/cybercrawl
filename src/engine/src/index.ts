@@ -18,3 +18,7 @@ export { forecastTimeline, previewAction, returnTickIfEnd } from './forecast';
 export type { TimelineEntry, Certainty, Preview } from './forecast';
 export { createEngine } from './engine';
 export type { Engine } from './engine';
+export type * from './meta';
+export { newGame, characterMaxHp, kalendsDue, totalDebt } from './game';
+export { SAVE_VERSION, MIGRATIONS, toSave, fromSave } from './save';
+export type { SaveFile, Migration } from './save';

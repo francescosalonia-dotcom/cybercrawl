@@ -137,3 +137,27 @@ export const encounterSchema = z.object({
     .min(1)
     .max(4),
 });
+
+/* ---------- Meta game (Munus Zero plan, S0) ---------- */
+
+const faction = z.enum(['cornelia', 'claudia', 'flavia', 'curia', 'legio', 'collegia', 'augurum', 'cults', 'vigiles']);
+
+export const characterSeedSchema = z.object({
+  id: z.string().regex(/^[a-z][a-z0-9-]*$/),
+  name: z.string().min(1).max(24),
+  classId,
+  origin: z.enum(['nexus', 'auctoratus', 'vet', 'starter']),
+  traits: z.array(z.string()).optional(),
+  hook: z.string().max(80).optional(),
+});
+
+export const newGameSchema = z.object({
+  gauges: z.object({
+    denars: z.number().int().min(0),
+    fides: z.number().int().min(0).max(100),
+    mens: z.number().int().min(0).max(100),
+    dignitas: z.number().int().min(-100).max(100),
+    invidia: z.number().int().min(0).max(100),
+  }),
+  debt: z.array(z.object({ creditor: faction, principal: z.number().int().min(0), rate: z.number().min(0).max(1) })).min(1),
+});
