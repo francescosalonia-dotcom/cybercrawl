@@ -10,7 +10,7 @@ Stage di riferimento 1920 × 1080, scalato fino a 3840 × 2160. Tutte le dimensi
 | Segnaposto temporaneo in uso | 5 |
 | Sprite di un'altra unità in uso (STAND-IN) | 2 |
 | Disegnato in codice, da sostituire | 19 |
-| Da produrre (fallback in codice) | 34 |
+| Da produrre (fallback in codice) | 35 |
 
 Le richieste aperte all'arte stanno in `art/REQUESTS.md`. Per sostituire un asset: salva il file nel percorso indicato sotto `public/assets/`, imposta `"status": "final"` nel manifest, rilancia `pnpm assets`. Il motore non cambia.
 
@@ -95,6 +95,7 @@ Le richieste aperte all'arte stanno in `art/REQUESTS.md`. Per sostituire un asse
 | TO PRODUCE | `icon.patron.flavia` | `icons/patron-flavia.png` | Gens Flavia, the spectacle creditor: an arena mask over a broadcast lens, wax seal. Rome/cyber ≈ 40/60. No text, no letters. | 256×256 · 1:1 | PNG-32 with alpha · sì | front, centred · centre | default | Patron seal on the Tablinum contract board (campaign L2), shown at 96 px in a circle. Until delivered the board draws the patron's initials in a dashed circle. |
 | TO PRODUCE | `icon.patron.collegia` | `icons/patron-collegia.png` | The Collegia, the street guilds: crossed hammer and cargo hook over a manhole grid, cheap red wax. Rome/cyber ≈ 40/60. No text, no letters. | 256×256 · 1:1 | PNG-32 with alpha · sì | front, centred · centre | default | Patron seal on the Tablinum contract board (campaign L2), shown at 96 px in a circle. Until delivered the board draws the patron's initials in a dashed circle. |
 | TO PRODUCE | `icon.patron.augurum` | `icons/patron-augurum.png` | The Augurum, the net priests: a bird skull with a data jack in the eye socket, wax seal. Rome/cyber ≈ 40/60. No text, no letters. | 256×256 · 1:1 | PNG-32 with alpha · sì | front, centred · centre | default | Patron seal on the Tablinum contract board (campaign L2), shown at 96 px in a circle. Until delivered the board draws the patron's initials in a dashed circle. |
+| TO PRODUCE | `bg.damnatio` | `environments/damnatio.webp` | The house's name chiselled off a travertine lintel in the rain: fresh scars in the stone, a cut data cable hanging where the house's sigil glowed, a Vigiles seal strip across a shuttered door. Empty, no figures. Rome/cyber ≈ 40/60. | 3840×1600 · 2.4:1 | WebP or PNG, opaque · no | Panoramic; quiet left half for the end-of-house text · centre | base | Damnatio Memoriae screen (campaign L3), the end of a house. No text or letters: the erased name is only chisel marks. Until delivered the screen is plain dark paper. |
 
 ## P3
 

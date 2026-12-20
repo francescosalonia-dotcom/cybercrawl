@@ -3,6 +3,7 @@
  * Pure like the other reducers: the input state is never mutated; invalid actions are rejected.
  */
 import { advanceClock, CLOCK } from './clocks';
+import { damnatioReason, MUNERA_PER_LUSTRUM } from './cursus';
 import { applyEffects } from './events';
 import { kalendsDue } from './game';
 import type { Character, GameAction, GameState, InterludeEffect, InterludeState, LocationActionDef, Tessera, TesseraBand } from './meta';
@@ -162,7 +163,7 @@ export function reduceDomus(cat: Catalog, game: GameState, action: GameAction): 
       for (const l of s.domus.debt) if (!s.domus.interlude!.deferred.includes(l.creditor)) l.missed = 0;
       s.domus.interlude!.kalends = 'paid';
       s.domus.cursus.missedInARow = 0;
-      return { state: s, events: [{ type: 'KalendsPaid', payload: { amount: due } }] };
+      return { state: s, events: [{ type: 'KalendsPaid', payload: { amount: due } }, ...fall(s)] };
     }
     case 'missKalends': {
       if (il.kalends !== 'due') return reject(game, 'The Kalends is settled');
@@ -177,6 +178,7 @@ export function reduceDomus(cat: Catalog, game: GameState, action: GameAction): 
       s.domus.cursus.missedInARow += 1;
       const events: GameEvent[] = [{ type: 'KalendsMissed', payload: { due: kalendsToPay(game), inARow: s.domus.cursus.missedInARow } }];
       events.push(...advanceClock(s, CLOCK.exactores, 1));
+      events.push(...fall(s));
       return { state: s, events };
     }
     case 'endInterlude': {
@@ -187,10 +189,29 @@ export function reduceDomus(cat: Catalog, game: GameState, action: GameAction): 
       d.prototypes = [];
       delete d.interlude;
       const events: GameEvent[] = [{ type: 'InterludeEnded', payload: { prototypesLost: lost } }];
-      if (d.lustrum === 0 && !s.profile.flags.munusZeroDone) events.push(...sendStandIns(cat, s));
+      if (d.lustrum === 0 && !s.profile.flags.munusZeroDone) events.push(...sendStandIns(cat, s, standInsDue(cat, s), RULES.standInDebt));
       if (s.profile.flags.munusZeroDone && d.lustrum === 0) {
         d.lustrum = 1;
         events.push({ type: 'LustrumBegins', payload: { lustrum: 1 } });
+      }
+      if (d.lustrum > 0) {
+        // §6.8: with no client left the Publican sends a Starter Trio on credit, so the house goes on.
+        if (!d.roster.some((c) => c.status === 'active')) {
+          const sent = sendStandIns(cat, s, starterClasses(cat), RULES.starterTrioDebt);
+          if (sent.length)
+            events.push({ type: 'StarterTrioSent', payload: { clients: sent.map((e) => e.payload.characterId), debt: sent.length * RULES.starterTrioDebt } });
+          events.push(...sent);
+        }
+        // GDD §4: four munera close the Lustrum (the Comitia comes in L16). Lustra II and III reuse
+        // Lustrum I contracts until their own content exists (Phase 4).
+        if (d.cursus.munus >= MUNERA_PER_LUSTRUM) {
+          events.push({ type: 'LustrumEnded', payload: { lustrum: d.lustrum } });
+          if (d.lustrum < 3) {
+            d.lustrum = (d.lustrum + 1) as 1 | 2 | 3;
+            d.cursus.munus = 0;
+            events.push({ type: 'LustrumBegins', payload: { lustrum: d.lustrum } });
+          }
+        }
       }
       return { state: s, events };
     }
@@ -212,12 +233,29 @@ export function standInsDue(cat: Catalog, game: GameState): ClassId[] {
   return classes.filter((classId) => !d.roster.some((c) => c.classId === classId && c.status === 'active'));
 }
 
-function sendStandIns(cat: Catalog, s: GameState): GameEvent[] {
+/** Classes of the Starter Trio (§6.8): the unlocked classes; for now those of the Munus Zero crew. */
+function starterClasses(cat: Catalog): ClassId[] {
+  const m = Object.values(cat.munera).find((x) => x.kind === 'tutorial');
+  return [...new Set((m?.standIns ?? []).map((x) => x.classId))];
+}
+
+/** Damnatio check at the Kalends (L3): marks the house as fallen. Mutates the clone `s`. */
+function fall(s: GameState): GameEvent[] {
+  const reason = damnatioReason(s);
+  if (!reason) return [];
+  const d = s.domus;
+  d.cursus.ended = { reason, lustrum: d.lustrum, munus: d.cursus.munus };
+  s.profile.lifetime.damnatio = (s.profile.lifetime.damnatio ?? 0) + 1;
+  return [{ type: 'DamnatioMemoriae', payload: { reason, lustrum: d.lustrum, munus: d.cursus.munus } }];
+}
+
+/** Clients on credit, one per class (Munus Zero stand-ins, Starter Trio). Mutates the clone `s`. */
+function sendStandIns(cat: Catalog, s: GameState, classes: ClassId[], debt: number): GameEvent[] {
   const m = Object.values(cat.munera).find((x) => x.kind === 'tutorial');
   if (!m?.standIns) return [];
   const d = s.domus;
   const events: GameEvent[] = [];
-  for (const classId of standInsDue(cat, s)) {
+  for (const classId of classes) {
     const pool = m.standIns.filter((x) => x.classId === classId);
     const cls = cat.classes[classId];
     if (!pool.length || !cls) continue;
@@ -242,9 +280,9 @@ function sendStandIns(cat: Catalog, s: GameState): GameEvent[] {
       ...(pick.hook ? { hook: pick.hook } : {}),
     });
     const line = d.debt.find((l) => l.creditor === 'collegia');
-    if (line) line.principal += RULES.standInDebt;
-    else d.debt.push({ creditor: 'collegia', principal: RULES.standInDebt, rate: RULES.standInRate, missed: 0 });
-    events.push({ type: 'StandInSent', payload: { characterId: id, classId, debt: RULES.standInDebt } });
+    if (line) line.principal += debt;
+    else d.debt.push({ creditor: 'collegia', principal: debt, rate: RULES.standInRate, missed: 0 });
+    events.push({ type: 'StandInSent', payload: { characterId: id, classId, debt } });
   }
   return events;
 }

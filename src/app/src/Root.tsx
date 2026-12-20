@@ -3,6 +3,7 @@ import { App } from './App';
 import { LaresBar } from './components/Lares';
 import { Stage } from './components/Stage';
 import { useMeta } from './game/meta-store';
+import { DamnatioScreen } from './screens/Damnatio';
 import { DomusScreen } from './screens/Domus';
 import { EventScreen } from './screens/Event';
 import { FinaleScreen, InterludeScreen } from './screens/Interlude';
@@ -20,6 +21,8 @@ function GameRoot() {
   const phase = useMeta((s) => s.game?.run?.phase.kind);
   const interlude = useMeta((s) => !!s.game?.domus.interlude);
   const finale = useMeta((s) => s.finale);
+  const lustrum = useMeta((s) => s.game?.domus.lustrum ?? 0);
+  const fallen = useMeta((s) => !!s.game?.domus.cursus.ended);
   const closeFinale = useMeta((s) => s.closeFinale);
   const boot = useMeta((s) => s.boot);
   useEffect(() => {
@@ -31,6 +34,8 @@ function GameRoot() {
     <Stage reduced={reduced} className="stage--meta">
       {status !== 'ready' ? (
         <TitleScreen />
+      ) : fallen ? (
+        <DamnatioScreen />
       ) : phase === 'setup' ? (
         <SetupScreen />
       ) : phase === 'reward' ? (
@@ -46,7 +51,7 @@ function GameRoot() {
       ) : phase === 'debrief' ? (
         <DebriefScreen />
       ) : finale ? (
-        <FinaleScreen onClose={closeFinale} />
+        <FinaleScreen kind={finale} lustrum={lustrum} onClose={closeFinale} />
       ) : interlude ? (
         <InterludeScreen />
       ) : (

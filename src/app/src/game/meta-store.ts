@@ -3,7 +3,7 @@
  * Combat keeps its own store (store.ts); this one decides which screen is shown.
  */
 import { laresLines, loadNewGame, type LaresLine } from '@aes/content';
-import { newGame, reduceGame, type CombatState, type GameAction, type GameEvent, type GameState } from '@aes/engine';
+import { newGame, rebuildHouse, reduceGame, type CombatState, type GameAction, type GameEvent, type GameState } from '@aes/engine';
 import { create } from 'zustand';
 import { catalog } from './engine';
 import { laresFor } from './guide';
@@ -25,8 +25,10 @@ interface MetaStore {
   hear(events: GameEvent[]): void;
   dismissLares(): void;
   /** Lustrum I just began (end of a completed Munus Zero): show the closing screen once. */
-  finale?: boolean;
+  finale?: 'munus-zero' | 'lustrum';
   closeFinale(): void;
+  /** After a Damnatio (D2): a new house that keeps the profile. */
+  rebuild(seed?: number): Promise<void>;
   boot(): Promise<void>;
   newGame(seed?: number): Promise<void>;
   /** Replace the state and save it (every meta action goes through here). */
@@ -64,7 +66,14 @@ export const useMeta = create<MetaStore>((set, get) => ({
   },
 
   closeFinale() {
-    set({ finale: false });
+    set({ finale: undefined });
+  },
+
+  async rebuild(seed) {
+    const g = get().game;
+    if (!g) return;
+    const s = seed ?? Math.floor(Math.random() * 2 ** 31);
+    await get().commit(rebuildHouse(catalog, loadNewGame(catalog), g, s));
   },
 
   async boot() {
@@ -72,7 +81,10 @@ export const useMeta = create<MetaStore>((set, get) => ({
       // Dev shortcut (campaign plan §3.11): ?lustrum=1&munus=N starts a fresh house past the Munus Zero.
       const q = new URLSearchParams(location.search);
       if (q.has('lustrum')) {
-        await get().commit(devHouse(Number(q.get('lustrum')) || 1, Number(q.get('munus')) || 0));
+        const g = devHouse(Number(q.get('lustrum')) || 1, Number(q.get('munus')) || 0);
+        // ?damnatio=1 shows a fallen house (screen tests only).
+        if (q.has('damnatio')) g.domus.cursus.ended = { reason: 'kalends', lustrum: g.domus.lustrum, munus: g.domus.cursus.munus };
+        await get().commit(g);
         return;
       }
       const loaded = await store().load();
@@ -105,7 +117,8 @@ export const useMeta = create<MetaStore>((set, get) => ({
       set({ notice: String(events[0].payload.reason ?? 'Not possible') });
       return false;
     }
-    set({ notice: undefined, ...(events.some((e) => e.type === 'LustrumBegins') ? { finale: true } : {}) });
+    const finale = events.some((e) => e.type === 'LustrumEnded') ? 'lustrum' : events.some((e) => e.type === 'LustrumBegins') ? 'munus-zero' : undefined;
+    set({ notice: undefined, ...(finale ? { finale } : {}) });
     await get().commit(state);
     get().hear(events);
     return true;

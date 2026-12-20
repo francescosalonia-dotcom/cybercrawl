@@ -43,6 +43,7 @@ Stati: `open` → `in progress` → `delivered` → `verified`. Priorità: P1 = 
 | REQ-016 | `bg.latibulum` | `latibulum` → `environments/latibulum.webp` | Sfondo del rifugio (nodo 3 del Munus Zero): scelta fra Rest, Calm, Extract. Ora sfondo scuro in codice. | P1 | open | Claude, 2026-12-20 |
 | REQ-017 | `portrait.marcus-vell` | `characters/marcus-vell-portrait.png` | Ritratto del Publican sulla carta evento *The Quiet Tax* (nodo 4 del Munus Zero). Ora iniziali in codice. | P1 | open | Claude, 2026-12-20 |
 | REQ-018 | `icon.patron.cornelia`, `icon.patron.claudia`, `icon.patron.flavia`, `icon.patron.collegia`, `icon.patron.augurum` | `icons/patron-<id>.png` | Sigilli dei patroni sulla bacheca dei contratti del Tablinum (Lustrum I). Ora iniziali in un cerchio tratteggiato. | P2 | open | Claude, 2026-12-20 |
+| REQ-022 | `bg.damnatio` | `environments/damnatio.webp` | Schermata di Damnatio Memoriae, fine della casata (campagna L3). Ora carta scura senza immagine. | P2 | open | Claude, 2026-12-20 |
 
 ### Dettagli
 
@@ -76,3 +77,5 @@ Stati: `open` → `in progress` → `delivered` → `verified`. Priorità: P1 = 
 - *Flavia* (spettacoli): maschera d'arena sopra una lente da ripresa.
 - *Collegia* (corporazioni di strada): martello e gancio da carico incrociati su una grata di tombino, ceralacca rossa scadente.
 - *Augurum* (sacerdoti della rete): teschio d'uccello con un connettore nell'orbita.
+
+**REQ-022 · Damnatio Memoriae.** Architrave di travertino sotto la pioggia con il nome della casata scalpellato via: solo segni freschi di scalpello, nessuna lettera leggibile. Un cavo dati tagliato pende dove brillava il sigillo della casata; una striscia di sigillo dei Vigiles attraversa una porta serrata. Nessuna figura. 3840×1600, metà sinistra quieta per il testo. Rome/cyber ≈ 40/60.

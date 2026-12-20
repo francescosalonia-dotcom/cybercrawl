@@ -17,7 +17,8 @@
     "screenshots": "tsx tools/screenshots.ts",
     "screenshots:ui": "tsx tools/shots-ui.ts",
     "assets": "tsx tools/asset-inventory.ts",
-    "smoke:meta": "tsx tools/smoke-meta.ts"
+    "smoke:meta": "tsx tools/smoke-meta.ts",
+    "sim:campaign": "tsx src/sim/src/campaign-cli.ts"
   },
   "devDependencies": {
     "@aes/content": "workspace:*",

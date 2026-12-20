@@ -17,6 +17,7 @@ import munusZero from './data/munera/munus-zero.json';
 import streetJob from './data/munera/street-job.json';
 import ostiaRetrieval from './data/munera/ostia-retrieval.json';
 import suburaCulling from './data/munera/subura-culling.json';
+import ludusGate from './data/munera/ludus-gate.json';
 import rewards from './data/rewards.json';
 import runEvents from './data/events/run.json';
 import locationsData from './data/domus/locations.json';
@@ -93,7 +94,7 @@ export function buildCatalog(): Catalog {
     if (cat.encounters[enc.id]) throw new Error(`Duplicate encounter id: ${enc.id}`);
     cat.encounters[enc.id] = enc;
   }
-  for (const raw of [munusZero, streetJob, ostiaRetrieval, suburaCulling]) {
+  for (const raw of [munusZero, streetJob, ostiaRetrieval, suburaCulling, ludusGate]) {
     const m = munusSchema.parse(raw) as MunusDef;
     if (cat.munera[m.id]) throw new Error(`Duplicate munus id: ${m.id}`);
     if (m.generate) {

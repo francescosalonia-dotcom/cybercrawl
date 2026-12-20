@@ -43,6 +43,8 @@ export interface InterludeVM {
   last?: string;
   /** Munus Zero: who the Publican will send on credit for the dead (plan §2.1). */
   standIns?: string;
+  /** One more missed Kalends ends the house (Lustrum I on). */
+  lastChance?: boolean;
   done: boolean;
 }
 
@@ -61,6 +63,7 @@ export function buildInterlude(cat: Catalog, g: GameState): InterludeVM | undefi
   const statName = (s?: string) => (s ? s.toUpperCase() : undefined);
   const toPay = kalendsToPay(g);
   const standIns = standInsDue(cat, g);
+  const trio = g.domus.lustrum > 0 && !g.domus.roster.some((c) => c.status === 'active');
   const last = il.last;
   const lastAction = last ? Object.values(cat.locations).flatMap((l) => l.actions).find((a) => a.id === last.actionId) : undefined;
   return {
@@ -109,6 +112,10 @@ export function buildInterlude(cat: Catalog, g: GameState): InterludeVM | undefi
           standIns: `The Publican will send ${standIns.map((c) => `a ${cat.classes[c]?.name ?? c}`).join(', ')} on credit. Debt +${(RULES.standInDebt * standIns.length).toLocaleString('en-US')}.`,
         }
       : {}),
+    ...(trio
+      ? { standIns: `No client is left. The Publican will send a Starter Trio on credit. Debt +${(RULES.starterTrioDebt * 3).toLocaleString('en-US')}.` }
+      : {}),
+    ...(g.domus.lustrum > 0 && il.kalends === 'due' && g.domus.cursus.missedInARow >= RULES.damnatioMissed - 1 ? { lastChance: true } : {}),
     done: il.kalends !== 'due',
   };
 }

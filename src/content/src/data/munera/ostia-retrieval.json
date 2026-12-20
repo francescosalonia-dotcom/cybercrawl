@@ -1,6 +1,6 @@
 {
   "id": "ostia-retrieval",
-  "name": "Retrieval · The Lost Crate",
+  "name": "Retrieval \u00b7 The Lost Crate",
   "kind": "retrieval",
   "patrons": [
     "collegia"
@@ -9,7 +9,9 @@
     "ostia"
   ],
   "lustra": [
-    1
+    1,
+    2,
+    3
   ],
   "fee": [
     1100,
