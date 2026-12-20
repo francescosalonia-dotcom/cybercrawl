@@ -8,7 +8,7 @@ import { kitSwapProblem, ownerOf, takeProblem } from './deck';
 import { applyEffects, eventAvailable } from './events';
 import { drawDomusEvents, reduceDomus, startInterlude } from './domus';
 import { ALERT, alertLootMult, lockdown, patrolEncounter, reinforce, startingAlert } from './alert';
-import { contractOffers } from './cursus';
+import { chooseComitia, contractOffers } from './cursus';
 import { drawOffer, offersFor } from './rewards';
 import { curioTesters, resolveCurio } from './curio';
 import { ferrerPrice, playedId, refinable, rollMarket, upgradedId } from './nodes';
@@ -283,6 +283,10 @@ export function reduceGame(cat: Catalog, game: GameState, action: GameAction): G
   if (game.domus.cursus.ended) return reject(game, 'The house has fallen');
   if (action.type === 'startRun') return startRun(cat, game, action.munusId, action.seed);
   if (action.type === 'signContract') return signContract(cat, game, action.index);
+  if (action.type === 'chooseComitia') {
+    const r = chooseComitia(game, action.patron);
+    return typeof r === 'string' ? reject(game, r) : r;
+  }
   if (
     action.type === 'assignTessera' ||
     action.type === 'payKalends' ||

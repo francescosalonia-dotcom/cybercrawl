@@ -201,6 +201,15 @@ export const RULES = {
   spectacleClamorPct: 0.05,
   /** Sell footage at the Forum: denars per point of the last munus's mean Clamor (on a sale). */
   footagePerClamor: 15,
+  /** Brutus Kael's crowd vote (GDD §11.4, D7): threshold, Thumbs Down delay, Thumbs Up heal. Summons act this many ticks later. PROVISIONAL. */
+  crowdThreshold: 10,
+  crowdDelay: 5,
+  crowdHeal: 20,
+  summonDelay: 2,
+  /** Comitia I (GDD §9.2): the patron who buys the debt charges this rate, and the alliance it brings. */
+  comitiaRate: 0.015,
+  comitiaAlliance: 20,
+  comitiaPatrons: ['flavia', 'cornelia', 'claudia', 'collegia'] as const,
   /** Sync memory, longer than any Sync window in the catalogue. */
   recentPlaysWindow: 12,
 } as const;

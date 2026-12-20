@@ -26,6 +26,8 @@ import suburaCulling from './data/munera/subura-culling.json';
 import ostiaDataRun from './data/munera/ostia-data-run.json';
 import suburaSpectacle from './data/munera/subura-spectacle.json';
 import ludusGate from './data/munera/ludus-gate.json';
+import theLudus from './data/munera/the-ludus.json';
+import bossEncounters from './data/encounters/bosses.json';
 import itemsData from './data/items.json';
 import curiosData from './data/curios.json';
 import rewards from './data/rewards.json';
@@ -155,7 +157,7 @@ export function buildCatalog(): Catalog {
     if (cat.encounters[enc.id]) throw new Error(`Duplicate encounter id: ${enc.id}`);
     cat.encounters[enc.id] = enc;
   }
-  for (const raw of [munusZero, streetJob, ostiaRetrieval, suburaCulling, ostiaDataRun, suburaSpectacle, ludusGate]) {
+  for (const raw of [munusZero, streetJob, ostiaRetrieval, suburaCulling, ostiaDataRun, suburaSpectacle, ludusGate, theLudus]) {
     const m = munusSchema.parse(raw) as MunusDef;
     if (cat.munera[m.id]) throw new Error(`Duplicate munus id: ${m.id}`);
     if (m.generate) {
@@ -210,6 +212,7 @@ export const rawEncounters = {
   'mz-target': mzTarget,
   // Lustrum I pools (campaign L9): one file, keyed by id.
   ...(Object.fromEntries(lustrum1Encounters.map((e) => [e.id, e])) as Record<string, unknown>),
+  ...(Object.fromEntries(bossEncounters.map((e) => [e.id, e])) as Record<string, unknown>),
 } as const;
 export type EncounterKey = keyof typeof rawEncounters;
 

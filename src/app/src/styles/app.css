@@ -781,3 +781,11 @@ a.link:hover, .link:hover { color: var(--aes-sulfur); }
 /* Campaign L15: Clamor */
 .timeline__clamor b { white-space: nowrap; }
 .timeline__after { color: var(--aes-sulfur); font-size: .6em; }
+.tl__vote { font: 700 13px var(--aes-data); color: var(--aes-sulfur); letter-spacing: .1em; }
+/* Campaign L16: Comitia I */
+.comitia__bids { list-style: none; margin: 18px 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; max-width: 1600px; }
+.comitia__bid { display: flex; flex-direction: column; gap: 8px; background: var(--aes-panel); padding: 16px; font: 400 16px var(--aes-body); }
+.comitia__bid b { font: 700 24px var(--aes-title); }
+.comitia__bid small { color: var(--aes-mist); }
+.comitia__bid .aes-action { margin-top: auto; }
+.comitia__note { color: var(--aes-mist); }

@@ -111,6 +111,10 @@ export interface CursusState {
   missedInARow: number;
   /** Set when the house falls (Damnatio Memoriae, GDD §11): every action is refused, the profile survives (D2). */
   ended?: { reason: DamnatioReason; lustrum: number; munus: number };
+  /** Campaign L16: the Comitia owed at the end of a Lustrum (1 after Lustrum I), until the house chooses. */
+  comitiaDue?: number;
+  /** Choices made at each Comitia, by number. */
+  comitia?: Partial<Record<'1' | '2' | '3', Faction>>;
 }
 
 /** Why a house fell: three Kalends missed in a row, or Vendetta (Invidia 100) with Fides under 40 (GDD §11). */
@@ -524,6 +528,8 @@ export type GameAction =
   | { type: 'startRun'; munusId: Id; seed: number }
   /** Tablinum: sign one of the three contracts on the board (Lustrum only). */
   | { type: 'signContract'; index: number }
+  /** Campaign L16: Comitia I, who buys the house's debt (GDD §4, §9.2). */
+  | { type: 'chooseComitia'; patron: Faction }
   /** Preparation: choose who goes (three active clients, or all of them if fewer). */
   | { type: 'pickParty'; characterIds: Id[] }
   /** Atrium (campaign L11): hire one of the recruits waiting. */

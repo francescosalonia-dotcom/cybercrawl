@@ -445,6 +445,8 @@ export function reduceDomus(cat: Catalog, game: GameState, action: GameAction): 
         // Lustrum I contracts until their own content exists (Phase 4).
         if (d.cursus.munus >= MUNERA_PER_LUSTRUM) {
           events.push({ type: 'LustrumEnded', payload: { lustrum: d.lustrum } });
+          // L16: Comitia I sits before Lustrum II's first contract.
+          if (d.lustrum === 1) d.cursus.comitiaDue = 1;
           if (d.lustrum < 3) {
             d.lustrum = (d.lustrum + 1) as 1 | 2 | 3;
             d.cursus.munus = 0;

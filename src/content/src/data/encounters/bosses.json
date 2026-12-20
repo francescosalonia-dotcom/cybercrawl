@@ -1,0 +1,40 @@
+[
+ {
+  "id": "ludus-brutus",
+  "name": "Brutus Kael",
+  "seed": 6101,
+  "background": "bg.ludus-arena",
+  "crowdVote": {
+   "unitId": "brutus",
+   "every": 12
+  },
+  "allies": [
+   {
+    "unitId": "augur",
+    "classId": "augur",
+    "slot": 1,
+    "nextAt": 0
+   },
+   {
+    "unitId": "gladiator",
+    "classId": "gladiator",
+    "slot": 2,
+    "nextAt": 1
+   },
+   {
+    "unitId": "medicus",
+    "classId": "medicus",
+    "slot": 3,
+    "nextAt": 3
+   }
+  ],
+  "enemies": [
+   {
+    "unitId": "brutus",
+    "enemyId": "brutus-kael",
+    "slot": 1,
+    "nextAt": 3
+   }
+  ]
+ }
+]

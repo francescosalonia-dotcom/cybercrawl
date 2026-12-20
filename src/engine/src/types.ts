@@ -66,6 +66,8 @@ export type Effect = (
   | { op: 'alert'; amount: number }
   /** Remove every Glitch card from the target's deck, hand and discard for this fight (Cooling Gel, §11.5). */
   | { op: 'purgeGlitches' }
+  /** Campaign L16: new enemies join the fight (Brutus Kael's Call Gladiators). */
+  | { op: 'summon'; enemyId: Id; count: number; hpPct?: number }
 ) & { to?: EffectTo };
 
 export interface SyncClause {
@@ -148,6 +150,10 @@ export interface EnemyDef {
   xp: number;
   lootTable: Id;
   art?: string;
+  /** Campaign L16: a boss (the crowd votes on it, UI shows its bar). */
+  boss?: boolean;
+  /** Campaign L16: below this share of max HP the enemy switches to a new pattern, starting from its first intent. */
+  phases?: Array<{ belowPct: number; pattern: Id[]; line?: string }>;
 }
 
 export interface ProgramDef {
@@ -305,6 +311,8 @@ export interface EncounterDef {
   votives?: Id[];
   /** Campaign L13: once-per-munus boons from the Imagines (Legate, Gladiator, Physician). */
   boons?: CombatBoons;
+  /** Campaign L16: the crowd votes on this enemy every N ticks. */
+  crowdVote?: { unitId: Id; every: number };
 }
 
 /** Imago boons a fight starts with (GDD §8.6, campaign L13). */
@@ -395,6 +403,9 @@ export interface Unit {
   /** Tempo committed to reactions since this unit's last turn. */
   reactionDebt: number;
   intent?: EnemyIntentState;
+  /** Campaign L16: the pattern of the enemy's current phase (default: its def's), and which phase. */
+  pattern?: Id[];
+  phase?: number;
   lastDelayedAt?: Tick;
   /** Scripted opening hand already in place: skip the next turn-start draw. */
   openingHandPending?: boolean;
@@ -438,6 +449,8 @@ export interface CombatState {
   boons?: CombatBoons;
   /** Clamor (campaign L15, D7): the crowd's favour this fight, 0–20. */
   clamor?: number;
+  /** Campaign L16: the crowd votes on a boss every `every` ticks (GDD §11.4). */
+  crowd?: { unitId: Id; every: number; nextAt: number };
   scriptedScar?: Id;
   /** Consumables carried in the backpack (campaign L6): used with `useItem`, handed back to the run after the fight. */
   items?: Array<{ itemId: Id; qty: number }>;

@@ -1,0 +1,126 @@
+{
+  "id": "the-ludus",
+  "name": "Target · The Ludus",
+  "kind": "boss",
+  "patrons": [
+    "flavia"
+  ],
+  "districts": [
+    "subura"
+  ],
+  "lustra": [
+    1
+  ],
+  "fee": [
+    1800,
+    2200
+  ],
+  "risk": 3,
+  "pitch": "Flavia's champion, Brutus Kael, wants a crowd. Give him one.",
+  "party": [],
+  "contract": {
+    "denars": 2000,
+    "xp": 80
+  },
+  "background": "bg.subura-market",
+  "generate": {
+    "acts": 3,
+    "cols": 3,
+    "lanes": [
+      2,
+      3
+    ],
+    "weights": {
+      "combat": 37,
+      "elite": 14,
+      "event": 12,
+      "curio": 8,
+      "market": 8,
+      "ferrer": 6,
+      "latibulum": 8
+    },
+    "pools": [
+      {
+        "act": 1,
+        "encounters": [
+          "l1-market-crowd",
+          "l1-alley-knives",
+          "l1-garum-den"
+        ],
+        "elites": []
+      },
+      {
+        "act": 2,
+        "encounters": [
+          "l2-broadcast-ambush",
+          "l2-cohort-patrol",
+          "l2-daemon-nest"
+        ],
+        "elites": [
+          "e-lanista",
+          "e-cohort-optio"
+        ]
+      },
+      {
+        "act": 3,
+        "encounters": [
+          "l3-ludus-scouts",
+          "l3-cohort-line",
+          "l3-numinet-breach"
+        ],
+        "elites": [
+          "e-lanista",
+          "e-cohort-optio"
+        ]
+      }
+    ],
+    "events": [
+      "quiet-tax",
+      "wounded-courier",
+      "vigiles-checkpoint",
+      "street-preacher",
+      "collapsed-stair",
+      "spectacast-crew",
+      "garum-stall",
+      "rival-crew",
+      "daemon-graffiti",
+      "chrome-dealer",
+      "aqueduct-leak",
+      "old-scar"
+    ],
+    "rewards": [
+      "mz-n2",
+      "mz-n5",
+      "mz-n6"
+    ],
+    "target": {
+      "encounter": "ludus-brutus",
+      "reward": "mz-n6",
+      "label": "Brutus Kael"
+    },
+    "loot": {
+      "combat": {
+        "denars": 20,
+        "components": 1
+      },
+      "elite": {
+        "denars": 80,
+        "components": 2
+      },
+      "target": {
+        "denars": 300,
+        "components": 4
+      }
+    },
+    "curios": [
+      "sealed-aqueduct-terminal",
+      "vigiles-lockbox",
+      "collapsed-insula",
+      "street-shrine",
+      "fence-in-the-arch",
+      "abandoned-ferry-crate",
+      "numinet-ghost",
+      "gang-toll-gate"
+    ]
+  }
+}

@@ -51,7 +51,7 @@ export function Timeline({ vm }: { vm: ViewModel }) {
                 e.changed ? 'tl--changed' : '',
                 hover === e.unitId ? 'tl--hover' : '',
               ].join(' ')}
-              title={`${e.kind === 'toll' ? 'Toll: death if it reaches the head. ' : ''}${CERTAINTY_TITLE[e.certainty]}${e.intentId ? ` · ${e.intentId}` : ''}`}
+              title={`${e.kind === 'toll' ? 'Toll: death if it reaches the head. ' : e.kind === 'vote' ? 'The crowd votes: Clamor 10+ holds the boss back, less heals it. ' : ''}${CERTAINTY_TITLE[e.certainty]}${e.intentId ? ` · ${e.intentId}` : ''}`}
               onMouseEnter={() => setHover(e.unitId)}
               onMouseLeave={() => setHover(undefined)}
             >
@@ -59,7 +59,8 @@ export function Timeline({ vm }: { vm: ViewModel }) {
                 {e.certainty === 'estimate' ? '~' : ''}
                 {pad2(e.tick)}
               </span>
-              {portrait && e.kind !== 'toll' ? sprite?.pivot ? (
+              {e.kind === 'vote' ? <b className="tl__vote">VOTE</b> : null}
+              {portrait && e.kind !== 'toll' && e.kind !== 'vote' ? sprite?.pivot ? (
                   <span className="tl__portrait tl__portrait--sprite" style={{ backgroundImage: `url(${sprite.url})` }} />
                 ) : (
                   <img className="tl__portrait" src={portrait} alt="" />

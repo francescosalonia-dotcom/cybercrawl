@@ -174,35 +174,9 @@ export function createCombat(cat: Catalog, enc: EncounterDef): ReduceResult {
     if (!a.openingHand) deck.hand.push(...deck.draw.splice(0, RULES.handSize - (a.scars?.includes('tremor') ? 1 : 0)));
   }
 
-  for (const e of enc.enemies) {
-    const def = cat.enemies[e.enemyId];
-    if (!def) throw new Error(`Unknown enemy ${e.enemyId}`);
-    const start = (e.patternStart ?? 0) % def.pattern.length;
-    // A scripted first intent sits before the pattern: the next one is pattern[start].
-    const patternIndex = e.firstIntent ? (start - 1 + def.pattern.length) % def.pattern.length : start;
-    s.units[e.unitId] = {
-      id: e.unitId,
-      side: 'enemy',
-      defId: def.id,
-      name: def.name,
-      slot: e.slot,
-      hp: e.hp ?? def.hp,
-      maxHp: def.hp,
-      block: def.startBlock ?? 0,
-      stress: 0,
-      statuses: [],
-      nextAt: e.nextAt,
-      level: 1,
-      chromeLoad: 0,
-      resolveStat: 0,
-      afflictions: [],
-      virtues: [],
-      scars: [],
-      resolveStepsCrossed: 0,
-      reactionDebt: 0,
-      intent: { intentId: e.firstIntent ?? (def.pattern[patternIndex] as Id), patternIndex },
-    };
-  }
+  for (const e of enc.enemies) s.units[e.unitId] = makeEnemy(cat, e);
+  // Campaign L16: the crowd votes on the boss every N ticks.
+  if (enc.crowdVote) s.crowd = { unitId: enc.crowdVote.unitId, every: enc.crowdVote.every, nextAt: enc.crowdVote.every };
   emit(c, 'CombatStarted', { encounterId: enc.id });
   // Votives (campaign L6): combatStart effects, each ally as caster and target.
   for (const vid of s.votives ?? []) {
@@ -273,6 +247,7 @@ export function reduce(cat: Catalog, state: CombatState, action: CombatAction): 
       if (!next) return reject('Nothing to advance');
       if (next.kind === 'enemy') enemyTurn(c, c.s.units[next.unitId] as Unit);
       else if (next.kind === 'toll') tollReached(c, c.s.units[next.unitId] as Unit);
+      else if (next.kind === 'vote') crowdVote(c);
       break;
     }
     default:
@@ -287,12 +262,12 @@ export function reduce(cat: Catalog, state: CombatState, action: CombatAction): 
 /* ================================================================== */
 
 export interface NextEntry {
-  kind: 'ally' | 'enemy' | 'toll';
+  kind: 'ally' | 'enemy' | 'toll' | 'vote';
   unitId: Id;
   tick: number;
 }
 
-const KIND_ORDER = { ally: 0, enemy: 1, toll: 2 } as const;
+const KIND_ORDER = { ally: 0, enemy: 1, toll: 2, vote: 3 } as const;
 
 export function compareEntries(
   a: { kind: NextEntry['kind']; tick: number; slot: number },
@@ -309,6 +284,8 @@ export function peekNext(s: CombatState): NextEntry | undefined {
     if (u.flatline) items.push({ kind: 'toll', unitId: u.id, tick: u.flatline.tollAt, slot: u.slot });
     else if (u.hp > 0) items.push({ kind: u.side, unitId: u.id, tick: u.nextAt, slot: u.slot });
   }
+  // L16: the crowd's vote is an entry of its own on the timeline.
+  if (s.crowd && s.units[s.crowd.unitId] && isUp(s.units[s.crowd.unitId]!)) items.push({ kind: 'vote', unitId: s.crowd.unitId, tick: s.crowd.nextAt, slot: 99 });
   items.sort(compareEntries);
   const first = items[0];
   return first ? { kind: first.kind, unitId: first.unitId, tick: first.tick } : undefined;
@@ -447,10 +424,10 @@ function enemyTurn(c: Ctx, u: Unit): void {
     applyEffectTo(c, u, eff.to === 'self' ? [u] : targets, eff, { fromEnemy: true, isAttack: def.kind === 'attack' });
   }
   if (!isUp(u) || c.s.result) return;
-  const enemyDef = c.cat.enemies[u.defId];
-  const len = enemyDef?.pattern.length ?? 1;
+  const pat = patternOf(c.cat, u);
+  const len = pat.length || 1;
   const idx = (intent.patternIndex + 1) % len;
-  u.intent = { intentId: enemyDef?.pattern[idx] ?? def.id, patternIndex: idx };
+  u.intent = { intentId: pat[idx] ?? def.id, patternIndex: idx };
   u.nextAt = c.s.tick + def.delay;
   selectIntentTarget(c, u);
 }
@@ -987,6 +964,9 @@ function applyEffectTo(c: Ctx, src: Unit | undefined, targets: Unit[], eff: Effe
     case 'revive':
       for (const t of targets) if (t.flatline && !t.dead) revive(c, t, eff.hpPct);
       break;
+    case 'summon':
+      summonEnemies(c, src, eff.enemyId, eff.count, eff.hpPct);
+      break;
     case 'purgeGlitches':
       for (const t of targets) {
         const d = t.deck;
@@ -1088,6 +1068,7 @@ function applyRawDamage(
     cause: opts.cause,
   });
   if (t.hp <= 0) onZeroHp(c, t);
+  else if (t.side === 'enemy') checkPhase(c, t);
 }
 
 function onZeroHp(c: Ctx, t: Unit): void {
@@ -1217,10 +1198,10 @@ function interruptUnit(c: Ctx, t: Unit): void {
     emit(c, 'InterruptIgnored', { unitId: t.id, intentId: cur.id });
     return;
   }
-  const enemyDef = c.cat.enemies[t.defId];
-  const len = enemyDef?.pattern.length ?? 1;
+  const pat = patternOf(c.cat, t);
+  const len = pat.length || 1;
   const idx = (t.intent.patternIndex + 1) % len;
-  const nextId = enemyDef?.pattern[idx] ?? cur.id;
+  const nextId = pat[idx] ?? cur.id;
   const next = intentDef(c.cat, nextId);
   t.intent = { intentId: nextId, patternIndex: idx };
   // §5.8: the replacement intent runs after its own delay, counted from now.
@@ -1366,10 +1347,10 @@ function modSum(cat: Catalog, u: { implants?: readonly Id[]; talents?: readonly 
 /** The next `n` intents of an enemy's pattern after the current one (Argus Optics, L12). Deterministic. */
 export function upcomingIntents(cat: Catalog, s: CombatState, unitId: Id, n: number): Id[] {
   const u = s.units[unitId];
-  const def = u ? cat.enemies[u.defId] : undefined;
-  if (!u?.intent || !def || n <= 0) return [];
+  if (!u?.intent || !cat.enemies[u.defId] || n <= 0) return [];
+  const pat = patternOf(cat, u);
   const out: Id[] = [];
-  for (let k = 1; k <= n; k++) out.push(def.pattern[(u.intent.patternIndex + k) % def.pattern.length]!);
+  for (let k = 1; k <= n; k++) out.push(pat[(u.intent.patternIndex + k) % pat.length]!);
   return out;
 }
 
@@ -1380,4 +1361,95 @@ export function crewSight(cat: Catalog, s: CombatState): { ahead: number; hideFa
     ahead: Math.max(0, ...allies.map((u) => modSum(cat, u, 'sight'))),
     hideFar: allies.some((u) => u.scars.includes('blind-eye')),
   };
+}
+
+/** An enemy unit from its encounter entry (also used by `summon`, L16). */
+function makeEnemy(cat: Catalog, e: EncounterDef['enemies'][number]): Unit {
+  const def = cat.enemies[e.enemyId];
+  if (!def) throw new Error(`Unknown enemy ${e.enemyId}`);
+  const start = (e.patternStart ?? 0) % def.pattern.length;
+  // A scripted first intent sits before the pattern: the next one is pattern[start].
+  const patternIndex = e.firstIntent ? (start - 1 + def.pattern.length) % def.pattern.length : start;
+  return {
+      id: e.unitId,
+      side: 'enemy',
+      defId: def.id,
+      name: def.name,
+      slot: e.slot,
+      hp: e.hp ?? def.hp,
+      maxHp: def.hp,
+      block: def.startBlock ?? 0,
+      stress: 0,
+      statuses: [],
+      nextAt: e.nextAt,
+      level: 1,
+      chromeLoad: 0,
+      resolveStat: 0,
+      afflictions: [],
+      virtues: [],
+      scars: [],
+      resolveStepsCrossed: 0,
+      reactionDebt: 0,
+      intent: { intentId: e.firstIntent ?? (def.pattern[patternIndex] as Id), patternIndex },
+  };
+}
+
+/** The pattern an enemy follows now: its phase's (L16) or its def's. */
+export function patternOf(cat: Catalog, u: Unit): Id[] {
+  return u.pattern ?? cat.enemies[u.defId]?.pattern ?? [];
+}
+
+/** Boss phases (L16): below a share of max HP the enemy takes its next phase's pattern at once. */
+function checkPhase(c: Ctx, u: Unit): void {
+  const phases = c.cat.enemies[u.defId]?.phases;
+  if (!phases?.length || !isUp(u)) return;
+  const done = u.phase ?? 0;
+  const next = phases[done];
+  if (!next || u.hp * 100 >= u.maxHp * next.belowPct) return;
+  u.phase = done + 1;
+  u.pattern = next.pattern.slice();
+  u.intent = { intentId: next.pattern[0]!, patternIndex: 0 };
+  emit(c, 'BossPhase', { unitId: u.id, phase: u.phase, intentId: next.pattern[0], line: next.line });
+  selectIntentTarget(c, u);
+  checkPhase(c, u);
+}
+
+/** Summon (L16): new enemies join after the last slot, acting two ticks from now. */
+function summonEnemies(c: Ctx, src: Unit | undefined, enemyId: Id, count: number, hpPct?: number): void {
+  const def = c.cat.enemies[enemyId];
+  if (!def) return;
+  for (let k = 0; k < count; k++) {
+    if (enemiesOf(c.s).filter(isUp).length >= RULES.maxEnemies) break;
+    const slot = Math.max(0, ...Object.values(c.s.units).filter((x) => x.side === 'enemy').map((x) => x.slot)) + 1;
+    const id = `${src?.id ?? 'summon'}-s${slot}`;
+    const u = makeEnemy(c.cat, { unitId: id, enemyId, slot, nextAt: c.s.tick + RULES.summonDelay + k });
+    if (hpPct !== undefined) u.hp = Math.max(1, Math.floor((u.maxHp * hpPct) / 100));
+    c.s.units[id] = u;
+    emit(c, 'EnemySummoned', { unitId: id, enemyId, by: src?.id });
+    selectIntentTarget(c, u);
+  }
+}
+
+/** The crowd votes (GDD §11.4, D7): loud enough, the boss is held back; quiet, it is cheered on. */
+function crowdVote(c: Ctx): void {
+  const cr = c.s.crowd!;
+  setTick(c, cr.nextAt);
+  const boss = c.s.units[cr.unitId];
+  if (!boss || !isUp(boss)) {
+    delete c.s.crowd;
+    return;
+  }
+  const clamor = c.s.clamor ?? 0;
+  if (clamor >= RULES.crowdThreshold) {
+    // Thumbs Down: the crowd's favour is spent on it.
+    boss.nextAt += RULES.crowdDelay;
+    c.s.clamor = clamor - RULES.crowdThreshold;
+    emit(c, 'CrowdVoted', { vote: 'down', tick: c.s.tick, unitId: boss.id, clamor, delay: RULES.crowdDelay, nextAt: boss.nextAt });
+  } else {
+    const before = boss.hp;
+    boss.hp = Math.min(boss.maxHp, boss.hp + RULES.crowdHeal);
+    addStatus(c, boss, 'overclocked', 1);
+    emit(c, 'CrowdVoted', { vote: 'up', tick: c.s.tick, unitId: boss.id, clamor, heal: boss.hp - before });
+  }
+  cr.nextAt += cr.every;
 }
