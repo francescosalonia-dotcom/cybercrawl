@@ -29,6 +29,31 @@
    "runtime": "subura"
   },
   {
+   "key": "bg.title",
+   "file": "environments/title-key-art.webp",
+   "group": "Background",
+   "subject": "Cover key art of the game. Night, heavy rain, Rome 2111 seen from the Esquiline slope: in the right half the four figures of the house stand on a wet travertine terrace, seen slightly from below. Back and centre, Decima Vettia, the heir, in a dark rain-soaked stola over a high-collared armoured coat, the house seal ring on a raised hand, face half lit by a sulfur light; in front of her the three clients as on their unit sheets: the Gladiator (chrome arm, scutum, gladius low), the Augur (cable-braided robe, eye implant glowing), the Medicus (injector rig on the back, stained apron). Behind them the city: the Colosseum turned data-centre with server blades in its arches, an aqueduct carrying fibre and a maglev, insulae stacked with patched awnings, dark spectacast screens, one bronze legionary eagle on a tower half wrapped in cable. Rome/cyber ≈ 40/60.",
+   "size": [
+    3840,
+    2160
+   ],
+   "ratio": "16:9",
+   "format": "WebP, opaque (also a 7680×4320 master in art/)",
+   "alpha": false,
+   "orientation": "Full screen; left 40% dark and quiet (rain, mist, deep shadow) for the game name and the menu drawn in code; figures and focal light in the right 55%; key details inside the central 16:10 safe area",
+   "anchor": "right-centre",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Title screen (first screen of the game), also the cover for store page and social. Request REQ-053 in art/REQUESTS.md. No text, no logo, no letters anywhere. Until delivered the title shows the Subura causeway under a dark gradient (standIn).",
+   "runtime": "bg.title",
+   "standIn": "subura"
+  },
+  {
    "key": "bg.latibulum",
    "file": "environments/latibulum.webp",
    "group": "Background",
