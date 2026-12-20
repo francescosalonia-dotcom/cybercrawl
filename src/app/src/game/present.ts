@@ -4,6 +4,7 @@
  * timeline). This file only decides what is public and how it is worded.
  */
 import {
+  RULES,
   alliesOf,
   enemiesOf,
   isUp,
@@ -109,6 +110,8 @@ export interface ReactionOfferVM {
 
 export interface ViewModel {
   tick: number;
+  /** Campaign L15: the crowd's Clamor, and what the selected action would leave it at (exact preview). */
+  clamor: { value: number; max: number; after?: number };
   timeline: Array<TimelineEntry & { name: string; changed: boolean }>;
   forecastLabel?: string;
   units: UnitVM[];
@@ -473,8 +476,11 @@ export function buildView(eng: Engine, s: CombatState, sel: Selection, hoverCard
   }
 
   const forecastName = selCard ? (selCard.startsWith('item:') ? cat.items[selCard.slice(5)]?.name : cat.cards[s.cards[selCard]?.defId ?? '']?.name) : hoverDef?.name;
+  const clamorNow = s.clamor ?? 0;
+  const clamorAfter = preview?.ok ? (preview.after.clamor ?? 0) : clamorNow;
   return {
     tick: s.tick,
+    clamor: { value: clamorNow, max: RULES.clamorMax, ...(clamorAfter !== clamorNow ? { after: clamorAfter } : {}) },
     timeline,
     ...(forecastName ? { forecastLabel: forecastName } : {}),
     units,
@@ -516,6 +522,8 @@ export function logLine(cat: Catalog, s: CombatState, e: GameEvent): string | nu
       return `${n(p.unitId)} is gone. The Toll is paid.`;
     case 'EnemyKilled':
       return `${n(p.unitId)} is down.`;
+    case 'ClamorChanged':
+      return `The crowd ${Number(p.delta) > 0 ? 'roars' : 'turns'}: Clamor ${p.clamor}.`;
     case 'ResolveCheck':
       return `${n(p.unitId)} Resolve check: ${p.roll} → ${String(p.outcome)}${p.condition ? ` (${cat.conditions[String(p.condition)]?.name})` : ''}.`;
     case 'FurorStarted':

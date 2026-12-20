@@ -188,6 +188,19 @@ export const RULES = {
   hookedStress: 10,
   /** Read the Forumnet: one more contract on the next board. */
   forumnetExtra: 1,
+  /** Clamor (D7, campaign L15). PROVISIONAL. */
+  clamorMax: 20,
+  clamorSync: 2,
+  clamorInterrupt: 2,
+  clamorDelay: 1,
+  clamorKill: 1,
+  clamorFuror: -3,
+  clamorShowman: 1,
+  /** Spectacle munera: +5% of the fee per point of mean Clamor above 8. */
+  spectacleClamorFrom: 8,
+  spectacleClamorPct: 0.05,
+  /** Sell footage at the Forum: denars per point of the last munus's mean Clamor (on a sale). */
+  footagePerClamor: 15,
   /** Sync memory, longer than any Sync window in the catalogue. */
   recentPlaysWindow: 12,
 } as const;

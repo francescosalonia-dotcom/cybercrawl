@@ -28,6 +28,13 @@ export function Timeline({ vm }: { vm: ViewModel }) {
         <span>TICK</span>
         <b>{pad2(vm.tick)}</b>
       </div>
+      <div className="timeline__tick timeline__clamor" title="Clamor: Sync +2, Interrupt +2, Delay +1, kill +1, Furor −3. Spectacle munera pay for it.">
+        <span>CLAMOR</span>
+        <b>
+          {vm.clamor.value}
+          {vm.clamor.after !== undefined ? <small className="timeline__after"> → {vm.clamor.after}</small> : null}
+        </b>
+      </div>
       <ol className="timeline__list">
         {vm.timeline.map((e, i) => {
           const u = vm.units.find((x) => x.id === e.unitId);

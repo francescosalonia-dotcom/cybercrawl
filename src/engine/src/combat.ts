@@ -103,6 +103,7 @@ export function createCombat(cat: Catalog, enc: EncounterDef): ReduceResult {
     cards: {},
     programs: [],
     recentPlays: [],
+    clamor: 0,
     rng: { seed: enc.seed >>> 0, cursor: 0 },
     alert: 0,
     serial: 0,
@@ -780,6 +781,7 @@ function playCardInternal(
     );
     if (hit) {
       emit(c, 'SyncTriggered', { unitId, cardId, tag: sync.tag });
+      changeClamor(c, RULES.clamorSync + (u.traits?.includes('showman') ? RULES.clamorShowman : 0), 'sync');
       effects = mergeBonus(effects, sync.bonus);
     }
   }
@@ -1095,6 +1097,7 @@ function onZeroHp(c: Ctx, t: Unit): void {
     t.statuses = [];
     delete t.intent;
     emit(c, 'EnemyKilled', { unitId: t.id });
+    changeClamor(c, RULES.clamorKill, 'kill');
   } else {
     flatline(c, t);
   }
@@ -1184,6 +1187,16 @@ function delayUnit(c: Ctx, t: Unit, ticks: number): void {
   t.lastDelayedAt = c.s.tick;
   t.nextAt += n;
   emit(c, 'Delayed', { unitId: t.id, ticks: n, diminished, nextAt: t.nextAt });
+  if (t.side === 'enemy' && n > 0) changeClamor(c, RULES.clamorDelay, 'delay');
+}
+
+/** Clamor (D7, campaign L15): the crowd's favour, clamped to 0..clamorMax. */
+function changeClamor(c: Ctx, delta: number, cause: string): void {
+  const before = c.s.clamor ?? 0;
+  const after = Math.max(0, Math.min(RULES.clamorMax, before + delta));
+  if (after === before) return;
+  c.s.clamor = after;
+  emit(c, 'ClamorChanged', { delta: after - before, clamor: after, cause });
 }
 
 function accelerateUnit(c: Ctx, t: Unit, ticks: number): void {
@@ -1213,6 +1226,8 @@ function interruptUnit(c: Ctx, t: Unit): void {
   // §5.8: the replacement intent runs after its own delay, counted from now.
   t.nextAt = c.s.tick + next.delay;
   emit(c, 'IntentInterrupted', { unitId: t.id, cancelled: cur.id, next: nextId, resolveAt: t.nextAt });
+  const actor = c.s.active ? c.s.units[c.s.active.unitId] : undefined;
+  changeClamor(c, RULES.clamorInterrupt + (actor?.traits?.includes('showman') ? RULES.clamorShowman : 0), 'interrupt');
   selectIntentTarget(c, t);
 }
 
@@ -1260,6 +1275,7 @@ function changeStress(c: Ctx, u: Unit, amount: number, cause: string): void {
     if (!u.furor) {
       u.furor = { turnsLeft: RULES.furorTurns };
       emit(c, 'FurorStarted', { unitId: u.id });
+      changeClamor(c, RULES.clamorFuror, 'furor');
     }
     return;
   }

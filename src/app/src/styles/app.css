@@ -778,3 +778,6 @@ a.link:hover, .link:hover { color: var(--aes-sulfur); }
 .il__thresholds { list-style: none; margin: 6px 0 0; padding: 0; display: flex; gap: 6px; flex-wrap: wrap; }
 .il__th { font: 600 12px var(--aes-data); letter-spacing: .12em; padding: 3px 8px; border: 1px solid var(--aes-sulfur); color: var(--aes-sulfur); cursor: help; }
 .il__th--bad { border-color: var(--aes-mist); color: var(--aes-paper, #eee); background: rgba(0,0,0,.35); }
+/* Campaign L15: Clamor */
+.timeline__clamor b { white-space: nowrap; }
+.timeline__after { color: var(--aes-sulfur); font-size: .6em; }

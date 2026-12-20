@@ -120,6 +120,35 @@ describe('Keywords (§5.3)', () => {
     s = play(s, 'gladiator', 'Execute', 'enforcer');
     expect(s.units.enforcer!.hp).toBe(44 - 9);
   });
+  it('Clamor (D7, L15): Interrupt +2 and Delay +1, then Sync +2; the preview shows it exactly', () => {
+    let s = withHand(startOpening().state, 'gladiator', ['gladiator.execute']);
+    const card = cardInHand(s, 'augur', 'Somnus');
+    const pv = engine.preview(s, { type: 'playCard', cardId: card, targetId: 'enforcer' });
+    s = play(s, 'augur', 'Somnus', 'enforcer');
+    expect(s.clamor).toBe(RULES.clamorInterrupt + RULES.clamorDelay);
+    expect(pv.ok && pv.after.clamor).toBe(s.clamor);
+    s = endTurn(s);
+    s = play(s, 'gladiator', 'Execute', 'enforcer');
+    expect(s.clamor).toBe(RULES.clamorInterrupt + RULES.clamorDelay + RULES.clamorSync);
+  });
+  it('Clamor: a kill +1, a Furor −3, never below 0 or above 20; a Showman adds 1 to Sync', () => {
+    let s = withHand(startOpening().state, 'augur', ['augur.ping']);
+    s.units.cutter!.hp = 1;
+    s = play(s, 'augur', 'Ping', 'cutter');
+    expect(s.clamor).toBe(RULES.clamorKill);
+    let f = withHand(startOpening().state, 'augur', ['augur.vulcanus']);
+    f.clamor = 5;
+    f.units.augur!.stress = RULES.stressMax - 1;
+    f = play(f, 'augur', 'Vulcanus', 'cutter');
+    expect(f.clamor).toBe(5 + RULES.clamorFuror);
+    let m = withHand(startOpening().state, 'gladiator', ['gladiator.execute']);
+    m.clamor = 19;
+    m.units.gladiator!.traits = ['showman'];
+    m = play(m, 'augur', 'Ping', 'cutter');
+    m = endTurn(m);
+    m = play(m, 'gladiator', 'Execute', 'enforcer');
+    expect(m.clamor).toBe(RULES.clamorMax);
+  });
   it('Strain adds Stress to the caster', () => {
     let s = startOpening().state;
     s = play(s, 'augur', 'Vulcanus', 'cutter');

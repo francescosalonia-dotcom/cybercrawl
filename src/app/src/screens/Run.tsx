@@ -284,6 +284,15 @@ export function DebriefScreen() {
           <dt>FEE</dt>
           <dd>{vm.fee ? `${vm.fee} denars` : 'none'}</dd>
         </div>
+        {vm.clamor ? (
+          <div>
+            <dt>CROWD</dt>
+            <dd>
+              Clamor {vm.clamor.mean}
+              {vm.clamor.bonus ? ` · Spectacle +${vm.clamor.bonus}` : ''}
+            </dd>
+          </div>
+        ) : null}
         <div>
           <dt>LOOT</dt>
           <dd>

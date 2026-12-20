@@ -371,6 +371,13 @@ export function reduceDomus(cat: Catalog, game: GameState, action: GameAction): 
         }),
       );
       if (a.id === 'lararium.offer') events.push(...larariumExtras(s, game, ch.id, a.outcomes[band]));
+      // L15: footage sells by the crowd it drew; a sale spends it.
+      if (a.id === 'forum.footage' && band !== 'complication' && typeof d.flags.footage === 'number' && d.flags.footage > 0) {
+        const extra = d.flags.footage * RULES.footagePerClamor;
+        d.gauges.denars += extra;
+        delete d.flags.footage;
+        events.push({ type: 'FootageSold', payload: { denars: extra } });
+      }
       // §8.4 (L14): every tessera spent at the Tablinum or the Atrium turns a page of the Father's Ledger.
       if (d.lustrum > 0 && (a.id.startsWith('tablinum.') || a.id.startsWith('atrium.'))) {
         events.push(...advanceClock(s, CLOCK.ledger, 1));
