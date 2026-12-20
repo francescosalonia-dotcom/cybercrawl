@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { artMeta, artUrl } from '../game/assets';
 import { catalog } from '../game/engine';
 import { useMeta } from '../game/meta-store';
-import { buildDomusView } from '../game/present-domus';
+import { buildDomusView, type DomusVM } from '../game/present-domus';
 
 function savedLabel(iso?: string): string {
   if (!iso) return 'NOT SAVED';
@@ -23,8 +23,17 @@ export function DomusScreen() {
     <main className="domus">
       <header className="domus__head">
         <div>
-          <span className="domus__kicker">DOMUS VETTIA · {vm.title}</span>
-          <h1>{vm.attempts > 0 ? `The house after ${vm.attempts} ${vm.attempts === 1 ? 'attempt' : 'attempts'}` : 'The house before the first contract'}</h1>
+          <span className="domus__kicker">
+            DOMUS VETTIA · {vm.title}
+            {vm.cursus ? ` · MUNUS ${vm.cursus.munus} OF ${vm.cursus.of}` : ''}
+          </span>
+          <h1>
+            {vm.cursus
+              ? `Lustrum ${vm.cursus.lustrum}: the house waits for a contract`
+              : vm.attempts > 0
+                ? `The house after ${vm.attempts} ${vm.attempts === 1 ? 'attempt' : 'attempts'}`
+                : 'The house before the first contract'}
+          </h1>
         </div>
         <ul className="gauges" aria-label="House gauges">
           {vm.gauges.map((g) => (
@@ -116,6 +125,12 @@ export function DomusScreen() {
         <p className="ledger__next">
           Next Kalends: <b>{vm.kalendsDue} denars</b> in interest.
         </p>
+        {vm.cursus && vm.cursus.missedInARow > 0 ? (
+          <p className="ledger__warn" role="status">
+            Kalends missed in a row: <b>{vm.cursus.missedInARow} of 3</b>. A third ends the house.
+          </p>
+        ) : null}
+        {vm.cursus ? <Clocks clocks={vm.clocks} /> : null}
       </aside>
 
       <footer className="domus__foot">
@@ -123,9 +138,10 @@ export function DomusScreen() {
           type="button"
           className="aes-action"
           disabled={vm.roster.length === 0 || vm.munusZeroDone}
+          title={vm.munusZeroDone ? 'The Publican brings contracts in the next build.' : undefined}
           onClick={() => void act({ type: 'startRun', munusId: 'munus-zero', seed: Math.floor(Math.random() * 2 ** 31) })}
         >
-          {vm.munusZeroDone ? 'LUSTRUM I · LATER BUILD' : vm.attempts > 0 ? 'TRY MUNUS ZERO AGAIN' : 'BEGIN MUNUS ZERO'}
+          {vm.munusZeroDone ? 'CONTRACTS · NEXT BUILD' : vm.attempts > 0 ? 'TRY MUNUS ZERO AGAIN' : 'BEGIN MUNUS ZERO'}
         </button>
         <a className="link" href="?encounter=subura-opening">
           COMBAT SANDBOX
@@ -150,5 +166,27 @@ export function DomusScreen() {
         )}
       </footer>
     </main>
+  );
+}
+
+/** World clocks (§8.4): a bar of segments each, threats in sulfur once they start to fill. */
+export function Clocks({ clocks }: { clocks: DomusVM['clocks'] }) {
+  return (
+    <section className="clocks" aria-label="World clocks">
+      <h2>CLOCKS</h2>
+      <ul>
+        {clocks.map((c) => (
+          <li key={c.id} className={`clock clock--${c.kind}`} title={c.text}>
+            <span className="clock__name">{c.name}</span>
+            <span className="clock__bar" role="meter" aria-valuemin={0} aria-valuemax={c.segments} aria-valuenow={c.filled} aria-label={`${c.name}: ${c.filled} of ${c.segments}`}>
+              {Array.from({ length: c.segments }, (_, i) => (
+                <i key={i} className={i < c.filled ? 'on' : ''} />
+              ))}
+            </span>
+            <small>{c.text}</small>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

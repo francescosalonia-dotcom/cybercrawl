@@ -1,0 +1,7 @@
+[
+  {"id": "exactores-arrive", "name": "Exactores Arrive", "segments": 6, "kind": "threat", "text": "Every missed Kalends brings the collectors one step closer.", "lustrum": 1},
+  {"id": "collegia-uprising", "name": "Collegia Uprising", "segments": 6, "kind": "threat", "text": "The Subura stirs when the house leans to the Plebs.", "lustrum": 1},
+  {"id": "fathers-ledger", "name": "Your Father's Ledger", "segments": 6, "kind": "story", "text": "Every night at the books turns another page.", "lustrum": 1},
+  {"id": "praetorian-purge", "name": "Praetorian Purge", "segments": 8, "kind": "threat", "text": "The Legio watches who grows too loud.", "lustrum": 2},
+  {"id": "numinet-eclipse", "name": "Numinet Eclipse", "segments": 8, "kind": "threat", "text": "Every Data Run dims the Numinet a little more.", "lustrum": 2}
+]

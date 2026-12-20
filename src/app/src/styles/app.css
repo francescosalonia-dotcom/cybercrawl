@@ -390,6 +390,19 @@ a.link:hover, .link:hover { color: var(--aes-sulfur); }
 .ledger td small { display: block; font: 400 14px var(--aes-body); color: var(--aes-steel); margin-top: 2px; }
 .ledger tfoot td { font-weight: 700; border-top: 2px solid var(--aes-ink); }
 .ledger__next { margin: 18px 0 0; font: 400 20px var(--aes-body); }
+.ledger__warn { margin: 10px 0 0; padding: 8px 12px; background: var(--aes-ink); color: var(--aes-sulfur); font: 500 17px var(--aes-body); }
+
+/* World clocks (§8.4), on the ledger's paper */
+.clocks { margin-top: 22px; border-top: 2px solid var(--aes-ink); padding-top: 14px; }
+.clocks h2 { font-size: 24px; margin-bottom: 10px; }
+.clocks ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.clock { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: center; }
+.clock__name { font: 600 16px var(--aes-data); letter-spacing: .06em; text-transform: uppercase; }
+.clock__bar { display: flex; gap: 3px; }
+.clock__bar i { width: 16px; height: 12px; border: 1.5px solid var(--aes-ink); transform: skewX(-12deg); }
+.clock__bar i.on { background: var(--aes-ink); }
+.clock--threat .clock__bar i.on { background: var(--aes-ink); box-shadow: inset 0 -4px 0 var(--aes-sulfur); }
+.clock small { grid-column: 1 / -1; font: 400 14px var(--aes-body); color: var(--aes-steel); }
 
 .domus__foot { grid-column: 1 / -1; display: flex; gap: 32px; align-items: center; }
 .domus__foot .aes-action:disabled { opacity: .45; cursor: not-allowed; }
@@ -599,3 +612,5 @@ a.link:hover, .link:hover { color: var(--aes-sulfur); }
 .lares__text { font: 600 26px/1.25 var(--aes-body); }
 .stage--meta .lares { top: auto; bottom: 150px; }
 .party__scars small { text-transform: none; color: var(--aes-steel); }
+
+.il__warn { margin: 8px 0; font: 500 16px var(--aes-data); letter-spacing: .06em; color: var(--aes-sulfur); }

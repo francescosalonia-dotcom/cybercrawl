@@ -5,7 +5,7 @@
 import type { GameState } from './meta';
 
 /** Bump when GameState changes shape, and add a migration from the previous version. */
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 
 export interface SaveFile {
   version: number;
@@ -26,6 +26,29 @@ export const MIGRATIONS: Record<number, Migration> = {
   2: (g) => {
     const run = g.run as Record<string, unknown> | undefined;
     if (run && typeof run.components !== 'number') run.components = 0;
+    return g;
+  },
+  /**
+   * 3 → 4 (campaign L0, Cursus D11): the house gains the Lustrum cycle, world clocks, alliances and
+   * Comitia. Missed Kalends so far count as missed in a row and as Exactores segments. A house that
+   * finished the Munus Zero but still reads Lustrum 0 moves to Lustrum I.
+   */
+  3: (g) => {
+    const d = g.domus as Record<string, unknown>;
+    const debt = (d.debt as Array<{ missed?: number }> | undefined) ?? [];
+    const missed = Math.max(0, ...debt.map((l) => l.missed ?? 0));
+    d.cursus ??= { munus: 0, missedInARow: missed };
+    d.clocks ??= [
+      { id: 'exactores-arrive', segments: 6, filled: Math.min(6, missed), kind: 'threat' },
+      { id: 'collegia-uprising', segments: 6, filled: 0, kind: 'threat' },
+      { id: 'fathers-ledger', segments: 6, filled: 0, kind: 'story' },
+      { id: 'praetorian-purge', segments: 8, filled: 0, kind: 'threat' },
+      { id: 'numinet-eclipse', segments: 8, filled: 0, kind: 'threat' },
+    ];
+    d.alliances ??= {};
+    d.comitia ??= {};
+    const flags = ((g.profile as Record<string, unknown> | undefined)?.flags ?? {}) as Record<string, unknown>;
+    if (flags.munusZeroDone && d.lustrum === 0 && !d.interlude && !g.run) d.lustrum = 1;
     return g;
   },
 };

@@ -28,7 +28,15 @@ export interface DomusVM {
   kalendsDue: number;
   attempts: number;
   munusZeroDone: boolean;
+  /** Lustrum cycle (campaign L0): null during the Munus Zero. */
+  cursus: null | { lustrum: string; munus: number; of: number; missedInARow: number };
+  /** World clocks that matter in this Lustrum (§8.4). */
+  clocks: Array<{ id: string; name: string; text: string; filled: number; segments: number; kind: 'story' | 'threat' }>;
 }
+
+const ROMAN = ['', 'I', 'II', 'III'];
+/** Munera per Lustrum (GDD §4). */
+export const MUNERA_PER_LUSTRUM = 4;
 
 export function buildDomusView(cat: Catalog, g: GameState): DomusVM {
   const d = g.domus;
@@ -76,5 +84,13 @@ export function buildDomusView(cat: Catalog, g: GameState): DomusVM {
     kalendsDue: kalendsDue(g),
     attempts: g.profile.lifetime.munusZeroAttempts,
     munusZeroDone: !!g.profile.flags.munusZeroDone,
+    cursus:
+      d.lustrum === 0
+        ? null
+        : { lustrum: ROMAN[d.lustrum] ?? String(d.lustrum), munus: Math.min(d.cursus.munus + 1, MUNERA_PER_LUSTRUM), of: MUNERA_PER_LUSTRUM, missedInARow: d.cursus.missedInARow },
+    clocks: d.clocks
+      .map((c) => ({ c, def: cat.clocks[c.id] }))
+      .filter(({ c, def }) => def && (def.lustrum <= Math.max(1, d.lustrum) || c.filled > 0))
+      .map(({ c, def }) => ({ id: c.id, name: def!.name, text: def!.text, filled: c.filled, segments: c.segments, kind: c.kind })),
   };
 }

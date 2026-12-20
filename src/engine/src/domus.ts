@@ -2,6 +2,7 @@
  * Interlude between munera (GDD §8; plan §3.6, S8): tesserae, Tablinum and Fabrica, the Kalends.
  * Pure like the other reducers: the input state is never mutated; invalid actions are rejected.
  */
+import { advanceClock, CLOCK } from './clocks';
 import { applyEffects } from './events';
 import { kalendsDue } from './game';
 import type { Character, GameAction, GameState, InterludeEffect, InterludeState, LocationActionDef, Tessera, TesseraBand } from './meta';
@@ -160,6 +161,7 @@ export function reduceDomus(cat: Catalog, game: GameState, action: GameAction): 
       rollDeferred(s);
       for (const l of s.domus.debt) if (!s.domus.interlude!.deferred.includes(l.creditor)) l.missed = 0;
       s.domus.interlude!.kalends = 'paid';
+      s.domus.cursus.missedInARow = 0;
       return { state: s, events: [{ type: 'KalendsPaid', payload: { amount: due } }] };
     }
     case 'missKalends': {
@@ -171,7 +173,11 @@ export function reduceDomus(cat: Catalog, game: GameState, action: GameAction): 
         if (!s.domus.interlude!.deferred.includes(l.creditor)) l.missed += 1;
       }
       s.domus.interlude!.kalends = 'missed';
-      return { state: s, events: [{ type: 'KalendsMissed', payload: { due: kalendsToPay(game) } }] };
+      // §8.4, §9.2: every missed Kalends moves the collectors closer; three in a row ends the house (L3).
+      s.domus.cursus.missedInARow += 1;
+      const events: GameEvent[] = [{ type: 'KalendsMissed', payload: { due: kalendsToPay(game), inARow: s.domus.cursus.missedInARow } }];
+      events.push(...advanceClock(s, CLOCK.exactores, 1));
+      return { state: s, events };
     }
     case 'endInterlude': {
       if (il.kalends === 'due') return reject(game, 'Settle the Kalends first');

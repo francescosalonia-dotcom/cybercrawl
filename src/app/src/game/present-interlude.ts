@@ -39,7 +39,7 @@ export interface InterludeVM {
   clients: Array<{ id: string; name: string; stats: Stats }>;
   locations: Array<{ id: string; name: string; actions: ActionVM[] }>;
   prototypes: Array<{ index: number; name: string; owner: string; text: string }>;
-  kalends: { state: 'due' | 'paid' | 'missed'; toPay: number; canPay: boolean; deferred: string[] };
+  kalends: { state: 'due' | 'paid' | 'missed'; toPay: number; canPay: boolean; deferred: string[]; missedInARow: number; exactores: string };
   last?: string;
   /** Munus Zero: who the Publican will send on credit for the dead (plan §2.1). */
   standIns?: string;
@@ -90,7 +90,17 @@ export function buildInterlude(cat: Catalog, g: GameState): InterludeVM | undefi
       owner: first(p.ownerId),
       text: cat.cards[p.cardId]?.text ?? '',
     })),
-    kalends: { state: il.kalends, toPay, canPay: toPay <= g.domus.gauges.denars, deferred: il.deferred },
+    kalends: {
+      state: il.kalends,
+      toPay,
+      canPay: toPay <= g.domus.gauges.denars,
+      deferred: il.deferred,
+      missedInARow: g.domus.cursus.missedInARow,
+      exactores: (() => {
+        const c = g.domus.clocks.find((x) => x.id === 'exactores-arrive');
+        return c ? `Exactores Arrive ${c.filled}/${c.segments}` : '';
+      })(),
+    },
     ...(last && lastAction
       ? { last: `${first(last.characterId)} · ${lastAction.name}: ${last.roll} + ${last.stat}${last.total !== last.roll + last.stat ? ' − 1' : ''} = ${last.total} · ${BAND_LABEL[last.band]}. ${lastAction.bandText?.[last.band] ?? ''}` }
       : {}),

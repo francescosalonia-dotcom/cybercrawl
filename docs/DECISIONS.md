@@ -90,6 +90,7 @@ Ogni regola che il GDD v0.1 non fissa, o fissa in modo contraddittorio, è decis
 | C42 | (S8) **Luoghi del Munus Zero:** *Tablinum* (Read the Ledger gratis; Negotiate con Voice: successo = tasso del creditore più grande −0,5%, eccezionale anche Fides +3, costoso = rinvio della Kalends per quella riga ma tasso +0,5%, complicazione = Invidia +4). Interpretazione del "+1,5%" del GDD come rinvio con interesse capitalizzato alla Kalends successiva. *Fabrica*: Stabilize (Craft, 1 Component) rende permanente un Prototype in attesa (va nella collezione); costoso = carta **Flawed** (+1 Strain su ogni copia); Upgrade chiuso ("The bench needs a master first."). **Kalends** dopo ogni tentativo: si paga l'interesse delle righe non rinviate, oppure si salta (interesse sul capitale, `missed` +1). L'Interlude finisce solo con la Kalends saldata o saltata; i Prototype non stabilizzati svaniscono. Al primo Munus Zero completato parte il Lustrum I (schermata finale, il resto è una build successiva). Contenuti in `content/data/domus/locations.json`. | GDD §7, §8, §9; piano D1, S8. |
 | C43 | (Munus Zero S9, 2026-12-20) **Sostituti a credito (D4, piano §2.1):** i morti restano morti. A fine Interlude, finché il Munus Zero non è completato, il Publican manda un cliente nuovo per ogni classe della squadra rimasta senza clienti attivi (livello 1, origine `nexus`, dotazione base). Il debito sale di 1.500 denars per cliente su una riga dei Collegia al 2% (`RULES.standInDebt`, PROVISIONAL; i Publicani come Collegia è una scelta provvisoria). Nomi in `munus-zero.json` (`standIns`, due per classe); finiti i nomi, tornano con un id nuovo, così una squadra sterminata non blocca mai il salvataggio. Al tentativo successivo il sostituto prende il posto del morto (stessa classe) e si configura il kit come gli altri. L'Interlude avvisa prima: "The Publican will send a Gladiator on credit. Debt +1,500." | GDD §6.8; piano D4. |
 | C44 | (S9) **Taratura del Munus Zero (D13):** `pnpm sim:run` gioca 1.000 casate per bot come roguelite (tentativi fino al successo, Interlude del bot in mezzo, kit configurato con la collezione dal secondo tentativo). Prima: 78,5% greedy, 100% euristico (media 89%). Leve provate: Optio 150–170, Lookout o Junkie nel Target, Lookout al nodo 5, Rest al 20–30%. **Scelto:** Target = Enforcer + Optio 100 PS + Subura Lookout; Rest del Latibulum 25% (era 40%). Risultato su 1.000 casate: 1° tentativo greedy 36,8%, euristico 99,8%, **media 68,3%**; 2° tentativo greedy 55,1% (media 77,5%); 3° greedy 60,2%. Target 28,4 tick (fascia élite). Limite noto: il bot euristico vince quasi sempre, quindi la fascia la regge il greedy; le sconfitte del greedy sono quasi sempre stermini al Target (2,05 morti a run). Va confermato col playtest. Test di fascia in `src/sim/test/sim.test.ts`. | D13, §5.9. |
+| C45 | (Cursus L0, 2026-12-20) **Ciclo del Lustrum nello stato:** `domus.cursus` = `{ munus, missedInARow }` (munera chiusi nel Lustrum, Kalends saltate di fila); il passo del ciclo **si ricava** (run in corso, Interlude aperto, Domus in attesa del contratto) invece di stare in un campo che potrebbe contraddire lo stato. Nuovi `domus.clocks` (cinque orologi del GDD §8.4 in `content/data/domus/clocks.json`, con il Lustrum da cui contano), `domus.alliances`, `domus.comitia`. **La Kalends resta in coda all'Interlude** come nel Munus Zero, invece del passo separato del piano: fra due munera c'è sempre una sola Kalends, e Negotiate (rinvio) agisce sulla Kalends dello stesso Interlude. Kalends saltata: `missedInARow` +1 ed *Exactores Arrive* +1 segmento; pagata: `missedInARow` = 0 (l'orologio non torna indietro). Ogni munus non tutorial chiuso in un Lustrum conta (`cursus.munus` +1). Salvataggio v4 con migrazione 3 → 4 (Cursus D11). URL di sviluppo `?lustrum=1&munus=N`. | Piano campagna §3.2, L0. |
 
 ## D. Simulazioni (1.000 combattimenti per bot, `pnpm sim`)
 
@@ -118,3 +119,26 @@ Target §5.9: normale 14–20 tick e 25–35% PS; élite 24–30 tick e 45–60%
 5. **Collezione permanente:** le carte avanzate ottenute stabilmente possono entrare nella dotazione base di un personaggio per le run successive.
 
 Nel prototipo di combattimento esiste solo il punto 1 (`classes.json`) e un esempio del punto 2 nell'incontro di apertura (campo `deck` dell'alleato). Da chiarire più avanti: quante sostituzioni sono permesse a inizio run, tetto del mazzo (il GDD dice 20) e rapporto con Loadout, Implant e Prototype di §6.4.
+
+## F. Campagna, Fase 3 Cursus (decise da Francesco il 2026-12-20, piano `docs/CAMPAIGN-PLAN.md` §8)
+
+Proposte accettate così come scritte nel piano, salvo dove indicato.
+
+| # | Decisione |
+|---|---|
+| Cursus D1 | Gate 3 = Lustrum I completo con le tre classi di oggi; poi Faber, Mimus, Speculator. Lustra II e III, finali ed Endless in una Fase 4. |
+| Cursus D2 | Dopo una Damnatio Memoriae resta il profilo (carte sbloccate, classi, Memoria, Imagines, Engram); casata, clienti e debito ripartono da zero. |
+| Cursus D3 | Munus di 3 atti da 4 colonne più il Target (circa 40 minuti), da confermare col playtest. |
+| Cursus D4 | Si abbandona solo ai Latibula, mai durante il Lockdown; l'estrazione di emergenza è dello Speculator. |
+| Cursus D5 | Tipi di nodo visibili solo nell'atto corrente; l'Imago *Spy* rivela un nodo per atto. |
+| Cursus D6 | Classi nuove sbloccate una alla volta con una scena: Mimus dopo il primo Spectacle, Faber con Gallus, Speculator con un contratto a Ostia. |
+| Cursus D7 | Clamor 0–20 per combattimento: Sync e Interrupt +2, Delay applicato e uccisione +1, Furor −3; voto di Brutus a soglia 10 ogni 12 tick. PROVISIONAL. |
+| Cursus D8 | Cromo e impianti entrano in questa fase (L12). |
+| Cursus D9 | Talenti ai livelli 2 e 4 (scelta fra due); capstone più avanti. |
+| Cursus D10 | Tre contratti per munus, solo il boss al munus 4; con Invidia ≥ 70 uno è trappolato senza saperlo. |
+| Cursus D11 | Salvataggi esistenti migrati da soli al Lustrum I. |
+| Cursus D12 | Trama del Lustrum I con poche scene scritte; **l'architettura resta aperta** a un sistema narrativo più ricco (scene, flag e condizioni come dati generici). |
+| Cursus D13 | Dopo i Comitia I, un Lustrum II provvisorio con i contenuti del Lustrum I e nemici +6%. |
+| Cursus D14 | Fasce punitive (media greedy + euristico): munus normale 70–80%, boss 50–60%, Lustrum I senza Damnatio nel 55–65% delle casate, almeno una Kalends saltata nel 30–40%. |
+| Cursus D15 | I testi di gioco li scrive Claude con le regole di voce; ogni PR li elenca per la revisione di Francesco. |
+| Cursus D16 | Anteprima per ogni fetta; produzione a fine di ogni tappa con il via di Francesco. |

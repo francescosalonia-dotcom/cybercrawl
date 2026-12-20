@@ -221,6 +221,7 @@ try {
   console.log(`✓ target ${won ? 'won' : 'lost'}; debrief survives reload; home with ${domus.domus.prototypes.length} Prototypes, ${domus.domus.components} Components`);
 
   // S8: the Interlude and the Kalends.
+  let complication = false;
   await page.getByRole('heading', { name: 'Between munera' }).waitFor();
   await page.reload();
   await page.getByRole('heading', { name: 'Between munera' }).waitFor();
@@ -228,6 +229,8 @@ try {
     await page.getByRole('button', { name: /^Iunia's tessera/ }).click();
     await page.getByRole('region', { name: 'Fabrica' }).getByRole('button', { name: /^IUNIA: / }).click();
     await page.getByRole('status').filter({ hasText: 'Stabilize' }).waitFor();
+    // An unstable tessera can roll a complication (d6 1 + Craft 3 − 1): the Prototype then stays uncollected.
+    complication = /COMPLICATION/.test(await page.getByRole('status').filter({ hasText: 'Stabilize' }).innerText());
   }
   await page.waitForLoadState('networkidle');
   await page.screenshot({ path: `${OUT}/29-interlude.png` });
@@ -239,7 +242,9 @@ try {
     await page.getByRole('heading', { name: 'Lustrum I begins' }).waitFor();
     await page.screenshot({ path: `${OUT}/30-finale.png` });
     await page.getByRole('button', { name: 'BACK TO THE DOMUS' }).click();
-    if (await page.getByRole('button', { name: 'LUSTRUM I · LATER BUILD' }).isEnabled()) fail('Munus Zero offered again after completion');
+    if (await page.getByRole('button', { name: 'CONTRACTS · NEXT BUILD' }).isEnabled()) fail('Munus Zero offered again after completion');
+    await page.getByText('LUSTRUM I · MUNUS 1 OF 4').waitFor();
+    await page.getByRole('meter', { name: /Exactores Arrive: \d of 6/ }).waitFor();
   } else {
     await page.getByRole('button', { name: 'TRY MUNUS ZERO AGAIN' }).waitFor();
   }
@@ -253,7 +258,8 @@ try {
     return row.file.game;
   });
   if (after.domus.interlude || after.domus.prototypes.length) fail('Interlude not closed in the save');
-  if (won && (after.domus.lustrum !== 1 || Object.keys(after.profile.collection).length < 1)) fail(`Lustrum/collection wrong: ${JSON.stringify(after.profile)}`);
+  if (won && (after.domus.lustrum !== 1 || (!complication && Object.keys(after.profile.collection).length < 1))) fail(`Lustrum/collection wrong: ${JSON.stringify(after.profile)}`);
+  if (!after.domus.cursus || after.domus.clocks?.length !== 5) fail(`Cursus missing in the save: ${JSON.stringify(after.domus.cursus)}`);
   console.log(`✓ interlude: tessera on the Fabrica, Kalends settled, ended; ${won ? 'Lustrum I begins, ' : ''}collection ${JSON.stringify(after.profile.collection)}`);
 
   await page.getByRole('button', { name: 'NEW HOUSE' }).click().catch(() => undefined);
