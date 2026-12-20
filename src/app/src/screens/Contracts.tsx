@@ -1,3 +1,4 @@
+import { lustrumTargetNext } from '@aes/engine';
 import { useMemo } from 'react';
 import { artUrl } from '../game/assets';
 import { catalog } from '../game/engine';
@@ -24,7 +25,11 @@ export function ContractBoard({ onBack }: { onBack: () => void }) {
           BACK TO THE DOMUS
         </button>
       </header>
-      <p className="board__intro">Three contracts tonight. Sign one; the other two go to someone else.</p>
+      <p className="board__intro">
+        {lustrumTargetNext(game)
+          ? "The Lustrum's Target. One contract, no choice: it closes the five years."
+          : 'Three contracts tonight. Sign one; the other two go to someone else.'}
+      </p>
       {notice ? <p className="kit__notice" role="alert">{notice}</p> : null}
       <ol className="board__offers" aria-label="Contracts">
         {offers.map((o) => {

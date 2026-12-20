@@ -314,6 +314,23 @@ try {
   await page.goto(`${BASE}?motion=reduced`);
   await page.evaluate(() => indexedDB.deleteDatabase('aes-alienum'));
 
+  // L3: the fourth munus is the Lustrum Target, alone on the board; a fallen house can start again.
+  await page.goto(`${BASE}?lustrum=1&munus=3&motion=reduced`);
+  await page.getByRole('button', { name: "THE PUBLICAN'S BOARD" }).click();
+  await page.getByRole('list', { name: 'Contracts' }).waitFor();
+  const targets = await page.getByRole('list', { name: 'Contracts' }).getByRole('listitem').count();
+  if (targets !== 1) fail(`Lustrum Target: ${targets} offers on the board`);
+  if (!(await page.getByText('LUSTRUM TARGET').count())) fail('Lustrum Target not labelled');
+  await page.screenshot({ path: `${OUT}/32-lustrum-target.png` });
+  await page.goto(`${BASE}?lustrum=1&munus=3&damnatio=1&motion=reduced`);
+  await page.getByRole('heading', { name: 'The house is erased' }).waitFor();
+  await page.screenshot({ path: `${OUT}/33-damnatio.png` });
+  await page.getByRole('button', { name: 'FOUND A NEW HOUSE' }).click();
+  await page.getByText('LUSTRUM I · MUNUS 1 OF 4').waitFor();
+  console.log('✓ Lustrum Target alone on the board; Damnatio screen; a new house starts at Lustrum I, munus 1');
+  await page.goto(`${BASE}?motion=reduced`);
+  await page.evaluate(() => indexedDB.deleteDatabase('aes-alienum'));
+
   await page.goto(`${BASE}?encounter=subura-opening&motion=reduced`);
   await page.locator('.hand .card').first().waitFor();
   console.log('✓ combat sandbox still reachable');

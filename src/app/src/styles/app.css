@@ -647,3 +647,7 @@ a.link:hover, .link:hover { color: var(--aes-sulfur); }
 .offer__terms dt { font: 500 13px var(--aes-data); letter-spacing: .12em; color: var(--aes-steel); }
 .offer__terms dd { margin: 2px 0 0; font: 700 34px var(--aes-title); }
 .offer .aes-action { align-self: stretch; }
+/* Damnatio Memoriae (campaign L3): background art when delivered, dark paper meanwhile. */
+.damnatio { background: #0d0c0a center / cover no-repeat; }
+.damnatio h1 { color: var(--aes-mist); }
+.il__warn--last { color: var(--aes-sulfur); font-weight: 700; }

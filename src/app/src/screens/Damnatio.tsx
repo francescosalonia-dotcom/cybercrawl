@@ -1,0 +1,32 @@
+import { artUrl } from '../game/assets';
+import { useMeta } from '../game/meta-store';
+
+const ROMAN = ['', 'I', 'II', 'III'];
+const REASON = {
+  kalends: 'Three Kalends missed in a row. The Exactores took the door.',
+  vendetta: 'Rome turned on the house, and no friend stood at the door.',
+} as const;
+
+/** Damnatio Memoriae (GDD §11, campaign L3): the house falls; the profile goes on (D2). */
+export function DamnatioScreen() {
+  const game = useMeta((s) => s.game)!;
+  const rebuild = useMeta((s) => s.rebuild);
+  const end = game.domus.cursus.ended!;
+  const bg = artUrl('bg.damnatio');
+  const kept = Object.values(game.profile.collection).reduce((n, k) => n + k, 0);
+  return (
+    <main className="stub finale damnatio" data-art-key="bg.damnatio" style={bg ? { backgroundImage: `url(${bg})` } : undefined}>
+      <span className="domus__kicker">
+        DAMNATIO MEMORIAE · LUSTRUM {ROMAN[end.lustrum]} · MUNUS {end.munus} OF 4
+      </span>
+      <h1>The house is erased</h1>
+      <p>{REASON[end.reason]}</p>
+      <p>
+        What the family learned stays: {kept} stabilized card{kept === 1 ? '' : 's'}, {game.profile.memoria} Memoria.
+      </p>
+      <button type="button" className="aes-action" autoFocus onClick={() => void rebuild()}>
+        FOUND A NEW HOUSE
+      </button>
+    </main>
+  );
+}

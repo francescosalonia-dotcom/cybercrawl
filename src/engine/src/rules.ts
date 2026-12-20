@@ -74,6 +74,12 @@ export const RULES = {
   /** Munus Zero (plan §2.1, D4): debt for a client the Publican sends on credit, to the Collegia at 2%. PROVISIONAL. */
   standInDebt: 1500,
   standInRate: 0.02,
+  /** §6.8 Starter Trio (campaign plan L3): debt per client the Publican sends when the roster is empty. PROVISIONAL. */
+  starterTrioDebt: 1500,
+  /** GDD §11 Damnatio Memoriae: Kalends missed in a row; Vendetta = Invidia at this value with Fides under the next. */
+  damnatioMissed: 3,
+  damnatioInvidia: 100,
+  damnatioFides: 40,
   /** §7.2 node weights for generated maps (Latibulum = the 5% random refuge; act refuges are fixed). */
   mapWeights: { combat: 45, elite: 10, event: 15, curio: 10, market: 8, ferrer: 7, latibulum: 5 },
   /** §7.9 Extract from a contract: share of the fee paid, Dignitas lost, Invidia gained. */

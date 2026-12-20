@@ -1,6 +1,6 @@
 {
   "id": "subura-culling",
-  "name": "Culling · A Marked Name",
+  "name": "Culling \u00b7 A Marked Name",
   "kind": "culling",
   "patrons": [
     "claudia"
@@ -9,7 +9,9 @@
     "subura"
   ],
   "lustra": [
-    1
+    1,
+    2,
+    3
   ],
   "fee": [
     900,

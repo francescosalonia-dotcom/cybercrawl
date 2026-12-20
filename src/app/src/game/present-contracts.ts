@@ -13,7 +13,7 @@ export const PATRON: Record<string, { name: string; seal: string }> = {
   vigiles: { name: 'The Vigiles', seal: 'VG' },
 };
 const DISTRICT: Record<string, string> = { subura: 'Subura', ostia: 'Ostia' };
-const KIND: Record<string, string> = { raid: 'RAID', retrieval: 'RETRIEVAL', dataRun: 'DATA RUN', spectacle: 'SPECTACLE', culling: 'CULLING' };
+const KIND: Record<string, string> = { raid: 'RAID', retrieval: 'RETRIEVAL', dataRun: 'DATA RUN', spectacle: 'SPECTACLE', culling: 'CULLING', boss: 'LUSTRUM TARGET' };
 
 export interface ContractVM {
   index: number;

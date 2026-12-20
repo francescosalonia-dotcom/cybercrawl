@@ -4,26 +4,27 @@ Deckbuilding roguelite tattico, Roma cyberpunk 2111. Il giocatore è il capofami
 
 ## Stato
 
-- **Fase corrente:** Fase 3, **Cursus** (piano: `docs/CAMPAIGN-PLAN.md`, fette L0–L21, decisioni Cursus D1–D16 in DECISIONS §F). Fatto: L0 (ciclo del Lustrum nello stato, orologi del mondo, Kalends di fila ed Exactores, salvataggio v4, C45), L1 (mappe generate a tre atti con bivi, `mapgen.ts`, mappa salvata nella run, tipi nascosti negli atti successivi, contratto provvisorio *street job*, C46), L2 (bacheca del Tablinum con tre contratti ricavati dallo stato, firma, Preparazione con scelta della squadra, compenso ed Extract al 40%, sigilli dei patroni in coda all'arte, C47).
+- **Fase corrente:** Fase 3, **Cursus** (piano: `docs/CAMPAIGN-PLAN.md`, fette L0–L21, decisioni Cursus D1–D16 in DECISIONS §F). Fatto: L0 (ciclo del Lustrum nello stato, orologi del mondo, Kalends di fila ed Exactores, salvataggio v4, C45), L1 (mappe generate a tre atti con bivi, `mapgen.ts`, mappa salvata nella run, tipi nascosti negli atti successivi, contratto provvisorio *street job*, C46), L2 (bacheca del Tablinum con tre contratti ricavati dallo stato, firma, Preparazione con scelta della squadra, compenso ed Extract al 40%, sigilli dei patroni in coda all'arte, C47), L3 (quattro munera per Lustrum con il Target del Lustrum provvisorio *The Ludus Gate*, fine Lustrum, Damnatio Memoriae con schermata e casata nuova che tiene il profilo, Starter Trio a credito, `pnpm sim:campaign`, C48). Tappa A chiusa.
 - **Fase precedente:** Fase 2, **Munus Zero** (piano: `docs/MUNUS-ZERO-PLAN.md`, fette S0–S9, decisioni D1–D15). Gate 1 chiuso. Fatto: S0 (stato di gioco e salvataggio IndexedDB, C21–C24), S1 (run, mappa del Munus Zero, combattimenti che portano PS e Stress da un nodo all'altro, debrief, C25–C27), S2 (kit a inizio run, preset della Lares, carte della run con aggiungi/sostituisci/lascia, 6 Prototype, C28–C29), S3 (mani pilotate al primo tentativo, battute della Lares, salvataggio v2, C30–C32), S4 (Latibulum con Rest, Calm, Extract; afflizioni fino a fine munus, C33–C34), S5 (carte evento con condizioni ed effetti, *The Quiet Tax* al nodo 4, frecce al posto dei numeri, C35–C36), S6 (Flatline pilotata al nodo 5, Cicatrice scritta Cold Lungs, effetti di 5 Cicatrici, C37–C38), S7 (Target Optio + Enforcer, bottino, debrief con compenso, XP, livelli e Prototype in attesa, salvataggio v3, C39–C40), S8 (Interlude con tesserae, Tablinum e Fabrica, Kalends, Lustrum I, C41–C42), S9 (sostituti a credito per i morti, `pnpm sim:run`, taratura al 68% di completamento al primo tentativo, C43–C44). Munus Zero completo, Gate 2 chiuso (2026-12-20). Difficoltà punitiva confermata; l'arte arriva in parallelo, con ingombri segnaposto e richieste in `art/REQUESTS.md`. Le PR delle fette le unisce Claude quando sono verdi (Francesco, 2026-12-20).
 - v0.2 (2026-12-20): tooltip parole chiave, mano a ventaglio oltre 4 carte, vista pianificazione delle mani (DECISIONS C13–C16); pesca della mano successiva a fine turno (C18); decisioni A1–A4, A9, A11 applicate (Shield Bash, mazzi da 8, fazione Vigiles, Strain dei Program); bilanciamento Gate 1: apertura con 2 rinforzi e scontro élite `vigiles-optio` nelle fasce §5.9 (C19).
-- Test: 149 verdi (contratti e Preparazione, generatore di mappe su 10.000 semi, Cursus e orologi, debrief e Target misurato dallo stato reale della run, fasce §5.9, stato di gioco, salvataggio, run, mazzi, pilotaggio e Lares, rifugio, eventi, Flatline pilotata e Cicatrici, Interlude, tentativi e sostituti, fascia di completamento D13). Smoke test Playwright verdi (combattimento e meta). Asset: sfondo Subura, 5 sprite e 13 carte dall'arte (branch art/subura-idle e art/opening-cards uniti); il resto segnaposto (vedi `docs/ASSET-INVENTORY.md`).
+- Test: 156 verdi (ciclo del Lustrum, Damnatio e Starter Trio, contratti e Preparazione, generatore di mappe su 10.000 semi, Cursus e orologi, debrief e Target misurato dallo stato reale della run, fasce §5.9, stato di gioco, salvataggio, run, mazzi, pilotaggio e Lares, rifugio, eventi, Flatline pilotata e Cicatrici, Interlude, tentativi e sostituti, fascia di completamento D13). Smoke test Playwright verdi (combattimento e meta). Asset: sfondo Subura, 5 sprite e 13 carte dall'arte (branch art/subura-idle e art/opening-cards uniti); il resto segnaposto (vedi `docs/ASSET-INVENTORY.md`).
 
 ## Comandi
 
 ```bash
 pnpm install
-pnpm dev                 # http://localhost:5173 = gioco (titolo/Domus) · ?lustrum=1&munus=N = casata di prova nel Lustrum · ?encounter=subura-opening|vigiles-optio|subura-crowd = banco di prova del combattimento · ?seed=N · ?motion=reduced
+pnpm dev                 # http://localhost:5173 = gioco (titolo/Domus) · ?lustrum=1&munus=N[&damnatio=1] = casata di prova nel Lustrum (caduta) · ?encounter=subura-opening|vigiles-optio|subura-crowd = banco di prova del combattimento · ?seed=N · ?motion=reduced
 pnpm test                # vitest: regressione opening.json, parole chiave, bot
 pnpm typecheck           # motore/contenuti/sim + app
 pnpm sim --runs=1000 [--bot=heuristic] [--encounter=subura-crowd]
 pnpm sim:run --runs=1000 [--bot=greedy] [--attempts=6]   # Munus Zero per tentativo (fascia D13)
+pnpm sim:campaign --houses=500 [--bot=greedy]            # casate intere nel Lustrum I (fascia D14)
 pnpm replay              # apertura §5.8 evento per evento
 pnpm validate:content    # Zod + riferimenti incrociati
 pnpm assets              # rigenera docs/ASSET-INVENTORY.md e verifica i file
 pnpm screenshots         # con pnpm dev attivo: smoke test + screenshot (CHROME_PATH=...)
 pnpm screenshots:ui      # con pnpm dev attivo: tooltip, ventaglio, vista pianificazione
-pnpm smoke:meta          # con pnpm dev attivo: nuova casata, salvataggio, ricarica, mappa, nodi 1–2 giocati da tastiera, kit, ricompensa, rifugio, evento, nodo 5 con la Flatline, Target e debrief, Interlude con Fabrica, Kalends e Lustrum I, bacheca dei contratti e mappa generata
+pnpm smoke:meta          # con pnpm dev attivo: nuova casata, salvataggio, ricarica, mappa, nodi 1–2 giocati da tastiera, kit, ricompensa, rifugio, evento, nodo 5 con la Flatline, Target e debrief, Interlude con Fabrica, Kalends e Lustrum I, bacheca dei contratti e mappa generata, Target del Lustrum, Damnatio e casata nuova
 ```
 
 ## Repository

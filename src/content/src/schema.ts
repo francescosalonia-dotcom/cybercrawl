@@ -178,7 +178,7 @@ const eventConditionSchemaRef = () => z.lazy(() => eventConditionSchema);
 export const munusSchema = z.object({
   id: z.string(),
   name: z.string(),
-  kind: z.enum(['raid', 'retrieval', 'dataRun', 'spectacle', 'culling', 'tutorial']),
+  kind: z.enum(['raid', 'retrieval', 'dataRun', 'spectacle', 'culling', 'tutorial', 'boss']),
   patrons: z.array(faction).min(1).optional(),
   districts: z.array(z.string().regex(/^[a-z][a-z0-9-]*$/)).min(1).optional(),
   lustra: z.array(z.union([z.literal(1), z.literal(2), z.literal(3)])).min(1).optional(),

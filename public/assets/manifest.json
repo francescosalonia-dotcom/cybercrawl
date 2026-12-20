@@ -1892,6 +1892,29 @@
    "status": "missing",
    "placeholder": null,
    "notes": "Patron seal on the Tablinum contract board (campaign L2), shown at 96 px in a circle. Until delivered the board draws the patron's initials in a dashed circle."
+  },
+  {
+   "key": "bg.damnatio",
+   "file": "environments/damnatio.webp",
+   "group": "Background",
+   "subject": "The house's name chiselled off a travertine lintel in the rain: fresh scars in the stone, a cut data cable hanging where the house's sigil glowed, a Vigiles seal strip across a shuttered door. Empty, no figures. Rome/cyber ≈ 40/60.",
+   "size": [
+    3840,
+    1600
+   ],
+   "ratio": "2.4:1",
+   "format": "WebP or PNG, opaque",
+   "alpha": false,
+   "orientation": "Panoramic; quiet left half for the end-of-house text",
+   "anchor": "centre",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Damnatio Memoriae screen (campaign L3), the end of a house. No text or letters: the erased name is only chisel marks. Until delivered the screen is plain dark paper."
   }
  ]
 }

@@ -1,6 +1,6 @@
 {
   "id": "street-job",
-  "name": "Raid · The Tax Office",
+  "name": "Raid \u00b7 The Tax Office",
   "kind": "raid",
   "patrons": [
     "cornelia"
@@ -9,7 +9,9 @@
     "subura"
   ],
   "lustra": [
-    1
+    1,
+    2,
+    3
   ],
   "fee": [
     1000,

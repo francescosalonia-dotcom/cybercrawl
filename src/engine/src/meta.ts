@@ -59,7 +59,7 @@ export interface Profile {
   flawed?: Record<Id, number>;
   memoria: number;
   flags: Record<string, boolean | number>;
-  lifetime: { munera: number; deaths: number; munusZeroAttempts: number };
+  lifetime: { munera: number; deaths: number; munusZeroAttempts: number; houses?: number; damnatio?: number };
 }
 
 export interface DomusState {
@@ -95,7 +95,12 @@ export interface CursusState {
   munus: number;
   /** Kalends missed in a row (any payment resets it). Three in a row = Damnatio Memoriae (§9.2, L3). */
   missedInARow: number;
+  /** Set when the house falls (Damnatio Memoriae, GDD §11): every action is refused, the profile survives (D2). */
+  ended?: { reason: DamnatioReason; lustrum: number; munus: number };
 }
+
+/** Why a house fell: three Kalends missed in a row, or Vendetta (Invidia 100) with Fides under 40 (GDD §11). */
+export type DamnatioReason = 'kalends' | 'vendetta';
 
 /** World clock state (§8.4); its name, size and meaning live in content (clocks.json). */
 export interface Clock {
@@ -219,7 +224,7 @@ export interface NodeDef {
 export interface MunusDef {
   id: Id;
   name: string;
-  kind: 'raid' | 'retrieval' | 'dataRun' | 'spectacle' | 'culling' | 'tutorial';
+  kind: 'raid' | 'retrieval' | 'dataRun' | 'spectacle' | 'culling' | 'tutorial' | 'boss';
   /** Authored map (Munus Zero); empty when the map is generated. */
   nodes: NodeDef[];
   start: Id;

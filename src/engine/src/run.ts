@@ -236,6 +236,8 @@ function signContract(cat: Catalog, game: GameState, index: number): GameReduceR
 }
 
 export function reduceGame(cat: Catalog, game: GameState, action: GameAction): GameReduceResult {
+  // Damnatio Memoriae (L3): the house is gone; only a new house (rebuildHouse) goes on.
+  if (game.domus.cursus.ended) return reject(game, 'The house has fallen');
   if (action.type === 'startRun') return startRun(cat, game, action.munusId, action.seed);
   if (action.type === 'signContract') return signContract(cat, game, action.index);
   if (action.type === 'assignTessera' || action.type === 'payKalends' || action.type === 'missKalends' || action.type === 'endInterlude')

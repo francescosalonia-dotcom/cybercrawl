@@ -204,6 +204,11 @@ export function InterludeScreen() {
             Missed in a row: <b>{vm.kalends.missedInARow}</b> · {vm.kalends.exactores}
           </p>
         ) : null}
+        {vm.lastChance ? (
+          <p className="il__warn il__warn--last" role="alert">
+            Miss this Kalends and the house falls.
+          </p>
+        ) : null}
         {vm.standIns ? <p className="il__standins">{vm.standIns}</p> : null}
         <button type="button" className="aes-action il__end" disabled={!vm.done} onClick={() => void act({ type: 'endInterlude' })}>
           END THE INTERLUDE
@@ -214,13 +219,28 @@ export function InterludeScreen() {
   );
 }
 
-export function FinaleScreen({ onClose }: { onClose: () => void }) {
+const ROMAN = ['', 'I', 'II', 'III'];
+
+/** Closing screens: the end of the Munus Zero (Lustrum I begins) or of a Lustrum (L3). */
+export function FinaleScreen({ kind, lustrum, onClose }: { kind: 'munus-zero' | 'lustrum'; lustrum: number; onClose: () => void }) {
+  if (kind === 'lustrum')
+    return (
+      <main className="stub finale">
+        <span className="domus__kicker">LUSTRUM {ROMAN[lustrum - 1]} · CLOSED</span>
+        <h1>Lustrum {ROMAN[lustrum]} begins</h1>
+        <p>Four munera paid in blood. The ledger turns a page.</p>
+        <p>The Comitia and the new districts open in a later build.</p>
+        <button type="button" className="aes-action" autoFocus onClick={onClose}>
+          BACK TO THE DOMUS
+        </button>
+      </main>
+    );
   return (
     <main className="stub finale">
       <span className="domus__kicker">MUNUS ZERO · CLOSED</span>
       <h1>Lustrum I begins</h1>
       <p>The seal still opens doors. The debt is still yours.</p>
-      <p>The next five years open in a later build.</p>
+      <p>The Publican's board is open.</p>
       <button type="button" className="aes-action" autoFocus onClick={onClose}>
         BACK TO THE DOMUS
       </button>
