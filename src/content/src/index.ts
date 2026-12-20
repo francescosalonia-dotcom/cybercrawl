@@ -1,4 +1,4 @@
-import type { Catalog, EncounterDef, EventCardDef, MunusDef, NewGameDef } from '@aes/engine';
+import type { Catalog, EncounterDef, EventCardDef, LocationDef, MunusDef, NewGameDef } from '@aes/engine';
 import { z } from 'zod';
 import augurCards from './data/cards/augur.json';
 import gladiatorCards from './data/cards/gladiator.json';
@@ -16,6 +16,7 @@ import mzTarget from './data/encounters/mz-target.json';
 import munusZero from './data/munera/munus-zero.json';
 import rewards from './data/rewards.json';
 import runEvents from './data/events/run.json';
+import locationsData from './data/domus/locations.json';
 import laresData from './data/munera/lares.json';
 import intents from './data/intents.json';
 import programs from './data/programs.json';
@@ -33,6 +34,7 @@ import {
   encounterSchema,
   enemySchema,
   eventCardSchema,
+  locationSchema,
   intentSchema,
   munusSchema,
   programSchema,
@@ -65,6 +67,7 @@ export function buildCatalog(): Catalog {
     munera: {},
     rewards: byId(z.array(z.object({ id: z.string(), cards: z.array(z.string()).min(1).max(4) })).parse(rewards), 'reward'),
     events: byId(z.array(eventCardSchema).parse(runEvents) as EventCardDef[], 'event'),
+    locations: byId(z.array(locationSchema).parse(locationsData) as LocationDef[], 'location'),
   };
   for (const r of Object.values(cat.rewards))
     for (const id of r.cards) if (!cat.cards[id]) problems0.push(`reward ${r.id}: unknown card ${id}`);

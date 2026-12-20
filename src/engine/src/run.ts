@@ -6,6 +6,7 @@
 import { createCombat, reduce as reduceCombat } from './combat';
 import { kitSwapProblem, ownerOf, takeProblem } from './deck';
 import { applyEffects, eventAvailable } from './events';
+import { reduceDomus, startInterlude } from './domus';
 import { characterMaxHp } from './game';
 import type { GameAction, GameState, MunusDef, NodeDef, RunMember, RunState } from './meta';
 import { pick } from './rng';
@@ -84,8 +85,10 @@ export function encounterFromRun(cat: Catalog, game: GameState, enc: EncounterDe
       scars: [...m.scars],
       afflictions: [...m.afflictions],
       deck: m.deck.map((c) => c.defId),
+      ...(flawed(m).length ? { flawed: flawed(m) } : {}),
     };
   };
+  const flawed = (m: RunMember) => Object.keys(game.profile.flawed ?? {}).filter((id) => m.deck.some((c) => c.defId === id));
   for (const a of enc.allies) {
     const m = alive.find((x) => !used.has(x.characterId) && game.domus.roster.find((c) => c.id === x.characterId)?.classId === a.classId);
     if (!m) continue;
@@ -159,6 +162,7 @@ function harvestCombat(cat: Catalog, run: RunState, combat: CombatState): void {
 
 export function startRun(cat: Catalog, game: GameState, munusId: Id, seed: number): GameReduceResult {
   if (game.run) return reject(game, 'A munus is already under way');
+  if (game.domus.interlude) return reject(game, 'Finish the Interlude first');
   const m = cat.munera[munusId];
   if (!m) return reject(game, `Unknown munus ${munusId}`);
   const members = (m.party.length ? m.party : game.domus.roster.filter((c) => c.status === 'active').slice(0, 3).map((c) => c.id))
@@ -203,6 +207,8 @@ export function startRun(cat: Catalog, game: GameState, munusId: Id, seed: numbe
 
 export function reduceGame(cat: Catalog, game: GameState, action: GameAction): GameReduceResult {
   if (action.type === 'startRun') return startRun(cat, game, action.munusId, action.seed);
+  if (action.type === 'assignTessera' || action.type === 'payKalends' || action.type === 'missKalends' || action.type === 'endInterlude')
+    return reduceDomus(cat, game, action);
   const run = game.run;
   if (!run) return reject(game, 'No munus under way');
   const m = munusOf(cat, run);
@@ -434,9 +440,11 @@ function closeRun(cat: Catalog, game: GameState, outcome: 'success' | 'extracted
   const m = munusOf(cat, run);
   const d = s.domus;
   const events: GameEvent[] = [];
+  const newScars: Id[] = [];
   for (const mem of run.party) {
     const ch = d.roster.find((c) => c.id === mem.characterId);
     if (!ch) continue;
+    if (!mem.dead && mem.scars.some((sc) => !ch.scars.includes(sc))) newScars.push(ch.id);
     if (mem.dead) {
       ch.status = 'dead';
       s.profile.lifetime.deaths += 1;
@@ -468,8 +476,15 @@ function closeRun(cat: Catalog, game: GameState, outcome: 'success' | 'extracted
     if (outcome === 'success') s.profile.flags.munusZeroDone = true;
   }
   delete s.run;
+  // Every munus, won or not, is followed by an Interlude (plan §2.1).
+  const il = startInterlude(s, newScars);
+  s.domus.interlude = il.interlude;
   return {
     state: s,
-    events: [{ type: 'RunClosed', payload: { munusId: m.id, outcome, denars, components: pay.loot.components, prototypes: pay.prototypes.length } }, ...events],
+    events: [
+      { type: 'RunClosed', payload: { munusId: m.id, outcome, denars, components: pay.loot.components, prototypes: pay.prototypes.length } },
+      ...events,
+      ...il.events,
+    ],
   };
 }

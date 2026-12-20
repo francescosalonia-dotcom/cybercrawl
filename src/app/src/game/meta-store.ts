@@ -24,6 +24,9 @@ interface MetaStore {
   laresSeen: string[];
   hear(events: GameEvent[]): void;
   dismissLares(): void;
+  /** Lustrum I just began (end of a completed Munus Zero): show the closing screen once. */
+  finale?: boolean;
+  closeFinale(): void;
   boot(): Promise<void>;
   newGame(seed?: number): Promise<void>;
   /** Replace the state and save it (every meta action goes through here). */
@@ -46,15 +49,22 @@ export const useMeta = create<MetaStore>((set, get) => ({
   laresSeen: [],
 
   hear(events) {
-    const run = get().game?.run;
-    if (!run?.presetKit) return;
-    const nodeId = 'nodeId' in run.phase ? run.phase.nodeId : run.position;
+    const g = get().game;
+    const run = g?.run;
+    // The Lares guides the first attempt and the first Interlude after it.
+    const firstInterlude = !run && !!g?.domus.interlude && g.profile.lifetime.munusZeroAttempts === 1;
+    if (!run?.presetKit && !firstInterlude) return;
+    const nodeId = run ? ('nodeId' in run.phase ? run.phase.nodeId : run.position) : undefined;
     const line = laresFor(laresLines, events, { ...(nodeId ? { nodeId } : {}), seen: new Set(get().laresSeen) });
     if (line) set((st) => ({ lares: line, laresSeen: [...st.laresSeen, line.id] }));
   },
 
   dismissLares() {
     set({ lares: undefined });
+  },
+
+  closeFinale() {
+    set({ finale: false });
   },
 
   async boot() {
@@ -89,7 +99,7 @@ export const useMeta = create<MetaStore>((set, get) => ({
       set({ notice: String(events[0].payload.reason ?? 'Not possible') });
       return false;
     }
-    set({ notice: undefined });
+    set({ notice: undefined, ...(events.some((e) => e.type === 'LustrumBegins') ? { finale: true } : {}) });
     await get().commit(state);
     get().hear(events);
     return true;

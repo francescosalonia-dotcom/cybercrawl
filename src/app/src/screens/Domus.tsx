@@ -122,10 +122,10 @@ export function DomusScreen() {
         <button
           type="button"
           className="aes-action"
-          disabled={vm.roster.length === 0}
+          disabled={vm.roster.length === 0 || vm.munusZeroDone}
           onClick={() => void act({ type: 'startRun', munusId: 'munus-zero', seed: Math.floor(Math.random() * 2 ** 31) })}
         >
-          {vm.attempts > 0 ? 'TRY MUNUS ZERO AGAIN' : 'BEGIN MUNUS ZERO'}
+          {vm.munusZeroDone ? 'LUSTRUM I · LATER BUILD' : vm.attempts > 0 ? 'TRY MUNUS ZERO AGAIN' : 'BEGIN MUNUS ZERO'}
         </button>
         <a className="link" href="?encounter=subura-opening">
           COMBAT SANDBOX

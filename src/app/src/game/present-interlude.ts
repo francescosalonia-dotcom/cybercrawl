@@ -1,0 +1,96 @@
+/** Adapter: Interlude state → view model (tesserae, locations, Prototypes, Kalends). Pure; no rules here. */
+import { bandFor, kalendsToPay, type Catalog, type GameState, type Stats, type TesseraBand } from '@aes/engine';
+import { GAUGE_LABEL } from './present-event';
+
+export const BAND_LABEL: Record<TesseraBand, string> = {
+  complication: 'COMPLICATION',
+  costly: 'SUCCESS AT A COST',
+  success: 'SUCCESS',
+  exceptional: 'EXCEPTIONAL',
+};
+
+export interface TesseraVM {
+  id: string;
+  ownerId: string;
+  owner: string;
+  value: number;
+  quality: 'healthy' | 'cracked' | 'unstable' | 'burned';
+  used: boolean;
+}
+
+export interface ActionVM {
+  id: string;
+  name: string;
+  text: string;
+  stat?: keyof Stats;
+  statLabel?: string;
+  cost?: string;
+  closed?: string;
+  needsPrototype: boolean;
+  free: boolean;
+  bands?: Array<{ band: TesseraBand; range: string; text: string }>;
+  times: number;
+}
+
+export interface InterludeVM {
+  gauges: Array<{ key: string; label: string; value: number }>;
+  components: number;
+  tesserae: TesseraVM[];
+  clients: Array<{ id: string; name: string; stats: Stats }>;
+  locations: Array<{ id: string; name: string; actions: ActionVM[] }>;
+  prototypes: Array<{ index: number; name: string; owner: string; text: string }>;
+  kalends: { state: 'due' | 'paid' | 'missed'; toPay: number; canPay: boolean; deferred: string[] };
+  last?: string;
+  done: boolean;
+}
+
+const RANGES: Record<TesseraBand, string> = { complication: '≤3', costly: '4–5', success: '6–8', exceptional: '9+' };
+
+/** What a tessera would give with this client on this action (shown before committing). */
+export function forecastTessera(t: TesseraVM, stat: number): { total: number; band: TesseraBand } {
+  const total = t.value + stat - (t.quality === 'unstable' ? 1 : 0);
+  return { total, band: bandFor(total) };
+}
+
+export function buildInterlude(cat: Catalog, g: GameState): InterludeVM | undefined {
+  const il = g.domus.interlude;
+  if (!il) return undefined;
+  const first = (id: string) => (id === 'domus' ? 'House' : (g.domus.roster.find((c) => c.id === id)?.name.split(' ')[0] ?? id));
+  const statName = (s?: string) => (s ? s.toUpperCase() : undefined);
+  const toPay = kalendsToPay(g);
+  const last = il.last;
+  const lastAction = last ? Object.values(cat.locations).flatMap((l) => l.actions).find((a) => a.id === last.actionId) : undefined;
+  return {
+    gauges: (Object.keys(GAUGE_LABEL) as Array<keyof typeof GAUGE_LABEL>).map((key) => ({ key, label: GAUGE_LABEL[key], value: g.domus.gauges[key] })),
+    components: g.domus.components,
+    tesserae: il.tesserae.map((t) => ({ id: t.id, ownerId: t.ownerId, owner: first(t.ownerId), value: t.value, quality: t.quality, used: t.used })),
+    clients: g.domus.roster.filter((c) => c.status === 'active').map((c) => ({ id: c.id, name: c.name.split(' ')[0] ?? c.name, stats: c.stats })),
+    locations: Object.values(cat.locations).map((l) => ({
+      id: l.id,
+      name: l.name,
+      actions: l.actions.map((a) => ({
+        id: a.id,
+        name: a.name,
+        text: a.text,
+        ...(a.stat ? { stat: a.stat, statLabel: statName(a.stat)! } : {}),
+        ...(a.cost?.components ? { cost: `${a.cost.components} Component${a.cost.components > 1 ? 's' : ''}` } : {}),
+        ...(a.closed ? { closed: a.closed } : {}),
+        needsPrototype: a.target === 'prototype',
+        free: !a.stat,
+        ...(a.bandText ? { bands: (['complication', 'costly', 'success', 'exceptional'] as const).map((b) => ({ band: b, range: RANGES[b], text: a.bandText![b] })) } : {}),
+        times: il.done.filter((d) => d === a.id).length,
+      })),
+    })),
+    prototypes: g.domus.prototypes.map((p, index) => ({
+      index,
+      name: cat.cards[p.cardId]?.name ?? p.cardId,
+      owner: first(p.ownerId),
+      text: cat.cards[p.cardId]?.text ?? '',
+    })),
+    kalends: { state: il.kalends, toPay, canPay: toPay <= g.domus.gauges.denars, deferred: il.deferred },
+    ...(last && lastAction
+      ? { last: `${first(last.characterId)} · ${lastAction.name}: ${last.roll} + ${last.stat}${last.total !== last.roll + last.stat ? ' − 1' : ''} = ${last.total} · ${BAND_LABEL[last.band]}. ${lastAction.bandText?.[last.band] ?? ''}` }
+      : {}),
+    done: il.kalends !== 'due',
+  };
+}

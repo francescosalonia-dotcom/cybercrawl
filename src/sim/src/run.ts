@@ -137,3 +137,41 @@ export function measureNodeFight(cat: Catalog, makeStart: (i: number) => GameSta
   const avg = (f: (r: (typeof rows)[number]) => number) => Math.round((10 * rows.reduce((n, r) => n + f(r), 0)) / Math.max(1, rows.length)) / 10;
   return { reached: rows.length, winRate: avg((r) => (r.win ? 100 : 0)), avgTicks: avg((r) => r.ticks), avgHpLossPct: avg((r) => r.loss), avgHpInPct: avg((r) => r.hpIn) };
 }
+
+/**
+ * Interlude policy for the run bot (plan §3.9): spend tesserae on the Fabrica while Prototypes and
+ * Components last (best Craft first), the rest on Negotiate; pay the Kalends if possible; end.
+ */
+export function playInterlude(cat: Catalog, start: GameState): { game: GameState; events: GameEvent[] } {
+  let game = start;
+  const log: GameEvent[] = [];
+  const step = (a: GameAction) => {
+    const r = reduceGame(cat, game, a);
+    log.push(...r.events);
+    if (r.events[0]?.type !== 'ActionRejected') game = r.state;
+    return r.events[0]?.type !== 'ActionRejected';
+  };
+  const active = () => game.domus.roster.filter((c) => c.status === 'active');
+  const best = (stat: 'craft' | 'voice') => [...active()].sort((a, b) => b.stats[stat] - a.stats[stat])[0];
+  for (let guard = 0; guard < 20 && game.domus.interlude; guard++) {
+    const il = game.domus.interlude;
+    const free = il.tesserae.filter((t) => !t.used && t.quality !== 'burned').sort((a, b) => b.value - a.value);
+    const t = free[0];
+    if (!t) break;
+    const fabrica = game.domus.prototypes.length > 0 && game.domus.components > 0;
+    const stat = fabrica ? 'craft' : 'voice';
+    const who = t.ownerId === 'domus' ? best(stat)?.id : t.ownerId;
+    if (!who) break;
+    const used = step({
+      type: 'assignTessera',
+      tesseraId: t.id,
+      actionId: fabrica ? 'fabrica.stabilize' : 'tablinum.negotiate',
+      characterId: who,
+      ...(fabrica ? { prototypeIndex: 0 } : {}),
+    });
+    if (!used) break;
+  }
+  if (!step({ type: 'payKalends' })) step({ type: 'missKalends' });
+  step({ type: 'endInterlude' });
+  return { game, events: log };
+}

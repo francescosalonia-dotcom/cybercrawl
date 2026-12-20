@@ -1,0 +1,200 @@
+/**
+ * Interlude between munera (GDD §8; plan §3.6, S8): tesserae, Tablinum and Fabrica, the Kalends.
+ * Pure like the other reducers: the input state is never mutated; invalid actions are rejected.
+ */
+import { applyEffects } from './events';
+import { kalendsDue } from './game';
+import type { Character, GameAction, GameState, InterludeEffect, InterludeState, LocationActionDef, Tessera, TesseraBand } from './meta';
+import { rollD6 } from './rng';
+import { RULES } from './rules';
+import type { Catalog, GameEvent, Id } from './types';
+
+export interface DomusReduceResult {
+  state: GameState;
+  events: GameEvent[];
+}
+
+const reject = (state: GameState, reason: string): DomusReduceResult => ({ state, events: [{ type: 'ActionRejected', payload: { reason } }] });
+
+/** §8.2 bands on d6 + stat + modifiers. */
+export function bandFor(total: number): TesseraBand {
+  return total <= 3 ? 'complication' : total <= 5 ? 'costly' : total <= 8 ? 'success' : 'exceptional';
+}
+
+/** Resolve threshold at the end of a munus (same formula as in combat, no chrome yet). */
+function resolveLine(ch: Character): number {
+  return Math.max(RULES.resolveMin, RULES.resolveBase + RULES.resolvePerLevel * ch.level);
+}
+
+/**
+ * Roll the Interlude's tesserae (§8.1): one per active client (max 5) plus the house's.
+ * `newScars` lists clients who took a Scar in the munus just closed (their die is Cracked).
+ */
+export function startInterlude(game: GameState, newScars: Id[]): { interlude: InterludeState; events: GameEvent[] } {
+  const d = game.domus;
+  const tesserae: Tessera[] = [];
+  const clients = d.roster.filter((c) => c.status === 'active').slice(0, RULES.maxClientTesserae);
+  for (const c of clients) {
+    const quality = newScars.includes(c.id) ? 'cracked' : c.stressCarry >= resolveLine(c) ? 'unstable' : 'healthy';
+    const raw = rollD6(d.rng);
+    tesserae.push({ id: `t-${c.id}`, ownerId: c.id, value: quality === 'cracked' ? Math.min(raw, 4) : raw, quality, used: false });
+  }
+  tesserae.push({ id: 't-domus', ownerId: 'domus', value: rollD6(d.rng), quality: 'healthy', used: false });
+  return {
+    interlude: { tesserae, done: [], kalends: 'due', deferred: [] },
+    events: [{ type: 'InterludeStarted', payload: { tesserae: tesserae.map((t) => ({ ownerId: t.ownerId, value: t.value, quality: t.quality })) } }],
+  };
+}
+
+export function locationAction(cat: Catalog, actionId: Id): LocationActionDef | undefined {
+  for (const l of Object.values(cat.locations)) {
+    const a = l.actions.find((x) => x.id === actionId);
+    if (a) return a;
+  }
+  return undefined;
+}
+
+/** Biggest creditor line by principal (Negotiate works on the loudest voice). */
+function biggestLine(game: GameState) {
+  return game.domus.debt.reduce((a, b) => (b.principal > a.principal ? b : a), game.domus.debt[0]!);
+}
+
+/** Interest still to pay at this Kalends (deferred lines excluded). */
+export function kalendsToPay(game: GameState): number {
+  const deferred = game.domus.interlude?.deferred ?? [];
+  return game.domus.debt.filter((l) => !deferred.includes(l.creditor)).reduce((n, l) => n + Math.round(l.principal * l.rate), 0);
+}
+
+function applyInterludeEffects(cat: Catalog, s: GameState, effects: readonly InterludeEffect[], prototypeIndex: number | undefined): GameEvent[] {
+  const out: GameEvent[] = [];
+  const d = s.domus;
+  for (const e of effects) {
+    switch (e.op) {
+      case 'stabilize': {
+        const p = prototypeIndex !== undefined ? d.prototypes[prototypeIndex] : undefined;
+        if (!p) break;
+        d.prototypes.splice(prototypeIndex!, 1);
+        s.profile.collection[p.cardId] = (s.profile.collection[p.cardId] ?? 0) + 1;
+        if (e.flaw) {
+          s.profile.flawed ??= {};
+          s.profile.flawed[p.cardId] = (s.profile.flawed[p.cardId] ?? 0) + 1;
+        }
+        out.push({ type: 'PrototypeStabilized', payload: { cardId: p.cardId, ownerId: p.ownerId, flaw: !!e.flaw } });
+        break;
+      }
+      case 'components': {
+        const before = d.components;
+        d.components = Math.max(0, d.components + e.delta);
+        out.push({ type: 'ComponentsChanged', payload: { delta: d.components - before, value: d.components } });
+        break;
+      }
+      case 'rate': {
+        const line = biggestLine(s);
+        const before = line.rate;
+        line.rate = Math.max(0, Math.round((line.rate + e.delta) * 10000) / 10000);
+        out.push({ type: 'RateChanged', payload: { creditor: line.creditor, from: before, to: line.rate } });
+        break;
+      }
+      case 'deferKalends': {
+        const line = biggestLine(s);
+        if (!d.interlude!.deferred.includes(line.creditor)) d.interlude!.deferred.push(line.creditor);
+        out.push({ type: 'KalendsDeferred', payload: { creditor: line.creditor } });
+        break;
+      }
+      default:
+        out.push(...applyEffects(cat, s, [e]));
+    }
+  }
+  return out;
+}
+
+/** Interest of deferred lines goes onto their principal (no missed payment). */
+function rollDeferred(s: GameState): void {
+  const d = s.domus;
+  for (const l of d.debt) if (d.interlude!.deferred.includes(l.creditor)) l.principal += Math.round(l.principal * l.rate);
+}
+
+export function reduceDomus(cat: Catalog, game: GameState, action: GameAction): DomusReduceResult {
+  const il = game.domus.interlude;
+  if (!il) return reject(game, 'No Interlude under way');
+  switch (action.type) {
+    case 'assignTessera': {
+      const t = il.tesserae.find((x) => x.id === action.tesseraId);
+      if (!t) return reject(game, 'No such tessera');
+      if (t.used) return reject(game, 'That tessera is spent');
+      if (t.quality === 'burned') return reject(game, 'That tessera is burned');
+      const a = locationAction(cat, action.actionId);
+      if (!a) return reject(game, 'Unknown action');
+      if (a.closed) return reject(game, a.closed);
+      if (!a.stat || !a.outcomes) return reject(game, 'No tessera needed');
+      const charId = t.ownerId === 'domus' ? action.characterId : t.ownerId;
+      const ch = game.domus.roster.find((c) => c.id === charId && c.status === 'active');
+      if (!ch) return reject(game, t.ownerId === 'domus' ? 'Pick a client for the house tessera' : 'That client cannot act');
+      if (a.target === 'prototype' && (action.prototypeIndex === undefined || !game.domus.prototypes[action.prototypeIndex]))
+        return reject(game, 'Pick a Prototype');
+      if ((a.cost?.components ?? 0) > game.domus.components) return reject(game, 'Not enough Components');
+      if ((a.cost?.denars ?? 0) > game.domus.gauges.denars) return reject(game, 'Not enough denars');
+      const s = structuredClone(game);
+      const d = s.domus;
+      const sil = d.interlude!;
+      sil.tesserae.find((x) => x.id === t.id)!.used = true;
+      d.components -= a.cost?.components ?? 0;
+      d.gauges.denars -= a.cost?.denars ?? 0;
+      const stat = ch.stats[a.stat];
+      const total = t.value + stat - (t.quality === 'unstable' ? 1 : 0);
+      const band = bandFor(total);
+      sil.done.push(a.id);
+      sil.last = { actionId: a.id, characterId: ch.id, roll: t.value, stat, total, band };
+      const events: GameEvent[] = [
+        { type: 'TesseraResolved', payload: { actionId: a.id, characterId: ch.id, roll: t.value, stat, quality: t.quality, total, band } },
+      ];
+      events.push(...applyInterludeEffects(cat, s, a.outcomes[band], action.prototypeIndex));
+      return { state: s, events };
+    }
+    case 'payKalends': {
+      if (il.kalends !== 'due') return reject(game, 'The Kalends is settled');
+      const due = kalendsToPay(game);
+      if (due > game.domus.gauges.denars) return reject(game, `Not enough denars: ${due} due`);
+      const s = structuredClone(game);
+      s.domus.gauges.denars -= due;
+      rollDeferred(s);
+      for (const l of s.domus.debt) if (!s.domus.interlude!.deferred.includes(l.creditor)) l.missed = 0;
+      s.domus.interlude!.kalends = 'paid';
+      return { state: s, events: [{ type: 'KalendsPaid', payload: { amount: due } }] };
+    }
+    case 'missKalends': {
+      if (il.kalends !== 'due') return reject(game, 'The Kalends is settled');
+      const s = structuredClone(game);
+      // §9.2: unpaid interest goes onto the principal and the line counts a missed Kalends.
+      for (const l of s.domus.debt) {
+        l.principal += Math.round(l.principal * l.rate);
+        if (!s.domus.interlude!.deferred.includes(l.creditor)) l.missed += 1;
+      }
+      s.domus.interlude!.kalends = 'missed';
+      return { state: s, events: [{ type: 'KalendsMissed', payload: { due: kalendsToPay(game) } }] };
+    }
+    case 'endInterlude': {
+      if (il.kalends === 'due') return reject(game, 'Settle the Kalends first');
+      const s = structuredClone(game);
+      const d = s.domus;
+      const lost = d.prototypes.map((p) => p.cardId);
+      d.prototypes = [];
+      delete d.interlude;
+      const events: GameEvent[] = [{ type: 'InterludeEnded', payload: { prototypesLost: lost } }];
+      if (s.profile.flags.munusZeroDone && d.lustrum === 0) {
+        d.lustrum = 1;
+        events.push({ type: 'LustrumBegins', payload: { lustrum: 1 } });
+      }
+      return { state: s, events };
+    }
+    default:
+      return reject(game, 'Not now');
+  }
+}
+
+/** Plain-language result of a band, for tests and bots: is the action a success? */
+export function bandSucceeds(b: TesseraBand): boolean {
+  return b !== 'complication';
+}
+
+void kalendsDue;

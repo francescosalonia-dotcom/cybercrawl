@@ -504,6 +504,57 @@ a.link:hover, .link:hover { color: var(--aes-sulfur); }
 .ev__arrow--bad .ev__marks { color: var(--aes-paper); }
 .ev__hidden { font: italic 400 19px var(--aes-body); color: var(--aes-mist); }
 
+/* ---------- Interlude (S8) ---------- */
+.il { position: absolute; inset: 0; background: var(--aes-ink); }
+.il__title { margin-right: auto; }
+.il__title h1 { margin: 6px 0 0; font: 700 52px/1 var(--aes-title); }
+.il__tesserae { position: absolute; top: 160px; left: 56px; right: 56px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; }
+.il__tesserae .kit__label { width: 100%; }
+.il__dice { display: flex; gap: 14px; }
+.die { width: 112px; height: 112px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer;
+  background: var(--aes-paper); color: var(--aes-ink); border: 4px solid var(--aes-paper); }
+.die b { font: 700 52px/1 var(--aes-title); }
+.die span { font: 600 15px var(--aes-body); }
+.die small { font: 600 10px var(--aes-data); letter-spacing: .06em; color: var(--aes-steel); }
+.die[aria-pressed='true'] { border-color: var(--aes-sulfur); box-shadow: 0 0 0 6px rgba(213, 235, 25, .3); }
+.die--cracked { background: #d9d6cc; }
+.die--unstable { border-style: dashed; border-color: var(--aes-steel); }
+.die--used { opacity: .3; cursor: default; }
+.il__who { display: flex; gap: 8px; align-items: center; font: 400 18px var(--aes-body); }
+.il__last, .il__notice { margin: 0; font: 600 19px var(--aes-body); }
+.il__last { color: var(--aes-sulfur); }
+.il__notice { position: static; }
+.il__loc, .il__kalends { position: absolute; top: 330px; bottom: 36px; background: var(--aes-panel); padding: 18px 22px; display: flex; flex-direction: column; gap: 12px; overflow: auto; }
+.il__loc h2, .il__kalends h2 { margin: 0; font: 700 34px/1 var(--aes-title); letter-spacing: .04em; }
+.il__loc--tablinum { left: 56px; width: 600px; }
+.il__loc--fabrica { left: 676px; width: 640px; }
+.il__kalends { left: 1336px; right: 56px; border-top: 8px solid var(--aes-sulfur); }
+.il__kalends p { margin: 0; font: 400 21px var(--aes-body); }
+.il__kalends b { color: var(--aes-sulfur); }
+.il__kalends .aes-action { cursor: pointer; font-size: 24px; padding: .4em 1em; align-self: flex-start; }
+.il__kalends .aes-action:disabled { opacity: .45; cursor: not-allowed; }
+.il__end { margin-top: auto; }
+.il__ledger { width: 100%; border-collapse: collapse; font: 500 16px var(--aes-data); }
+.il__ledger td { padding: 4px 0; border-bottom: 1px solid var(--aes-steel); text-align: right; }
+.il__ledger td:first-child { text-align: left; }
+.il__protos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.il__protos label { display: grid; grid-template-columns: 24px 1fr; gap: 2px 8px; font: 400 17px var(--aes-body); cursor: pointer; background: var(--aes-ink); padding: 8px 10px; }
+.il__pname { font-style: normal; }
+.il__protos span { grid-column: 2; font-size: 14px; color: var(--aes-mist); }
+.act { background: var(--aes-ink); padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; border-left: 5px solid var(--aes-sulfur); }
+.act--closed { border-left-color: var(--aes-steel); opacity: .6; }
+.act header { display: flex; justify-content: space-between; align-items: baseline; }
+.act h3 { margin: 0; font: 700 26px/1 var(--aes-title); }
+.act__stat { font: 500 13px var(--aes-data); letter-spacing: .12em; color: var(--aes-sulfur); }
+.act p { margin: 0; font: 400 16px var(--aes-body); color: var(--aes-mist); }
+.act__cost { color: var(--aes-paper) !important; }
+.act__bands { list-style: none; margin: 0; padding: 0; font: 400 15px var(--aes-body); display: flex; flex-direction: column; gap: 2px; }
+.act__bands b { display: inline-block; width: 36px; font: 600 14px var(--aes-data); color: var(--aes-mist); }
+.act__band--on { color: var(--aes-sulfur); font-weight: 600; }
+.act .aes-action { cursor: pointer; font-size: 18px; padding: .4em .9em; align-self: flex-start; }
+.act .aes-action:disabled { opacity: .5; cursor: default; }
+.finale h1 { font-size: 120px; }
+
 /* ---------- Kit and rewards (S2) ---------- */
 .kit { position: absolute; inset: 0; padding: 0 56px; }
 .kit__head .aes-action { cursor: pointer; font-size: 26px; padding: .4em 1.4em; }

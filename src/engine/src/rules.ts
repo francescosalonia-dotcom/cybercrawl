@@ -62,6 +62,8 @@ export const RULES = {
   /** Latibulum Calm: Stress removed from each living client, and Vigiles Alert lowered. PROVISIONAL. */
   latibulumCalmStress: 25,
   latibulumCalmAlert: 20,
+  /** §8.1 client tesserae per Interlude (plus the house's own). */
+  maxClientTesserae: 5,
   /** §6.3 cumulative XP for levels 1–6. */
   levelXp: [0, 100, 260, 480, 760, 1100],
   /** §6.6 Scar effects in play (S6). Cold Lungs: max HP lost. Night Terrors: Stress at munus start. */
