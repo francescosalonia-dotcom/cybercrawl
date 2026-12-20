@@ -487,6 +487,8 @@ export interface RunState {
   /** The contract signed in the Tablinum (fee, patron); absent for the Munus Zero. */
   /** Campaign L13: Imago boons already spent this munus (Legate's first fight, Gladiator's Toll, Physician's Stabilize). */
   boonsUsed?: { legate?: boolean; toll?: boolean; stabilize?: boolean; devotio?: boolean };
+  /** Campaign L15: Clamor summed over the munus's fights, and how many fights. */
+  clamor?: { total: number; fights: number };
   /** Campaign L13: nodes whose type the Spy Imago revealed in later acts. */
   revealed?: Id[];
   contract?: ContractOffer;

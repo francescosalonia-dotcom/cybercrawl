@@ -436,6 +436,8 @@ export interface CombatState {
   /** Scripted Scar not yet given (EncounterDef.scriptedScar). */
   /** Campaign L13: Imago boons still unspent in this fight. */
   boons?: CombatBoons;
+  /** Clamor (campaign L15, D7): the crowd's favour this fight, 0–20. */
+  clamor?: number;
   scriptedScar?: Id;
   /** Consumables carried in the backpack (campaign L6): used with `useItem`, handed back to the run after the fight. */
   items?: Array<{ itemId: Id; qty: number }>;

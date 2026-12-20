@@ -262,6 +262,8 @@ export interface DebriefVM {
   outcome: 'success' | 'extracted' | 'failed';
   fee: number;
   feeXp: number;
+  /** Campaign L15: mean Clamor of the munus, and the Spectacle bonus inside the fee. */
+  clamor?: { mean: number; bonus: number };
   loot: { denars: number; components: number };
   clients: Array<{ id: string; name: string; xp: number; levelUp?: number; dead: boolean }>;
   prototypes: Array<{ name: string; owner: string }>;
@@ -276,6 +278,7 @@ export function buildDebrief(cat: Catalog, g: GameState): DebriefVM | undefined 
   return {
     outcome: pay.outcome,
     fee: pay.fee,
+    ...(pay.clamor ? { clamor: pay.clamor } : {}),
     feeXp: pay.outcome === 'success' ? (g.run!.contract?.xp ?? munusOf(cat, g.run!).contract.xp) : 0,
     loot: pay.loot,
     clients: pay.clients.map((c) => ({

@@ -108,7 +108,7 @@ export function encounterFromRun(cat: Catalog, game: GameState, enc: EncounterDe
       ...(flawed(m).length ? { flawed: flawed(m) } : {}),
       resolve: ch.stats.resolve,
       ...(ch.implants?.length ? { implants: ch.implants.map((f) => f.id), chromeLoad: chromeLoad(cat, ch) } : {}),
-      ...(ch.traits.includes('cold') ? { traits: ['cold'] } : {}),
+      ...(ch.traits.some((t) => t === 'cold' || t === 'showman') ? { traits: ch.traits.filter((t) => t === 'cold' || t === 'showman') } : {}),
       ...(ch.talents?.length ? { talents: [...ch.talents] } : {}),
       ...(echo.length ? { echo } : {}),
     };
@@ -159,6 +159,8 @@ export function encounterFromRun(cat: Catalog, game: GameState, enc: EncounterDe
 function harvestCombat(cat: Catalog, run: RunState, combat: CombatState, game: GameState): void {
   // Imago boons spent in this fight (L13): Legate's is the first fight; the others when used.
   const usedB = (run.boonsUsed ??= {});
+  // L15: the crowd remembers every fight of the munus.
+  run.clamor = { total: (run.clamor?.total ?? 0) + (combat.clamor ?? 0), fights: (run.clamor?.fights ?? 0) + 1 };
   if (hasImago(game, 'legate')) usedB.legate = true;
   if (hasImago(game, 'gladiator') && !combat.boons?.toll) usedB.toll = true;
   if (hasImago(game, 'physician') && !combat.boons?.freeStabilize) usedB.stabilize = true;
@@ -667,8 +669,10 @@ function clampGauge(v: number, lo: number, hi: number) {
 
 export interface RunPayout {
   outcome: 'success' | 'extracted' | 'failed';
-  /** Contract fee (success only). */
+  /** Contract fee (success only), with the Spectacle bonus. */
   fee: number;
+  /** Campaign L15: mean Clamor of the munus and the Spectacle bonus inside `fee`. */
+  clamor?: { mean: number; bonus: number };
   /** Loot carried home (success and extracted; lost on a wipe, §6.8). */
   loot: { denars: number; components: number };
   /** Per living client: XP earned (kills + contract on success) and level after. */
@@ -682,6 +686,16 @@ export function levelFor(xp: number): number {
 }
 
 /** What closing the run in its debrief phase gives the house. Pure; the debrief screen shows it. */
+/** Mean Clamor over the munus's fights (L15), 0 with none. */
+export function meanClamor(run: RunState): number {
+  return run.clamor?.fights ? run.clamor.total / run.clamor.fights : 0;
+}
+
+/** Spectacle munera pay more for a loud crowd (D7): +5% of the fee per point of mean Clamor above 8. */
+export function spectacleBonus(fee: number, mean: number): number {
+  return Math.round(fee * RULES.spectacleClamorPct * Math.max(0, Math.floor(mean) - RULES.spectacleClamorFrom));
+}
+
 export function runPayout(cat: Catalog, game: GameState): RunPayout | undefined {
   const run = game.run;
   if (run?.phase.kind !== 'debrief') return undefined;
@@ -692,9 +706,12 @@ export function runPayout(cat: Catalog, game: GameState): RunPayout | undefined 
   // §7.9: walking out at a refuge pays 40% of a contract (the Munus Zero pays nothing for it, C33).
   const fee = outcome === 'success' ? fullFee : outcome === 'extracted' && run.contract ? Math.round(fullFee * RULES.extractFeePct) : 0;
   const contractXp = run.contract?.xp ?? m.contract.xp;
+  const clamor = meanClamor(run);
+  const bonus = m.kind === 'spectacle' && outcome === 'success' ? spectacleBonus(fee, clamor) : 0;
   return {
     outcome,
-    fee,
+    fee: fee + bonus,
+    ...(run.clamor?.fights ? { clamor: { mean: Math.round(clamor * 10) / 10, bonus } } : {}),
     // Shards are sold at home (campaign L6): their value joins the loot denars.
     loot: kept ? { denars: run.denars + shardValue(cat, run), components: run.components } : { denars: 0, components: 0 },
     clients: run.party.map((mem) => {
@@ -783,6 +800,9 @@ function closeRun(cat: Catalog, game: GameState, outcome: 'success' | 'extracted
     // Every munus of a Lustrum counts, won, extracted or lost (§7.9, §6.8).
     d.cursus.munus += 1;
   }
+  // L15: the footage of the munus can be sold at the Forum until the next one.
+  if (run.clamor?.fights) d.flags.footage = Math.round(meanClamor(run));
+  else delete d.flags.footage;
   delete s.run;
   // Every munus, won or not, is followed by an Interlude (plan §2.1).
   const il = startInterlude(s, newScars);

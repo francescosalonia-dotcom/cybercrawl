@@ -534,7 +534,8 @@ try {
 
   await page.goto(`${BASE}?encounter=subura-opening&motion=reduced`);
   await page.locator('.hand .card').first().waitFor();
-  console.log('✓ combat sandbox still reachable');
+  await page.locator('.timeline__clamor').getByText('CLAMOR').waitFor();
+  console.log('✓ combat sandbox still reachable, Clamor meter shown');
 
   if (errors.length) fail(`console errors:\n${errors.join('\n')}`);
   console.log('SMOKE META OK');
