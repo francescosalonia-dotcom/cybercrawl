@@ -1,0 +1,232 @@
+{
+  "request": "REQ-007",
+  "date": "2026-12-20",
+  "branch": "art/p1-reinforcements-cards",
+  "tool": "image_gen (built-in)",
+  "export": "RGB PNG 768x768 opaque; Lanczos downsampling from square source only.",
+  "assets": [
+    {
+      "id": "augur.terminus",
+      "key": "card.augur.terminus",
+      "file": "public/assets/cards/augur.terminus.png",
+      "source": "exec-f525547a-2b27-4ce9-8cd3-954dc5dfb402.png",
+      "initial_source": "exec-4ee45aa5-e9ea-469a-9d4b-372f6e0322a1.png",
+      "prompt": "Use case: stylized-concept. Production game card illustration for AES ALIENUM Rome 2111. Square 1:1, opaque, full bleed. Refined Italian graphic-novel fine ink, engraved crosshatching, stippling, grainy paper, rain, worn travertine, patched cloth and scratched steel. Cool #697C8D, pale silver #C1CAD1, blue-black #141E2B, ivory #F3F2EC, desaturated skin and muted brass. #D5EB19 the ONLY saturated accent. Technology is load-bearing and function-bearing, not a few LEDs on ancient costume. One clear central gesture/object, key detail in central 70%, quiet upper-left corner, legible at 120 px. No text, lettering, numerals, labels, UI, border, card frame, watermark, cyan, purple or holographic screens. TERMINUS, a protective Program. One Roman boundary herm rebuilt as a dense vertical server ward: a small chipped ivory classical head crowns exposed steel data blades and bundled cable roots. Around the central pillar, THREE solid interlocking ceramic-and-metal shield segments lock into a protective boundary; their load-bearing clamps connect to the pillar with clear physical data conduits. Tiny sulfur pulses travel from base to shield contacts. The boundary stone and assembled shields must be the unmistakable central silhouette, distinctly different from Janus Gate's two faces and closing doorway. Rainy pale Subura behind, no people. Numinet 15% Rome/85% cyber. No inscription on the stone.",
+      "refinement_prompt": "Edit target: this Terminus protective boundary-ward card. Remove ONLY the feathered wing ornament from the classical head. Terminus is a boundary herm, not winged Somnus or Mercury. Reconstruct the same unwinged classical head with simple carved hair in the vacated region and pale rainy background beyond. Preserve face identity, head pose, exposed server pillar, THREE curved shield segments, cables, sulfur contacts, wet Subura architecture, composition, palette and engraved ink style exactly. No new ornaments, feathers, wings, letters, text, frame or watermark. Square opaque.",
+      "references": [
+        "public/assets/cards/augur.somnus.png"
+      ],
+      "ability_text": "Program, 10 ticks: allies gain 3 Block at turn start. Strain 2.",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "export_size": [
+        768,
+        768
+      ]
+    },
+    {
+      "id": "augur.lethe",
+      "key": "card.augur.lethe",
+      "file": "public/assets/cards/augur.lethe.png",
+      "source": "exec-933daeca-9ec2-4ca5-a2d5-2df3629d2438.png",
+      "initial_source": "exec-933daeca-9ec2-4ca5-a2d5-2df3629d2438.png",
+      "prompt": "Use case: stylized-concept. Production game card illustration for AES ALIENUM Rome 2111. Square 1:1, opaque, full bleed. Refined Italian graphic-novel fine ink, engraved crosshatching, stippling, grainy paper, rain, worn travertine, patched cloth and scratched steel. Cool #697C8D, pale silver #C1CAD1, blue-black #141E2B, ivory #F3F2EC, desaturated skin and muted brass. #D5EB19 the ONLY saturated accent. Technology is load-bearing and function-bearing, not a few LEDs on ancient costume. One clear central gesture/object, key detail in central 70%, quiet upper-left corner, legible at 120 px. No text, lettering, numerals, labels, UI, border, card frame, watermark, cyan, purple or holographic screens. LETHE, the river of forgetting wiping statuses. One desaturated cybernetic classical face in three-quarter profile is swept by a broad fluid ribbon made from broken black data strips and pale water-like ink. Small corrupted ceramic/metal fragments peel from the temple and dissolve into the stream, leaving clean quiet surfaces behind; tiny sulfur contacts go dark along its wake. The current is the central action, flowing across the face and removing accumulated glitch matter, not drowning a person. Solid worn cerebral ports and cable tendons integrate the mythological motif into a visibly technological numen. Numinet 15/85. No wings, no gate, no mirror, no HUD or status icons. Reference style only.",
+      "references": [
+        "public/assets/cards/augur.somnus.png"
+      ],
+      "ability_text": "Wipe all statuses. Delay 2. Strain 8.",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "export_size": [
+        768,
+        768
+      ]
+    },
+    {
+      "id": "augur.libitina",
+      "key": "card.augur.libitina",
+      "file": "public/assets/cards/augur.libitina.png",
+      "source": "exec-3fa27099-ed49-4251-b6f1-e4f4b2fec0b6.png",
+      "initial_source": "exec-3fa27099-ed49-4251-b6f1-e4f4b2fec0b6.png",
+      "prompt": "Use case: stylized-concept. Production game card illustration for AES ALIENUM Rome 2111. Square 1:1, opaque, full bleed. Refined Italian graphic-novel fine ink, engraved crosshatching, stippling, grainy paper, rain, worn travertine, patched cloth and scratched steel. Cool #697C8D, pale silver #C1CAD1, blue-black #141E2B, ivory #F3F2EC, desaturated skin and muted brass. #D5EB19 the ONLY saturated accent. Technology is load-bearing and function-bearing, not a few LEDs on ancient costume. One clear central gesture/object, key detail in central 70%, quiet upper-left corner, legible at 120 px. No text, lettering, numerals, labels, UI, border, card frame, watermark, cyan, purple or holographic screens. LIBITINA, a severe funerary numen delivering a final strike. A single hooded ivory Roman funerary mask emerges from articulated blue-black ceramic plates, exposed data conduits and interrupted ink packets. One elegant skeletal MECHANICAL hand gathers and severs a taut bundle of corrupted neural threads at the central focal point, a small acid-yellow contact flash. Funerary veil is made of ribbed black cable mesh. No human victim, corpse, gore or physical injury; menace comes from terminal disconnection and the impassive mask. Strong dark triangular silhouette against pale mist, unmistakably unlike the river-like Lethe or winged Somnus. Numinet 15% Rome/85% cyber.",
+      "references": [
+        "public/assets/cards/augur.somnus.png"
+      ],
+      "ability_text": "Deal 20 damage. Below 25% HP, it dies. Exhaust. Strain 15.",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "export_size": [
+        768,
+        768
+      ]
+    },
+    {
+      "id": "gladiator.thumbs-down",
+      "key": "card.gladiator.thumbs-down",
+      "file": "public/assets/cards/gladiator.thumbs-down.png",
+      "source": "exec-079d0026-c5e0-4717-a032-f848a89d84e1.png",
+      "initial_source": "exec-079d0026-c5e0-4717-a032-f848a89d84e1.png",
+      "prompt": "Use case: stylized-concept. Production game card illustration for AES ALIENUM Rome 2111. Square 1:1, opaque, full bleed. Refined Italian graphic-novel fine ink, engraved crosshatching, stippling, grainy paper, rain, worn travertine, patched cloth and scratched steel. Cool #697C8D, pale silver #C1CAD1, blue-black #141E2B, ivory #F3F2EC, desaturated skin and muted brass. #D5EB19 the ONLY saturated accent. Technology is load-bearing and function-bearing, not a few LEDs on ancient costume. One clear central gesture/object, key detail in central 70%, quiet upper-left corner, legible at 120 px. No text, lettering, numerals, labels, UI, border, card frame, watermark, cyan, purple or holographic screens. THUMBS DOWN. A large fully articulated chrome hand in the unmistakable thumb-down judgement gesture occupies the center, attached by visible wrist tendons and forearm pistons to the same scarred dark-curled Gladiator. His stern face and layered powered Roman lorica sit behind the hand, crowd and wet travertine stands pale and distant. Four fingers curled into a coherent fist, exactly one thumb pointing down. One sheathed gladius at lower edge may suggest finality, but no victim or blood. Strong focal silhouette of judgement and controlled lethal resolve, not a shield action or attack swing. Worn Ferro machinery, tiny sulfur contacts, charcoal cloak. Rome/cyber 40/60. Keep the entire thumb inside safe margins.",
+      "references": [
+        "public/assets/cards/gladiator.scutum-up.png"
+      ],
+      "ability_text": "Deal 16 damage. Below 30% HP, it dies. Strain 4.",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "export_size": [
+        768,
+        768
+      ]
+    },
+    {
+      "id": "gladiator.blood-for-the-crowd",
+      "key": "card.gladiator.blood-for-the-crowd",
+      "file": "public/assets/cards/gladiator.blood-for-the-crowd.png",
+      "source": "exec-1fec8ff3-f6ea-4505-8152-3babcda4d530.png",
+      "initial_source": "exec-1fec8ff3-f6ea-4505-8152-3babcda4d530.png",
+      "prompt": "Use case: stylized-concept. Production game card illustration for AES ALIENUM Rome 2111. Square 1:1, opaque, full bleed. Refined Italian graphic-novel fine ink, engraved crosshatching, stippling, grainy paper, rain, worn travertine, patched cloth and scratched steel. Cool #697C8D, pale silver #C1CAD1, blue-black #141E2B, ivory #F3F2EC, desaturated skin and muted brass. #D5EB19 the ONLY saturated accent. Technology is load-bearing and function-bearing, not a few LEDs on ancient costume. One clear central gesture/object, key detail in central 70%, quiet upper-left corner, legible at 120 px. No text, lettering, numerals, labels, UI, border, card frame, watermark, cyan, purple or holographic screens. BLOOD FOR THE CROWD. Same mature curly-haired, stubbled Gladiator with scar at right brow, fully mechanical right arm and powered layered lorica. Close view: exhausted but defiant, his chrome fist presses a worn blood-stained cloth against a shallow armor scrape at the ribs, while a distant rain-soaked crowd leans forward behind him. Restrained dried dark brown stains only, no saturated red, no open wound, self-cutting, blade, gore or explicit injury. His braced hydraulic shoulder and pressured grip carry the cost of enduring pain for public acclaim. This is a grim personal sacrifice, distinct from Crowd Pleaser's raised shield and cheerful expression. Dark torn cloak, functional sulfur contact in elbow, low dramatic three-quarter view. Rome/cyber 40/60.",
+      "references": [
+        "public/assets/cards/gladiator.scutum-up.png"
+      ],
+      "ability_text": "Lose 4 HP. Draw 2. Strain 4.",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "export_size": [
+        768,
+        768
+      ]
+    },
+    {
+      "id": "gladiator.mantis-burst",
+      "key": "card.gladiator.mantis-burst",
+      "file": "public/assets/cards/gladiator.mantis-burst.png",
+      "source": "exec-8df0c486-d5c4-4a81-bdf0-383d3b275c88.png",
+      "initial_source": "exec-8df0c486-d5c4-4a81-bdf0-383d3b275c88.png",
+      "prompt": "Use case: stylized-concept. Production game card illustration for AES ALIENUM Rome 2111. Square 1:1, opaque, full bleed. Refined Italian graphic-novel fine ink, engraved crosshatching, stippling, grainy paper, rain, worn travertine, patched cloth and scratched steel. Cool #697C8D, pale silver #C1CAD1, blue-black #141E2B, ivory #F3F2EC, desaturated skin and muted brass. #D5EB19 the ONLY saturated accent. Technology is load-bearing and function-bearing, not a few LEDs on ancient costume. One clear central gesture/object, key detail in central 70%, quiet upper-left corner, legible at 120 px. No text, lettering, numerals, labels, UI, border, card frame, watermark, cyan, purple or holographic screens. MANTIS BURST, equipment-specific Mantis Blades implant attack. Same Gladiator face, right brow scar and dark curls, but his MECHANICAL RIGHT FOREARM has the equipped folding mantis-blade mechanism instead of the normal gladius grip. Show two hinged sickle-like chrome blades deployed from ONE forearm, clear bearing, actuators, exposed heat fins and overheat vents. Three short offset slash trails describe three rapid strikes from this single arm, not extra arms or duplicate bodies. A concentrated sulfur heat glow at the forearm vent signals overload. Dynamic side view, machinery and blade arcs centered, rain and pale Roman industrial arches behind. No victim, gore, extra limbs or loose floating swords. Rome/cyber 40/60. Card variant only; do not redesign the baseline character.",
+      "references": [
+        "public/assets/cards/gladiator.scutum-up.png"
+      ],
+      "ability_text": "Deal 4 damage 3 times. Overheat.",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "export_size": [
+        768,
+        768
+      ]
+    },
+    {
+      "id": "medicus.stim-dart",
+      "key": "card.medicus.stim-dart",
+      "file": "public/assets/cards/medicus.stim-dart.png",
+      "source": "exec-94b005c8-546f-46d2-ae6b-cef2fd2805ed.png",
+      "initial_source": "exec-709ef3d0-9f17-4c7b-95ed-0a4b0f47dc40.png",
+      "prompt": "Use case: stylized-concept. Production game card illustration for AES ALIENUM Rome 2111. Square 1:1, opaque, full bleed. Refined Italian graphic-novel fine ink, engraved crosshatching, stippling, grainy paper, rain, worn travertine, patched cloth and scratched steel. Cool #697C8D, pale silver #C1CAD1, blue-black #141E2B, ivory #F3F2EC, desaturated skin and muted brass. #D5EB19 the ONLY saturated accent. Technology is load-bearing and function-bearing, not a few LEDs on ancient costume. One clear central gesture/object, key detail in central 70%, quiet upper-left corner, legible at 120 px. No text, lettering, numerals, labels, UI, border, card frame, watermark, cyan, purple or holographic screens. STIM DART, an ally speed-and-overclock boost. Close view of ONE compact medical dart with sealed pale sulfur serum cartridge seating into a clean mechanical dock on an allied chrome upper arm. The Medicus's articulated ivory right hand guides a small spring injector applicator; no exposed human puncture or blood. Short directional motion and a newly lit sequence of physical contacts suggest accelerated reflexes. Distinct from aerosol mist or breathing mask. Fine tubing routes from dart receiver into repaired arm servos, patched dark fabric and a sliver of clear medical poncho. Foreground action central, rain and pale alley behind. No labels, measurement numbers or realistic dosage information. Rome/cyber 40/60.",
+      "refinement_prompt": "Edit target: this Stim Dart card illustration. Remove ONLY the small floating white arrow/graphic annotation above the injector and next to the receiving arm port. Replace that tiny region with the natural rainy background and underlying material. It must be a pure illustration with no explanatory arrows, labels or UI. Preserve exactly the Medicus face and diagnostic optic, mechanical hand, compact serum dart injector, ally's mechanical arm port, physical light contacts, rain, composition, palette, materials and ink texture. Square opaque, no text, symbols, added objects, frame or watermark.",
+      "references": [
+        "public/assets/cards/medicus.scalpel.png"
+      ],
+      "ability_text": "Accelerate 2. Overclocked. +6 Stress to them.",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "export_size": [
+        768,
+        768
+      ]
+    },
+    {
+      "id": "medicus.anaesthetic",
+      "key": "card.medicus.anaesthetic",
+      "file": "public/assets/cards/medicus.anaesthetic.png",
+      "source": "exec-f9dc379c-3872-4add-a715-6c33bfea622d.png",
+      "initial_source": "exec-f9dc379c-3872-4add-a715-6c33bfea622d.png",
+      "prompt": "Use case: stylized-concept. Production game card illustration for AES ALIENUM Rome 2111. Square 1:1, opaque, full bleed. Refined Italian graphic-novel fine ink, engraved crosshatching, stippling, grainy paper, rain, worn travertine, patched cloth and scratched steel. Cool #697C8D, pale silver #C1CAD1, blue-black #141E2B, ivory #F3F2EC, desaturated skin and muted brass. #D5EB19 the ONLY saturated accent. Technology is load-bearing and function-bearing, not a few LEDs on ancient costume. One clear central gesture/object, key detail in central 70%, quiet upper-left corner, legible at 120 px. No text, lettering, numerals, labels, UI, border, card frame, watermark, cyan, purple or holographic screens. ANAESTHETIC, relieving an ally's stress. Same freckled Medicus with messy dark bun, anatomical right-eye diagnostic optic and clear angular poncho gently holds a small translucent breathing mask over an exhausted Gladiator ally's lower face; his eyes soften and shoulders relax. Her ivory mechanical right hand steadies the mask, a flexible tube runs to a compact sealed clinical canister, no drug labels or dosage. Face-to-face reassuring care, no restraint, fear, violence or unconscious injury. One clear central gesture, mask and relaxed eyes sharp, clinical spinal hardware and wet travertine recede. Restrained tiny sulfur worklight, quiet pale atmosphere. Distinct from the injection dart and cauterizing tool. Rome/cyber 40/60.",
+      "references": [
+        "public/assets/cards/medicus.scalpel.png",
+        "public/assets/cards/gladiator.scutum-up.png"
+      ],
+      "ability_text": "An ally loses 12 Stress.",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "export_size": [
+        768,
+        768
+      ]
+    },
+    {
+      "id": "medicus.cauterize",
+      "key": "card.medicus.cauterize",
+      "file": "public/assets/cards/medicus.cauterize.png",
+      "source": "exec-1905ee48-439f-444c-8306-47f781c2f759.png",
+      "initial_source": "exec-1905ee48-439f-444c-8306-47f781c2f759.png",
+      "prompt": "Use case: stylized-concept. Production game card illustration for AES ALIENUM Rome 2111. Square 1:1, opaque, full bleed. Refined Italian graphic-novel fine ink, engraved crosshatching, stippling, grainy paper, rain, worn travertine, patched cloth and scratched steel. Cool #697C8D, pale silver #C1CAD1, blue-black #141E2B, ivory #F3F2EC, desaturated skin and muted brass. #D5EB19 the ONLY saturated accent. Technology is load-bearing and function-bearing, not a few LEDs on ancient costume. One clear central gesture/object, key detail in central 70%, quiet upper-left corner, legible at 120 px. No text, lettering, numerals, labels, UI, border, card frame, watermark, cyan, purple or holographic screens. CAUTERIZE, controlled sealing that removes bleeding and corruption. The Medicus's ivory articulated right hand holds a compact electrothermal surgical stylus, its small sulfur contact tip sealing a thin superficial line along a patient's armored forearm interface. One narrow wisp of pale steam and tiny black corrupted flakes lifting away mark the treatment. Dark glove supports the wrist; no open flesh, gore, red glow, flame or pain expression. Braced metal wrist, small repaired dressing and clinical cable clearly show cybernetic medical function. Sharp focus on stylus-to-seam contact in central 70%, quiet rainy alley behind. No needle or fishing line, no large blade; visibly distinct from Scalpel and Back-alley Suture. Rome/cyber 40/60.",
+      "references": [
+        "public/assets/cards/medicus.scalpel.png"
+      ],
+      "ability_text": "Remove Bleed and Corrupt. Heal 4. Gain 5 Block.",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "export_size": [
+        768,
+        768
+      ]
+    },
+    {
+      "id": "medicus.pharmakon-overdose",
+      "key": "card.medicus.pharmakon-overdose",
+      "file": "public/assets/cards/medicus.pharmakon-overdose.png",
+      "source": "exec-43a7f410-bdb2-4faa-b541-d15042eddd9f.png",
+      "initial_source": "exec-43a7f410-bdb2-4faa-b541-d15042eddd9f.png",
+      "prompt": "Use case: stylized-concept. Production game card illustration for AES ALIENUM Rome 2111. Square 1:1, opaque, full bleed. Refined Italian graphic-novel fine ink, engraved crosshatching, stippling, grainy paper, rain, worn travertine, patched cloth and scratched steel. Cool #697C8D, pale silver #C1CAD1, blue-black #141E2B, ivory #F3F2EC, desaturated skin and muted brass. #D5EB19 the ONLY saturated accent. Technology is load-bearing and function-bearing, not a few LEDs on ancient costume. One clear central gesture/object, key detail in central 70%, quiet upper-left corner, legible at 120 px. No text, lettering, numerals, labels, UI, border, card frame, watermark, cyan, purple or holographic screens. PHARMAKON OVERDOSE, dangerous fictional overdrive power boost with stress cost. Tight view of the same Medicus's precision ivory right hand locking an oversized sealed sulfur serum cartridge into a heavily braced ally's mechanical torso port. Exposed pump pistons engage, stiff cables tense, a simple UNNUMBERED physical gauge needle pushes to its far limit and a pressure vent releases a little pale steam. The glint of the ally's tense jaw behind suggests strain rather than calm recovery. No visible self-injection, exposed puncture, real drug packaging, chemical formula or dosage instructions. Central cartridge and forced mechanical coupling convey too much power; entirely fictional clinical machinery. Rome/cyber 40/60, pale cool fog background, no neon flood.",
+      "references": [
+        "public/assets/cards/medicus.scalpel.png"
+      ],
+      "ability_text": "+50% damage for 8 ticks. +20 Stress to them.",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "export_size": [
+        768,
+        768
+      ]
+    },
+    {
+      "id": "glitch.static",
+      "key": "card.glitch.static",
+      "file": "public/assets/cards/glitch.static.png",
+      "source": "exec-1b8cbb54-5195-4611-a4ab-0e00a2c04788.png",
+      "initial_source": "exec-1b8cbb54-5195-4611-a4ab-0e00a2c04788.png",
+      "prompt": "Use case: stylized-concept. Production game card illustration for AES ALIENUM Rome 2111. Square 1:1, opaque, full bleed. Refined Italian graphic-novel fine ink, engraved crosshatching, stippling, grainy paper, rain, worn travertine, patched cloth and scratched steel. Cool #697C8D, pale silver #C1CAD1, blue-black #141E2B, ivory #F3F2EC, desaturated skin and muted brass. #D5EB19 the ONLY saturated accent. Technology is load-bearing and function-bearing, not a few LEDs on ancient costume. One clear central gesture/object, key detail in central 70%, quiet upper-left corner, legible at 120 px. No text, lettering, numerals, labels, UI, border, card frame, watermark, cyan, purple or holographic screens. STATIC, a junk Glitch card. A salvaged neural socket and snapped ribbed data cable occupy the center, jammed with dense irregular black-and-white static fragments and short displaced ink bands. Frayed metal conductors and a cracked ceramic plug make the fault physically concrete; one interrupted acid-yellow signal arc fails to cross the broken contact. The rest falls into pale fog and paper grain. Harsh compact visual noise around the failed connector, no character, no readable screen, no code, no letters, no colored television bars. Keep the broken connection identifiable at 120px rather than an all-over noise texture.",
+      "references": [
+        "public/assets/cards/augur.ping.png"
+      ],
+      "ability_text": "Junk. Play to purge it. Gone after combat.",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "export_size": [
+        768,
+        768
+      ]
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "date": "2026-12-20",
+  "manifest": "current main: keys, runtime keys, paths and requested dimensions match",
+  "runtime": "no duplicate runtime keys; every registered file exists",
+  "assets": [
+    {
+      "id": "REQ-016",
+      "file": "public/assets/environments/latibulum.webp",
+      "dimensions": [
+        3840,
+        2160
+      ],
+      "mode": "RGB",
+      "opaque": true,
+      "bytes": 2212886
+    },
+    {
+      "id": "REQ-017",
+      "file": "public/assets/characters/marcus-vell-portrait.png",
+      "dimensions": [
+        512,
+        512
+      ],
+      "mode": "RGB",
+      "opaque": true,
+      "bytes": 437086
+    }
+  ],
+  "in_game": "REQ-016\u2013017 delivered; gameplay verification pending",
+  "tests": "No code changed. pnpm test/typecheck remain unavailable in this environment because dependencies are not installed and npm registry DNS failed in the preceding delivery.",
+  "visual_review": {
+    "latibulum": "Three empty cots, one sulfur lamp, dead rack shelf, no people or text, quiet center and bottom band. 3840x2160 export resampled from 1672x941 native source.",
+    "marcus_vell": "Friendly three-quarter direct gaze, wet toga over ballistic vest, one chrome eye and one data-seal ring; reframed eye line visually near 40%; checked at 512, 280 and 48 px."
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "icon.patron.cornelia": {
+    "src": "/assets/icons/patron-cornelia.png",
+    "width": 256,
+    "height": 256
+  },
+  "icon.patron.claudia": {
+    "src": "/assets/icons/patron-claudia.png",
+    "width": 256,
+    "height": 256
+  },
+  "icon.patron.flavia": {
+    "src": "/assets/icons/patron-flavia.png",
+    "width": 256,
+    "height": 256
+  },
+  "icon.patron.collegia": {
+    "src": "/assets/icons/patron-collegia.png",
+    "width": 256,
+    "height": 256
+  },
+  "icon.patron.augurum": {
+    "src": "/assets/icons/patron-augurum.png",
+    "width": 256,
+    "height": 256
+  },
+  "bg.damnatio": {
+    "src": "/assets/environments/damnatio.webp",
+    "width": 3840,
+    "height": 1600
+  }
+}

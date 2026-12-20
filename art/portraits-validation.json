@@ -1,0 +1,61 @@
+{
+  "request": "REQ-006",
+  "date": "2026-12-20",
+  "checks": "keys and dimensions match current main manifest; opaque RGB PNG; runtime paths exist; no duplicate runtime keys",
+  "assets": [
+    {
+      "key": "portrait.augur",
+      "file": "public/assets/characters/augur-portrait.png",
+      "dimensions": [
+        512,
+        512
+      ],
+      "mode": "RGB",
+      "bytes": 471750
+    },
+    {
+      "key": "portrait.gladiator",
+      "file": "public/assets/characters/gladiator-portrait.png",
+      "dimensions": [
+        512,
+        512
+      ],
+      "mode": "RGB",
+      "bytes": 494709
+    },
+    {
+      "key": "portrait.medicus",
+      "file": "public/assets/characters/medicus-portrait.png",
+      "dimensions": [
+        512,
+        512
+      ],
+      "mode": "RGB",
+      "bytes": 593744
+    },
+    {
+      "key": "portrait.cutter",
+      "file": "public/assets/characters/cutter-portrait.png",
+      "dimensions": [
+        512,
+        512
+      ],
+      "mode": "RGB",
+      "bytes": 623912
+    },
+    {
+      "key": "portrait.enforcer",
+      "file": "public/assets/characters/enforcer-portrait.png",
+      "dimensions": [
+        512,
+        512
+      ],
+      "mode": "RGB",
+      "bytes": 585086
+    }
+  ],
+  "in_game": "pending gameplay verification",
+  "tests": "App test/typecheck unavailable: local dependencies missing and npm registry DNS failed in preceding delivery; no code changes.",
+  "visual_review": "Identity matches source unit, allies face right and enemies left, framing revised for eye/visor line near 40%; reviewed at 256, 120 and 48 px, color and grayscale.",
+  "integration_handoff": "src/app/src/components/Hud.tsx Timeline currently selects sprite.url and the sprite-crop renderer whenever sprite.pivot exists. Code agent must prefer the dedicated portrait.* asset and img renderer when available, retaining cropped unit sprite only as fallback. Art/runtime delivery alone does not switch the timeline to these portraits. No src/ modification made."
+}

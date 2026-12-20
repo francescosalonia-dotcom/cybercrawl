@@ -15,7 +15,7 @@ export function DamnatioScreen() {
   const bg = artUrl('bg.damnatio');
   const kept = Object.values(game.profile.collection).reduce((n, k) => n + k, 0);
   return (
-    <main className="stub finale damnatio" data-art-key="bg.damnatio" style={bg ? { backgroundImage: `url(${bg})` } : undefined}>
+    <main className="stub finale damnatio" data-art-key="bg.damnatio" style={bg ? { backgroundImage: `linear-gradient(90deg, rgba(13,12,10,.92) 0%, rgba(13,12,10,.75) 38%, rgba(13,12,10,.1) 70%), url(${bg})` } : undefined}>
       <span className="domus__kicker">
         DAMNATIO MEMORIAE · LUSTRUM {ROMAN[end.lustrum]} · MUNUS {end.munus} OF 4
       </span>

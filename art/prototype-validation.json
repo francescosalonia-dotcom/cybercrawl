@@ -1,0 +1,71 @@
+{
+  "request": "REQ-015",
+  "date": "2026-12-20",
+  "assets": [
+    {
+      "key": "card.gladiator.rusted-trident",
+      "file": "public/assets/cards/gladiator.rusted-trident.png",
+      "dimensions": [
+        768,
+        768
+      ],
+      "mode": "RGB",
+      "bytes": 1282136
+    },
+    {
+      "key": "card.gladiator.crowd-pleaser",
+      "file": "public/assets/cards/gladiator.crowd-pleaser.png",
+      "dimensions": [
+        768,
+        768
+      ],
+      "mode": "RGB",
+      "bytes": 1294105
+    },
+    {
+      "key": "card.augur.echo-shard",
+      "file": "public/assets/cards/augur.echo-shard.png",
+      "dimensions": [
+        768,
+        768
+      ],
+      "mode": "RGB",
+      "bytes": 1298989
+    },
+    {
+      "key": "card.augur.hush-daemon",
+      "file": "public/assets/cards/augur.hush-daemon.png",
+      "dimensions": [
+        768,
+        768
+      ],
+      "mode": "RGB",
+      "bytes": 1377928
+    },
+    {
+      "key": "card.medicus.back-alley-suture",
+      "file": "public/assets/cards/medicus.back-alley-suture.png",
+      "dimensions": [
+        768,
+        768
+      ],
+      "mode": "RGB",
+      "bytes": 1454542
+    },
+    {
+      "key": "card.medicus.sedative-mist",
+      "file": "public/assets/cards/medicus.sedative-mist.png",
+      "dimensions": [
+        768,
+        768
+      ],
+      "mode": "RGB",
+      "bytes": 1394789
+    }
+  ],
+  "manifest": "6 keys, file paths and dimensions match the current main manifest",
+  "runtime": "paths exist, keys unique across all runtime files, opening=false for reward cards",
+  "visual_review": "reviewed individually and on contact sheet at 360 and 120 px, color and grayscale; coherent class identities and materials, no UI/text or frame; trident reframed to show all 3 tips, coin lettering removed",
+  "in_game": "pending gameplay verification by code agent",
+  "tests": "No code changed; app test/typecheck remain unavailable because local dependencies are missing and npm registry DNS failed in the preceding delivery."
+}

@@ -63,5 +63,100 @@
     "src": "/assets/cards/gladiator.execute.png",
     "opening": true,
     "origin": "new"
+  },
+  "card.gladiator.shield-bash": {
+    "src": "/assets/cards/gladiator.shield-bash.png",
+    "opening": true,
+    "origin": "new"
+  },
+  "card.augur.janus-gate": {
+    "src": "/assets/cards/augur.janus-gate.png",
+    "opening": true,
+    "origin": "new"
+  },
+  "card.gladiator.rusted-trident": {
+    "src": "/assets/cards/gladiator.rusted-trident.png",
+    "opening": false,
+    "origin": "new"
+  },
+  "card.gladiator.crowd-pleaser": {
+    "src": "/assets/cards/gladiator.crowd-pleaser.png",
+    "opening": false,
+    "origin": "new"
+  },
+  "card.augur.echo-shard": {
+    "src": "/assets/cards/augur.echo-shard.png",
+    "opening": false,
+    "origin": "new"
+  },
+  "card.augur.hush-daemon": {
+    "src": "/assets/cards/augur.hush-daemon.png",
+    "opening": false,
+    "origin": "new"
+  },
+  "card.medicus.back-alley-suture": {
+    "src": "/assets/cards/medicus.back-alley-suture.png",
+    "opening": false,
+    "origin": "new"
+  },
+  "card.medicus.sedative-mist": {
+    "src": "/assets/cards/medicus.sedative-mist.png",
+    "opening": false,
+    "origin": "new"
+  },
+  "card.augur.terminus": {
+    "src": "/assets/cards/augur.terminus.png",
+    "opening": false,
+    "origin": "new"
+  },
+  "card.augur.lethe": {
+    "src": "/assets/cards/augur.lethe.png",
+    "opening": false,
+    "origin": "new"
+  },
+  "card.augur.libitina": {
+    "src": "/assets/cards/augur.libitina.png",
+    "opening": false,
+    "origin": "new"
+  },
+  "card.gladiator.thumbs-down": {
+    "src": "/assets/cards/gladiator.thumbs-down.png",
+    "opening": false,
+    "origin": "new"
+  },
+  "card.gladiator.blood-for-the-crowd": {
+    "src": "/assets/cards/gladiator.blood-for-the-crowd.png",
+    "opening": false,
+    "origin": "new"
+  },
+  "card.gladiator.mantis-burst": {
+    "src": "/assets/cards/gladiator.mantis-burst.png",
+    "opening": false,
+    "origin": "new"
+  },
+  "card.medicus.stim-dart": {
+    "src": "/assets/cards/medicus.stim-dart.png",
+    "opening": false,
+    "origin": "new"
+  },
+  "card.medicus.anaesthetic": {
+    "src": "/assets/cards/medicus.anaesthetic.png",
+    "opening": false,
+    "origin": "new"
+  },
+  "card.medicus.cauterize": {
+    "src": "/assets/cards/medicus.cauterize.png",
+    "opening": false,
+    "origin": "new"
+  },
+  "card.medicus.pharmakon-overdose": {
+    "src": "/assets/cards/medicus.pharmakon-overdose.png",
+    "opening": false,
+    "origin": "new"
+  },
+  "card.glitch.static": {
+    "src": "/assets/cards/glitch.static.png",
+    "opening": false,
+    "origin": "new"
   }
 }

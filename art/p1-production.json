@@ -1,0 +1,69 @@
+{
+  "date": "2026-12-20",
+  "branch": "art/p1-reinforcements-cards",
+  "tool": "image_gen (built-in)",
+  "direction": [
+    "docs/ART.md",
+    "art/art-bible/AES_ALIENUM_Art_Bible_v1.1_web.pdf"
+  ],
+  "assets": [
+    {
+      "id": "REQ-001",
+      "kind": "unit",
+      "runtime": "lookout.idle",
+      "file": "public/assets/characters/lookout-idle.png",
+      "source": "exec-b99dacc7-4aff-4cf5-9150-0f7652cc7eff.png",
+      "figure_height": 1000,
+      "prompt": "Use case: stylized-concept. Production game sprite for AES ALIENUM, Rome 2111. Reference image is the existing adult Cutter: match its refined Italian graphic-novel fine ink, engraved crosshatching, stippling, desaturated skin, battered metal and damp textile rendering. Create a DIFFERENT individual, the Subura Lookout: wiry late-teen apprentice, clearly younger and smaller, narrow shoulders, youthful clean-shaven face, oversized patched dark hood and short ragged Roman tunic. Cheap chrome articulated fingers on both hands, exposed repaired wrist cable tendons and a small salvage spinal brace visible at collar; one short improvised shiv held low. Visual weight Rome 35 / cyberpunk 65: cheap load-bearing Ferro joints, not merely LEDs. Idle cautious standing stance slightly crouched, entire body in three-quarter profile FACING PAGE LEFT, nose and feet left, eyes watching left. Distinct from adult Cutter: no metal jaw, no huge arm, no sprung adult leg prostheses. Full figure entirely contained, 3:4 portrait canvas, balanced feet near x50% y98%, modest transparent margin above hood and beside weapon. Teen stature about 1000 px at reference 960x1280 canvas, adult reference 1150 px. Cool steel #697C8D, pale silver #C1CAD1, blue-black #141E2B, small muted brass repairs, acid yellow #D5EB19 the ONLY saturated accent, tiny functional contacts. Fine paper-grain texture ON figure only. Actual transparent background; no backdrop, floor, contact shadow, aura, rain layer, text, letters, labels, frame or watermark. Exactly one character, one pose.",
+      "references": [
+        "public/assets/characters/cutter-idle.png"
+      ]
+    },
+    {
+      "id": "REQ-002",
+      "kind": "unit",
+      "runtime": "optio.idle",
+      "file": "public/assets/characters/optio-idle.png",
+      "source": "exec-c22c53e8-0f70-4b38-ac0f-634a05a1830c.png",
+      "figure_height": 1240,
+      "prompt": "Use case: stylized-concept. Production transparent enemy idle sprite for AES ALIENUM Rome 2111. Reference is existing Vigiles Enforcer: match exact Italian graphic novel fine ink, engraved crosshatching, stippling, cool desaturated battered gunmetal, muted brass trim, tiny acid yellow functional lighting. Design a NEW elite officer VIGILES OPTIO, visibly broader and higher-status than reference, Roman/cyber 35/65. Heavy powered segmented lorica mechanically integrated with exposed load-bearing shoulder actuators, chest hoses, hydraulic knees and reinforced boots. Distinct tall crested Roman helmet, crest made of dark industrial fins, narrow acid-yellow sulfur visor; a long powered shock STAFF held diagonally upright in one articulated hand with clear tiny yellow electrode tip; other hand rests near waist. Cable-mesh officer cape draped behind shoulders in dense parallel ribbed black cable strands with visible connectors. No shield: distinguish silhouette from Enforcer. Idle braced authoritative stance, facing PAGE LEFT three-quarter profile, visor left, both feet grounded. One full-body character only, whole helmet crest staff and boots visible inside PORTRAIT 3:4 canvas, modest margin on all sides. Feet centered about x50 y98 percent; mass broad rather than gigantic head. Palette #141E2B #697C8D #C1CAD1, subdued brass, #D5EB19 only saturated accent. Highly detailed worn Ferro repairs, readable Roman silhouette and mechanical function at 120 px. True transparent background; no scene, floor, contact shadow, aura, smoke, text, letters, insignia words, numbers, label, frame or watermark. Figure texture only.",
+      "references": [
+        "public/assets/characters/enforcer-idle.png"
+      ]
+    },
+    {
+      "id": "REQ-003",
+      "kind": "unit",
+      "runtime": "junkie.idle",
+      "file": "public/assets/characters/junkie-idle.png",
+      "source": "exec-2438b34d-5b7c-4be4-a027-d84173904a2a.png",
+      "figure_height": 1150,
+      "prompt": "Use case: stylized-concept. Create production enemy idle sprite GARUM JUNKIE for AES ALIENUM Rome 2111. Existing Cutter sprite is STYLE reference only, not character identity. Match refined Italian graphic-novel fine inking, engraved hatching, cool stippled shadows, rough wet cloth and chrome, naturally desaturated skin. A gaunt exhausted ADULT Subura addict, hollow cheeks, unkempt thin wet hair, sunken eyes, hunched neck and jutting shoulders, soaked patched Roman tunic belted over skinny dark trousers, mismatched salvage boots. Defining cheap mechanical neck injector and clear small AMBER vial embedded at side of neck, visible feed tubing to repaired clavicle ports; trembling articulated cheap chrome fingers with visible wrist tendons and forearm brace. One hand grips ONE broken glass bottle, lowered and pointing page left; the other hand half raised in a tense idle tremor. No syringe in hand, no active drug administration, no gore. Roman/cyber 40/60, machinery structurally integrated and visibly dilapidated, not decorative glowing jewelry. Distinct from Cutter and Lookout: no hood, no jaw armor, no knife. Three-quarter full body FACING PAGE LEFT, head looking left, idle hunched stance, both feet planted. Portrait 3:4 transparent canvas, whole figure including bottle and boots inside generous safe margins, feet centered near x50% y98%, adult scale approximately 1150px on 960x1280 canvas. Palette #141E2B #697C8D #C1CAD1, subdued amber glass, #D5EB19 only saturated accent used as tiny injector power contacts. Textural paper grain on figure only. Actual transparent background. No floor, shadow, smoke, aura, scenery, text, letters, labels, frame, watermark, extra figures.",
+      "references": [
+        "public/assets/characters/cutter-idle.png"
+      ]
+    },
+    {
+      "id": "REQ-004",
+      "kind": "card",
+      "runtime": "card.gladiator.shield-bash",
+      "file": "public/assets/cards/gladiator.shield-bash.png",
+      "source": "exec-dc1fb87d-3b95-46c7-abf8-02b49d2d6de0.png",
+      "prompt": "Use case: stylized-concept. Production square CARD ART for AES ALIENUM Rome 2111. Reference image Scutum Up defines Gladiator identity, shield design, mechanical armor and EXACT fine-ink Italian graphic-novel style; create a different action: SHIELD BASH. Dynamic tight three-quarter side view of the same mature dark-curly-haired stubbled Gladiator with scar at anatomical right brow and torn charcoal cloak driving a battered curved Roman SCUTUM edge into the chest/shoulder of an adult Subura street thug. The shield visibly CONNECTS with the thug and makes him recoil; crisp chrome fragments and a few tiny acid-yellow electrical sparks at the central point of impact, no blood. Shield braced by clearly articulated cybernetic hand, hydraulic forearm and exposed elbow bearing linked to layered lorica exoskeleton. Keep face and functional anatomy continuous with reference. Thug is hooded, wears patched dark tunic and cheap salvage chrome fittings, on the right, recoiling from physical impact. Shield, contact and thug within CENTRAL 70% of square so readable cropped at 120px. Clear single diagonal force vector from left to right, readable compact silhouette, strongest dark ink at hand/shield and shield/thug contact. Wet travertine arches and data conduits recede into pale rainy mist in background, quiet top-left corner. Cool #697C8D steel, #C1CAD1 mist, #141E2B ink, subtle skin, muted brass repairs; #D5EB19 is ONLY saturated accent. Roman/cyber 40/60, technology is structure and power transmission not LEDs alone. Fine crosshatching, stippling, paper grain, short metal scratches, sharp ink foreground and pale soft background. Square 1:1 OPAQUE illustration filling entire canvas. No text, letters, card title, numbers, UI, border, frame, watermark, extra limbs, cyan, purple or holograms.",
+      "references": [
+        "public/assets/cards/gladiator.scutum-up.png"
+      ]
+    },
+    {
+      "id": "REQ-005",
+      "kind": "card",
+      "runtime": "card.augur.janus-gate",
+      "file": "public/assets/cards/augur.janus-gate.png",
+      "source": "exec-bd5e4d28-903e-48b0-a52e-b1fef26ed392.png",
+      "prompt": "Use case: stylized-concept. Production square CARD ART JANUS GATE for AES ALIENUM Rome 2111. Reference Somnus supplies ink texture, pale carved face motif, blue-black data interruptions and restrained acid-yellow signal, not the winged subject. A protective PROGRAM visual: two heavy interlocking mechanical gate leaves SNAP CLOSED against an incoming powered strike. Each gate leaf bears one large carved Roman Janus face in opposite profile, left mask looking left and right mask looking right, two opposing profiles unmistakably paired as Janus. The faces are ivory ceramic armor integrated into dense steel signal-routing shutters, exposed servo hinges, cable bundles, data rails and small segmented electronic contacts. Numinet visual weight 15% Rome / 85% cyber: the gate is formed from dark segmented packets and precise broken data strips assembling into a solid physical barrier, NOT a conventional ancient temple portal. A diagonal enemy shock-baton strike entering from upper right is stopped at the central closed seam, small concentrated #D5EB19 sparks, barrier intact; communicate interception and protection, not an explosion. The paired faces, joining seam, intercepted strike all within the CENTRAL 70% square; leave peripheral detail quiet and upper left low contrast for UI. Fine sophisticated Italian graphic novel inking, engraved crosshatching, stippling, grainy paper, cool diffuse lighting. Palette pale #F3F2EC ceramic, #C1CAD1 mist, #697C8D scratched steel, #141E2B ink; #D5EB19 ONLY saturated accent along the closing data seam and functional contacts. Abstract pale rain-mist behind, depth from receding dark data rails. Full-bleed square 1:1 OPAQUE illustration. No text, lettering, numerals, runes, UI, card frame, border, watermark, cyan, purple, hologram screen, wings or extra faces. Exactly TWO recognizable Janus faces integrated in TWO closing gate leaves.",
+      "references": [
+        "public/assets/cards/augur.somnus.png"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "date": "2026-12-20",
+  "branch": "art/p1-reinforcements-cards",
+  "pr": "https://github.com/francescosalonia-dotcom/cybercrawl/pull/17",
+  "tool": "image_gen (built-in)",
+  "direction": [
+    "docs/ART.md",
+    "art/art-bible/AES_ALIENUM_Art_Bible_v1.1_web.pdf"
+  ],
+  "assets": [
+    {
+      "id": "REQ-016",
+      "key": "bg.latibulum",
+      "runtime": "latibulum",
+      "file": "public/assets/environments/latibulum.webp",
+      "source": "exec-006e6120-8c2e-4a8b-9627-058b53b70f8b.png",
+      "source_size": [
+        1672,
+        941
+      ],
+      "export_size": [
+        3840,
+        2160
+      ],
+      "export": "Lanczos resampling to requested canvas; WebP quality 95, opaque. Export is not native 4K generation.",
+      "references": [
+        "public/assets/environments/subura.png"
+      ],
+      "prompt": "Use case: stylized-concept. Asset type: full-screen empty refuge background for AES ALIENUM Rome 2111. Reference image: existing Subura environment, STYLE AND MATERIALS reference only. Create LATIBULUM: a cellar below a Subura insula, entirely empty of people, with massive low travertine barrel vaults and load-bearing stone piers repaired using steel cable trays and exposed ribbed power/data conduits. Exactly THREE visibly unoccupied army cots, weathered dark fabric, arranged against the peripheral walls. One and only ONE small sulfur-yellow utility lamp suspended near the vault, soft restrained light. Rain leaks down through a small street grate high in the wall; only a localized trickle and damp patch, not rain across the entire indoor room. A dead, powered-OFF server rack repurposed as a shelf, with cabling and a few folded plain supplies, no glowing screens. Rome/cyber 45/55: this is a retrofitted technological refuge whose structural cable distribution, conduits, industrial supports, server components and cot frames make the future evident even without yellow lights. Strong continuity with reference: refined Italian graphic-novel fine ink, engraved crosshatching, stippling, grainy paper, worn metal, patched wet fabric, short edge scratches, cool desaturated tones. Palette #F3F2EC pale worn travertine, #C1CAD1, #697C8D steel and #141E2B ink; #D5EB19 the ONLY saturated accent and only on the single functional lamp. Dim cold diffuse light leaking from grate, quiet shelter mood. Composition: wide full-bleed 16:9 horizontal, request 3840x2160 resolution, camera at standing eye height with convincing vaulted depth. Put the recognizable architectural and equipment detail mostly along the upper third and left/right perimeter. The CENTRAL horizontal band must remain calm and dark enough behind FOUR UI choice panels; do not draw panels. Keep bottom 20% an uncluttered low-contrast dark damp stone floor for the party strip, no foreground furniture silhouettes across this zone. Preserve readable depth and sleeping cots without filling the center with intricate machinery. OPAQUE background. No humans, body shapes, reflections of people, enemies, weapons display, text, letters, labels, numbers, logos, graffiti, watermark, UI, border, cyan, purple or holograms."
+    },
+    {
+      "id": "REQ-017",
+      "key": "portrait.marcus-vell",
+      "runtime": "portrait.marcus-vell",
+      "file": "public/assets/characters/marcus-vell-portrait.png",
+      "source": "exec-6d77c552-7f19-4d69-93d3-a3fe22532b63.png",
+      "initial_source": "exec-f59df6c7-fd66-4c15-a20a-9773e8503a93.png",
+      "export_size": [
+        512,
+        512
+      ],
+      "export": "Lanczos downsampling; RGB PNG, opaque.",
+      "references": [
+        "art/references/Trio.png"
+      ],
+      "prompt": "Use case: stylized-concept. Asset type: square 512x512 opaque speaker portrait for AES ALIENUM Rome 2111. Reference image Trio.png is STYLE reference only: match refined Italian graphic-novel fine ink, engraved crosshatching, stippling, subtle naturally desaturated skin, tactile damp fabric and precision worn metal. Design a new person: MARCUS VELL, the Publican, a well-fed middle-aged Subura fixer who looks like a helpful ally. Broad fleshy face, soft jowls, genial easy smile and welcoming eyes, slightly receding neatly combed short dark hair with gray at the temples. Three-quarter head-and-shoulders turned slightly but looking directly at the viewer, eyes on the horizontal line at EXACTLY 40% of square height. Rain-dark Roman toga draped over a clearly visible segmented ballistic vest, visible functional collar coupling and data conduits at clavicle. ONE eye is a coin-like chrome ocular prosthesis: circular precision metal iris with concentric engraved rings, tiny acid-yellow functional contact. The other eye is natural. A single hand loosely raised near the vest clasp at the lower edge, fully visible natural fingers and one signet ring containing a physical data-seal with contacts, no lettering. Roman/cyber 45/55: eye mechanism, structural vest and data-seal are clearly technological, not an ancient patrician with a glowing eye. His smile is inviting, not sinister, no villain grimace. Palette #F3F2EC #C1CAD1 #697C8D #141E2B, subtle skin and muted brass only, #D5EB19 the ONLY saturated accent. Diffuse cool overcast light with damp shoulders and light facial texture. Quiet pale blue-gray mist background with at most very faint defocused travertine/cable shapes, no competing character or detail. Head and shoulders fill the square, keep crown and chin within safe margins; expression and chrome eye must read clearly at 280px, silhouette readable at 48px. One person, one human natural eye plus one chrome eye, one hand, one ring. Entire square OPAQUE. No text, letters, logos, numerals, words, UI, borders, frame, watermark, cyan, purple or holograms.",
+      "refinement_prompt": "Edit target: this newly generated Marcus Vell portrait. Change ONLY composition/framing to obey the game's portrait anchor. Preserve the exact individual, friendly expression, facial anatomy, hair, coin-shaped chrome eye, ballistic vest, wet toga, one visible hand, data-seal ring, inking, palette and textures. Current eyes sit too high. Reframe with the figure slightly smaller and LOWER in the square, extend the same quiet pale mist background ABOVE the hair. Put the average horizontal line through the two eye centers at 40% of image height, not at 26%. Leave clear headroom roughly 18% of the square above the crown, keep crown and chin fully visible, preserve the complete signet ring and hand near the lower edge. This is a wider head-and-shoulders portrait with extra space above; no change to character design. Retain the slight three-quarter angle and welcoming direct gaze. Square 1:1, opaque, no text, labels, frame, border, letters, watermark, extra features or extra hands. #D5EB19 remains the only saturated accent.",
+      "source_size": [
+        1254,
+        1254
+      ]
+    }
+  ]
+}

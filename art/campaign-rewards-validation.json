@@ -1,0 +1,453 @@
+{
+  "date": "2026-12-20",
+  "requests": [
+    "REQ-024",
+    "REQ-025",
+    "REQ-027"
+  ],
+  "manifest_blob": "239d1091a4979c59ab1215d7c194ff455df6030e",
+  "automated": "29/29 pass: manifest keys, file paths, dimensions, encoding, opacity/alpha, icon safety margins and unique runtime keys.",
+  "visual": "Review sheets cover 120px cards/grayscale/cover crop, 28px items on light/dark backgrounds and quiet upper title bands for empty node backgrounds.",
+  "limitations": [
+    "Gameplay verification pending with code agent.",
+    "App tests/typecheck unavailable here: workspace dependencies are absent; no src/tests/docs/tools changes.",
+    "Background exports are resampled from generated sources; native source sizes are recorded in production metadata."
+  ],
+  "assets": [
+    {
+      "key": "card.gladiator.chain-sweep",
+      "file": "public/assets/cards/gladiator.chain-sweep.png",
+      "size": [
+        768,
+        768
+      ],
+      "mode": "RGB",
+      "alpha_extrema": [
+        255,
+        255
+      ],
+      "bytes": 1399311,
+      "result": "pass"
+    },
+    {
+      "key": "card.gladiator.pit-fighter",
+      "file": "public/assets/cards/gladiator.pit-fighter.png",
+      "size": [
+        768,
+        768
+      ],
+      "mode": "RGB",
+      "alpha_extrema": [
+        255,
+        255
+      ],
+      "bytes": 1447245,
+      "result": "pass"
+    },
+    {
+      "key": "card.gladiator.iron-oath",
+      "file": "public/assets/cards/gladiator.iron-oath.png",
+      "size": [
+        768,
+        768
+      ],
+      "mode": "RGB",
+      "alpha_extrema": [
+        255,
+        255
+      ],
+      "bytes": 1439484,
+      "result": "pass"
+    },
+    {
+      "key": "card.gladiator.sand-and-blood",
+      "file": "public/assets/cards/gladiator.sand-and-blood.png",
+      "size": [
+        768,
+        768
+      ],
+      "mode": "RGB",
+      "alpha_extrema": [
+        255,
+        255
+      ],
+      "bytes": 1403351,
+      "result": "pass"
+    },
+    {
+      "key": "card.augur.packet-storm",
+      "file": "public/assets/cards/augur.packet-storm.png",
+      "size": [
+        768,
+        768
+      ],
+      "mode": "RGB",
+      "alpha_extrema": [
+        255,
+        255
+      ],
+      "bytes": 1521841,
+      "result": "pass"
+    },
+    {
+      "key": "card.augur.backdoor",
+      "file": "public/assets/cards/augur.backdoor.png",
+      "size": [
+        768,
+        768
+      ],
+      "mode": "RGB",
+      "alpha_extrema": [
+        255,
+        255
+      ],
+      "bytes": 1373104,
+      "result": "pass"
+    },
+    {
+      "key": "card.augur.mirror-daemon",
+      "file": "public/assets/cards/augur.mirror-daemon.png",
+      "size": [
+        768,
+        768
+      ],
+      "mode": "RGB",
+      "alpha_extrema": [
+        255,
+        255
+      ],
+      "bytes": 1429339,
+      "result": "pass"
+    },
+    {
+      "key": "card.augur.oracle-burn",
+      "file": "public/assets/cards/augur.oracle-burn.png",
+      "size": [
+        768,
+        768
+      ],
+      "mode": "RGB",
+      "alpha_extrema": [
+        255,
+        255
+      ],
+      "bytes": 1415633,
+      "result": "pass"
+    },
+    {
+      "key": "card.medicus.field-graft",
+      "file": "public/assets/cards/medicus.field-graft.png",
+      "size": [
+        768,
+        768
+      ],
+      "mode": "RGB",
+      "alpha_extrema": [
+        255,
+        255
+      ],
+      "bytes": 1485913,
+      "result": "pass"
+    },
+    {
+      "key": "card.medicus.bone-saw",
+      "file": "public/assets/cards/medicus.bone-saw.png",
+      "size": [
+        768,
+        768
+      ],
+      "mode": "RGB",
+      "alpha_extrema": [
+        255,
+        255
+      ],
+      "bytes": 1492986,
+      "result": "pass"
+    },
+    {
+      "key": "card.medicus.adrenal-spike",
+      "file": "public/assets/cards/medicus.adrenal-spike.png",
+      "size": [
+        768,
+        768
+      ],
+      "mode": "RGB",
+      "alpha_extrema": [
+        255,
+        255
+      ],
+      "bytes": 1439886,
+      "result": "pass"
+    },
+    {
+      "key": "card.medicus.lazarus-rig",
+      "file": "public/assets/cards/medicus.lazarus-rig.png",
+      "size": [
+        768,
+        768
+      ],
+      "mode": "RGB",
+      "alpha_extrema": [
+        255,
+        255
+      ],
+      "bytes": 1440939,
+      "result": "pass"
+    },
+    {
+      "key": "item.stim-injector",
+      "file": "public/assets/items/stim-injector.png",
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "bytes": 56612,
+      "result": "pass"
+    },
+    {
+      "key": "item.crash-kit",
+      "file": "public/assets/items/crash-kit.png",
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "bytes": 100063,
+      "result": "pass"
+    },
+    {
+      "key": "item.mulse-tab",
+      "file": "public/assets/items/mulse-tab.png",
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "bytes": 81154,
+      "result": "pass"
+    },
+    {
+      "key": "item.cooling-gel",
+      "file": "public/assets/items/cooling-gel.png",
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "bytes": 63319,
+      "result": "pass"
+    },
+    {
+      "key": "item.tiber-water-vial",
+      "file": "public/assets/items/tiber-water-vial.png",
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "bytes": 52124,
+      "result": "pass"
+    },
+    {
+      "key": "item.pretz-badge",
+      "file": "public/assets/items/pretz-badge.png",
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "bytes": 79494,
+      "result": "pass"
+    },
+    {
+      "key": "item.cracked-gladius",
+      "file": "public/assets/items/cracked-gladius.png",
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "bytes": 41109,
+      "result": "pass"
+    },
+    {
+      "key": "item.mars-ex-voto",
+      "file": "public/assets/items/mars-ex-voto.png",
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "bytes": 64711,
+      "result": "pass"
+    },
+    {
+      "key": "item.gilded-fibula-pin",
+      "file": "public/assets/items/gilded-fibula-pin.png",
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "bytes": 45478,
+      "result": "pass"
+    },
+    {
+      "key": "item.saints-knucklebone",
+      "file": "public/assets/items/saints-knucklebone.png",
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "bytes": 59271,
+      "result": "pass"
+    },
+    {
+      "key": "item.bronze-lar",
+      "file": "public/assets/items/bronze-lar.png",
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "bytes": 54246,
+      "result": "pass"
+    },
+    {
+      "key": "item.ostia-shell",
+      "file": "public/assets/items/ostia-shell.png",
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "bytes": 89539,
+      "result": "pass"
+    },
+    {
+      "key": "item.data-shard",
+      "file": "public/assets/items/data-shard.png",
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "bytes": 86903,
+      "result": "pass"
+    },
+    {
+      "key": "item.dataurum-shard",
+      "file": "public/assets/items/dataurum-shard.png",
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "bytes": 92923,
+      "result": "pass"
+    },
+    {
+      "key": "item.components",
+      "file": "public/assets/items/components.png",
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "bytes": 103359,
+      "result": "pass"
+    },
+    {
+      "key": "bg.node.market",
+      "file": "public/assets/environments/node-market.webp",
+      "size": [
+        1920,
+        1080
+      ],
+      "mode": "RGB",
+      "alpha_extrema": [
+        255,
+        255
+      ],
+      "bytes": 1042494,
+      "result": "pass"
+    },
+    {
+      "key": "bg.node.ferrer",
+      "file": "public/assets/environments/node-ferrer.webp",
+      "size": [
+        1920,
+        1080
+      ],
+      "mode": "RGB",
+      "alpha_extrema": [
+        255,
+        255
+      ],
+      "bytes": 728578,
+      "result": "pass"
+    }
+  ]
+}
