@@ -29,6 +29,7 @@ button { font: inherit; color: inherit; }
 .tl__tick { font: 500 22px var(--aes-data); flex: none; }
 .tl__name { font: 700 18px/1 var(--aes-title); letter-spacing: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-left: auto; }
 .tl__portrait { width: 28px; height: 28px; object-fit: cover; filter: grayscale(.4) contrast(1.1); flex: none; }
+.tl__portrait--sprite { display: block; background-size: 400% auto; background-position: 50% 4%; background-repeat: no-repeat; background-color: var(--aes-mist); }
 .tl--ally { background: var(--aes-panel); }
 .tl--enemy { background: var(--aes-paper); color: var(--aes-ink); }
 .tl--now { background: var(--aes-sulfur); color: var(--aes-ink); }

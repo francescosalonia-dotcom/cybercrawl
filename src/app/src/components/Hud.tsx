@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { RULES } from '@aes/engine';
-import { artUrl } from '../game/assets';
+import { artMeta, artUrl } from '../game/assets';
 import { cardKeywords, conditionInfo, splitTerms, term } from '../game/keywords';
 import { pad2, type CardVM, type InspectVM, type PileEntry, type ViewModel } from '../game/present';
 import { CARD_W, fanLayout } from '../game/layout';
@@ -31,7 +31,9 @@ export function Timeline({ vm }: { vm: ViewModel }) {
       <ol className="timeline__list">
         {vm.timeline.map((e, i) => {
           const u = vm.units.find((x) => x.id === e.unitId);
-          const portrait = artUrl(u?.art?.replace('unit.', 'portrait.'));
+          // Runtime sprites from the art workspace win over the old portrait crops (head framed by CSS).
+          const sprite = artMeta(u?.art);
+          const portrait = sprite?.pivot ? sprite.url : artUrl(u?.art?.replace('unit.', 'portrait.'));
           return (
             <li
               key={`${e.kind}-${e.unitId}-${e.tick}-${i}`}
@@ -50,7 +52,11 @@ export function Timeline({ vm }: { vm: ViewModel }) {
                 {e.certainty === 'estimate' ? '~' : ''}
                 {pad2(e.tick)}
               </span>
-              {portrait && e.kind !== 'toll' ? <img className="tl__portrait" src={portrait} alt="" /> : null}
+              {portrait && e.kind !== 'toll' ? sprite?.pivot ? (
+                  <span className="tl__portrait tl__portrait--sprite" style={{ backgroundImage: `url(${sprite.url})` }} />
+                ) : (
+                  <img className="tl__portrait" src={portrait} alt="" />
+                ) : null}
               {e.kind === 'toll' ? <Icon name="toll" size={18} /> : null}
               <span className="tl__name">{e.name.toUpperCase()}</span>
             </li>

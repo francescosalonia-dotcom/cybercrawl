@@ -3,19 +3,28 @@
  * files actually exist. Run: pnpm assets
  * Status: final/available = file present · placeholder = temporary file in use · code = drawn in code · missing = code fallback.
  */
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 interface Entry {
   key: string; file: string; group: string; subject: string; size: [number, number] | null; ratio: string; format: string;
   alpha: boolean; orientation: string; anchor: string; states: string[]; variants: string[]; priority: string;
-  status: string; placeholder: string | null; notes: string;
+  status: string; placeholder: string | null; notes: string; runtime?: string;
 }
 const root = process.cwd();
 const m = JSON.parse(readFileSync(join(root, 'public/assets/manifest.json'), 'utf8')) as { assets: Entry[] };
 const problems: string[] = [];
+// Art runtime files (art/*.runtime.json) from the art workspace: an entry whose file exists counts as available.
+const runtime = new Map<string, { src: string }>();
+const artDir = join(root, 'art');
+if (existsSync(artDir))
+  for (const f of readdirSync(artDir).filter((n) => n.endsWith('.runtime.json')))
+    for (const [k, v] of Object.entries(JSON.parse(readFileSync(join(artDir, f), 'utf8')) as Record<string, { src: string }>)) runtime.set(k, v);
 const rows = m.assets.map((a) => {
-  const finalExists = existsSync(join(root, 'public/assets', a.file));
+  const rt = a.runtime ? runtime.get(a.runtime) : undefined;
+  const rtExists = !!rt && existsSync(join(root, 'public', rt.src.replace(/^\//, '')));
+  if (rtExists) a.file = `${rt!.src.replace(/^\/assets\//, '')} (art runtime: ${a.runtime})`;
+  const finalExists = rtExists || existsSync(join(root, 'public/assets', a.file));
   const phExists = a.placeholder ? existsSync(join(root, 'public/assets', a.placeholder)) : false;
   if (a.placeholder && !phExists) problems.push(`${a.key}: placeholder missing (${a.placeholder})`);
   if ((a.status === 'final' || a.status === 'available') && !finalExists) problems.push(`${a.key}: marked ${a.status} but ${a.file} is missing`);
