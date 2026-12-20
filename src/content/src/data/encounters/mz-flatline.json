@@ -1,0 +1,15 @@
+{
+  "id": "mz-flatline",
+  "name": "Garum Alley",
+  "seed": 2105,
+  "background": "bg.subura-causeway",
+  "allies": [
+    { "unitId": "augur", "classId": "augur", "slot": 1, "nextAt": 1 },
+    { "unitId": "gladiator", "classId": "gladiator", "slot": 2, "nextAt": 2 },
+    { "unitId": "medicus", "classId": "medicus", "slot": 3, "nextAt": 3 }
+  ],
+  "enemies": [
+    { "unitId": "junkie", "enemyId": "garum-junkie", "slot": 1, "nextAt": 0, "firstTarget": "gladiator" },
+    { "unitId": "cutter", "enemyId": "subura-cutter", "slot": 2, "nextAt": 3 }
+  ]
+}

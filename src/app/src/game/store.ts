@@ -12,6 +12,10 @@ export interface FxItem {
 }
 
 interface Store {
+  /** sandbox = Gate 1 combat bench (?encounter=); run = a node of the current munus. */
+  mode: 'sandbox' | 'run';
+  /** Background art key of the current fight. */
+  background?: string;
   encounterKey: EncounterKey;
   seed: number;
   combat: CombatState;
@@ -27,6 +31,8 @@ interface Store {
   inspectUnitId?: string;
   reducedMotion: boolean;
   start(key?: EncounterKey, seed?: number): void;
+  /** Show a combat that the run layer started (engine reduceGame → enterNode). */
+  loadRun(state: CombatState, background?: string): void;
   dispatch(action: CombatAction): boolean;
   selectCard(cardId: string, reactionBy?: string): void;
   setTarget(unitId: string): void;
@@ -77,6 +83,8 @@ const startSeed = params.get('seed') ? Number(params.get('seed')) : undefined;
 const boot = initial(startKey, startSeed);
 
 export const useGame = create<Store>((set, get) => ({
+  mode: 'sandbox',
+  background: encounterFor(startKey).background,
   encounterKey: startKey,
   seed: boot.seed,
   combat: boot.state,
@@ -90,10 +98,26 @@ export const useGame = create<Store>((set, get) => ({
     params.get('motion') === 'reduced' ||
     (typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches),
 
+  loadRun(state, background) {
+    set({
+      mode: 'run',
+      background,
+      combat: state,
+      selection: {},
+      inspectUnitId: undefined,
+      fx: [],
+      shake: 0,
+      glitchUnits: [],
+      log: [],
+    });
+  },
+
   start(key, seed) {
     const k = key ?? get().encounterKey;
     const { state, events, seed: s } = initial(k, seed ?? get().seed);
     set({
+      mode: 'sandbox',
+      background: encounterFor(k).background,
       encounterKey: k,
       seed: s,
       combat: state,

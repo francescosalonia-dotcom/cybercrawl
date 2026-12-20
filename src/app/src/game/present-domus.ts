@@ -26,6 +26,7 @@ export interface DomusVM {
   debt: Array<{ creditor: string; collateral: string; principal: number; interest: number; ratePct: string }>;
   totalDebt: number;
   kalendsDue: number;
+  attempts: number;
 }
 
 export function buildDomusView(cat: Catalog, g: GameState): DomusVM {
@@ -72,5 +73,6 @@ export function buildDomusView(cat: Catalog, g: GameState): DomusVM {
     })),
     totalDebt: totalDebt(g),
     kalendsDue: kalendsDue(g),
+    attempts: g.profile.lifetime.munusZeroAttempts,
   };
 }

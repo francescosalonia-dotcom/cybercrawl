@@ -1,4 +1,4 @@
-import type { Catalog, EncounterDef, NewGameDef } from '@aes/engine';
+import type { Catalog, EncounterDef, MunusDef, NewGameDef } from '@aes/engine';
 import { z } from 'zod';
 import augurCards from './data/cards/augur.json';
 import gladiatorCards from './data/cards/gladiator.json';
@@ -10,6 +10,10 @@ import enemies from './data/enemies.json';
 import suburaCrowd from './data/encounters/subura-crowd.json';
 import suburaOpening from './data/encounters/subura-opening.json';
 import vigilesOptio from './data/encounters/vigiles-optio.json';
+import mzCutter from './data/encounters/mz-cutter.json';
+import mzFlatline from './data/encounters/mz-flatline.json';
+import mzTarget from './data/encounters/mz-target.json';
+import munusZero from './data/munera/munus-zero.json';
 import intents from './data/intents.json';
 import programs from './data/programs.json';
 import glossaryData from './data/glossary.json';
@@ -25,6 +29,7 @@ import {
   encounterSchema,
   enemySchema,
   intentSchema,
+  munusSchema,
   programSchema,
 } from './schema';
 
@@ -50,6 +55,8 @@ export function buildCatalog(): Catalog {
     classes: byId(z.array(classSchema).parse(classes), 'class') as Catalog['classes'],
     conditions: byId(z.array(conditionSchema).parse(conditions), 'condition'),
     scars: z.array(z.string()).parse(scars),
+    encounters: {},
+    munera: {},
   };
   const problems: string[] = [];
   for (const e of Object.values(cat.enemies))
@@ -62,6 +69,23 @@ export function buildCatalog(): Catalog {
       if (e.op === 'addGlitch' && !cat.cards[e.glitch]) problems.push(`card ${c.id}: unknown glitch ${e.glitch}`);
     }
   if (problems.length) throw new Error(`Content errors:\n- ${problems.join('\n- ')}`);
+  for (const raw of Object.values(rawEncounters)) {
+    const enc = parseEncounter(raw, cat);
+    if (cat.encounters[enc.id]) throw new Error(`Duplicate encounter id: ${enc.id}`);
+    cat.encounters[enc.id] = enc;
+  }
+  for (const raw of [munusZero]) {
+    const m = munusSchema.parse(raw) as MunusDef;
+    const ids = new Set(m.nodes.map((n) => n.id));
+    if (!ids.has(m.start)) throw new Error(`munus ${m.id}: unknown start ${m.start}`);
+    for (const n of m.nodes) {
+      for (const nx of n.next) if (!ids.has(nx)) throw new Error(`munus ${m.id}: node ${n.id} → unknown ${nx}`);
+      if (n.encounter && !cat.encounters[n.encounter]) throw new Error(`munus ${m.id}: node ${n.id} unknown encounter ${n.encounter}`);
+      if (!n.sealed && ['combat', 'elite', 'target'].includes(n.type) && !n.encounter)
+        throw new Error(`munus ${m.id}: combat node ${n.id} has no encounter`);
+    }
+    cat.munera[m.id] = m;
+  }
   return cat;
 }
 
@@ -76,7 +100,14 @@ export function parseEncounter(raw: unknown, cat: Catalog): EncounterDef {
   return enc;
 }
 
-export const rawEncounters = { 'subura-opening': suburaOpening, 'vigiles-optio': vigilesOptio, 'subura-crowd': suburaCrowd } as const;
+export const rawEncounters = {
+  'subura-opening': suburaOpening,
+  'vigiles-optio': vigilesOptio,
+  'subura-crowd': suburaCrowd,
+  'mz-cutter': mzCutter,
+  'mz-flatline': mzFlatline,
+  'mz-target': mzTarget,
+} as const;
 export type EncounterKey = keyof typeof rawEncounters;
 
 export function loadEncounter(key: EncounterKey, cat: Catalog): EncounterDef {

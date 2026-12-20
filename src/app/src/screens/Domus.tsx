@@ -15,6 +15,7 @@ export function DomusScreen() {
   const savedAt = useMeta((s) => s.savedAt);
   const error = useMeta((s) => s.error);
   const abandon = useMeta((s) => s.abandon);
+  const act = useMeta((s) => s.act);
   const [confirmAbandon, setConfirmAbandon] = useState(false);
   const vm = useMemo(() => (game ? buildDomusView(catalog, game) : undefined), [game]);
   if (!vm) return null;
@@ -23,7 +24,7 @@ export function DomusScreen() {
       <header className="domus__head">
         <div>
           <span className="domus__kicker">DOMUS VETTIA · {vm.title}</span>
-          <h1>The house before the first contract</h1>
+          <h1>{vm.attempts > 0 ? `The house after ${vm.attempts} ${vm.attempts === 1 ? 'attempt' : 'attempts'}` : 'The house before the first contract'}</h1>
         </div>
         <ul className="gauges" aria-label="House gauges">
           {vm.gauges.map((g) => (
@@ -118,8 +119,13 @@ export function DomusScreen() {
       </aside>
 
       <footer className="domus__foot">
-        <button type="button" className="aes-action" disabled title="Arrives with the next build (S1)">
-          BEGIN MUNUS ZERO
+        <button
+          type="button"
+          className="aes-action"
+          disabled={vm.roster.length === 0}
+          onClick={() => void act({ type: 'startRun', munusId: 'munus-zero', seed: Math.floor(Math.random() * 2 ** 31) })}
+        >
+          {vm.attempts > 0 ? 'TRY MUNUS ZERO AGAIN' : 'BEGIN MUNUS ZERO'}
         </button>
         <a className="link" href="?encounter=subura-opening">
           COMBAT SANDBOX

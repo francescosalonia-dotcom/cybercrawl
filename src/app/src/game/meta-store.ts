@@ -3,7 +3,7 @@
  * Combat keeps its own store (store.ts); this one decides which screen is shown.
  */
 import { loadNewGame } from '@aes/content';
-import { newGame, type GameState } from '@aes/engine';
+import { newGame, reduceGame, type CombatState, type GameAction, type GameState } from '@aes/engine';
 import { create } from 'zustand';
 import { catalog } from './engine';
 import { createSaveStore, type SaveStore } from './storage';
@@ -20,6 +20,10 @@ interface MetaStore {
   /** Replace the state and save it (every meta action goes through here). */
   commit(game: GameState): Promise<void>;
   abandon(): Promise<void>;
+  /** Run a GameAction through the engine; saves unless rejected. Returns false when rejected. */
+  act(action: GameAction): Promise<boolean>;
+  /** The combat screen finished a fight: hand its final state to the run and collect. */
+  collect(finalCombat: CombatState): Promise<void>;
 }
 
 let saves: SaveStore | undefined;
@@ -53,6 +57,28 @@ export const useMeta = create<MetaStore>((set, get) => ({
     } catch (err) {
       set({ error: `Save failed: ${String(err)}` });
     }
+  },
+
+  async act(action) {
+    const game = get().game;
+    if (!game) return false;
+    const { state, events } = reduceGame(catalog, game, action);
+    if (events[0]?.type === 'ActionRejected') {
+      console.warn('Rejected:', events[0].payload);
+      return false;
+    }
+    await get().commit(state);
+    return true;
+  },
+
+  async collect(finalCombat) {
+    const game = get().game;
+    if (!game?.run || game.run.phase.kind !== 'combat') return;
+    // The combat screen ran the same engine reducer; adopt its final state, then fold it into the run.
+    const withCombat: GameState = { ...game, run: { ...game.run, combat: finalCombat } };
+    const { state, events } = reduceGame(catalog, withCombat, { type: 'collect' });
+    if (events[0]?.type === 'ActionRejected') return;
+    await get().commit(state);
   },
 
   async abandon() {

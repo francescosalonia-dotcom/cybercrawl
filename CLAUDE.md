@@ -4,9 +4,9 @@ Deckbuilding roguelite tattico, Roma cyberpunk 2111. Il giocatore è il capofami
 
 ## Stato
 
-- **Fase corrente:** Fase 2, **Munus Zero** (piano: `docs/MUNUS-ZERO-PLAN.md`, fette S0–S9, decisioni D1–D15). Gate 1 chiuso. Fatto: S0 (stato di gioco a livelli e salvataggio IndexedDB, DECISIONS C21–C24). Prossima: S1 (scheletro della run e mappa).
+- **Fase corrente:** Fase 2, **Munus Zero** (piano: `docs/MUNUS-ZERO-PLAN.md`, fette S0–S9, decisioni D1–D15). Gate 1 chiuso. Fatto: S0 (stato di gioco e salvataggio IndexedDB, C21–C24), S1 (run, mappa del Munus Zero, combattimenti che portano PS e Stress da un nodo all'altro, debrief, C25–C27). Prossima: S2 (mazzi della run). Le PR delle fette le unisce Claude quando sono verdi (Francesco, 2026-12-20).
 - v0.2 (2026-12-20): tooltip parole chiave, mano a ventaglio oltre 4 carte, vista pianificazione delle mani (DECISIONS C13–C16); pesca della mano successiva a fine turno (C18); decisioni A1–A4, A9, A11 applicate (Shield Bash, mazzi da 8, fazione Vigiles, Strain dei Program); bilanciamento Gate 1: apertura con 2 rinforzi e scontro élite `vigiles-optio` nelle fasce §5.9 (C19).
-- Test: 64 verdi (comprese le fasce di bilanciamento §5.9, stato di gioco e salvataggio). Smoke test Playwright verdi (combattimento e meta). Asset: sfondo Subura, 5 sprite e 13 carte dall'arte (branch art/subura-idle e art/opening-cards uniti); il resto segnaposto (vedi `docs/ASSET-INVENTORY.md`).
+- Test: 70 verdi (comprese le fasce di bilanciamento §5.9, stato di gioco, salvataggio e run). Smoke test Playwright verdi (combattimento e meta). Asset: sfondo Subura, 5 sprite e 13 carte dall'arte (branch art/subura-idle e art/opening-cards uniti); il resto segnaposto (vedi `docs/ASSET-INVENTORY.md`).
 
 ## Comandi
 
@@ -21,7 +21,7 @@ pnpm validate:content    # Zod + riferimenti incrociati
 pnpm assets              # rigenera docs/ASSET-INVENTORY.md e verifica i file
 pnpm screenshots         # con pnpm dev attivo: smoke test + screenshot (CHROME_PATH=...)
 pnpm screenshots:ui      # con pnpm dev attivo: tooltip, ventaglio, vista pianificazione
-pnpm smoke:meta          # con pnpm dev attivo: nuova casata, salvataggio automatico, ricarica
+pnpm smoke:meta          # con pnpm dev attivo: nuova casata, salvataggio, ricarica, mappa, nodo 1 giocato da tastiera
 ```
 
 ## Repository
@@ -33,9 +33,9 @@ Repo condiviso github.com/francescosalonia-dotcom/cybercrawl. Il codice sta in `
 ## Architettura (non negoziabile)
 
 ```
-src/engine        regole pure (combat.ts; meta.ts/game.ts/save.ts per casata, profilo e salvataggio). Nessun import da UI, content o browser. reduce(state, action) → { state, events }
+src/engine        regole pure (combat.ts; meta.ts/game.ts/save.ts per casata, profilo e salvataggio; run.ts per la run, reduceGame). Nessun import da UI, content o browser. reduce(state, action) → { state, events }
 src/content       dati JSON + schemi Zod + buildCatalog(). Nessuna logica di regole.
-src/sim           bot random/greedy/heuristic e report di bilanciamento.
+src/sim           bot random/greedy/heuristic, report di bilanciamento, playRun (run intera).
 src/app           Vite + React + Zustand. Legge il motore tramite present.ts (adattatore). Nessuna regola in React.
 public/assets/    arte runtime; public/assets/manifest.json è l'unica fonte delle chiavi. Importata via import.meta.glob (publicDir disattivata).
 art/              di proprietà dell'arte (GPT): reference, manifest di produzione, art/*.runtime.json letti da app/src/game/assets.ts.
