@@ -1,9 +1,11 @@
-import type { Catalog, ClockDef, CurioDef, EncounterDef, ItemDef, EventCardDef, LocationDef, MunusDef, NewGameDef } from '@aes/engine';
+import type { Catalog, ClockDef, CurioDef, ImplantDef, EncounterDef, ItemDef, EventCardDef, LocationDef, MunusDef, NewGameDef } from '@aes/engine';
 import { z } from 'zod';
 import augurCards from './data/cards/augur.json';
 import gladiatorCards from './data/cards/gladiator.json';
 import medicusCards from './data/cards/medicus.json';
 import systemCards from './data/cards/system.json';
+import implantCards from './data/cards/implant.json';
+import implantsData from './data/implants.json';
 import classes from './data/classes.json';
 import conditions from './data/conditions.json';
 import enemies from './data/enemies.json';
@@ -41,6 +43,7 @@ import newGameData from './data/domus/new-game.json';
 import startingRoster from './data/characters/starting-roster.json';
 import {
   cardSchema,
+  implantSchema,
   clockSchema,
   itemSchema,
   curioSchema,
@@ -71,7 +74,7 @@ function byId<T extends { id: string }>(items: T[], kind: string): Record<string
 /** Parse + cross-reference every content file. Throws with a readable message on the first problem. */
 export function buildCatalog(): Catalog {
   const problems0: string[] = [];
-  const cards = withUpgrades(byId(z.array(cardSchema).parse([...gladiatorCards, ...augurCards, ...medicusCards, ...systemCards]), 'card'));
+  const cards = withUpgrades(byId(z.array(cardSchema).parse([...gladiatorCards, ...augurCards, ...medicusCards, ...systemCards, ...implantCards]), 'card'));
   const cat: Catalog = {
     cards: cards as Catalog['cards'],
     intents: byId(z.array(intentSchema).parse(intents), 'intent') as Catalog['intents'],
@@ -110,6 +113,7 @@ export function buildCatalog(): Catalog {
     clocks: byId(z.array(clockSchema).parse(clocksData) as ClockDef[], 'clock'),
     items: byId(z.array(itemSchema).parse(itemsData) as ItemDef[], 'item'),
     curios: byId(z.array(curioSchema).parse(curiosData) as CurioDef[], 'curio'),
+    implants: byId(z.array(implantSchema).parse(implantsData) as ImplantDef[], 'implant'),
   };
   // Campaign L10: every event effect names things that exist.
   for (const ev of Object.values(cat.events))
@@ -122,6 +126,7 @@ export function buildCatalog(): Catalog {
         (e.op === 'clock' && !cat.clocks[e.clock]);
       if (bad) problems0.push(`event ${ev.id}: bad ${e.op} effect`);
     }
+  for (const im of Object.values(cat.implants)) for (const id of im.cards ?? []) if (cat.cards[id]?.source !== 'implant') problems0.push(`implant ${im.id}: bad card ${id}`);
   for (const c of Object.values(cat.curios))
     for (const o of [c.complication, c.costly, c.success]) for (const it of o.items ?? []) if (!cat.items[it]) problems0.push(`curio ${c.id}: unknown item ${it}`);
   for (const r of Object.values(cat.rewards))

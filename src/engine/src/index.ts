@@ -34,6 +34,7 @@ export { contractOffers, awaitingContract, lustrumTargetNext, damnatioReason, re
 export { ALERT, alertTier, alertLootMult, lockdown, startingAlert, patrolEncounter, reinforce, type AlertTier } from './alert';
 export { rarityWeights, rollRarity, prototypePool, drawOffer, offersFor } from './rewards';
 export { slotsUsed, hasRoomFor, componentRoom, gainItem, rollDrops, shardValue } from './items';
-export { itemUsability } from './combat';
+export { itemUsability, upcomingIntents, crewSight } from './combat';
 export { curioTesters, resolveCurio, outcomeFor } from './curio';
 export { baseCardId, upgradedId, playedId, refinable, priceOf, rollMarket, ferrerPrice } from './nodes';
+export { chromeLoad, implantProblem, aurumUpkeep } from './chrome';

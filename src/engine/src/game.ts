@@ -59,7 +59,9 @@ export function characterMaxHp(cat: Catalog, ch: Character): number {
   const base = cat.classes[ch.classId]?.hp ?? 0;
   const bonus = [2, 3, 5].filter((l) => ch.level >= l).length * 6;
   const scars = ch.scars.includes('cold-lungs') ? RULES.scarColdLungsMaxHp : 0;
-  return Math.max(1, base + bonus - scars);
+  // Subdermal Lorica (§6.5, L12).
+  const chrome = (ch.implants ?? []).reduce((n, f) => n + (cat.implants[f.id]?.maxHp ?? 0), 0);
+  return Math.max(1, base + bonus - scars + chrome);
 }
 
 /** Interest due at the next Kalends (§9.2), rounded per line. */

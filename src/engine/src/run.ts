@@ -17,6 +17,7 @@ import { characterMaxHp } from './game';
 import type { Character, GameAction, GameState, MapDef, MunusDef, NodeDef, RunMember, RunPhase, RunState } from './meta';
 import { generateMap } from './mapgen';
 import { nextInt, pick } from './rng';
+import { chromeLoad, setScars } from './chrome';
 import { RULES } from './rules';
 import type { Catalog, CombatState, EncounterAlly, EncounterDef, GameEvent, Id } from './types';
 
@@ -100,9 +101,11 @@ export function encounterFromRun(cat: Catalog, game: GameState, enc: EncounterDe
       stress: m.stress,
       scars: [...m.scars],
       afflictions: [...m.afflictions],
-      deck: m.deck.map((c) => playedId(cat, game, c)),
+      // Campaign L12: implant cards join every fight, outside the deck limit; Load lowers the Resolve threshold.
+      deck: [...m.deck.map((c) => playedId(cat, game, c)), ...(ch.implants ?? []).flatMap((f) => cat.implants[f.id]?.cards ?? [])],
       ...(flawed(m).length ? { flawed: flawed(m) } : {}),
       resolve: ch.stats.resolve,
+      ...(ch.implants?.length ? { implants: ch.implants.map((f) => f.id), chromeLoad: chromeLoad(cat, ch) } : {}),
       ...(ch.traits.includes('cold') ? { traits: ['cold'] } : {}),
     };
   };
@@ -684,7 +687,8 @@ function closeRun(cat: Catalog, game: GameState, outcome: 'success' | 'extracted
       continue;
     }
     ch.stressCarry = mem.stress;
-    ch.scars = [...mem.scars];
+    // L12: Scar stat effects, and the fourth Scar breaks the client (§6.6).
+    events.push(...setScars(ch, mem.scars));
     ch.afflictions = [];
     const cl = pay.clients.find((x) => x.characterId === ch.id)!;
     ch.xp += cl.xp;

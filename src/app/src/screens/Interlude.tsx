@@ -18,6 +18,7 @@ function Action({
   clientId,
   prototype,
   card,
+  med,
   onUse,
 }: {
   a: ActionVM;
@@ -26,12 +27,26 @@ function Action({
   clientId?: string;
   prototype?: number;
   card?: string;
+  /** Campaign L12: what the Valetudinarium form has picked for the acting client. */
+  med?: { implant?: string; fitted?: string; scar?: string; pegged: boolean };
   onUse: () => void;
 }) {
   const who = vm.clients.find((c) => c.id === (tessera?.ownerId === 'domus' ? clientId : tessera?.ownerId));
   const fc = tessera && who && a.stat ? forecastTessera(tessera, who.stats[a.stat]) : undefined;
+  const medBlock = (): string | undefined => {
+    if (!a.needs || !who) return undefined;
+    if (a.needs === 'implant') {
+      if (!med?.implant) return 'Pick an implant.';
+      const price = vm.implants.find((i) => i.id === med.implant)?.price ?? 0;
+      const denars = vm.gauges.find((g) => g.key === 'denars')?.value ?? 0;
+      return who.fit[med.implant] ?? (!med.pegged && price > denars ? `Needs ${price} denars.` : undefined);
+    }
+    if (a.needs === 'fitted') return who.implants.length ? undefined : 'No implant to remove.';
+    return who.scars.length ? undefined : 'No Scar to treat.';
+  };
   const blocked =
-    a.closed ?? (a.needsPrototype && prototype === undefined ? 'No Prototype waiting.' : a.needsCard && !card ? 'No card to upgrade.' : undefined);
+    a.closed ??
+    (a.needsPrototype && prototype === undefined ? 'No Prototype waiting.' : a.needsCard && !card ? 'No card to upgrade.' : medBlock());
   return (
     <article className={`act ${a.closed ? 'act--closed' : ''}`}>
       <header>
@@ -68,10 +83,19 @@ export function InterludeScreen() {
   const [clientId, setClientId] = useState<string | undefined>();
   const [proto, setProto] = useState(0);
   const [upCard, setUpCard] = useState<string | undefined>();
+  const [implant, setImplant] = useState<string | undefined>();
+  const [pegged, setPegged] = useState(false);
+  const [fittedPick, setFitted] = useState<string | undefined>();
+  const [scarPick, setScar] = useState<string | undefined>();
   if (!vm) return null;
   const tessera = vm.tesserae.find((t) => t.id === tid && !t.used);
   const prototype = vm.prototypes[proto] ? proto : vm.prototypes[0] ? 0 : undefined;
   const card = vm.upgradable.find((c) => c.id === upCard)?.id ?? vm.upgradable[0]?.id;
+  const patient = vm.clients.find((c) => c.id === (tessera?.ownerId === 'domus' ? clientId : tessera?.ownerId));
+  const implantDef = vm.implants.find((i) => i.id === implant);
+  const fitted = patient?.implants.find((f) => f.id === fittedPick)?.id ?? patient?.implants[0]?.id;
+  const scar = patient?.scars.find((x) => x.id === scarPick)?.id ?? patient?.scars[0]?.id;
+  const med = { implant, fitted, scar, pegged: pegged && implantDef?.kind === 'ferro' };
   const use = (a: ActionVM) => {
     if (!tessera) return;
     void act({
@@ -81,6 +105,9 @@ export function InterludeScreen() {
       ...(tessera.ownerId === 'domus' && clientId ? { characterId: clientId } : {}),
       ...(a.needsPrototype && prototype !== undefined ? { prototypeIndex: prototype } : {}),
       ...(a.needsCard && card ? { cardId: card } : {}),
+      ...(a.needs === 'implant' && implant ? { implantId: implant, pegged: med.pegged } : {}),
+      ...(a.needs === 'fitted' && fitted ? { implantId: fitted } : {}),
+      ...(a.needs === 'scar' && scar ? { scarId: scar } : {}),
     });
     setTid(undefined);
   };
@@ -165,6 +192,7 @@ export function InterludeScreen() {
         ) : null}
       </section>
 
+      <div className="il__places">
       <section className="il__loc il__loc--tablinum" aria-label="Tablinum">
         <h2>TABLINUM</h2>
         <table className="il__ledger">
@@ -253,6 +281,61 @@ export function InterludeScreen() {
           <Action key={a.id} a={a} vm={vm} tessera={tessera} clientId={clientId} prototype={prototype} card={card} onUse={() => use(a)} />
         ))}
       </section>
+
+      <section className="il__loc il__loc--valetudinarium" aria-label="Valetudinarium">
+        <h2>VALETUDINARIUM</h2>
+        <p className="il__patient">
+          {patient
+            ? `On the table: ${patient.name} · Load ${patient.load}${patient.implants.length ? ` · ${patient.implants.map((f) => f.name + (f.pegged ? ' (pledged)' : '')).join(', ')}` : ''}`
+            : 'Pick a tessera: its client goes on the table.'}
+        </p>
+        <label className="il__upgrade">
+          <span>Implant to fit</span>
+          <select value={implant ?? ''} onChange={(e) => setImplant(e.target.value || undefined)}>
+            <option value="">Choose…</option>
+            {vm.implants.map((i) => (
+              <option key={i.id} value={i.id}>
+                {i.name} · {i.slot} · {i.kind === 'ferro' ? 'Ferro' : 'Aurum'} · Load {i.load} · {i.price}
+              </option>
+            ))}
+          </select>
+        </label>
+        {implantDef ? <p className="il__implant">{implantDef.text}</p> : null}
+        {implantDef?.kind === 'ferro' ? (
+          <label className="il__pledge">
+            <input type="checkbox" checked={pegged} onChange={(e) => setPegged(e.target.checked)} />
+            <span>On the Claudia's pledge: free now, taken back at a missed Kalends.</span>
+          </label>
+        ) : null}
+        {patient?.implants.length ? (
+          <label className="il__upgrade">
+            <span>Implant to remove</span>
+            <select value={fitted} onChange={(e) => setFitted(e.target.value)}>
+              {patient.implants.map((f) => (
+                <option key={f.id} value={f.id}>
+                  {f.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : null}
+        {patient?.scars.length ? (
+          <label className="il__upgrade">
+            <span>Scar to treat</span>
+            <select value={scar} onChange={(e) => setScar(e.target.value)}>
+              {patient.scars.map((x) => (
+                <option key={x.id} value={x.id}>
+                  {x.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : null}
+        {loc('valetudinarium').actions.map((a) => (
+          <Action key={a.id} a={a} vm={vm} tessera={tessera} clientId={clientId} med={med} onUse={() => use(a)} />
+        ))}
+      </section>
+      </div>
 
       <section className="il__kalends" aria-label="Kalends">
         <h2>KALENDS</h2>

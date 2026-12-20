@@ -51,6 +51,7 @@ Stati: `open` → `in progress` → `delivered` → `verified`. Priorità: P1 = 
 | REQ-027 | `bg.node.market`, `bg.node.ferrer` | `environments/node-<id>.webp` | Fondali del Black Market e del Ferrer (campagna L8). Ora carta scura. I ritratti di ricettatore e ferrer restano in attesa finché il gioco non li mostra. | P2 | open | Claude, 2026-12-20 |
 | REQ-028 | `unit.legionary`, `unit.janus`, `unit.dockhand`, `unit.bestiarius`, `unit.smuggler`, `unit.leech`, `unit.barker`, `unit.foreman`, `unit.lanista` | `characters/<id>-idle.png` | Nemici ed élite del Lustrum I (campagna L9). Ora usano lo sprite del Cutter o dell'Enforcer (`standIn`). | P1 | open | Claude, 2026-12-20 |
 | REQ-029 | `bg.ostia-docks`, `bg.subura-market` | `environments/<id>.webp` | Fondali di combattimento per Ostia e il mercato della Subura (campagna L9). Ora carta scura. | P1 | open | Claude, 2026-12-20 |
+| REQ-030 | `card.implant.mantis-burst`, `card.implant.cut-down` | `cards/<id>.png` | Carte Implant delle Mantis Blades (campagna L12). Ora riquadro segnaposto. | P2 | open | Claude, 2026-12-20 |
 
 ### Dettagli
 
@@ -143,3 +144,7 @@ Stati: `open` → `in progress` → `delivered` → `verified`. Priorità: P1 = 
 **REQ-029 · Fondali di distretto.** 3840×1600, opachi, nessuna figura né scritta, stesso orizzonte e linea del pavimento di `bg.subura-causeway`.
 - `bg.ostia-docks`: banchine di container a Ostia di notte sotto la pioggia, container arrugginiti con i marchi dei Collegia, una gru a portale, banchina di travertino, riflessi bagnati, una luce da lavoro giallo zolfo. Rome/cyber ≈ 35/65.
 - `bg.subura-market`: strada del mercato notturno della Subura, tende rattoppate, banchi di chip e cibo di strada, un arco rotto con schermi spectacast spenti, pozzanghere. Rome/cyber ≈ 40/60.
+
+**REQ-030 · Carte Implant.** 768×768, opache, nessuna scritta né cornice, Rome/cyber ≈ 25/75 (cromo in primo piano).
+- `card.implant.mantis-burst`: due lame da avambraccio che scattano fuori da una guaina cromata, la pioggia schizza dai fili.
+- `card.implant.cut-down`: un unico fendente verso il basso di una lama mantide, scintilla giallo zolfo sul filo.

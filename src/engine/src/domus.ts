@@ -2,6 +2,7 @@
  * Interlude between munera (GDD §8; plan §3.6, S8): tesserae, Tablinum and Fabrica, the Kalends.
  * Pure like the other reducers: the input state is never mutated; invalid actions are rejected.
  */
+import { fitImplant, implantProblem, removeImplant, repossessPledges, setScars } from './chrome';
 import { drawScene, hire, hireProblem, householdUpkeep, rollRecruits, settleHousehold } from './atrium';
 import { advanceClock, CLOCK } from './clocks';
 import { damnatioReason, MUNERA_PER_LUSTRUM } from './cursus';
@@ -84,6 +85,7 @@ export function locationAction(cat: Catalog, actionId: Id): LocationActionDef | 
 export function actionClosed(game: GameState, a: LocationActionDef): string | undefined {
   if (a.closed) return a.closed;
   if (a.id.startsWith('atrium.') && game.domus.lustrum === 0) return 'The Atrium opens with Lustrum I.';
+  if (a.id.startsWith('valetudinarium.') && game.domus.lustrum === 0) return 'The Valetudinarium opens with Lustrum I.';
   return undefined;
 }
 
@@ -98,13 +100,18 @@ export function kalendsToPay(game: GameState): number {
   return game.domus.debt.filter((l) => !deferred.includes(l.creditor)).reduce((n, l) => n + Math.round(l.principal * l.rate), 0) + householdUpkeep(game);
 }
 
-function applyInterludeEffects(
-  cat: Catalog,
-  s: GameState,
-  effects: readonly InterludeEffect[],
-  prototypeIndex: number | undefined,
-  cardId?: Id,
-): GameEvent[] {
+interface ActionTarget {
+  prototypeIndex?: number;
+  cardId?: Id;
+  characterId?: Id;
+  implantId?: Id;
+  pegged?: boolean;
+  scarId?: Id;
+}
+
+function applyInterludeEffects(cat: Catalog, s: GameState, effects: readonly InterludeEffect[], target: ActionTarget): GameEvent[] {
+  const { prototypeIndex, cardId } = target;
+  const who = target.characterId ? s.domus.roster.find((c) => c.id === target.characterId) : undefined;
   const out: GameEvent[] = [];
   const d = s.domus;
   for (const e of effects) {
@@ -146,6 +153,34 @@ function applyInterludeEffects(
         const line = biggestLine(s);
         if (!d.interlude!.deferred.includes(line.creditor)) d.interlude!.deferred.push(line.creditor);
         out.push({ type: 'KalendsDeferred', payload: { creditor: line.creditor } });
+        break;
+      }
+      case 'fitImplant':
+        if (who && target.implantId) out.push(...fitImplant(cat, s, who, target.implantId, !!target.pegged));
+        break;
+      case 'removeImplant':
+        if (who && target.implantId) out.push(...removeImplant(cat, who, target.implantId, 'removed'));
+        break;
+      case 'treatScar':
+        if (who && target.scarId && who.scars.includes(target.scarId)) {
+          out.push(...setScars(who, who.scars.filter((x) => x !== target.scarId)));
+          out.push({ type: 'ScarTreated', payload: { characterId: who.id, scar: target.scarId } });
+        }
+        break;
+      case 'clientScar': {
+        if (!who) break;
+        const pool = cat.scars.filter((x) => !who.scars.includes(x));
+        if (!pool.length) break;
+        const scar = pool[nextInt(s.domus.rng, pool.length)]!;
+        out.push({ type: 'ScarGained', payload: { characterId: who.id, id: scar } });
+        out.push(...setScars(who, [...who.scars, scar]));
+        break;
+      }
+      case 'clientStress': {
+        if (!who) break;
+        const before = who.stressCarry;
+        who.stressCarry = Math.max(0, Math.min(RULES.stressMax - 1, who.stressCarry + e.delta));
+        out.push({ type: 'StressChanged', payload: { characterId: who.id, delta: who.stressCarry - before } });
         break;
       }
       case 'recruits':
@@ -233,14 +268,22 @@ export function reduceDomus(cat: Catalog, game: GameState, action: GameAction): 
       if (a.target === 'prototype' && (action.prototypeIndex === undefined || !game.domus.prototypes[action.prototypeIndex]))
         return reject(game, 'Pick a Prototype');
       if (a.target === 'card' && !(action.cardId && upgradableInCollection(cat, game).includes(action.cardId))) return reject(game, 'Pick a card to upgrade');
+      if (a.target === 'implant') {
+        const problem = implantProblem(cat, ch, action.implantId, action.pegged);
+        if (problem) return reject(game, problem);
+      }
+      if (a.target === 'fitted' && !ch.implants?.some((f) => f.id === action.implantId)) return reject(game, 'Pick an implant to remove');
+      if (a.target === 'scar' && !(action.scarId && ch.scars.includes(action.scarId))) return reject(game, 'Pick a Scar to treat');
+      // Implants are paid up front, whatever the roll; on the Claudia's pledge they cost nothing now (§6.5).
+      const denars = (a.cost?.denars ?? 0) + (a.target === 'implant' && !action.pegged ? (cat.implants[action.implantId!]?.price ?? 0) : 0);
       if ((a.cost?.components ?? 0) > game.domus.components) return reject(game, 'Not enough Components');
-      if ((a.cost?.denars ?? 0) > game.domus.gauges.denars) return reject(game, 'Not enough denars');
+      if (denars > game.domus.gauges.denars) return reject(game, `Not enough denars: ${denars}`);
       const s = structuredClone(game);
       const d = s.domus;
       const sil = d.interlude!;
       sil.tesserae.find((x) => x.id === t.id)!.used = true;
       d.components -= a.cost?.components ?? 0;
-      d.gauges.denars -= a.cost?.denars ?? 0;
+      d.gauges.denars -= denars;
       const stat = ch.stats[a.stat];
       const total = t.value + stat - (t.quality === 'unstable' ? 1 : 0);
       const band = bandFor(total);
@@ -249,7 +292,16 @@ export function reduceDomus(cat: Catalog, game: GameState, action: GameAction): 
       const events: GameEvent[] = [
         { type: 'TesseraResolved', payload: { actionId: a.id, characterId: ch.id, roll: t.value, stat, quality: t.quality, total, band } },
       ];
-      events.push(...applyInterludeEffects(cat, s, a.outcomes[band], action.prototypeIndex, action.cardId));
+      events.push(
+        ...applyInterludeEffects(cat, s, a.outcomes[band], {
+          prototypeIndex: action.prototypeIndex,
+          cardId: action.cardId,
+          characterId: ch.id,
+          implantId: action.implantId,
+          pegged: action.pegged,
+          scarId: action.scarId,
+        }),
+      );
       return { state: s, events };
     }
     case 'payKalends': {
@@ -281,6 +333,8 @@ export function reduceDomus(cat: Catalog, game: GameState, action: GameAction): 
       const events: GameEvent[] = [{ type: 'KalendsMissed', payload: { due: kalendsToPay(game), inARow: s.domus.cursus.missedInARow } }];
       events.push(...advanceClock(s, CLOCK.exactores, 1));
       events.push(...settleHousehold(s));
+      // §6.5: the Claudia take their pledged chrome back.
+      events.push(...repossessPledges(cat, s));
       events.push(...fall(s));
       return { state: s, events };
     }

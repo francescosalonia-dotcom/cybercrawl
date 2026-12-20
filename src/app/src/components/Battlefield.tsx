@@ -87,6 +87,7 @@ function IntentBadge({ u }: { u: UnitVM }) {
         ) : null}
       </div>
       {it.targetName && !changed ? <div className="intent__target">→ {it.targetName.toUpperCase()}</div> : null}
+      {it.ahead?.length ? <div className="intent__ahead">then {it.ahead.join(' · ')}</div> : null}
       {changed ? (
         <div className="intent__row intent__row--after">
           <span className="intent__arrow">▸</span>
