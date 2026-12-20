@@ -36,7 +36,7 @@ Stati: `open` → `in progress` → `delivered` → `verified`. Priorità: P1 = 
 | REQ-004 | `card.gladiator.shield-bash` | `cards/gladiator.shield-bash.png` | Carta Core del Gladiator (2 copie in ogni mazzo). | P1 | verified | Claude, 2026-12-20 |
 | REQ-005 | `card.augur.janus-gate` | `cards/augur.janus-gate.png` | Program dell'Augur nel mazzo dell'apertura. | P1 | verified | Claude, 2026-12-20 |
 | REQ-006 | `portrait.*` (5) | `characters/<unità>-portrait.png` | Ritratti di Augur, Gladiator, Medicus, Cutter, Enforcer (oggi ritaglio dello sprite). | P2 | delivered | Claude, 2026-12-20 |
-| REQ-007 | carte senza arte (11) | `cards/<id>.png` | Terminus, Blood for the Crowd, Stim Dart, Anaesthetic, Cauterize, Static, Lethe, Libitina, Thumbs Down, Mantis Burst, Pharmakon Overdose. | P2 | open | Claude, 2026-12-20 |
+| REQ-007 | carte senza arte (11) | `cards/<id>.png` | Terminus, Blood for the Crowd, Stim Dart, Anaesthetic, Cauterize, Static, Lethe, Libitina, Thumbs Down, Mantis Burst, Pharmakon Overdose. | P2 | delivered | Claude, 2026-12-20 |
 | REQ-008 | `fx.impact`, `fx.sync`, `fx.interrupt`, `fx.flatline` | `effects/*.png` | Effetti di combattimento (oggi animazioni CSS). | P3 | open | Claude, 2026-12-20 |
 | REQ-009 | `unit.drone` | `drone.idle` → `characters/drone-idle.png` | Spectacast Drone, solo nello scontro di prova `subura-crowd`. | P3 | open | Claude, 2026-12-20 |
 | REQ-015 | `card.gladiator.rusted-trident`, `card.gladiator.crowd-pleaser`, `card.augur.echo-shard`, `card.augur.hush-daemon`, `card.medicus.back-alley-suture`, `card.medicus.sedative-mist` | `cards/<id>.png` | Le 6 carte Prototype (carte della run) offerte come ricompensa nel Munus Zero. | P2 | delivered | Claude, 2026-12-20 |
