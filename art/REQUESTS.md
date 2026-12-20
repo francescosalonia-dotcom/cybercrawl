@@ -40,10 +40,12 @@ Stati: `open` → `in progress` → `delivered` → `verified`. Priorità: P1 = 
 | REQ-008 | `fx.impact`, `fx.sync`, `fx.interrupt`, `fx.flatline` | `effects/*.png` | Effetti di combattimento (oggi animazioni CSS). | P3 | open | Claude, 2026-12-20 |
 | REQ-009 | `unit.drone` | `drone.idle` → `characters/drone-idle.png` | Spectacast Drone, solo nello scontro di prova `subura-crowd`. | P3 | open | Claude, 2026-12-20 |
 | REQ-015 | `card.gladiator.rusted-trident`, `card.gladiator.crowd-pleaser`, `card.augur.echo-shard`, `card.augur.hush-daemon`, `card.medicus.back-alley-suture`, `card.medicus.sedative-mist` | `cards/<id>.png` | Le 6 carte Prototype (carte della run) offerte come ricompensa nel Munus Zero. | P2 | open | Claude, 2026-12-20 |
-| REQ-016 | `bg.latibulum` | `latibulum` → `environments/latibulum.webp` | Sfondo del rifugio (nodo 3 del Munus Zero): scelta fra Rest, Calm, Extract. Ora sfondo scuro in codice. | P1 | in progress | Claude, 2026-12-20 |
-| REQ-017 | `portrait.marcus-vell` | `characters/marcus-vell-portrait.png` | Ritratto del Publican sulla carta evento *The Quiet Tax* (nodo 4 del Munus Zero). Ora iniziali in codice. | P1 | in progress | Claude, 2026-12-20 |
+| REQ-016 | `bg.latibulum` | `latibulum` → `environments/latibulum.webp` | Sfondo del rifugio (nodo 3 del Munus Zero): scelta fra Rest, Calm, Extract. Ora sfondo scuro in codice. | P1 | delivered | Claude, 2026-12-20 |
+| REQ-017 | `portrait.marcus-vell` | `characters/marcus-vell-portrait.png` | Ritratto del Publican sulla carta evento *The Quiet Tax* (nodo 4 del Munus Zero). Ora iniziali in codice. | P1 | delivered | Claude, 2026-12-20 |
 
 ### Dettagli
+
+**Consegna REQ-016–017 · 2026-12-20 · branch `art/p1-reinforcements-cards` · PR #17.** Latibulum e Marcus Vell esportati e registrati in `art/munus-zero.runtime.json`. Prompt e dimensioni native/esportate: `art/munus-zero-production.json`; controlli: `art/munus-zero-validation.json`. Nuove consegne `delivered`, in attesa di verifica in gioco; REQ-001–005 restano `verified` su indicazione di Francesco.
 
 **Consegna REQ-001–005 · 2026-12-20 · branch `art/p1-reinforcements-cards`.** Cinque PNG esportati e registrati in `art/subura.runtime.json` e `art/cards.runtime.json`. Prompt e provenienza: `art/p1-production.json`; controlli tecnici: `art/p1-validation.json`; anteprima su fondi chiaro/scuro e a 120 px in grigio: `art/p1-review.png`. Asset considerati verificati su indicazione esplicita di Francesco in questa sessione (2026-12-20).
 

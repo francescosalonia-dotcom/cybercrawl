@@ -87,7 +87,7 @@
       }
     }
   ],
-  "in_game": "pending code-agent verification",
+  "in_game": "verified: Francesco explicitly instructed treating REQ-001\u2013005 as verified in this session (2026-12-20); no additional local gameplay check performed",
   "tests": "pnpm test and pnpm typecheck could not start: dependencies unavailable; offline install lacks metadata and registry.npmjs.org fails DNS resolution",
   "visual_review": "passed: full figures facing left, no baked floor shadows, clear light/dark alpha edges, distinct silhouettes at 120 px in grayscale, two text-free card compositions"
 }
