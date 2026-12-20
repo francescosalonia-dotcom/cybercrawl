@@ -21,9 +21,9 @@ if (existsSync(artDir))
   for (const f of readdirSync(artDir).filter((n) => n.endsWith('.runtime.json')))
     for (const [k, v] of Object.entries(JSON.parse(readFileSync(join(artDir, f), 'utf8')) as Record<string, { src: string }>)) runtime.set(k, v);
 const rows = m.assets.map((a) => {
-  const rt = a.runtime ? runtime.get(a.runtime) : undefined;
+  const rt = runtime.get(a.runtime ?? a.key);
   const rtExists = !!rt && existsSync(join(root, 'public', rt.src.replace(/^\//, '')));
-  if (rtExists) a.file = `${rt!.src.replace(/^\/assets\//, '')} (art runtime: ${a.runtime})`;
+  if (rtExists) a.file = `${rt!.src.replace(/^\/assets\//, '')} (art runtime: ${a.runtime ?? a.key})`;
   const finalExists = rtExists || existsSync(join(root, 'public/assets', a.file));
   const phExists = a.placeholder ? existsSync(join(root, 'public/assets', a.placeholder)) : false;
   if (a.placeholder && !phExists) problems.push(`${a.key}: placeholder missing (${a.placeholder})`);

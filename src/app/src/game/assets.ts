@@ -12,8 +12,8 @@ interface Entry {
 /** Entry of an art runtime file produced by the art pipeline (see docs/asset-contract.md). */
 interface RuntimeEntry {
   src: string;
-  width: number;
-  height: number;
+  width?: number;
+  height?: number;
   /** Ground pivot in normalized canvas coordinates [x, y]. */
   pivot?: [number, number];
   facing?: 'left' | 'right';
@@ -49,11 +49,12 @@ for (const table of Object.values(runtimeFiles)) for (const [k, v] of Object.ent
 const byKey = new Map<string, Entry>((manifest.assets as Entry[]).map((a) => [a.key, a]));
 
 function fromRuntime(e: Entry): ArtMeta | undefined {
-  const r = e.runtime ? runtime.get(e.runtime) : undefined;
+  // An art runtime entry matches the manifest's `runtime` field, or the manifest key itself (cards.runtime.json).
+  const r = runtime.get(e.runtime ?? e.key);
   if (!r) return undefined;
   const url = urlByPath.get(r.src.replace(/^\/?assets\//, ''));
   if (!url) return undefined;
-  return { url, width: r.width, height: r.height, ...(r.pivot ? { pivot: r.pivot } : {}), ...(r.facing ? { facing: r.facing } : {}) };
+  return { url, ...(r.width ? { width: r.width } : {}), ...(r.height ? { height: r.height } : {}), ...(r.pivot ? { pivot: r.pivot } : {}), ...(r.facing ? { facing: r.facing } : {}) };
 }
 
 /**

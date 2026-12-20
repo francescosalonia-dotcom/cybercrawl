@@ -6,7 +6,7 @@ Deckbuilding roguelite tattico, Roma cyberpunk 2111. Il giocatore è il capofami
 
 - **Fase corrente:** Gate 1. Un solo combattimento giocabile (Augur, Gladiator, Medicus contro Subura Cutter e Vigiles Enforcer). Non estendere a mappa, Domus, debito o campagna prima che il design approvi questo combattimento.
 - v0.2 (2026-12-20): tooltip parole chiave, mano a ventaglio oltre 4 carte, vista pianificazione delle mani (DECISIONS C13–C16); pesca della mano successiva a fine turno (C18).
-- Test: 49 verdi. Smoke test Playwright verde. Asset: tutti segnaposto (vedi `docs/ASSET-INVENTORY.md`).
+- Test: 49 verdi. Smoke test Playwright verde. Asset: sfondo Subura, 5 sprite e 13 carte dall'arte (branch art/subura-idle e art/opening-cards uniti); il resto segnaposto (vedi `docs/ASSET-INVENTORY.md`).
 
 ## Comandi
 
