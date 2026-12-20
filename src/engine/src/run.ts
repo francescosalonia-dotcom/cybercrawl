@@ -91,10 +91,13 @@ export function encounterFromRun(cat: Catalog, game: GameState, enc: EncounterDe
     if (!m) continue;
     used.add(m.characterId);
     idMap.set(a.unitId, m.characterId);
-    const { unitId: _u, classId: _c, deck: _d, hp: _h, stress: _s, level: _l, openingHand, drawOrder, ...rest } = a;
+    const { unitId: _u, classId: _c, deck: _d, hp: _h, stress: _s, level: _l, openingHand, drawOrder, hpPct, ...rest } = a;
     // Scripted hands only while the Lares guides (first Munus Zero attempt, plan §2.1).
     const guided = run.presetKit ? { ...(openingHand ? { openingHand } : {}), ...(drawOrder ? { drawOrder } : {}) } : {};
-    allies.push(toAlly(m, { ...rest, ...guided }));
+    const ally = toAlly(m, { ...rest, ...guided });
+    // Scripted wound (node 5): enter at most hpPct of max HP, never above the run's own HP.
+    if (hpPct !== undefined) ally.hp = Math.min(ally.hp ?? m.hp, Math.max(1, Math.floor((m.maxHp * hpPct) / 100)));
+    allies.push(ally);
   }
   let slot = Math.max(0, ...allies.map((a) => a.slot));
   for (const m of alive) {
@@ -132,8 +135,16 @@ function harvestCombat(cat: Catalog, run: RunState, combat: CombatState): void {
       // Stabilize (DECISIONS C25): 20% HP, +15 Stress, one Scar.
       m.hp = Math.max(1, Math.floor(u.maxHp * 0.2));
       m.stress = Math.min(RULES.stressMax, m.stress + RULES.reviveStress);
-      const scar = pick(run.rng, cat.scars.filter((s) => !m.scars.includes(s)));
-      if (scar) m.scars.push(scar);
+      const scripted = combat.scriptedScar && !m.scars.includes(combat.scriptedScar) ? combat.scriptedScar : undefined;
+      const scar = scripted ?? pick(run.rng, cat.scars.filter((s) => !m.scars.includes(s)));
+      if (scripted) delete combat.scriptedScar;
+      if (scar) {
+        m.scars.push(scar);
+        if (scar === 'cold-lungs') {
+          m.maxHp = Math.max(1, m.maxHp - RULES.scarColdLungsMaxHp);
+          m.hp = Math.min(m.hp, m.maxHp);
+        }
+      }
     } else {
       m.hp = Math.max(1, u.hp);
     }
@@ -175,7 +186,8 @@ export function startRun(cat: Catalog, game: GameState, munusId: Id, seed: numbe
         characterId: c!.id,
         hp: maxHp,
         maxHp,
-        stress: c!.stressCarry,
+        // Night Terrors (§6.6): every munus starts with more Stress.
+        stress: Math.min(RULES.stressMax, c!.stressCarry + (c!.scars.includes('night-terrors') ? RULES.scarNightTerrorsStress : 0)),
         scars: [...c!.scars],
         afflictions: [],
         deck: deck.map((defId) => ({ defId, origin: 'base' as const })),

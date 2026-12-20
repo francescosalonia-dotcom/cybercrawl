@@ -105,6 +105,7 @@ export const encounterSchema = z.object({
   name: z.string(),
   seed: z.number().int(),
   background: z.string().optional(),
+  scriptedScar: z.string().optional(),
   allies: z
     .array(
       z.object({
@@ -123,6 +124,7 @@ export const encounterSchema = z.object({
         maxHp: z.number().int().min(1).optional(),
         scars: z.array(z.string()).optional(),
         afflictions: z.array(z.string()).optional(),
+        hpPct: z.number().int().min(1).max(100).optional(),
       }),
     )
     .min(1)
@@ -137,6 +139,7 @@ export const encounterSchema = z.object({
         hp: z.number().int().optional(),
         patternStart: z.number().int().optional(),
         firstTarget: z.string().optional(),
+        firstIntent: z.string().optional(),
       }),
     )
     .min(1)

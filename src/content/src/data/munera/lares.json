@@ -11,5 +11,7 @@
   { "id": "flatline", "on": "UnitFlatlined", "text": "Down, not gone. Reach them before the Toll." },
   { "id": "refuge", "on": "NodeEntered", "match": { "nodeType": "latibulum" }, "text": "Rest mends bodies. Calm mends heads and cools the Vigs." },
   { "id": "refuge-done", "on": "RefugeUsed", "text": "Stress walks home with them. Watch it like blood." },
-  { "id": "event", "on": "EventShown", "text": "Every answer moves the house. The arrows show which way." }
+  { "id": "event", "on": "EventShown", "text": "Every answer moves the house. The arrows show which way." },
+  { "id": "n5-start", "node": "n5", "on": "CombatStarted", "text": "The Junkie wants Varro. If he drops, Aemilia can bring him back." },
+  { "id": "scar", "on": "ScarRolled", "text": "That one stays with him. Scars walk home too." }
 ]

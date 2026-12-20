@@ -26,7 +26,17 @@ function PartyStrip({ party }: { party: PartyVM[] }) {
               <span title="Stress">STRESS {p.stress}</span>
             </span>
           )}
-          {p.scars.length ? <span className="party__scars">Scars: {p.scars.join(', ')}</span> : null}
+          {p.scars.length ? (
+            <span className="party__scars">
+              Scars:{' '}
+              {p.scars.map((sc, i) => (
+                <span key={sc.id} title={sc.text}>
+                  {i ? ', ' : ''}
+                  {sc.name} <small>({sc.text})</small>
+                </span>
+              ))}
+            </span>
+          ) : null}
           {p.afflictions.length ? <span className="party__afflictions">Afflicted: {p.afflictions.join(', ')}</span> : null}
         </li>
       ))}

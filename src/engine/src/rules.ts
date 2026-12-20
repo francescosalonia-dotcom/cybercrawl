@@ -62,6 +62,9 @@ export const RULES = {
   /** Latibulum Calm: Stress removed from each living client, and Vigiles Alert lowered. PROVISIONAL. */
   latibulumCalmStress: 25,
   latibulumCalmAlert: 20,
+  /** §6.6 Scar effects in play (S6). Cold Lungs: max HP lost. Night Terrors: Stress at munus start. */
+  scarColdLungsMaxHp: 6,
+  scarNightTerrorsStress: 10,
   /** §5.1 timeline length shown to the player. */
   timelineLength: 10,
   /** Sync memory, longer than any Sync window in the catalogue. */

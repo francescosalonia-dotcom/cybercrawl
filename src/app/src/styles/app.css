@@ -536,3 +536,4 @@ a.link:hover, .link:hover { color: var(--aes-sulfur); }
 .lares__who { font: 600 15px var(--aes-data); letter-spacing: .16em; color: var(--aes-steel); }
 .lares__text { font: 600 26px/1.25 var(--aes-body); }
 .stage--meta .lares { top: auto; bottom: 150px; }
+.party__scars small { text-transform: none; color: var(--aes-steel); }

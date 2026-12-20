@@ -1,0 +1,20 @@
+{
+  "source": "docs/MUNUS-ZERO-PLAN.md §2 node 5 (Munus Zero S6)",
+  "type": "scenario, not a save file",
+  "setup": "First Munus Zero attempt, the crew enters Garum Alley (n5) at full HP and 0 Stress. Varro enters at 30% HP; the Junkie's first intent is a scripted Garum Frenzy on him; Aemilia opens with Stabilize; the first Scar is Cold Lungs.",
+  "initial": {
+    "tick": 0,
+    "units": {
+      "varro": { "hp": 14, "maxHp": 48, "nextAt": 4 },
+      "aemilia": { "nextAt": 2, "hand": ["medicus.stabilize", "medicus.patch", "medicus.scalpel", "medicus.triage"] },
+      "junkie": { "nextAt": 1, "intent": "Garum Frenzy", "target": "varro" }
+    }
+  },
+  "sequence": [
+    { "do": "advance", "expect": { "tick": 2, "varro.hp": 0, "varro.flatline": true, "event": "UnitFlatlined", "junkie.intent": "Frenzy" } },
+    { "do": "advanceToActor", "actor": "aemilia", "expect": { "tick": 2 } },
+    { "do": "play", "actor": "aemilia", "card": "medicus.stabilize", "target": "varro",
+      "expect": { "varro.flatline": false, "varro.hp": 9, "varro.maxHp": 42, "varro.scars": ["cold-lungs"], "event": "ScarRolled" } }
+  ],
+  "afterwards": { "run.varro.maxHp": 42, "nextFight.varro.maxHp": 42, "home.varro.maxHp": 42 }
+}
