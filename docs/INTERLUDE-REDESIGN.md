@@ -1,6 +1,6 @@
 # Interlude · riprogettazione "alla Citizen Sleeper"
 
-Proposta di design, 2026-12-20. Stato: **da approvare** (Francesco). Nessun codice toccato: si costruisce dopo la Tappa D (L17), perché il thread della campagna tocca ancora la Domus.
+Proposta di design, 2026-12-20. Stato: **approvato** (Francesco, 2026-12-20: Q1 su scheda, Q2–Q6 "Approvo tutto"). Si costruisce dopo la Tappa D, fette I1–I4.
 
 Mockup (segnaposto, non arte): `interlude-redesign/mockup-citta.png` e `mockup-luogo-subura.png` nella cartella del progetto.
 
@@ -125,13 +125,13 @@ Fino alla consegna: panorama segnaposto (carta scura con le sagome dei luoghi) e
 | I3 | Le altre 6 Opere, esclusioni, link ai munera e ai Comitia, ritratti segnaposto |
 | I4 | Bot e taratura con `sim:campaign`, smoke da tastiera, screenshot |
 
-## 8. Domande aperte
+## 8. Domande (tutte decise)
 
 | # | Domanda | Proposta |
 | --- | --- | --- |
 | Q1 | Il "turno di gioco" delle Opere è l'Interlude o un giorno? | **Deciso (Francesco, 2026-12-20): l'Interlude**, 4 per Lustrum, un solo tiro di tesserae ciascuno |
-| Q2 | Un panorama solo (casa + città) o due livelli (prima la Domus in sezione, poi la città)? | Uno solo: un'immagine, un clic in meno, la casa che "guarda" la città |
-| Q3 | Una Complicazione può far **perdere** segmenti a un'Opera? | No: costa qualcosa ma non toglie progresso; la punizione è la scadenza. Si può aggiungere su Opere specifiche |
-| Q4 | I munera spingono le Opere (+1 al massimo per munus)? | Sì, leggero |
-| Q5 | Citizen Sleeper mostra probabilità perché il dado lascia un margine di caso; qui la fascia è certa appena vedi la tessera. Va bene così, o vuoi un margine di caso anche dopo la scelta? | Restare deterministici: si pianifica, come in combattimento con la mano successiva visibile |
-| Q6 | Le Opere del §3.3 vanno bene come prima stesura, o ci sono storie che vuoi tu al loro posto? | Partire da queste otto |
+| Q2 | Un panorama solo (casa + città) o due livelli (prima la Domus in sezione, poi la città)? | **Approvata:** Uno solo: un'immagine, un clic in meno, la casa che "guarda" la città |
+| Q3 | Una Complicazione può far **perdere** segmenti a un'Opera? | **Approvata:** No: costa qualcosa ma non toglie progresso; la punizione è la scadenza. Si può aggiungere su Opere specifiche |
+| Q4 | I munera spingono le Opere (+1 al massimo per munus)? | **Approvata:** Sì, leggero |
+| Q5 | Citizen Sleeper mostra probabilità perché il dado lascia un margine di caso; qui la fascia è certa appena vedi la tessera. Va bene così, o vuoi un margine di caso anche dopo la scelta? | **Approvata:** Restare deterministici: si pianifica, come in combattimento con la mano successiva visibile |
+| Q6 | Le Opere del §3.3 vanno bene come prima stesura, o ci sono storie che vuoi tu al loro posto? | **Approvata:** Partire da queste otto |
