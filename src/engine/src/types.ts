@@ -7,6 +7,8 @@
  * (no classes, functions or cycles) so it can go through JSON.stringify.
  */
 
+import type { MunusDef } from './meta';
+
 export type Id = string;
 export type Tick = number;
 export type ClassId = 'gladiator' | 'augur' | 'medicus' | 'faber' | 'mimus' | 'speculator';
@@ -169,6 +171,10 @@ export interface Catalog {
   classes: Record<string, ClassDef>;
   conditions: Record<Id, AfflictionDef>;
   scars: Id[];
+  /** Encounters by id (single combats and run nodes). */
+  encounters: Record<Id, EncounterDef>;
+  /** Munera (run maps) by id. */
+  munera: Record<Id, MunusDef>;
 }
 
 /* ------------------------------------------------------------------ */
@@ -188,6 +194,11 @@ export interface EncounterAlly {
   deck?: Id[];
   /** Card def ids for the first hand (scripted openings). */
   openingHand?: Id[];
+  /** Run layer: display name, max HP, scars and afflictions carried from the run. */
+  name?: string;
+  maxHp?: number;
+  scars?: Id[];
+  afflictions?: Id[];
 }
 
 export interface EncounterEnemy {

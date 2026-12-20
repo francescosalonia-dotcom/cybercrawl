@@ -1,0 +1,20 @@
+{
+  "id": "munus-zero",
+  "name": "Munus Zero · The First Collection",
+  "kind": "tutorial",
+  "start": "n1",
+  "party": ["varro", "iunia", "aemilia"],
+  "contract": { "denars": 400, "xp": 30 },
+  "background": "bg.subura-causeway",
+  "nodes": [
+    { "id": "n1", "act": 1, "col": 1, "lane": 1, "type": "combat", "next": ["n2"], "seed": 11, "encounter": "mz-cutter", "label": "Causeway Steps" },
+    { "id": "n2", "act": 1, "col": 2, "lane": 1, "type": "combat", "next": ["n3"], "seed": 12, "encounter": "subura-opening", "label": "Subura Causeway" },
+    { "id": "n3", "act": 1, "col": 3, "lane": 1, "type": "latibulum", "next": ["n4"], "seed": 13, "label": "Cellar Refuge" },
+    { "id": "n4", "act": 2, "col": 4, "lane": 1, "type": "event", "next": ["n5"], "seed": 14, "event": "quiet-tax", "label": "The Publican" },
+    { "id": "n5", "act": 2, "col": 5, "lane": 1, "type": "combat", "next": ["n6"], "seed": 15, "encounter": "mz-flatline", "label": "Garum Alley" },
+    { "id": "n6", "act": 3, "col": 6, "lane": 1, "type": "target", "next": [], "seed": 16, "encounter": "mz-target", "label": "The Optio's Post" },
+    { "id": "s1", "act": 1, "col": 2, "lane": 0, "type": "curio", "next": [], "seed": 21, "sealed": true },
+    { "id": "s2", "act": 2, "col": 4, "lane": 2, "type": "market", "next": [], "seed": 22, "sealed": true },
+    { "id": "s3", "act": 2, "col": 5, "lane": 0, "type": "elite", "next": [], "seed": 23, "sealed": true }
+  ]
+}

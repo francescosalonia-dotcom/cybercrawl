@@ -49,6 +49,8 @@ export const RULES = {
   recklessSelfDamage: 2,
   /** PROVISIONAL forecast: future ally turns assumed to spend this much Tempo. */
   forecastAllySpend: 3,
+  /** §7.4 Vigiles Alert gained by the run for every combat. */
+  runAlertPerCombat: 3,
   /** §5.1 timeline length shown to the player. */
   timelineLength: 10,
   /** Sync memory, longer than any Sync window in the catalogue. */

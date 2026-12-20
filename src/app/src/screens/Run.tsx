@@ -1,0 +1,146 @@
+import { useEffect, useMemo } from 'react';
+import { App } from '../App';
+import { artUrl } from '../game/assets';
+import { catalog } from '../game/engine';
+import { useMeta } from '../game/meta-store';
+import { buildMapView, buildParty, stubNode, type PartyVM } from '../game/present-run';
+import { useGame } from '../game/store';
+
+function PartyStrip({ party }: { party: PartyVM[] }) {
+  return (
+    <ul className="party" aria-label="Party">
+      {party.map((p) => (
+        <li key={p.id} className={`party__m ${p.dead ? 'party__m--dead' : ''}`}>
+          <span className="party__class">{p.className.toUpperCase()}</span>
+          <b>{p.name}</b>
+          {p.dead ? (
+            <span className="party__dead">DEAD</span>
+          ) : (
+            <span className="party__vitals">
+              <span title="Hit points">
+                HP {p.hp}/{p.maxHp}
+              </span>
+              <span className="party__bar" aria-hidden="true">
+                <i style={{ width: `${(100 * p.hp) / p.maxHp}%` }} />
+              </span>
+              <span title="Stress">STRESS {p.stress}</span>
+            </span>
+          )}
+          {p.scars.length ? <span className="party__scars">Scars: {p.scars.join(', ')}</span> : null}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function MapScreen() {
+  const game = useMeta((s) => s.game)!;
+  const act = useMeta((s) => s.act);
+  const vm = useMemo(() => buildMapView(catalog, game), [game]);
+  const bg = artUrl(vm.background);
+  return (
+    <main className="map" style={bg ? { backgroundImage: `linear-gradient(rgba(20,30,43,.86), rgba(20,30,43,.94)), url(${bg})` } : undefined}>
+      <header className="map__head">
+        <div>
+          <span className="domus__kicker">MUNUS</span>
+          <h1>{vm.name}</h1>
+        </div>
+        <div className="gauge gauge--alert" title="Vigiles Alert: the city notices you">
+          <span>VIGILES ALERT</span>
+          <b>{vm.alert}</b>
+        </div>
+      </header>
+      <svg className="map__edges" width="1920" height="1080" aria-hidden="true">
+        {vm.edges.map((e, i) => (
+          <line
+            key={i}
+            x1={e.from.x}
+            y1={e.from.y}
+            x2={e.to.x}
+            y2={e.to.y}
+            className={`map__edge ${e.dashed ? 'map__edge--sealed' : ''} ${e.walked ? 'map__edge--walked' : ''}`}
+          />
+        ))}
+      </svg>
+      <ol className="map__nodes" aria-label="Map">
+        {vm.nodes.map((n) => (
+          <li key={n.id} className={`node node--${n.state} node--${n.type}`} style={{ left: n.x, top: n.y }}>
+            <button
+              type="button"
+              disabled={n.state !== 'reachable'}
+              aria-label={`${n.kind}${n.label ? `: ${n.label}` : ''}${n.state === 'sealed' ? ' (sealed)' : ''}`}
+              onClick={() => void act({ type: 'enterNode', nodeId: n.id })}
+            >
+              <span className="node__kind">{n.state === 'sealed' ? 'SEALED' : n.kind}</span>
+            </button>
+            {n.label ? <span className="node__label">{n.label}</span> : null}
+          </li>
+        ))}
+      </ol>
+      <footer className="map__foot">
+        <PartyStrip party={vm.party} />
+      </footer>
+    </main>
+  );
+}
+
+/** Loads the run's combat into the combat store once per node, then shows the Gate 1 combat screen. */
+export function RunCombat() {
+  const game = useMeta((s) => s.game)!;
+  const run = game.run!;
+  const nodeId = run.phase.kind === 'combat' ? run.phase.nodeId : '';
+  const loaded = useGame((s) => s.mode === 'run' && s.combat.encounterId === run.combat?.encounterId);
+  useEffect(() => {
+    if (!run.combat) return;
+    const enc = catalog.encounters[run.combat.encounterId];
+    useGame.getState().loadRun(run.combat, enc?.background);
+  }, [nodeId]);
+  return loaded ? <App /> : null;
+}
+
+export function StubScreen() {
+  const game = useMeta((s) => s.game)!;
+  const act = useMeta((s) => s.act);
+  const n = stubNode(catalog, game);
+  return (
+    <main className="stub">
+      <span className="domus__kicker">{n?.kind}</span>
+      <h1>{n?.label}</h1>
+      <p>This stop opens in a later build. The crew walks on.</p>
+      <button type="button" className="aes-action" autoFocus onClick={() => void act({ type: 'continue' })}>
+        MOVE ON
+      </button>
+    </main>
+  );
+}
+
+const OUTCOME = {
+  success: { title: 'CONTRACT CLOSED', line: 'The Optio is down. The Publican will pay.' },
+  extracted: { title: 'PULLED OUT', line: 'Alive, with what you carried. No fee.' },
+  failed: { title: 'ALL FLATLINED', line: 'The street keeps them. The debt stays.' },
+} as const;
+
+export function DebriefScreen() {
+  const game = useMeta((s) => s.game)!;
+  const act = useMeta((s) => s.act);
+  const run = game.run!;
+  const outcome = run.phase.kind === 'debrief' ? run.phase.outcome : 'failed';
+  const party = buildParty(catalog, game);
+  const m = catalog.munera[run.munusId];
+  return (
+    <main className="stub debrief">
+      <span className="domus__kicker">DEBRIEF</span>
+      <h1 className={outcome === 'failed' ? 'end__title--defeat' : ''}>{OUTCOME[outcome].title}</h1>
+      <p>{OUTCOME[outcome].line}</p>
+      {outcome === 'success' && m ? (
+        <p className="debrief__pay">
+          Fee: <b>{m.contract.denars} denars</b> · {m.contract.xp} XP each
+        </p>
+      ) : null}
+      <PartyStrip party={party} />
+      <button type="button" className="aes-action" autoFocus onClick={() => void act({ type: 'closeRun' })}>
+        BACK TO THE DOMUS
+      </button>
+    </main>
+  );
+}

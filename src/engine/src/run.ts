@@ -1,0 +1,285 @@
+/**
+ * Run layer (plan §3.2–3.4): a munus as a state machine on `run.phase`, driven by GameActions.
+ * reduceGame is pure, like the combat reducer: the input state is never mutated, invalid actions
+ * return the same object with an ActionRejected event (DECISIONS C4).
+ */
+import { createCombat, reduce as reduceCombat } from './combat';
+import { characterMaxHp } from './game';
+import type { GameAction, GameState, MunusDef, NodeDef, RunMember, RunState } from './meta';
+import { pick } from './rng';
+import { RULES } from './rules';
+import type { Catalog, CombatState, EncounterAlly, EncounterDef, GameEvent, Id } from './types';
+
+export interface GameReduceResult {
+  state: GameState;
+  events: GameEvent[];
+}
+
+function reject(state: GameState, reason: string): GameReduceResult {
+  return { state, events: [{ type: 'ActionRejected', payload: { reason } }] };
+}
+
+/** Small deterministic integer hash (FNV-1a over two numbers). */
+function mix(a: number, b: number): number {
+  let h = 0x811c9dc5;
+  for (const n of [a >>> 0, b >>> 0])
+    for (let i = 0; i < 4; i++) {
+      h ^= (n >>> (i * 8)) & 0xff;
+      h = Math.imul(h, 0x01000193) >>> 0;
+    }
+  return h >>> 0;
+}
+
+export function munusOf(cat: Catalog, run: RunState): MunusDef {
+  const m = cat.munera[run.munusId];
+  if (!m) throw new Error(`Unknown munus ${run.munusId}`);
+  return m;
+}
+
+export function nodeOf(m: MunusDef, id: Id | undefined): NodeDef | undefined {
+  return id ? m.nodes.find((n) => n.id === id) : undefined;
+}
+
+/** Nodes the party can enter now (empty outside the map phase). */
+export function reachableNodes(cat: Catalog, run: RunState): Id[] {
+  if (run.phase.kind !== 'map') return [];
+  const m = munusOf(cat, run);
+  const ids = run.position ? (nodeOf(m, run.position)?.next ?? []) : [m.start];
+  return ids.filter((id) => {
+    const n = nodeOf(m, id);
+    return n && !n.sealed && !run.visited.includes(id);
+  });
+}
+
+/* ------------------------------------------------------------------ */
+/* Run ↔ combat                                                       */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Fill an encounter's allies from the run party. Each authored ally is matched to the first unused
+ * party member of the same class; its unitId becomes the character id (enemy `firstTarget` pins are
+ * remapped). Party members without a matching slot are appended after the authored ones.
+ */
+export function encounterFromRun(cat: Catalog, game: GameState, enc: EncounterDef, seed: number): EncounterDef {
+  const run = game.run;
+  if (!run) throw new Error('encounterFromRun: no run');
+  const alive = run.party.filter((m) => !m.dead);
+  const used = new Set<Id>();
+  const idMap = new Map<Id, Id>();
+  const allies: EncounterAlly[] = [];
+  const toAlly = (m: RunMember, base: Partial<EncounterAlly> & { slot: number; nextAt: number }): EncounterAlly => {
+    const ch = game.domus.roster.find((c) => c.id === m.characterId);
+    if (!ch) throw new Error(`Run member ${m.characterId} not in roster`);
+    return {
+      ...base,
+      unitId: m.characterId,
+      classId: ch.classId,
+      level: ch.level,
+      name: ch.name.split(' ')[0] ?? ch.name,
+      hp: m.hp,
+      maxHp: m.maxHp,
+      stress: m.stress,
+      scars: [...m.scars],
+      afflictions: [...m.afflictions],
+      deck: m.deck.map((c) => c.defId),
+    };
+  };
+  for (const a of enc.allies) {
+    const m = alive.find((x) => !used.has(x.characterId) && game.domus.roster.find((c) => c.id === x.characterId)?.classId === a.classId);
+    if (!m) continue;
+    used.add(m.characterId);
+    idMap.set(a.unitId, m.characterId);
+    const { unitId: _u, classId: _c, deck: _d, hp: _h, stress: _s, level: _l, ...rest } = a;
+    allies.push(toAlly(m, rest));
+  }
+  let slot = Math.max(0, ...allies.map((a) => a.slot));
+  for (const m of alive) {
+    if (used.has(m.characterId)) continue;
+    slot += 1;
+    allies.push(toAlly(m, { slot, nextAt: slot }));
+  }
+  return {
+    ...enc,
+    seed,
+    allies,
+    enemies: enc.enemies.map((e) => (e.firstTarget ? { ...e, firstTarget: idMap.get(e.firstTarget) ?? e.firstTarget } : e)),
+  };
+}
+
+/** Fold a finished combat back into the run (HP, Stress, scars, afflictions, deaths, Alert, XP). */
+function harvestCombat(cat: Catalog, run: RunState, combat: CombatState): void {
+  const xp = Object.values(combat.units)
+    .filter((u) => u.side === 'enemy' && (u.dead || u.hp <= 0))
+    .reduce((n, u) => n + (cat.enemies[u.defId]?.xp ?? 0), 0);
+  for (const m of run.party) {
+    const u = combat.units[m.characterId];
+    if (!u || m.dead) continue;
+    m.stress = u.stress;
+    m.scars = [...u.scars];
+    m.afflictions = [...u.afflictions];
+    m.maxHp = u.maxHp;
+    if (u.dead || combat.result === 'defeat') {
+      m.dead = true;
+      m.hp = 0;
+      continue;
+    }
+    if (u.flatline) {
+      // Still in Flatline when the street goes quiet: patched up after the fight, as with
+      // Stabilize (DECISIONS C25): 20% HP, +15 Stress, one Scar.
+      m.hp = Math.max(1, Math.floor(u.maxHp * 0.2));
+      m.stress = Math.min(RULES.stressMax, m.stress + RULES.reviveStress);
+      const scar = pick(run.rng, cat.scars.filter((s) => !m.scars.includes(s)));
+      if (scar) m.scars.push(scar);
+    } else {
+      m.hp = Math.max(1, u.hp);
+    }
+    m.xpEarned += xp;
+  }
+  run.alert = Math.max(0, Math.min(100, run.alert + RULES.runAlertPerCombat + combat.alert));
+}
+
+/* ------------------------------------------------------------------ */
+/* Reducer                                                            */
+/* ------------------------------------------------------------------ */
+
+export function startRun(cat: Catalog, game: GameState, munusId: Id, seed: number): GameReduceResult {
+  if (game.run) return reject(game, 'A munus is already under way');
+  const m = cat.munera[munusId];
+  if (!m) return reject(game, `Unknown munus ${munusId}`);
+  const members = (m.party.length ? m.party : game.domus.roster.filter((c) => c.status === 'active').slice(0, 3).map((c) => c.id))
+    .map((id) => game.domus.roster.find((c) => c.id === id))
+    .filter((c) => c && c.status === 'active');
+  if (members.length === 0) return reject(game, 'No client can go');
+  const s = structuredClone(game);
+  s.run = {
+    munusId,
+    seed: seed >>> 0,
+    phase: { kind: 'map' },
+    visited: [],
+    alert: 0,
+    party: members.map((c) => {
+      const maxHp = characterMaxHp(cat, c!);
+      return {
+        characterId: c!.id,
+        hp: maxHp,
+        maxHp,
+        stress: c!.stressCarry,
+        scars: [...c!.scars],
+        afflictions: [],
+        deck: c!.baseDeck.map((defId) => ({ defId, origin: 'base' as const })),
+        xpEarned: 0,
+      };
+    }),
+    denars: 0,
+    rng: { seed: mix(seed, 0x52554e), cursor: 0 },
+  };
+  return { state: s, events: [{ type: 'RunStarted', payload: { munusId, party: s.run.party.map((p) => p.characterId) } }] };
+}
+
+export function reduceGame(cat: Catalog, game: GameState, action: GameAction): GameReduceResult {
+  if (action.type === 'startRun') return startRun(cat, game, action.munusId, action.seed);
+  const run = game.run;
+  if (!run) return reject(game, 'No munus under way');
+  const m = munusOf(cat, run);
+
+  switch (action.type) {
+    case 'enterNode': {
+      if (!reachableNodes(cat, run).includes(action.nodeId)) return reject(game, 'That way is closed');
+      const node = nodeOf(m, action.nodeId)!;
+      const s = structuredClone(game);
+      const r = s.run!;
+      r.position = node.id;
+      r.visited.push(node.id);
+      const events: GameEvent[] = [{ type: 'NodeEntered', payload: { nodeId: node.id, nodeType: node.type } }];
+      if ((node.type === 'combat' || node.type === 'elite' || node.type === 'target') && node.encounter) {
+        const enc = cat.encounters[node.encounter];
+        if (!enc) throw new Error(`Node ${node.id}: unknown encounter ${node.encounter}`);
+        const started = createCombat(cat, encounterFromRun(cat, s, enc, mix(r.seed, node.seed)));
+        r.combat = started.state;
+        r.phase = { kind: 'combat', nodeId: node.id };
+        events.push(...started.events);
+      } else {
+        r.phase = { kind: 'stub', nodeId: node.id };
+      }
+      return { state: s, events };
+    }
+
+    case 'combat': {
+      if (run.phase.kind !== 'combat' || !run.combat) return reject(game, 'No fight under way');
+      const res = reduceCombat(cat, run.combat, action.action);
+      if (res.state === run.combat) return { state: game, events: res.events };
+      return { state: { ...game, run: { ...run, combat: res.state } }, events: res.events };
+    }
+
+    case 'collect': {
+      if (run.phase.kind !== 'combat' || !run.combat?.result) return reject(game, 'The fight is not over');
+      const s = structuredClone(game);
+      const r = s.run!;
+      const node = nodeOf(m, (run.phase as { nodeId: Id }).nodeId)!;
+      const result = run.combat.result;
+      harvestCombat(cat, r, r.combat!);
+      delete r.combat;
+      const events: GameEvent[] = [{ type: 'CombatCollected', payload: { nodeId: node.id, result } }];
+      if (result === 'defeat') r.phase = { kind: 'debrief', outcome: 'failed' };
+      else if (node.type === 'target' || node.next.length === 0) r.phase = { kind: 'debrief', outcome: 'success' };
+      else r.phase = { kind: 'map' };
+      return { state: s, events };
+    }
+
+    case 'continue': {
+      if (run.phase.kind !== 'stub') return reject(game, 'Nothing to leave');
+      const node = nodeOf(m, run.phase.nodeId)!;
+      const phase: RunState['phase'] = node.next.length === 0 ? { kind: 'debrief', outcome: 'success' } : { kind: 'map' };
+      return { state: { ...game, run: { ...run, phase } }, events: [{ type: 'NodeLeft', payload: { nodeId: node.id } }] };
+    }
+
+    case 'closeRun': {
+      if (run.phase.kind !== 'debrief') return reject(game, 'The munus is not over');
+      return closeRun(cat, game, run.phase.outcome);
+    }
+  }
+}
+
+/** §6.8 party wiped: what the house loses. PROVISIONAL values from the GDD table. */
+const WIPE = { denarsPct: 0.15, fides: -20, mens: -15, invidia: 10 };
+
+function clampGauge(v: number, lo: number, hi: number) {
+  return Math.max(lo, Math.min(hi, v));
+}
+
+function closeRun(cat: Catalog, game: GameState, outcome: 'success' | 'extracted' | 'failed'): GameReduceResult {
+  const s = structuredClone(game);
+  const run = s.run!;
+  const m = munusOf(cat, run);
+  const d = s.domus;
+  for (const mem of run.party) {
+    const ch = d.roster.find((c) => c.id === mem.characterId);
+    if (!ch) continue;
+    if (mem.dead) {
+      ch.status = 'dead';
+      s.profile.lifetime.deaths += 1;
+      continue;
+    }
+    ch.stressCarry = mem.stress;
+    ch.scars = [...mem.scars];
+    ch.afflictions = [];
+    ch.xp += mem.xpEarned + (outcome === 'success' ? m.contract.xp : 0);
+  }
+  let denars = 0;
+  if (outcome === 'success') denars = run.denars + m.contract.denars;
+  if (outcome === 'extracted') denars = run.denars;
+  d.gauges.denars += denars;
+  if (outcome === 'failed') {
+    d.gauges.denars = Math.floor(d.gauges.denars * (1 - WIPE.denarsPct));
+    d.gauges.fides = clampGauge(d.gauges.fides + WIPE.fides, 0, 100);
+    d.gauges.mens = clampGauge(d.gauges.mens + WIPE.mens, 0, 100);
+    d.gauges.invidia = clampGauge(d.gauges.invidia + WIPE.invidia, 0, 100);
+  }
+  s.profile.lifetime.munera += 1;
+  if (m.kind === 'tutorial') {
+    s.profile.lifetime.munusZeroAttempts += 1;
+    if (outcome === 'success') s.profile.flags.munusZeroDone = true;
+  }
+  delete s.run;
+  return { state: s, events: [{ type: 'RunClosed', payload: { munusId: m.id, outcome, denars } }] };
+}

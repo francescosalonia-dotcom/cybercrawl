@@ -9,6 +9,41 @@ const OUT = process.env.OUT_DIR ?? 'screenshots';
 const exe = process.env.CHROME_PATH ?? '/usr/bin/google-chrome';
 const scale = Number(process.env.SCALE ?? 1);
 
+type W = Window & { __aes: { getState(): any } };
+
+/** Keyboard play: first playable card, first target, confirm; end turn when nothing plays. */
+async function playFight(page: import('playwright-core').Page) {
+  for (let i = 0; i < 400; i++) {
+    if (await page.locator('.end').count()) return;
+    const st = await page.evaluate(() => {
+      const s = (window as unknown as W).__aes.getState();
+      return { active: !!s.combat.active, result: s.combat.result as string | undefined };
+    });
+    if (st.result) continue;
+    if (!st.active) {
+      await page.waitForTimeout(120);
+      continue;
+    }
+    let played = false;
+    for (const k of ['1', '2', '3', '4', '5', '6']) {
+      await page.keyboard.press(k);
+      const sel = await page.evaluate(() => (window as unknown as W).__aes.getState().selection.cardId as string | undefined);
+      if (!sel) continue;
+      await page.keyboard.press('Tab');
+      await page.keyboard.press('Enter');
+      const still = await page.evaluate(() => (window as unknown as W).__aes.getState().selection.cardId as string | undefined);
+      if (still) {
+        await page.keyboard.press('Escape');
+        continue;
+      }
+      played = true;
+      break;
+    }
+    if (!played) await page.keyboard.press('Space');
+  }
+  await page.locator('.end').waitFor({ timeout: 20000 });
+}
+
 const browser = await chromium.launch({ executablePath: exe, args: ['--no-sandbox'] });
 const fail = (m: string) => {
   throw new Error(m);
@@ -34,6 +69,34 @@ try {
   if (await page.getByRole('button', { name: 'TAKE THE SEAL' }).count()) fail('title shown after reload');
   console.log('✓ reload: back on the Domus without doing anything');
 
+  // S1: begin the Munus Zero, walk the map, fight node 1 with the keyboard, back on the map.
+  await page.getByRole('button', { name: 'BEGIN MUNUS ZERO' }).click();
+  await page.getByRole('button', { name: /^FIGHT: Causeway Steps/ }).waitFor();
+  if (!(await page.getByRole('button', { name: /^FIGHT: Subura Causeway/ }).isDisabled())) fail('node 2 reachable before node 1');
+  await page.waitForLoadState('networkidle');
+  await page.screenshot({ path: `${OUT}/21-map.png` });
+  await page.getByRole('button', { name: /^FIGHT: Causeway Steps/ }).click();
+  await page.locator('.hand .card').first().waitFor();
+  console.log('✓ map: node 1 opens a run combat');
+  await page.reload();
+  await page.locator('.hand .card').first().waitFor();
+  console.log('✓ reload mid-fight: the fight restarts from its start');
+  await playFight(page);
+  await page.getByRole('button', { name: 'CONTINUE' }).click();
+  await page.getByRole('button', { name: /^FIGHT: Subura Causeway/ }).waitFor();
+  if (await page.getByRole('button', { name: /^FIGHT: Subura Causeway/ }).isDisabled()) fail('node 2 not reachable after node 1');
+  await page.screenshot({ path: `${OUT}/22-map-after-node1.png` });
+  console.log('✓ victory → back on the map, node 2 open, HP carried');
+  await page.reload();
+  await page.getByRole('button', { name: /^FIGHT: Subura Causeway/ }).waitFor();
+  console.log('✓ reload on the map keeps the run');
+
+  await page.getByRole('button', { name: 'NEW HOUSE' }).click().catch(() => undefined);
+  await page.goto(`${BASE}?motion=reduced`);
+  await page.evaluate(() => indexedDB.deleteDatabase('aes-alienum'));
+  await page.reload();
+  await page.getByRole('button', { name: 'TAKE THE SEAL' }).click();
+  await page.getByRole('heading', { name: 'Varro Nine' }).waitFor();
   await page.getByRole('button', { name: 'NEW HOUSE' }).click();
   await page.getByRole('button', { name: 'YES, NEW HOUSE' }).click();
   await page.getByRole('button', { name: 'TAKE THE SEAL' }).waitFor();

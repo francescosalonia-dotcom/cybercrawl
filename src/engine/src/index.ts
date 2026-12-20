@@ -22,3 +22,5 @@ export type * from './meta';
 export { newGame, characterMaxHp, kalendsDue, totalDebt } from './game';
 export { SAVE_VERSION, MIGRATIONS, toSave, fromSave } from './save';
 export type { SaveFile, Migration } from './save';
+export { reduceGame, startRun, encounterFromRun, reachableNodes, munusOf, nodeOf } from './run';
+export type { GameReduceResult } from './run';

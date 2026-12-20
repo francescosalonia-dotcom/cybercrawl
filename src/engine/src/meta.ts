@@ -4,7 +4,7 @@
  * GameState = profile (permanent across runs) + domus (the house) + run (a munus in progress, from S1).
  * Same rules as CombatState: plain serialisable JSON, no classes, functions or cycles.
  */
-import type { ClassId, Faction, Id, RngState } from './types';
+import type { ClassId, CombatAction, CombatState, Faction, Id, RngState } from './types';
 
 export interface Stats {
   brawn: number;
@@ -81,7 +81,95 @@ export interface GameState {
   seed: number;
   profile: Profile;
   domus: DomusState;
+  /** A munus in progress (§12.5). */
+  run?: RunState;
 }
+
+/* ------------------------------------------------------------------ */
+/* Munus: map and run (plan §3.2–3.4, §4.2)                           */
+/* ------------------------------------------------------------------ */
+
+export type NodeType = 'combat' | 'elite' | 'event' | 'curio' | 'market' | 'ferrer' | 'latibulum' | 'target';
+
+export interface NodeDef {
+  id: Id;
+  act: 1 | 2 | 3;
+  /** Column (left → right) and lane (top → bottom) on the map. */
+  col: number;
+  lane: number;
+  type: NodeType;
+  next: Id[];
+  seed: number;
+  encounter?: Id;
+  event?: Id;
+  /** Decorative node that cannot be reached (Munus Zero, plan D6). */
+  sealed?: boolean;
+  /** Short English label under the node. */
+  label?: string;
+}
+
+export interface MunusDef {
+  id: Id;
+  name: string;
+  kind: 'raid' | 'retrieval' | 'dataRun' | 'spectacle' | 'culling' | 'tutorial';
+  nodes: NodeDef[];
+  start: Id;
+  /** Character ids that must go (Munus Zero); empty = player choice (later). */
+  party: Id[];
+  contract: { denars: number; xp: number };
+  background?: string;
+}
+
+export type RunPhase =
+  | { kind: 'map' }
+  | { kind: 'combat'; nodeId: Id }
+  /** Node type not built yet: shown as a stub, then back to the map. */
+  | { kind: 'stub'; nodeId: Id }
+  | { kind: 'debrief'; outcome: 'success' | 'extracted' | 'failed' };
+
+export interface RunCard {
+  defId: Id;
+  origin: 'base' | 'run';
+  gainedAt?: Id;
+}
+
+export interface RunMember {
+  characterId: Id;
+  hp: number;
+  maxHp: number;
+  stress: number;
+  scars: Id[];
+  afflictions: Id[];
+  dead?: boolean;
+  /** Run deck: copy of the base kit plus cards gained in the run (DECISIONS E). */
+  deck: RunCard[];
+  xpEarned: number;
+}
+
+export interface RunState {
+  munusId: Id;
+  seed: number;
+  phase: RunPhase;
+  /** Last node entered (start = before the first node). */
+  position?: Id;
+  visited: Id[];
+  alert: number;
+  party: RunMember[];
+  denars: number;
+  combat?: CombatState;
+  rng: RngState;
+}
+
+export type GameAction =
+  | { type: 'startRun'; munusId: Id; seed: number }
+  | { type: 'enterNode'; nodeId: Id }
+  | { type: 'combat'; action: CombatAction }
+  /** After a combat ends: fold its outcome back into the run. */
+  | { type: 'collect' }
+  /** Leave a stub node. */
+  | { type: 'continue' }
+  /** From the debrief back to the Domus. */
+  | { type: 'closeRun' };
 
 /* ------------------------------------------------------------------ */
 /* Content that seeds a new game                                      */

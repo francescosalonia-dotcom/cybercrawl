@@ -118,6 +118,10 @@ export const encounterSchema = z.object({
         chromeLoad: z.number().int().optional(),
         deck: z.array(z.string()).optional(),
         openingHand: z.array(z.string()).optional(),
+        name: z.string().optional(),
+        maxHp: z.number().int().min(1).optional(),
+        scars: z.array(z.string()).optional(),
+        afflictions: z.array(z.string()).optional(),
       }),
     )
     .min(1)
@@ -160,4 +164,33 @@ export const newGameSchema = z.object({
     invidia: z.number().int().min(0).max(100),
   }),
   debt: z.array(z.object({ creditor: faction, principal: z.number().int().min(0), rate: z.number().min(0).max(1) })).min(1),
+});
+
+const nodeType = z.enum(['combat', 'elite', 'event', 'curio', 'market', 'ferrer', 'latibulum', 'target']);
+
+export const munusSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  kind: z.enum(['raid', 'retrieval', 'dataRun', 'spectacle', 'culling', 'tutorial']),
+  start: z.string(),
+  party: z.array(z.string()),
+  contract: z.object({ denars: z.number().int().min(0), xp: z.number().int().min(0) }),
+  background: z.string().optional(),
+  nodes: z
+    .array(
+      z.object({
+        id: z.string(),
+        act: z.union([z.literal(1), z.literal(2), z.literal(3)]),
+        col: z.number().int().min(0),
+        lane: z.number().int().min(0),
+        type: nodeType,
+        next: z.array(z.string()),
+        seed: z.number().int(),
+        encounter: z.string().optional(),
+        event: z.string().optional(),
+        sealed: z.boolean().optional(),
+        label: z.string().max(24).optional(),
+      }),
+    )
+    .min(1),
 });

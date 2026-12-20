@@ -3,6 +3,7 @@ import { App } from './App';
 import { Stage } from './components/Stage';
 import { useMeta } from './game/meta-store';
 import { DomusScreen } from './screens/Domus';
+import { DebriefScreen, MapScreen, RunCombat, StubScreen } from './screens/Run';
 import { TitleScreen } from './screens/Title';
 
 const params = new URLSearchParams(location.search);
@@ -12,13 +13,26 @@ const reduced = params.get('motion') === 'reduced' || matchMedia('(prefers-reduc
 
 function GameRoot() {
   const status = useMeta((s) => s.status);
+  const phase = useMeta((s) => s.game?.run?.phase.kind);
   const boot = useMeta((s) => s.boot);
   useEffect(() => {
     void boot();
   }, [boot]);
+  // The combat screen brings its own stage (the Gate 1 App).
+  if (status === 'ready' && phase === 'combat') return <RunCombat />;
   return (
     <Stage reduced={reduced} className="stage--meta">
-      {status === 'ready' ? <DomusScreen /> : <TitleScreen />}
+      {status !== 'ready' ? (
+        <TitleScreen />
+      ) : phase === 'map' ? (
+        <MapScreen />
+      ) : phase === 'stub' ? (
+        <StubScreen />
+      ) : phase === 'debrief' ? (
+        <DebriefScreen />
+      ) : (
+        <DomusScreen />
+      )}
     </Stage>
   );
 }

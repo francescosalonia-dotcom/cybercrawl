@@ -6,8 +6,35 @@ import { ActivePanel, ConfirmPanel, Hand, ReactionBar, SquadTabs, Timeline } fro
 import { encounterFor, engine } from './game/engine';
 import { buildInspect, buildView } from './game/present';
 import { useGame } from './game/store';
+import { useMeta } from './game/meta-store';
 
 function EndOverlay({ result }: { result: 'victory' | 'defeat' }) {
+  const mode = useGame((s) => s.mode);
+  if (mode === 'run') return <RunEndOverlay result={result} />;
+  return <SandboxEndOverlay result={result} />;
+}
+
+function RunEndOverlay({ result }: { result: 'victory' | 'defeat' }) {
+  const combat = useGame((s) => s.combat);
+  const collect = useMeta((s) => s.collect);
+  return (
+    <div className="end" role="dialog" aria-modal="true" aria-labelledby="end-title">
+      <div className="end__box">
+        <h1 id="end-title" className={result === 'victory' ? '' : 'end__title--defeat'}>
+          {result === 'victory' ? 'THE STREET GOES QUIET' : 'ALL FLATLINED'}
+        </h1>
+        <p>{result === 'victory' ? `Cleared at tick ${combat.tick}.` : 'Nobody walks home from this one.'}</p>
+        <div className="end__actions">
+          <button type="button" className="aes-action" autoFocus onClick={() => void collect(combat)}>
+            CONTINUE
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function SandboxEndOverlay({ result }: { result: 'victory' | 'defeat' }) {
   const start = useGame((s) => s.start);
   const seed = useGame((s) => s.seed);
   const combat = useGame((s) => s.combat);
@@ -37,6 +64,7 @@ function EndOverlay({ result }: { result: 'victory' | 'defeat' }) {
 }
 
 function Menu() {
+  const mode = useGame((s) => s.mode);
   const start = useGame((s) => s.start);
   const key = useGame((s) => s.encounterKey);
   const seed = useGame((s) => s.seed);
@@ -46,6 +74,8 @@ function Menu() {
   const log = useGame((s) => s.log);
   return (
     <div className="menu">
+      {mode === 'sandbox' ? (
+      <>
       <select
         aria-label="Encounter"
         value={key}
@@ -61,15 +91,19 @@ function Menu() {
       <button type="button" className="link" onClick={() => start(undefined, seed)} title="Deterministic restart">
         RESTART
       </button>
+      </>
+      ) : null}
       <label className="menu__toggle">
         <input type="checkbox" checked={reduced} onChange={(e) => setReduced(e.target.checked)} /> REDUCED MOTION
       </label>
       <button type="button" className="link" aria-expanded={logOpen} onClick={() => setLogOpen((v) => !v)}>
         LOG [ L ]
       </button>
-      <a className="link" href="./" title="Back to the house (saved game)">
-        HOUSE
-      </a>
+      {mode === 'sandbox' ? (
+        <a className="link" href="./" title="Back to the house (saved game)">
+          HOUSE
+        </a>
+      ) : null}
       {logOpen ? (
         <ol className="log" aria-label="Combat log">
           {log.slice(-40).map((l) => (
@@ -101,11 +135,10 @@ export function App() {
   const hoverCardId = useGame((s) => s.hoverCardId);
   const reduced = useGame((s) => s.reducedMotion);
   const dispatch = useGame((s) => s.dispatch);
-  const encounterKey = useGame((s) => s.encounterKey);
+  const background = useGame((s) => s.background);
   const inspectId = useGame((s) => s.inspectUnitId);
   const vm = useMemo(() => buildView(engine, combat, selection, hoverCardId), [combat, selection, hoverCardId]);
   const inspectVm = useMemo(() => (inspectId ? buildInspect(engine, combat, inspectId) : undefined), [combat, inspectId]);
-  const background = useMemo(() => encounterFor(encounterKey).background, [encounterKey]);
 
   // Enemy / Toll entries resolve on their own, one by one, so each can be read.
   // A reaction window (e.g. Stabilize while an ally is down) pauses the clock.
