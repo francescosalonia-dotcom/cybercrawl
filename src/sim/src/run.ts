@@ -1,7 +1,7 @@
 /**
  * Whole-run bot (plan §3.9): plays a munus through reduceGame with a combat bot and simple policies.
  */
-import { createEngine, emergencyExtractor, hireProblem, kalendsToPay, livingClients, reachableNodes, reduceGame, RULES, type Catalog, type GameAction, type GameState, type GameEvent } from '@aes/engine';
+import { createEngine, emergencyExtractor, hireProblem, kalendsToPay, livingClients, openOpera, opusProblem, reachableNodes, reduceGame, RULES, type Catalog, type GameAction, type GameState, type GameEvent } from '@aes/engine';
 import { BOTS, type BotName } from './bots';
 import { nextFloat } from './rand';
 
@@ -220,6 +220,29 @@ export function playInterlude(cat: Catalog, start: GameState): { game: GameState
       const pick = offers.find((o) => o.r.price <= spare() && !hireProblem(game, o.r));
       if (pick) step({ type: 'hire', index: pick.i });
     }
+  }
+  // Redesign I4 policy: up to RULES.botOperaPerInterlude tesserae into the Opera, only on a roll that
+  // moves it (4+, a costly success at worst). It finishes what it started before opening anything new, skips an Opus it can no
+  // longer finish in time, then takes one with a deadline or a rival before an open one. Never with the
+  // Kalends (plus the recruit reserve) not yet covered.
+  for (let n = 0; game.domus.lustrum > 0 && game.domus.interlude && spare() > 0 && n < RULES.botOperaPerInterlude; n++) {
+    const tesserae = game.domus.interlude.tesserae.filter((x) => !x.used && x.quality !== 'burned');
+    const choices = openOpera(cat, game)
+      .filter((o) => !opusProblem(cat, game, o.id))
+      .flatMap((o) =>
+        tesserae.map((t) => {
+          const ch = t.ownerId === 'domus' ? [...active()].sort((a, b) => b.stats[o.stat] - a.stats[o.stat])[0] : active().find((c) => c.id === t.ownerId);
+          const st = game.domus.opera?.[o.id];
+          const left = o.segments - (o.clock ? (game.domus.clocks.find((c) => c.id === o.clock)?.filled ?? 0) : (st?.progress ?? 0));
+          const total = t.value + (ch?.stats[o.stat] ?? -99) - (t.quality === 'unstable' ? 1 : 0);
+          const reachable = st?.left === undefined || left <= st.left * RULES.botOperaPerInterlude;
+          return { o, t, ch, total, reachable, rank: (st?.started ? 0 : 1000) + (st?.left !== undefined || o.rival ? 0 : 100) + left * 10 - total };
+        }),
+      )
+      .filter((c) => c.ch && c.total >= RULES.botOpusMinTotal && c.reachable)
+      .sort((a, b) => a.rank - b.rank);
+    const c = choices[0];
+    if (!c || !step({ type: 'investOpus', tesseraId: c.t.id, opusId: c.o.id, characterId: c.ch!.id })) break;
   }
   for (let guard = 0; guard < 20 && game.domus.interlude; guard++) {
     const il = game.domus.interlude;

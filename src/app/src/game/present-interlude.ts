@@ -35,6 +35,8 @@ export interface OpusVM {
   started: boolean;
   /** Names of the Opera that starting this one closes. */
   closes: string[];
+  /** Redesign I4: untouched, it lapses without consequences. */
+  lapses: boolean;
   bands: Array<{ band: TesseraBand; range: string; text: string; step: number }>;
   successText: string;
   failureText?: string;
@@ -220,6 +222,7 @@ export function buildInterlude(cat: Catalog, g: GameState): InterludeVM | undefi
         once: !!o.oncePerInterlude,
         investedNow: !!st?.investedNow,
         started: !!st?.started,
+        lapses: !!o.lapses && !st?.started,
         closes: st?.started ? [] : (o.excludes ?? []).filter((x) => (g.domus.opera?.[x]?.status ?? 'open') === 'open').map((x) => cat.opera[x]?.name ?? x),
         bands: (['complication', 'costly', 'success', 'exceptional'] as const).map((b) => ({ band: b, range: RANGES[b], text: o.bandText[b], step: OPUS_STEP[b] })),
         successText: o.successText,

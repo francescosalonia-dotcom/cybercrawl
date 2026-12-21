@@ -39,12 +39,18 @@ for (const bot of bots) {
   const denars: number[] = [];
   const fellAt = new Map<number, number>();
   const errors: string[] = [];
+  const opera = new Map<string, { done: number; failed: number }>();
   for (let i = 0; i < houses; i++) {
     const r = playHouse(cat, lustrumStart(cat, def(), 7000 + i), bot, 1 + i);
     ends[r.end]++;
     errors.push(...r.errors.map((e) => `house ${i}: ${e}`));
     if (r.end === 'damnatio') fellAt.set(r.munera.length, (fellAt.get(r.munera.length) ?? 0) + 1);
     if (r.munera.some((m) => m.kalends === 'missed')) anyMissed++;
+    for (const [id, how] of Object.entries(r.opera)) {
+      const o = opera.get(id) ?? { done: 0, failed: 0 };
+      o[how]++;
+      opera.set(id, o);
+    }
     for (const m of r.munera) {
       munera++;
       if (m.outcome === 'success') success++;
@@ -77,6 +83,8 @@ for (const bot of bots) {
   };
   rows.push(row);
   console.table(row);
+  // Redesign I4: how often each Opus ends, per house (the rest are still open, closed by a rival, or never seen).
+  console.table(Object.fromEntries(Object.keys(cat.opera).map((id) => [id, { 'done %': pct(opera.get(id)?.done ?? 0, houses), 'failed %': pct(opera.get(id)?.failed ?? 0, houses) }])));
   if (fellAt.size) console.log('Damnatio after munus:', Object.fromEntries([...fellAt.entries()].sort((a, b) => a[0] - b[0])));
   if (errors.length || ends.stalled) {
     failed = true;

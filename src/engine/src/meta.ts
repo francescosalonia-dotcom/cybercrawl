@@ -184,6 +184,8 @@ export interface OpusDef {
   munusPatron?: Faction;
   /** Starting it (first tessera) closes these. */
   excludes?: Id[];
+  /** Redesign I4: never started, it just lapses at its deadline (no failure effects, no card). */
+  lapses?: boolean;
   /** Paid on a complication or a costly success. */
   cost: { complication: InterludeEffect[]; costly: InterludeEffect[] };
   success: InterludeEffect[];

@@ -1,5 +1,5 @@
 import { loadNewGame } from '@aes/content';
-import { encounterFromRun, interludeThresholds, newGame, openOpera, reduceGame, RULES, type GameState } from '@aes/engine';
+import { encounterFromRun, interludeThresholds, newGame, openOpera, registerOpera, reduceGame, RULES, type GameState } from '@aes/engine';
 import { describe, expect, it } from 'vitest';
 import { catalog } from './support';
 
@@ -29,6 +29,13 @@ function closeMunus(g: GameState, patron?: string, outcome: 'success' | 'failure
   return h;
 }
 
+/** The Valetudinarium pair shows from the second munus (I4): move the house there. */
+function second(g: GameState): GameState {
+  g.domus.cursus.munus = 2;
+  registerOpera(catalog, g);
+  return g;
+}
+
 function invest(g: GameState, opusId: string, value: number) {
   const s = structuredClone(g);
   const t = s.domus.interlude!.tesserae.find((x) => x.ownerId !== 'domus' && !x.used)!;
@@ -40,7 +47,7 @@ describe('Opera of Lustrum I (Interlude redesign I3)', () => {
   it('all eight Opera load; the Lustrum I set is on the table after the first munus', () => {
     expect(Object.keys(catalog.opera)).toHaveLength(8);
     const open = openOpera(catalog, closeMunus(lustrum())).map((o) => o.id);
-    expect(open).toEqual(expect.arrayContaining(['gallus-last-work', 'pegs', 'prisca-bargain', 'sextus-protection', 'aurelia-votes']));
+    expect(open).toEqual(expect.arrayContaining(['gallus-last-work', 'sextus-protection', 'aurelia-votes']));
     expect(open).not.toContain('voice-in-the-net');
   });
 
@@ -49,7 +56,7 @@ describe('Opera of Lustrum I (Interlude redesign I3)', () => {
     const { r } = invest(h, 'sextus-protection', 4);
     expect(r.state.domus.opera!['aurelia-votes']!.status).toBe('closed');
     expect(reason(r.state, { type: 'investOpus', tesseraId: r.state.domus.interlude!.tesserae.find((x) => !x.used && x.ownerId !== 'domus')!.id, opusId: 'aurelia-votes' })).toMatch(/not open/);
-    expect(invest(h, 'pegs', 6).r.state.domus.opera!['prisca-bargain']!.status).toBe('closed');
+    expect(invest(second(structuredClone(h)), 'pegs', 6).r.state.domus.opera!['prisca-bargain']!.status).toBe('closed');
   });
 
   it("a contract won for the Collegia moves Sextus's Protection one segment, without closing its rival", () => {
@@ -109,7 +116,7 @@ describe('Opera of Lustrum I (Interlude redesign I3)', () => {
   });
 
   it("Where the Pegs Go clears the Claudia's pledges", () => {
-    const h = closeMunus(lustrum());
+    const h = second(closeMunus(lustrum()));
     h.domus.roster[0]!.implants = [{ id: 'mantis-blades', kind: 'ferro', pegged: true }];
     h.domus.opera = { ...h.domus.opera!, pegs: { ...h.domus.opera!.pegs!, progress: 4 } };
     const s = invest(h, 'pegs', 6).r.state;
@@ -119,7 +126,7 @@ describe('Opera of Lustrum I (Interlude redesign I3)', () => {
   });
 
   it("Prisca's Bargain: the next munus carries a free stabilization (Pignus Vitae)", () => {
-    const h = closeMunus(lustrum());
+    const h = second(closeMunus(lustrum()));
     h.domus.opera = { ...h.domus.opera!, 'prisca-bargain': { ...h.domus.opera!['prisca-bargain']!, progress: 2 } };
     const s = invest(h, 'prisca-bargain', 6).r.state;
     expect(s.domus.flags.pignus).toBe(true);
@@ -133,5 +140,34 @@ describe('Opera of Lustrum I (Interlude redesign I3)', () => {
     expect(openOpera(catalog, h).map((o) => o.id)).not.toContain('voice-in-the-net');
     h.domus.manes = [{ id: 'x' } as never];
     expect(openOpera(catalog, h).map((o) => o.id)).toContain('voice-in-the-net');
+  });
+});
+
+describe('Opera pacing (Interlude redesign I4)', () => {
+  it('an opportunity left untouched lapses at its deadline, with no failure effects', () => {
+    const h = closeMunus(lustrum());
+    h.domus.opera = { ...h.domus.opera!, 'sextus-protection': { ...h.domus.opera!['sextus-protection']!, left: 1 } };
+    const r = ok(ok(h, { type: 'payKalends' }).state, { type: 'endInterlude' });
+    expect(r.state.domus.opera!['sextus-protection']!.status).toBe('closed');
+    expect(r.state.domus.flags['opus-sextus-protection-failed']).toBeUndefined();
+    expect(r.events.map((e) => e.type)).toContain('OpusLapsed');
+  });
+
+  it('a started one fails at its deadline as before; a threat (Vell) fails even untouched', () => {
+    const h = closeMunus(lustrum());
+    const s = structuredClone(invest(h, 'sextus-protection', 4).r.state);
+    s.domus.opera!['sextus-protection']!.left = 1;
+    s.domus.opera!['vell-offer']!.left = 1;
+    const r = ok(ok(s, { type: 'payKalends' }).state, { type: 'endInterlude' }).state;
+    expect(r.domus.opera!['sextus-protection']!.status).toBe('failed');
+    expect(r.domus.opera!['vell-offer']!.status).toBe('failed');
+  });
+
+  it("Where the Pegs Go and Prisca's Bargain wait for the second munus", () => {
+    const first = openOpera(catalog, closeMunus(lustrum())).map((o) => o.id);
+    expect(first).not.toContain('pegs');
+    const g = structuredClone(closeMunus(lustrum()));
+    g.domus.cursus.munus = 2;
+    expect(openOpera(catalog, g).map((o) => o.id)).toEqual(expect.arrayContaining(['pegs', 'prisca-bargain']));
   });
 });

@@ -178,15 +178,9 @@
     "place": "valetudinarium",
     "stat": "craft",
     "text": "Livia knows where pledged chrome ends up. Help her trace it, quietly.",
-    "segments": 5,
+    "lapses": true, "segments": 5,
     "deadline": 3,
-    "conditions": [
-      {
-        "op": "gte",
-        "path": "domus.lustrum",
-        "value": 1
-      }
-    ],
+    "conditions": [{"op": "gte", "path": "domus.lustrum", "value": 1}, {"op": "gte", "path": "domus.cursus.munus", "value": 2}],
     "excludes": [
       "prisca-bargain"
     ],
@@ -245,15 +239,9 @@
     "place": "valetudinarium",
     "stat": "voice",
     "text": "Dr. Prisca sells the Pignus Vitae at half price, to a house that sounds reliable.",
-    "segments": 3,
+    "lapses": true, "segments": 3,
     "deadline": 2,
-    "conditions": [
-      {
-        "op": "gte",
-        "path": "domus.lustrum",
-        "value": 1
-      }
-    ],
+    "conditions": [{"op": "gte", "path": "domus.lustrum", "value": 1}, {"op": "gte", "path": "domus.cursus.munus", "value": 2}],
     "excludes": [
       "pegs"
     ],
@@ -306,7 +294,7 @@
     "place": "subura",
     "stat": "streets",
     "text": "The Collegia keep the street quiet, for a share and a favour later.",
-    "segments": 5,
+    "lapses": true, "segments": 5,
     "deadline": 3,
     "conditions": [
       {
@@ -376,7 +364,7 @@
     "place": "thermae",
     "stat": "voice",
     "text": "Aurelia Nerva trades immunity for votes. Win her over before the Curia sits.",
-    "segments": 6,
+    "lapses": true, "segments": 6,
     "deadline": 3,
     "conditions": [
       {

@@ -155,7 +155,12 @@ export function settleOpera(cat: Catalog, s: GameState, apply: Apply): GameEvent
     }
     if (st.left !== undefined) {
       st.left -= 1;
-      if (st.left <= 0) out.push(...finish(cat, s, def, 'failed', apply));
+      if (st.left > 0) continue;
+      // Redesign I4: an opportunity nobody took just goes away; a threat (no `lapses`) bites anyway.
+      if (def.lapses && !st.started) {
+        st.status = 'closed';
+        out.push({ type: 'OpusLapsed', payload: { opusId: def.id } });
+      } else out.push(...finish(cat, s, def, 'failed', apply));
     }
   }
   return out;
