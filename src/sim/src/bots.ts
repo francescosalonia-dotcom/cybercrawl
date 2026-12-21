@@ -106,6 +106,9 @@ export const heuristicBot: Bot = (s, eng) => {
   // Interrupt a heavy intent with any card that can (Somnus; Drown Out, L18).
   const stop = opts.find((o) => cat.cards[o.defId]!.effects.some((e) => e.op === 'interrupt') && heavy && o.targets.includes(heavy.id));
   if (stop && heavy) return act(stop, heavy.id);
+  // Campaign L20 (Speculator): no Interrupt to hand, push a heavy intent back with a Delay.
+  const push = opts.find((o) => cat.cards[o.defId]!.effects.some((e) => e.op === 'delay') && heavy && (o.targets.includes(heavy.id) || cat.cards[o.defId]!.target === 'allEnemies'));
+  if (push && heavy && heavy.nextAt <= s.tick + 6) return act(push, push.targets.includes(heavy.id) ? heavy.id : undefined);
 
   const hurt = alliesOf(s)
     .filter(isUp)
@@ -133,8 +136,12 @@ export const heuristicBot: Bot = (s, eng) => {
   if (ping && focus) return act(ping, focus);
 
   const threatened = enemies.some((e) => e.intent?.targetId === me.id && e.nextAt < me.nextAt + 6);
-  const block = opts.find((o) => cat.cards[o.defId]!.effects.some((e) => e.op === 'block') && cat.cards[o.defId]!.target === 'self');
-  if (threatened && block && s.active!.tempoLeft >= 2) return act(block);
+  const block = opts.find((o) => cat.cards[o.defId]!.effects.some((e) => e.op === 'block' && (cat.cards[o.defId]!.target === 'self' || e.to === 'self')));
+  const attacker = enemies.find((e) => e.intent?.targetId === me.id);
+  if (threatened && block && s.active!.tempoLeft >= 2) return act(block, block.needsTarget ? (block.targets.includes(attacker?.id ?? '') ? attacker!.id : block.targets[0]) : undefined);
+  // Campaign L20: a card that only draws (Dead Drop) is played first, while there is Tempo to use what it brings.
+  const cycle = opts.find((o) => { const fx = cat.cards[o.defId]!.effects; return !o.needsTarget && fx.some((e) => e.op === 'draw') && fx.every((e) => e.op === 'draw' || e.op === 'accelerate'); });
+  if (cycle && s.active!.tempoLeft >= 3) return act(cycle);
 
   const attacks = opts
     .filter((o) => expectedDamage(cat, o.defId) > 0)
@@ -145,6 +152,9 @@ export const heuristicBot: Bot = (s, eng) => {
   // Campaign L18: with Tempo left and nothing to hit, warm the crowd.
   const warm = opts.find((o) => cat.cards[o.defId]!.effects.some((e) => e.op === 'clamor' && e.amount > 0) && expectedDamage(cat, o.defId) === 0);
   if (warm && s.active!.tempoSpent < 5) return act(warm);
+  // Campaign L20: with Tempo left over, pocket what can be pocketed.
+  const take = opts.find((o) => cat.cards[o.defId]!.effects.some((e) => e.op === 'loot') && expectedDamage(cat, o.defId) === 0 && !cat.cards[o.defId]!.strain);
+  if (take && s.active!.tempoSpent < 5) return act(take);
   return { type: 'endTurn' };
 };
 

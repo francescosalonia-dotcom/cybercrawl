@@ -5,6 +5,7 @@ import gladiatorCards from './data/cards/gladiator.json';
 import medicusCards from './data/cards/medicus.json';
 import mimusCards from './data/cards/mimus.json';
 import faberCards from './data/cards/faber.json';
+import speculatorCards from './data/cards/speculator.json';
 import constructsData from './data/constructs.json';
 import systemCards from './data/cards/system.json';
 import implantCards from './data/cards/implant.json';
@@ -87,7 +88,7 @@ function byId<T extends { id: string }>(items: T[], kind: string): Record<string
 /** Parse + cross-reference every content file. Throws with a readable message on the first problem. */
 export function buildCatalog(): Catalog {
   const problems0: string[] = [];
-  const cards = withUpgrades(byId(z.array(cardSchema).parse([...gladiatorCards, ...augurCards, ...medicusCards, ...mimusCards, ...faberCards, ...systemCards, ...implantCards]), 'card'));
+  const cards = withUpgrades(byId(z.array(cardSchema).parse([...gladiatorCards, ...augurCards, ...medicusCards, ...mimusCards, ...faberCards, ...speculatorCards, ...systemCards, ...implantCards]), 'card'));
   const cat: Catalog = {
     cards: cards as Catalog['cards'],
     intents: byId(z.array(intentSchema).parse(intents), 'intent') as Catalog['intents'],

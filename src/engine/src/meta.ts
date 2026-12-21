@@ -563,6 +563,8 @@ export interface RunState {
   /** Campaign L13: nodes whose type the Spy Imago revealed in later acts. */
   revealed?: Id[];
   contract?: ContractOffer;
+  /** Campaign L20: the Speculator's emergency extraction was used in this munus. */
+  emergencyUsed?: boolean;
   /** Generated map, saved with the run (absent for authored munera such as the Munus Zero). */
   map?: MapDef;
   /** Last node entered (start = before the first node). */
@@ -609,6 +611,8 @@ export type GameAction =
   | { type: 'combat'; action: CombatAction }
   /** After a combat ends: fold its outcome back into the run. */
   | { type: 'collect' }
+  /** Campaign L20 (Speculator): leave the munus from any node, once, paid like Extract. */
+  | { type: 'emergencyExtract' }
   /** Setup: put a card in a client's base kit at `index` (persists on the character). */
   | { type: 'configureDeck'; characterId: Id; index: number; cardId: Id }
   /** Setup done: on to the map. */

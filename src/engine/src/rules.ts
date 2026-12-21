@@ -215,7 +215,11 @@ export const RULES = {
   maxConstructs: 2,
   constructSlotFrom: 4,
   /** Campaign L18 (D6): a class unlocked by the first munus of a kind won (its ClassDef.unlockFlag). */
-  classUnlocks: [{ classId: 'mimus', flag: 'classMimus', munusKind: 'spectacle' }] as Array<{ classId: ClassId; flag: string; munusKind: string }>,
+  classUnlocks: [
+    { classId: 'mimus', flag: 'classMimus', munusKind: 'spectacle' },
+    // L20 (D6): the Speculator comes out of the first Ostia contract won.
+    { classId: 'speculator', flag: 'classSpeculator', district: 'ostia' },
+  ] as Array<{ classId: ClassId; flag: string; munusKind?: string; district?: string }>,
   /** Comitia I (GDD §9.2): the patron who buys the debt charges this rate, and the alliance it brings. */
   comitiaRate: 0.015,
   comitiaAlliance: 20,

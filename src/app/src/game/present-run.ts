@@ -1,6 +1,6 @@
 /** Adapter: run state → map, stub and debrief view models. Pure; no rules here. */
 import { scarTexts } from '@aes/content';
-import { RULES, alertTier, lockdown, mapOf, munusOf, nodeOf, reachableNodes, reduceGame, runPayout, type Catalog, type GameState, type LatibulumChoice, type NodeType, refinable, upgradedId } from '@aes/engine';
+import { RULES, alertTier, emergencyExtractor, lockdown, mapOf, munusOf, nodeOf, reachableNodes, reduceGame, runPayout, type Catalog, type GameState, type LatibulumChoice, type NodeType, refinable, upgradedId } from '@aes/engine';
 
 export const NODE_LABEL: Record<NodeType, string> = {
   combat: 'FIGHT',
@@ -57,6 +57,8 @@ export interface MapVM {
   alertNote: string;
   lockdown: boolean;
   loot: { denars: number; components: number };
+  /** Campaign L20: the Speculator's emergency extraction, while it is still unused in this munus. */
+  emergency?: { who: string; line: string };
   nodes: MapNodeVM[];
   edges: Array<{ from: MapNodeVM; to: MapNodeVM; dashed: boolean; walked: boolean }>;
   party: PartyVM[];
@@ -72,6 +74,14 @@ const X0 = 230;
 const DX = 290;
 const Y0 = 250;
 const DY = 190;
+
+function emergencyVM(cat: Catalog, g: GameState): { emergency?: MapVM['emergency'] } {
+  const run = g.run;
+  const who = run ? emergencyExtractor(cat, g, run) : undefined;
+  if (!run?.contract || !who) return {};
+  const name = g.domus.roster.find((c) => c.id === who)?.name ?? 'The Speculator';
+  return { emergency: { who: name, line: `${name} knows a way out, once. Go home now with what you carry and ${Math.round(run.contract.denars * RULES.extractFeePct)} of the fee.` } };
+}
 
 export function buildParty(cat: Catalog, g: GameState): PartyVM[] {
   const run = g.run;
@@ -147,6 +157,7 @@ export function buildMapView(cat: Catalog, g: GameState): MapVM {
     alertNote: alertNote(run.alert),
     lockdown: lockdown(run),
     loot: { denars: run.denars, components: run.components },
+    ...emergencyVM(cat, g),
     nodes,
     edges,
     party: buildParty(cat, g),

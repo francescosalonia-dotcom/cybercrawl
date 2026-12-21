@@ -72,6 +72,8 @@ export type Effect = (
   | { op: 'clamor'; amount: number }
   /** Campaign L19 (Faber): put a construct on the field, on the allies' side. */
   | { op: 'construct'; constructId: Id }
+  /** Campaign L20 (Speculator): denars pocketed in the fight, carried into the run's loot. */
+  | { op: 'loot'; denars: number }
 ) & { to?: EffectTo };
 
 export interface SyncClause {
@@ -201,6 +203,12 @@ export interface ClassDef {
   startClamor?: number;
   /** Campaign L19 passive (Faber, Field Rig): every fight with this unit starts with this construct deployed. */
   startConstruct?: Id;
+  /** Campaign L20 passive (Speculator, Long Eye): the crew sees this many intents ahead while this unit is up. */
+  sight?: number;
+  /** Campaign L20 passive (Speculator, Light Fingers): node loot × (1 + this) while this client is alive in the run. */
+  lootBonus?: number;
+  /** Campaign L20: once per munus, this class can pull the crew out from any node, paid like Extract. */
+  emergencyExtract?: boolean;
   /** Campaign L18 (D6): the class joins the recruits only once this profile flag is set. */
   unlockFlag?: string;
   starterDeck: Id[];
@@ -485,6 +493,8 @@ export interface CombatState {
   boons?: CombatBoons;
   /** Clamor (campaign L15, D7): the crowd's favour this fight, 0–20. */
   clamor?: number;
+  /** Campaign L20: denars pocketed during this fight (op loot), added to the run at collect. */
+  loot?: number;
   /** Campaign L16: the crowd votes on a boss every `every` ticks (GDD §11.4). */
   crowd?: { unitId: Id; every: number; nextAt: number };
   scriptedScar?: Id;

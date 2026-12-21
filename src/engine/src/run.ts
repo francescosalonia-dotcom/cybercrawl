@@ -207,6 +207,21 @@ function harvestCombat(cat: Catalog, run: RunState, combat: CombatState, game: G
   run.alert = Math.max(0, Math.min(100, run.alert + RULES.runAlertPerCombat + combat.alert));
 }
 
+/** Light Fingers (L20): the best loot bonus among the living clients of the run. */
+export function partyLootBonus(cat: Catalog, game: GameState, run: RunState): number {
+  return Math.max(0, ...run.party.filter((p) => !p.dead).map((p) => cat.classes[classOfMember(game, p)]?.lootBonus ?? 0));
+}
+
+function classOfMember(game: GameState, p: RunMember): string {
+  return game.domus.roster.find((c) => c.id === p.characterId)?.classId ?? '';
+}
+
+/** The living client who can call an emergency extraction (L20), if the munus still allows one. */
+export function emergencyExtractor(cat: Catalog, game: GameState, run: RunState): Id | undefined {
+  if (run.emergencyUsed || !run.contract) return undefined;
+  return run.party.find((p) => !p.dead && cat.classes[classOfMember(game, p)]?.emergencyExtract)?.characterId;
+}
+
 /* ------------------------------------------------------------------ */
 /* Reducer                                                            */
 /* ------------------------------------------------------------------ */
@@ -374,10 +389,16 @@ export function reduceGame(cat: Catalog, game: GameState, action: GameAction): G
       const events: GameEvent[] = [{ type: 'CombatCollected', payload: { nodeId: node.id, result } }];
       if (result === 'defeat') r.phase = { kind: 'debrief', outcome: 'failed' };
       else {
+        // L20: denars pocketed in the fight (Pocket the Take...).
+        const pocketed = run.combat.loot ?? 0;
+        if (pocketed > 0) {
+          r.denars += pocketed;
+          events.push({ type: 'LootGained', payload: { nodeId: node.id, denars: pocketed, components: 0, pocketed: true } });
+        }
         if (node.loot) {
           // §7.4: the risk pays, +10% per 20 Alert; a patrol pays +20% more.
           // The Munus Zero keeps its Gate 2 balance (C49): no Alert bonus there.
-          const mult = m.kind === 'tutorial' ? 1 : alertLootMult(r.alert) * (r.patrols?.includes(node.id) ? RULES.alertPatrolLoot : 1);
+          const mult = m.kind === 'tutorial' ? 1 : alertLootMult(r.alert) * (r.patrols?.includes(node.id) ? RULES.alertPatrolLoot : 1) * (1 + partyLootBonus(cat, s, r));
           const found = Math.round(node.loot.components * mult);
           // §7.5: Components take backpack room (10 per slot); what does not fit stays behind.
           const loot = { denars: Math.round(node.loot.denars * mult), components: Math.min(found, componentRoom(cat, r)) };
@@ -511,6 +532,18 @@ export function reduceGame(cat: Catalog, game: GameState, action: GameAction): G
       return {
         state: s,
         events: [{ type: 'EventChosen', payload: { nodeId: node.id, eventId: def.id, side: action.side, label: choice.label } }, ...applied],
+      };
+    }
+
+    case 'emergencyExtract': {
+      // L20 (Speculator): once per munus, out from any node, even in Lockdown; paid like Extract.
+      if (!run.contract) return reject(game, 'Only a contract can be walked away from');
+      if (run.phase.kind === 'combat' || run.phase.kind === 'debrief') return reject(game, 'Not in the middle of a fight');
+      const who = emergencyExtractor(cat, game, run);
+      if (!who) return reject(game, 'Nobody in the crew knows a way out');
+      return {
+        state: { ...game, run: { ...run, phase: { kind: 'debrief', outcome: 'extracted' }, emergencyUsed: true } },
+        events: [{ type: 'RunExtracted', payload: { nodeId: run.position, denars: run.denars, emergency: true, characterId: who } }],
       };
     }
 
@@ -814,7 +847,9 @@ function closeRun(cat: Catalog, game: GameState, outcome: 'success' | 'extracted
   if (run.clamor?.fights) d.flags.footage = Math.round(meanClamor(run));
   else delete d.flags.footage;
   // L18 (D6): the first Spectacle won brings the Mimus to the Atrium's recruits.
-  const unlock = RULES.classUnlocks.find((u) => u.munusKind === m.kind && !s.profile.flags[u.flag]);
+  const unlock = RULES.classUnlocks.find(
+    (u) => (!u.munusKind || u.munusKind === m.kind) && (!u.district || u.district === run.contract?.district) && !s.profile.flags[u.flag],
+  );
   if (unlock && outcome === 'success') {
     s.profile.flags[unlock.flag] = true;
     events.push({ type: 'ClassUnlocked', payload: { classId: unlock.classId } });

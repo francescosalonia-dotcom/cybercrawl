@@ -18,5 +18,9 @@
   { "id": "faber.machinator-hands", "name": "Machinator Hands", "classId": "faber", "level": 2, "startBlock": 4, "text": "Every fight starts with 4 Block." },
   { "id": "faber.tinker-eye", "name": "Tinker Eye", "classId": "faber", "level": 2, "sight": 1, "text": "See the next intent of every enemy." },
   { "id": "faber.machinator-frame", "name": "Machinator Frame", "classId": "faber", "level": 4, "maxHp": 8, "text": "+8 max HP." },
-  { "id": "faber.tinker-edge", "name": "Tinker Edge", "classId": "faber", "level": 4, "bladeBonus": 2, "text": "Blade cards deal +2 damage." }
+  { "id": "faber.tinker-edge", "name": "Tinker Edge", "classId": "faber", "level": 4, "bladeBonus": 2, "text": "Blade cards deal +2 damage." },
+  { "id": "speculator.nomad-feet", "name": "Nomad Feet", "classId": "speculator", "level": 2, "startAccelerate": 2, "text": "Accelerate 2 at the start of every fight." },
+  { "id": "speculator.spy-glass", "name": "Spy Glass", "classId": "speculator", "level": 2, "sight": 2, "text": "See two intents ahead of every enemy." },
+  { "id": "speculator.nomad-cloak", "name": "Nomad Cloak", "classId": "speculator", "level": 4, "startBlock": 6, "text": "Every fight starts with 6 Block." },
+  { "id": "speculator.spy-knife", "name": "Spy Knife", "classId": "speculator", "level": 4, "bladeBonus": 3, "text": "Blade cards deal +3 damage." }
 ]

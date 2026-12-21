@@ -5,6 +5,7 @@
     "augur": ["Reads the Numinet like weather. Sleeps badly.", "Burned out of the Augurum temple school.", "Sold forecasts to the Collegia. Then stopped.", "Hears the net hum even with the jack out."],
     "medicus": ["Stitched dockers in Ostia for bread.", "Struck off the Valetudinarium rolls.", "Carries a field kit and a grudge.", "Patched Vigiles once. Never again, she says."],
     "mimus": ["Sang the Spectacast intros until the voice cracked.", "Banned from three Subura taverns for starting riots.", "Knows every chant in the Flavian stands.", "Busks for coins and for news. Mostly news."],
-    "faber": ["Apprenticed to a ludus armourer. Kept the tools.", "Builds drones from Vigiles scrap. Quietly.", "Lost two fingers to a turret. Built a better one.", "Fixes anything with a motor. People, less so."]
+    "faber": ["Apprenticed to a ludus armourer. Kept the tools.", "Builds drones from Vigiles scrap. Quietly.", "Lost two fingers to a turret. Built a better one.", "Fixes anything with a motor. People, less so."],
+    "speculator": ["Ran contraband through the Ostia locks for a decade.", "Sold the same secret to three gentes. Lived.", "Knows every back door between the docks and the Forum.", "Counts the exits before she counts the guards."]
   }
 }

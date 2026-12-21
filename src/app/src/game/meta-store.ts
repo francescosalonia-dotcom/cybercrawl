@@ -104,6 +104,13 @@ export const useMeta = create<MetaStore>((set, get) => ({
           const aemilia = g.domus.roster.find((c) => c.classId === 'medicus');
           if (aemilia) Object.assign(aemilia, { classId: 'faber', stats: { ...cls.stats }, baseDeck: [...cls.starterDeck] });
         }
+        // ?speculator=1: the Speculator is unlocked and takes the Gladiator's place (campaign L20, screen tests only).
+        if (q.has('speculator')) {
+          g.profile.flags.classSpeculator = true;
+          const cls = catalog.classes.speculator!;
+          const varro = g.domus.roster.find((c) => c.classId === 'gladiator');
+          if (varro) Object.assign(varro, { classId: 'speculator', stats: { ...cls.stats }, baseDeck: [...cls.starterDeck] });
+        }
         // ?homeevent=<id> opens an Interlude with that Domus card pending (screen tests only).
         const home = q.get('homeevent');
         if (home) g.domus.interlude = { ...startInterlude(g, []).interlude, events: [home] };

@@ -619,6 +619,23 @@ try {
   await page.goto(`${BASE}?motion=reduced`);
   await page.evaluate(() => indexedDB.deleteDatabase('aes-alienum'));
 
+  // L20: a house with the Speculator: one emergency extraction from the map, two clicks, paid like Extract.
+  await page.goto(`${BASE}?lustrum=1&munus=0&speculator=1&motion=reduced`);
+  await page.getByRole('button', { name: "THE PUBLICAN'S BOARD" }).click();
+  await page.getByRole('list', { name: 'Contracts' }).getByRole('listitem').first().getByRole('button', { name: 'SIGN' }).click();
+  await page.getByText('Speculator').first().waitFor();
+  await page.getByRole('button', { name: 'SET OUT' }).click();
+  const exit = page.getByRole('group', { name: 'Emergency extraction' });
+  await exit.getByRole('button', { name: /SLIP OUT/ }).click();
+  await exit.getByRole('button', { name: 'SLIP OUT NOW' }).waitFor();
+  await page.screenshot({ path: `${OUT}/52-speculator.png` });
+  await exit.getByRole('button', { name: 'SLIP OUT NOW' }).click();
+  await page.getByText('DEBRIEF').first().waitFor();
+  await page.screenshot({ path: `${OUT}/52-speculator-debrief.png` });
+  console.log('✓ Speculator: emergency extraction from the map, debrief as Extract');
+  await page.goto(`${BASE}?motion=reduced`);
+  await page.evaluate(() => indexedDB.deleteDatabase('aes-alienum'));
+
   await page.goto(`${BASE}?encounter=subura-opening&motion=reduced`);
   await page.locator('.hand .card').first().waitFor();
   await page.locator('.timeline__clamor').getByText('CLAMOR').waitFor();
