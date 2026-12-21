@@ -23,7 +23,7 @@ export { newGame, characterMaxHp, kalendsDue, totalDebt } from './game';
 export { SAVE_VERSION, MIGRATIONS, toSave, fromSave } from './save';
 export type { SaveFile, Migration } from './save';
 export { patternOf } from './combat';
-export { reduceGame, startRun, encounterFromRun, reachableNodes, munusOf, nodeOf, mapOf, runPayout, levelFor, meanClamor, spectacleBonus } from './run';
+export { reduceGame, startRun, encounterFromRun, reachableNodes, munusOf, nodeOf, mapOf, runPayout, levelFor, meanClamor, spectacleBonus, partyLootBonus, emergencyExtractor } from './run';
 export type { GameReduceResult, RunPayout } from './run';
 export { kitSwapProblem, takeProblem, ownerOf, coreCards } from './deck';
 export { checkCondition, eventAvailable, applyEffects, readPath } from './events';

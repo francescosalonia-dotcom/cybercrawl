@@ -907,3 +907,8 @@ a.link:hover, .link:hover { color: var(--aes-sulfur); }
 .unit.unit--construct .plate__hp { font-size: 15px; }
 .unit.unit--construct .plate__hp small { font-size: 11px; }
 .chip--construct { background: var(--aes-sulfur); color: var(--aes-ink); }
+
+/* Speculator emergency extraction (L20). */
+.map__exit { display: flex; align-items: center; gap: 10px; max-width: 520px; }
+.map__exit p { margin: 0; font: 400 15px/1.3 var(--aes-ui, inherit); color: var(--aes-paper); }
+.map__exit .aes-action { white-space: nowrap; }

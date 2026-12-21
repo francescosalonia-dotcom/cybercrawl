@@ -4450,6 +4450,402 @@
    "status": "missing",
    "placeholder": null,
    "notes": "Faber card (campaign L19), request REQ-057."
+  },
+  {
+   "key": "unit.speculator",
+   "file": "characters/speculator-idle.png",
+   "group": "Unit",
+   "subject": "Speculator, Ostia smuggler and information broker: hooded travel cloak over a slim armoured vest, one eye replaced by a sulfur-lit telescopic lens, a knife in the boot, a ledger tablet and a coin purse on the belt. Rome/cyber ≈ 30/70.",
+   "size": [
+    960,
+    1280
+   ],
+   "ratio": "3:4 canvas",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "faces right (toward enemies)",
+   "anchor": "bottom-centre at the feet (x 50%, y 100%); feet touch the bottom edge; same scale for all units (adult human ≈ 1150 px tall)",
+   "states": [
+    "idle (P1)",
+    "attack (P2)",
+    "hit (P2)",
+    "flatline/down (P2)"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Request REQ-059 in art/REQUESTS.md (campaign L20). Ship art/*.runtime.json entry \"speculator.idle\"; the game switches automatically.",
+   "runtime": "speculator.idle",
+   "standIn": "gladiator.idle"
+  },
+  {
+   "key": "card.speculator.tag-target",
+   "file": "cards/speculator.tag-target.png",
+   "group": "Card art",
+   "subject": "Tag Target: Deal 6 damage. Marked 2. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Speculator card (campaign L20), request REQ-060."
+  },
+  {
+   "key": "card.speculator.smoke-step",
+   "file": "cards/speculator.smoke-step.png",
+   "group": "Card art",
+   "subject": "Smoke Step: Delay 3. Gain 5 Block. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Speculator card (campaign L20), request REQ-060."
+  },
+  {
+   "key": "card.speculator.pocket-the-take",
+   "file": "cards/speculator.pocket-the-take.png",
+   "group": "Card art",
+   "subject": "Pocket the Take: Deal 8 damage. Pocket 15 denars. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Speculator card (campaign L20), request REQ-060."
+  },
+  {
+   "key": "card.speculator.dead-drop",
+   "file": "cards/speculator.dead-drop.png",
+   "group": "Card art",
+   "subject": "Dead Drop: Draw 2. Accelerate 1. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Speculator card (campaign L20), request REQ-060."
+  },
+  {
+   "key": "card.speculator.trip-wire",
+   "file": "cards/speculator.trip-wire.png",
+   "group": "Card art",
+   "subject": "Trip Wire: Delay 3. Marked 1. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Speculator card (campaign L20), request REQ-060."
+  },
+  {
+   "key": "card.speculator.fence-the-goods",
+   "file": "cards/speculator.fence-the-goods.png",
+   "group": "Card art",
+   "subject": "Fence the Goods: Pocket 40 denars. Draw 1. Strain 4. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Speculator card (campaign L20), request REQ-060."
+  },
+  {
+   "key": "card.speculator.long-lens",
+   "file": "cards/speculator.long-lens.png",
+   "group": "Card art",
+   "subject": "Long Lens: Marked 2. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Speculator card (campaign L20), request REQ-060."
+  },
+  {
+   "key": "card.speculator.knife-in-the-crowd",
+   "file": "cards/speculator.knife-in-the-crowd.png",
+   "group": "Card art",
+   "subject": "Knife in the Crowd: Deal 9 damage. Bleed 2. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Speculator card (campaign L20), request REQ-060."
+  },
+  {
+   "key": "card.speculator.vanish",
+   "file": "cards/speculator.vanish.png",
+   "group": "Card art",
+   "subject": "Vanish: Gain 8 Block. Accelerate 1. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Speculator card (campaign L20), request REQ-060."
+  },
+  {
+   "key": "card.speculator.ghost-protocol",
+   "file": "cards/speculator.ghost-protocol.png",
+   "group": "Card art",
+   "subject": "Ghost Protocol: All enemies: Delay 2, Marked 1. Strain 4. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Speculator card (campaign L20), request REQ-060."
+  },
+  {
+   "key": "card.speculator.lowball",
+   "file": "cards/speculator.lowball.png",
+   "group": "Card art",
+   "subject": "Lowball: Deal 2 damage. Weak for 6 ticks. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Speculator card (campaign L20), request REQ-060."
+  },
+  {
+   "key": "card.speculator.shadow",
+   "file": "cards/speculator.shadow.png",
+   "group": "Card art",
+   "subject": "Shadow: Gain 5 Block. Draw 1. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Speculator card (campaign L20), request REQ-060."
+  },
+  {
+   "key": "card.speculator.skim",
+   "file": "cards/speculator.skim.png",
+   "group": "Card art",
+   "subject": "Skim: Pocket 20 denars. Strain 2. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Speculator card (campaign L20), request REQ-060."
+  },
+  {
+   "key": "card.speculator.snitch-wire",
+   "file": "cards/speculator.snitch-wire.png",
+   "group": "Card art",
+   "subject": "Snitch Wire: Marked 2. Delay 1. Draw 1. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Speculator card (campaign L20), request REQ-060."
+  },
+  {
+   "key": "card.speculator.blackmail",
+   "file": "cards/speculator.blackmail.png",
+   "group": "Card art",
+   "subject": "Blackmail: Delay 4. Weak for 6 ticks. Strain 3. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Speculator card (campaign L20), request REQ-060."
+  },
+  {
+   "key": "card.speculator.big-score",
+   "file": "cards/speculator.big-score.png",
+   "group": "Card art",
+   "subject": "Big Score: Pocket 80 denars. Draw 2. Strain 6. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Speculator card (campaign L20), request REQ-060."
   }
  ]
 }

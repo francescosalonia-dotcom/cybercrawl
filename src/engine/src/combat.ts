@@ -863,7 +863,7 @@ function mergeBonus(base: Effect[], bonus: Effect[]): Effect[] {
 function resolveEffectTargets(c: Ctx, caster: Unit, chosen: Id | undefined, def: CardDef, eff: Effect): Unit[] {
   const allies = upAllies(c);
   const to = eff.to ?? 'target';
-  if (eff.op === 'draw' || eff.op === 'install' || eff.op === 'addGlitch' || eff.op === 'alert' || eff.op === 'clamor' || eff.op === 'construct') return [caster];
+  if (eff.op === 'draw' || eff.op === 'install' || eff.op === 'addGlitch' || eff.op === 'alert' || eff.op === 'clamor' || eff.op === 'construct' || eff.op === 'loot') return [caster];
   switch (to) {
     case 'self':
       return [caster];
@@ -1022,6 +1022,10 @@ function applyEffectTo(c: Ctx, src: Unit | undefined, targets: Unit[], eff: Effe
       break;
     case 'construct':
       deployConstruct(c, src, eff.constructId);
+      break;
+    case 'loot':
+      c.s.loot = (c.s.loot ?? 0) + eff.denars;
+      emit(c, 'LootPocketed', { unitId: src?.id, denars: eff.denars, total: c.s.loot });
       break;
   }
 }
@@ -1388,7 +1392,8 @@ export function upcomingIntents(cat: Catalog, s: CombatState, unitId: Id, n: num
 export function crewSight(cat: Catalog, s: CombatState): { ahead: number; hideFar: boolean } {
   const allies = Object.values(s.units).filter((u) => u.side === 'ally' && !u.dead);
   return {
-    ahead: Math.max(0, ...allies.map((u) => modSum(cat, u, 'sight'))),
+    // Long Eye (L20): the Speculator's class sight counts like Argus Optics while they stand.
+    ahead: Math.max(0, ...allies.map((u) => modSum(cat, u, 'sight') + (u.flatline || u.construct ? 0 : (cat.classes[u.defId]?.sight ?? 0)))),
     hideFar: allies.some((u) => u.scars.includes('blind-eye')),
   };
 }

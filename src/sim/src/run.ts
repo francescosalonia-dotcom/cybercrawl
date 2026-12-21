@@ -1,7 +1,7 @@
 /**
  * Whole-run bot (plan §3.9): plays a munus through reduceGame with a combat bot and simple policies.
  */
-import { createEngine, hireProblem, kalendsToPay, livingClients, reachableNodes, reduceGame, RULES, type Catalog, type GameAction, type GameState, type GameEvent } from '@aes/engine';
+import { createEngine, emergencyExtractor, hireProblem, kalendsToPay, livingClients, reachableNodes, reduceGame, RULES, type Catalog, type GameAction, type GameState, type GameEvent } from '@aes/engine';
 import { BOTS, type BotName } from './bots';
 import { nextFloat } from './rand';
 
@@ -41,6 +41,15 @@ export function playRun(
     const run = game.run;
     switch (run.phase.kind) {
       case 'map': {
+        // Campaign L20 policy: a Speculator pulls a broken crew out from wherever it stands.
+        if (run.contract && emergencyExtractor(cat, game, run)) {
+          const alive = run.party.filter((p) => !p.dead);
+          const hpShare = alive.reduce((n, p) => n + p.hp, 0) / Math.max(1, run.party.reduce((n, p) => n + p.maxHp, 0));
+          if (hpShare < RULES.botExtractHpShare) {
+            step({ type: 'emergencyExtract' });
+            break;
+          }
+        }
         const next = reachableNodes(cat, run)[0];
         if (!next) return finish('stalled');
         step({ type: 'enterNode', nodeId: next });

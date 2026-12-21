@@ -68,6 +68,31 @@ export function PartyStrip({ party }: { party: PartyVM[] }) {
   );
 }
 
+/** Campaign L20: the Speculator's way out, two clicks so it is never taken by accident. */
+function EmergencyExit({ who, line }: { who: string; line: string }) {
+  const act = useMeta((s) => s.act);
+  const [armed, setArmed] = useState(false);
+  return (
+    <div className="map__exit" role="group" aria-label="Emergency extraction">
+      {armed ? (
+        <>
+          <p>{line}</p>
+          <button type="button" className="aes-action" onClick={() => void act({ type: 'emergencyExtract' })}>
+            SLIP OUT NOW
+          </button>
+          <button type="button" className="aes-action aes-action--ghost" onClick={() => setArmed(false)}>
+            STAY
+          </button>
+        </>
+      ) : (
+        <button type="button" className="aes-action aes-action--ghost" title={line} onClick={() => setArmed(true)}>
+          SLIP OUT · {who.toUpperCase()}
+        </button>
+      )}
+    </div>
+  );
+}
+
 export function MapScreen() {
   const game = useMeta((s) => s.game)!;
   const act = useMeta((s) => s.act);
@@ -88,6 +113,7 @@ export function MapScreen() {
           </b>
         </div>
         <AlertGauge value={vm.alert} note={vm.alertNote} />
+        {vm.emergency ? <EmergencyExit who={vm.emergency.who} line={vm.emergency.line} /> : null}
       </header>
       {vm.acts ? (
         <ol className="map__acts" aria-label="Acts">

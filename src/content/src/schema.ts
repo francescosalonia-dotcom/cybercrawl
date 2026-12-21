@@ -28,6 +28,7 @@ export const effectSchema = z.discriminatedUnion('op', [
   z.object({ op: z.literal('summon'), enemyId: z.string(), count: z.number().int().min(1), hpPct: z.number().int().min(1).max(100).optional(), ...effectBase }),
   z.object({ op: z.literal('clamor'), amount: z.number().int(), ...effectBase }),
   z.object({ op: z.literal('construct'), constructId: z.string(), ...effectBase }),
+  z.object({ op: z.literal('loot'), denars: z.number().int().positive(), ...effectBase }),
 ]);
 
 const classId = z.enum(['gladiator', 'augur', 'medicus', 'faber', 'mimus', 'speculator']);
@@ -121,6 +122,9 @@ export const classSchema = z.object({
   tollBonus: z.number().int().min(0).optional(),
   startClamor: z.number().int().min(0).max(20).optional(),
   startConstruct: z.string().optional(),
+  sight: z.number().int().min(0).max(3).optional(),
+  lootBonus: z.number().min(0).max(1).optional(),
+  emergencyExtract: z.boolean().optional(),
   unlockFlag: z.string().optional(),
   stats: z.object({ brawn: z.number(), craft: z.number(), voice: z.number(), streets: z.number(), resolve: z.number() }),
   starterDeck: z.array(z.string()).min(4).max(20),
