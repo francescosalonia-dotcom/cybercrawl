@@ -2,6 +2,7 @@ import { AFFLICTIONS, VIRTUES } from './conditions';
 import { nextFloat, pick, rollD6, shuffle } from './rng';
 import { RULES } from './rules';
 import type {
+  ConstructDef,
   CardDef,
   ClassId,
   UnitMods,
@@ -174,6 +175,11 @@ export function createCombat(cat: Catalog, enc: EncounterDef): ReduceResult {
     if (!a.openingHand) deck.hand.push(...deck.draw.splice(0, RULES.handSize - (a.scars?.includes('tremor') ? 1 : 0)));
   }
 
+  // Campaign L19: Field Rig (Faber passive): the fight opens with a construct already out.
+  for (const a of enc.allies) {
+    const id = cat.classes[a.classId]?.startConstruct;
+    if (id) deployConstruct(c, s.units[a.unitId], id);
+  }
   // Campaign L18: Stage Presence (Mimus passive) and talents start the crowd warm.
   const warm = enc.allies.reduce((n, a) => n + (cat.classes[a.classId]?.startClamor ?? 0) + modSum(cat, a, 'startClamor'), 0);
   if (warm > 0) s.clamor = Math.min(RULES.clamorMax, warm);
@@ -251,6 +257,7 @@ export function reduce(cat: Catalog, state: CombatState, action: CombatAction): 
       if (next.kind === 'enemy') enemyTurn(c, c.s.units[next.unitId] as Unit);
       else if (next.kind === 'toll') tollReached(c, c.s.units[next.unitId] as Unit);
       else if (next.kind === 'vote') crowdVote(c);
+      else if (next.kind === 'construct') constructTurn(c, c.s.units[next.unitId] as Unit);
       break;
     }
     default:
@@ -265,12 +272,12 @@ export function reduce(cat: Catalog, state: CombatState, action: CombatAction): 
 /* ================================================================== */
 
 export interface NextEntry {
-  kind: 'ally' | 'enemy' | 'toll' | 'vote';
+  kind: 'ally' | 'construct' | 'enemy' | 'toll' | 'vote';
   unitId: Id;
   tick: number;
 }
 
-const KIND_ORDER = { ally: 0, enemy: 1, toll: 2, vote: 3 } as const;
+const KIND_ORDER = { ally: 0, construct: 1, enemy: 2, toll: 3, vote: 4 } as const;
 
 export function compareEntries(
   a: { kind: NextEntry['kind']; tick: number; slot: number },
@@ -285,7 +292,10 @@ export function peekNext(s: CombatState): NextEntry | undefined {
   for (const u of Object.values(s.units)) {
     if (u.dead) continue;
     if (u.flatline) items.push({ kind: 'toll', unitId: u.id, tick: u.flatline.tollAt, slot: u.slot });
-    else if (u.hp > 0) items.push({ kind: u.side, unitId: u.id, tick: u.nextAt, slot: u.slot });
+    else if (u.construct) {
+      // L19: a construct acts on its own clock; a decoy never does.
+      if (u.hp > 0 && u.actsEvery) items.push({ kind: 'construct', unitId: u.id, tick: u.nextAt, slot: u.slot });
+    } else if (u.hp > 0) items.push({ kind: u.side, unitId: u.id, tick: u.nextAt, slot: u.slot });
   }
   // L16: the crowd's vote is an entry of its own on the timeline.
   if (s.crowd && s.units[s.crowd.unitId] && isUp(s.units[s.crowd.unitId]!)) items.push({ kind: 'vote', unitId: s.crowd.unitId, tick: s.crowd.nextAt, slot: 99 });
@@ -661,6 +671,7 @@ export function cardPlayability(
   if (isActive && s.active && cost > s.active.tempoLeft) {
     return no(`Not enough Tempo (${cost} needed, ${s.active.tempoLeft} left)`, cost);
   }
+  if (def.effects.some((e) => e.op === 'construct') && constructsUp(s) >= RULES.maxConstructs) return no(`Constructs full (${RULES.maxConstructs} out)`, cost);
   if (def.clamorCost && (s.clamor ?? 0) < def.clamorCost) return no(`Not enough Clamor (${def.clamorCost} needed, ${s.clamor ?? 0} now)`, cost);
   if (caster.afflictions.includes('fatalist') && givesBlock(def)) return no('Fatalist: no Block cards', cost);
   const install = def.effects.find((e) => e.op === 'install');
@@ -852,7 +863,7 @@ function mergeBonus(base: Effect[], bonus: Effect[]): Effect[] {
 function resolveEffectTargets(c: Ctx, caster: Unit, chosen: Id | undefined, def: CardDef, eff: Effect): Unit[] {
   const allies = upAllies(c);
   const to = eff.to ?? 'target';
-  if (eff.op === 'draw' || eff.op === 'install' || eff.op === 'addGlitch' || eff.op === 'alert' || eff.op === 'clamor') return [caster];
+  if (eff.op === 'draw' || eff.op === 'install' || eff.op === 'addGlitch' || eff.op === 'alert' || eff.op === 'clamor' || eff.op === 'construct') return [caster];
   switch (to) {
     case 'self':
       return [caster];
@@ -1009,6 +1020,9 @@ function applyEffectTo(c: Ctx, src: Unit | undefined, targets: Unit[], eff: Effe
     case 'clamor':
       changeClamor(c, eff.amount, 'card');
       break;
+    case 'construct':
+      deployConstruct(c, src, eff.constructId);
+      break;
   }
 }
 
@@ -1081,7 +1095,14 @@ function applyRawDamage(
 }
 
 function onZeroHp(c: Ctx, t: Unit): void {
-  if (t.side === 'enemy') {
+  if (t.construct) {
+    // L19: a construct is scrap at 0 HP: no Flatline, no Toll, no Stress for the crew.
+    t.dead = true;
+    t.hp = 0;
+    t.block = 0;
+    t.statuses = [];
+    emit(c, 'ConstructDestroyed', { unitId: t.id });
+  } else if (t.side === 'enemy') {
     t.dead = true;
     t.block = 0;
     t.statuses = [];
@@ -1249,7 +1270,7 @@ function resolveStepsFor(u: Unit, stress: number): number {
 }
 
 function changeStress(c: Ctx, u: Unit, amount: number, cause: string): void {
-  if (u.side !== 'ally' || u.dead) return;
+  if (u.side !== 'ally' || u.dead || u.construct) return;
   if (amount > 0 && u.virtues.includes('stoic')) {
     emit(c, 'StressIgnored', { unitId: u.id, amount, cause });
     return;
@@ -1334,7 +1355,7 @@ function checkEnd(c: Ctx): void {
   const allies = alliesOf(c.s);
   let result: CombatState['result'];
   if (enemies.every((e) => !isUp(e))) result = 'victory';
-  else if (allies.every((a) => !isUp(a))) result = 'defeat';
+  else if (allies.filter((a) => !a.construct).every((a) => !isUp(a))) result = 'defeat';
   if (result) {
     c.s.result = result;
     c.s.active = undefined;
@@ -1461,4 +1482,88 @@ function crowdVote(c: Ctx): void {
     emit(c, 'CrowdVoted', { vote: 'up', tick: c.s.tick, unitId: boss.id, clamor, heal: boss.hp - before });
   }
   cr.nextAt += cr.every;
+}
+
+/* ================================================================== */
+/* Constructs (campaign L19, Faber)                                   */
+/* ================================================================== */
+
+/** Constructs standing on the field now. */
+export function constructsUp(s: CombatState): number {
+  return Object.values(s.units).filter((u) => u.construct && isUp(u)).length;
+}
+
+function deployConstruct(c: Ctx, src: Unit | undefined, constructId: Id): void {
+  const def = c.cat.constructs[constructId];
+  if (!def) throw new Error(`Unknown construct ${constructId}`);
+  if (constructsUp(c.s) >= RULES.maxConstructs) {
+    emit(c, 'ConstructRefused', { constructId, reason: 'full' });
+    return;
+  }
+  const used = new Set(Object.values(c.s.units).filter((u) => u.side === 'ally').map((u) => u.slot));
+  let slot = RULES.constructSlotFrom;
+  while (used.has(slot)) slot++;
+  const id = `${constructId.split('.').pop()}${c.s.serial++}`;
+  const u: Unit = {
+    id,
+    side: 'ally',
+    defId: constructId,
+    name: def.name,
+    slot,
+    hp: def.hp,
+    maxHp: def.hp,
+    block: 0,
+    stress: 0,
+    statuses: [],
+    nextAt: c.s.tick + (def.every ?? 0),
+    level: 1,
+    chromeLoad: 0,
+    resolveStat: 0,
+    afflictions: [],
+    virtues: [],
+    scars: [],
+    resolveStepsCrossed: 0,
+    reactionDebt: 0,
+    construct: true,
+    ...(def.every ? { actsEvery: def.every } : {}),
+  };
+  c.s.units[id] = u;
+  emit(c, 'ConstructDeployed', { unitId: id, constructId, ownerId: src?.id, nextAt: def.every ? u.nextAt : undefined });
+  for (const eff of def.onDeploy ?? []) applyEffectTo(c, u, [u], eff, {});
+}
+
+function constructTargets(c: Ctx, def: ConstructDef): Unit[] {
+  switch (def.target) {
+    case 'allEnemies':
+      return enemiesOf(c.s).filter(isUp);
+    case 'lowestHpAlly': {
+      const crew = upAllies(c).filter((a) => !a.construct && a.hp < a.maxHp);
+      const l = crew.sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp || a.slot - b.slot)[0];
+      return l ? [l] : [];
+    }
+    case 'weakestEnemy':
+    default: {
+      const e = enemiesOf(c.s).filter(isUp).sort((a, b) => a.hp - b.hp || a.slot - b.slot)[0];
+      return e ? [e] : [];
+    }
+  }
+}
+
+function constructTurn(c: Ctx, u: Unit): void {
+  setTick(c, u.nextAt);
+  tickDots(c, u);
+  if (!isUp(u) || c.s.result) return;
+  if (u.block > 0) {
+    emit(c, 'BlockExpired', { unitId: u.id, amount: u.block });
+    u.block = 0;
+  }
+  const def = c.cat.constructs[u.defId]!;
+  const targets = constructTargets(c, def);
+  emit(c, 'ConstructActed', { unitId: u.id, targets: targets.map((t) => t.id) });
+  const isAttack = (def.effects ?? []).some((e) => e.op === 'damage');
+  for (const eff of def.effects ?? []) {
+    if (c.s.result) break;
+    applyEffectTo(c, u, targets, eff, { isAttack });
+  }
+  if (isUp(u)) u.nextAt = c.s.tick + (u.actsEvery ?? 1);
 }

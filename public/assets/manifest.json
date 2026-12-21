@@ -3950,6 +3950,506 @@
    "status": "missing",
    "placeholder": null,
    "notes": "Mimus prototype card (campaign L18), request REQ-055."
+  },
+  {
+   "key": "unit.faber",
+   "file": "characters/faber-idle.png",
+   "group": "Unit",
+   "subject": "Faber, scrap engineer of the Subura workshops: leather apron over a riveted work harness, one forearm replaced by a multi-tool chrome arm, welding goggles with a sulfur-lit lens, a satchel of drone parts and a spanner on the belt. Rome/cyber ≈ 30/70.",
+   "size": [
+    960,
+    1280
+   ],
+   "ratio": "3:4 canvas",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "faces right (toward enemies)",
+   "anchor": "bottom-centre at the feet (x 50%, y 100%); feet touch the bottom edge; same scale for all units (adult human ≈ 1150 px tall)",
+   "states": [
+    "idle (P1)",
+    "attack (P2)",
+    "hit (P2)",
+    "flatline/down (P2)"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Request REQ-056 in art/REQUESTS.md (campaign L19). Ship art/*.runtime.json entry \"faber.idle\"; the game switches automatically.",
+   "runtime": "faber.idle",
+   "standIn": "medicus.idle"
+  },
+  {
+   "key": "unit.construct.drone",
+   "file": "characters/construct-drone.png",
+   "group": "Unit",
+   "subject": "Scrap Drone: a fist-sized quadcopter built from salvaged parts, one sulfur sensor eye, a small dart barrel. Rome/cyber ≈ 20/80.",
+   "size": [
+    640,
+    640
+   ],
+   "ratio": "1:1 canvas",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "faces right (toward enemies)",
+   "anchor": "bottom-centre (x 50%, y 100%); constructs stand at about half human height (≈ 560 px tall at unit scale)",
+   "states": [
+    "idle (P1)",
+    "attack (P2)",
+    "destroyed (P2)"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Request REQ-058 in art/REQUESTS.md (campaign L19). Ship art/*.runtime.json entry \"construct.drone\"; until then the game draws a silhouette.",
+   "runtime": "construct.drone"
+  },
+  {
+   "key": "unit.construct.turret",
+   "file": "characters/construct-turret.png",
+   "group": "Unit",
+   "subject": "Ballista Turret: a squat tripod turret shaped like a Roman ballista, travertine-grey plating, cable-wound bow arms. Rome/cyber ≈ 20/80.",
+   "size": [
+    640,
+    640
+   ],
+   "ratio": "1:1 canvas",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "faces right (toward enemies)",
+   "anchor": "bottom-centre (x 50%, y 100%); constructs stand at about half human height (≈ 560 px tall at unit scale)",
+   "states": [
+    "idle (P1)",
+    "attack (P2)",
+    "destroyed (P2)"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Request REQ-058 in art/REQUESTS.md (campaign L19). Ship art/*.runtime.json entry \"construct.turret\"; until then the game draws a silhouette.",
+   "runtime": "construct.turret"
+  },
+  {
+   "key": "unit.construct.mender",
+   "file": "characters/construct-mender.png",
+   "group": "Unit",
+   "subject": "Mender Drone: a hovering medical drone with a folded suture arm and a cracked red-cross plate. Rome/cyber ≈ 20/80.",
+   "size": [
+    640,
+    640
+   ],
+   "ratio": "1:1 canvas",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "faces right (toward enemies)",
+   "anchor": "bottom-centre (x 50%, y 100%); constructs stand at about half human height (≈ 560 px tall at unit scale)",
+   "states": [
+    "idle (P1)",
+    "attack (P2)",
+    "destroyed (P2)"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Request REQ-058 in art/REQUESTS.md (campaign L19). Ship art/*.runtime.json entry \"construct.mender\"; until then the game draws a silhouette.",
+   "runtime": "construct.mender"
+  },
+  {
+   "key": "unit.construct.scarecrow",
+   "file": "characters/construct-scarecrow.png",
+   "group": "Unit",
+   "subject": "Scarecrow: a decoy post dressed in a patched cloak with a speaker for a head, blinking sulfur light, meant to draw fire. Rome/cyber ≈ 20/80.",
+   "size": [
+    640,
+    640
+   ],
+   "ratio": "1:1 canvas",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "faces right (toward enemies)",
+   "anchor": "bottom-centre (x 50%, y 100%); constructs stand at about half human height (≈ 560 px tall at unit scale)",
+   "states": [
+    "idle (P1)",
+    "attack (P2)",
+    "destroyed (P2)"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Request REQ-058 in art/REQUESTS.md (campaign L19). Ship art/*.runtime.json entry \"construct.scarecrow\"; until then the game draws a silhouette.",
+   "runtime": "construct.scarecrow"
+  },
+  {
+   "key": "card.faber.deploy-drone",
+   "file": "cards/faber.deploy-drone.png",
+   "group": "Card art",
+   "subject": "Deploy Drone: Deploy a Scrap Drone: 12 HP, 3 damage every 4 ticks. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Faber card (campaign L19), request REQ-057."
+  },
+  {
+   "key": "card.faber.spanner",
+   "file": "cards/faber.spanner.png",
+   "group": "Card art",
+   "subject": "Spanner: Deal 5 damage. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Faber card (campaign L19), request REQ-057."
+  },
+  {
+   "key": "card.faber.overclock",
+   "file": "cards/faber.overclock.png",
+   "group": "Card art",
+   "subject": "Overclock: Overclocked. Accelerate 1. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Faber card (campaign L19), request REQ-057."
+  },
+  {
+   "key": "card.faber.patch-plate",
+   "file": "cards/faber.patch-plate.png",
+   "group": "Card art",
+   "subject": "Patch Plate: Gain 5 Block. Heal 2. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Faber card (campaign L19), request REQ-057."
+  },
+  {
+   "key": "card.faber.deploy-turret",
+   "file": "cards/faber.deploy-turret.png",
+   "group": "Card art",
+   "subject": "Deploy Turret: Deploy a Ballista Turret: 20 HP, 7 damage every 6 ticks. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Faber card (campaign L19), request REQ-057."
+  },
+  {
+   "key": "card.faber.scarecrow",
+   "file": "cards/faber.scarecrow.png",
+   "group": "Card art",
+   "subject": "Scarecrow: Deploy a Scarecrow: 18 HP decoy, Taunt for 8 ticks. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Faber card (campaign L19), request REQ-057."
+  },
+  {
+   "key": "card.faber.mender-drone",
+   "file": "cards/faber.mender-drone.png",
+   "group": "Card art",
+   "subject": "Mender Drone: Deploy a Mender Drone: 10 HP, heals the most hurt ally 4 every 5 ticks. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Faber card (campaign L19), request REQ-057."
+  },
+  {
+   "key": "card.faber.jury-rig",
+   "file": "cards/faber.jury-rig.png",
+   "group": "Card art",
+   "subject": "Jury Rig: Heal 7. Works on constructs. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Faber card (campaign L19), request REQ-057."
+  },
+  {
+   "key": "card.faber.arc-welder",
+   "file": "cards/faber.arc-welder.png",
+   "group": "Card art",
+   "subject": "Arc Welder: Deal 8 damage. Bleed 2. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Faber card (campaign L19), request REQ-057."
+  },
+  {
+   "key": "card.faber.overdrive",
+   "file": "cards/faber.overdrive.png",
+   "group": "Card art",
+   "subject": "Overdrive: All allies Accelerate 2. Strain 6. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Faber card (campaign L19), request REQ-057."
+  },
+  {
+   "key": "card.faber.rivet-gun",
+   "file": "cards/faber.rivet-gun.png",
+   "group": "Card art",
+   "subject": "Rivet Gun: Deal 3 damage twice. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Faber card (campaign L19), request REQ-057."
+  },
+  {
+   "key": "card.faber.scrap-shield",
+   "file": "cards/faber.scrap-shield.png",
+   "group": "Card art",
+   "subject": "Scrap Shield: Gain 7 Block. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Faber card (campaign L19), request REQ-057."
+  },
+  {
+   "key": "card.faber.tune-up",
+   "file": "cards/faber.tune-up.png",
+   "group": "Card art",
+   "subject": "Tune-Up: Accelerate an ally by 2. Draw 1. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Faber card (campaign L19), request REQ-057."
+  },
+  {
+   "key": "card.faber.shock-coil",
+   "file": "cards/faber.shock-coil.png",
+   "group": "Card art",
+   "subject": "Shock Coil: Deal 5 damage. Delay 2. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Faber card (campaign L19), request REQ-057."
+  },
+  {
+   "key": "card.faber.spare-drone",
+   "file": "cards/faber.spare-drone.png",
+   "group": "Card art",
+   "subject": "Spare Drone: Deploy a Scrap Drone. Strain 3. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Faber card (campaign L19), request REQ-057."
+  },
+  {
+   "key": "card.faber.siege-rig",
+   "file": "cards/faber.siege-rig.png",
+   "group": "Card art",
+   "subject": "Siege Rig: Deploy a Ballista Turret. All allies gain 4 Block. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Faber card (campaign L19), request REQ-057."
   }
  ]
 }

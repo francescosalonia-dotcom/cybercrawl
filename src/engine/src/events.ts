@@ -167,6 +167,12 @@ export function applyEffects(cat: Catalog, game: GameState, effects: readonly Ev
       case 'recruit': {
         const ch = addClient(cat, game, { name: e.name, classId: e.classId, level: e.level ?? 1, traits: e.trait ? [e.trait] : [], origin: e.origin ?? 'nexus' });
         if (ch) out.push({ type: 'ClientRecruited', payload: { characterId: ch.id, classId: e.classId } });
+        // L19 (D6): meeting a locked class unlocks it for the Atrium, for this and later houses.
+        const flag = cat.classes[e.classId]?.unlockFlag;
+        if (ch && flag && !game.profile.flags[flag]) {
+          game.profile.flags[flag] = true;
+          out.push({ type: 'ClassUnlocked', payload: { classId: e.classId } });
+        }
         break;
       }
     }

@@ -1,5 +1,7 @@
 import {
   alliesOf,
+  constructsUp,
+  RULES,
   enemiesOf,
   isUp,
   type Catalog,
@@ -67,6 +69,8 @@ function expectedDamage(cat: Catalog, defId: string): number {
   return cat.cards[defId]!.effects.reduce((sum, e) => {
     if (e.op === 'damage') return sum + e.amount * (e.hits ?? 1);
     if (e.op === 'status' && (e.status === 'bleed' || e.status === 'corrupt')) return sum + (e.stacks * (e.stacks + 1)) / 2;
+    // Campaign L19: a construct that shoots is worth about two of its volleys.
+    if (e.op === 'construct') return sum + 2 * (cat.constructs[e.constructId]?.effects ?? []).reduce((d, x) => d + (x.op === 'damage' ? x.amount : 0), 0);
     return sum;
   }, 0);
 }
@@ -119,6 +123,10 @@ export const heuristicBot: Bot = (s, eng) => {
   const stressed = alliesOf(s).filter(isUp).sort((a, b) => b.stress - a.stress)[0];
   const relief = opts.find((o) => cat.cards[o.defId]!.effects.some((e) => e.op === 'stress' && e.amount < 0) && (!o.needsTarget || (stressed && o.targets.includes(stressed.id))));
   if (relief && stressed && stressed.stress >= 30) return act(relief, stressed.id);
+
+  // Campaign L19 (Faber): keep the construct line full.
+  const build = opts.find((o) => cat.cards[o.defId]!.effects.some((e) => e.op === 'construct'));
+  if (build && constructsUp(s) < RULES.maxConstructs) return act(build);
 
   const ping = byDef('augur.ping');
   const focus = weakestEnemy(s, enemies.map((e) => e.id));

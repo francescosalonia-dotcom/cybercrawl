@@ -14,5 +14,9 @@
   { "id": "mimus.histrio-voice", "name": "Histrio Voice", "classId": "mimus", "level": 2, "startClamor": 2, "text": "Every fight starts with 2 more Clamor." },
   { "id": "mimus.cantor-calm", "name": "Cantor Calm", "classId": "mimus", "level": 2, "stats": { "resolve": 1 }, "text": "+1 Resolve." },
   { "id": "mimus.histrio-stage", "name": "Histrio Stage", "classId": "mimus", "level": 4, "startBlock": 6, "text": "Every fight starts with 6 Block." },
-  { "id": "mimus.cantor-lungs", "name": "Cantor Lungs", "classId": "mimus", "level": 4, "maxHp": 8, "text": "+8 max HP." }
+  { "id": "mimus.cantor-lungs", "name": "Cantor Lungs", "classId": "mimus", "level": 4, "maxHp": 8, "text": "+8 max HP." },
+  { "id": "faber.machinator-hands", "name": "Machinator Hands", "classId": "faber", "level": 2, "startBlock": 4, "text": "Every fight starts with 4 Block." },
+  { "id": "faber.tinker-eye", "name": "Tinker Eye", "classId": "faber", "level": 2, "sight": 1, "text": "See the next intent of every enemy." },
+  { "id": "faber.machinator-frame", "name": "Machinator Frame", "classId": "faber", "level": 4, "maxHp": 8, "text": "+8 max HP." },
+  { "id": "faber.tinker-edge", "name": "Tinker Edge", "classId": "faber", "level": 4, "bladeBonus": 2, "text": "Blade cards deal +2 damage." }
 ]

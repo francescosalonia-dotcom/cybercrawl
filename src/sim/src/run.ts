@@ -164,7 +164,7 @@ export function measureNodeFight(cat: Catalog, makeStart: (i: number) => GameSta
     const { game } = playRun(cat, makeStart(i), bot, 500 + i, 20000, (g) => g.run?.phase.kind === 'combat' && g.run.phase.nodeId === nodeId);
     let c = game.run?.phase.kind === 'combat' && game.run.phase.nodeId === nodeId ? game.run.combat : undefined;
     if (!c) continue;
-    const allies = () => Object.values(c!.units).filter((u) => u.side === 'ally');
+    const allies = () => Object.values(c!.units).filter((u) => u.side === 'ally' && !u.construct);
     const maxHp = allies().reduce((n, u) => n + u.maxHp, 0);
     const hp0 = allies().reduce((n, u) => n + Math.max(0, u.hp), 0);
     const rand = nextFloat(9000 + i);

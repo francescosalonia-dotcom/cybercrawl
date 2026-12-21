@@ -56,6 +56,8 @@ export interface UnitVM {
   name: string;
   shortName: string;
   elite: boolean;
+  /** Faber construct (L19): compact, no Stress, no hand. */
+  construct?: { text: string; every?: number };
   art?: string;
   hp: number;
   maxHp: number;
@@ -132,7 +134,7 @@ export interface ViewModel {
   confirm?: ConfirmVM;
   reactions: ReactionOfferVM[];
   result?: 'victory' | 'defeat';
-  waitingOn?: { name: string; label: string; kind: 'enemy' | 'toll' | 'vote' };
+  waitingOn?: { name: string; label: string; kind: 'enemy' | 'toll' | 'vote' | 'construct' };
 }
 
 const STATUS_LABEL: Record<StatusId, string> = {
@@ -326,7 +328,7 @@ export function buildView(eng: Engine, s: CombatState, sel: Selection, hoverCard
     changed: !!preview?.ok && !baseKeys.has(key(e)),
   }));
 
-  const units: UnitVM[] = [...alliesOf(s), ...enemiesOf(s)].map((u) => {
+  const units: UnitVM[] = [...alliesOf(s).filter((u) => !(u.construct && u.dead)), ...enemiesOf(s)].map((u) => {
     const after = preview?.ok ? preview.after.units[u.id] : undefined;
     const targetable = !!p?.playable && p.needsTarget && p.targets.includes(u.id);
     const vm: UnitVM = {
@@ -335,7 +337,8 @@ export function buildView(eng: Engine, s: CombatState, sel: Selection, hoverCard
       name: u.name,
       shortName: shortName(cat, s, u.id),
       elite: u.side === 'enemy' && !!cat.enemies[u.defId]?.elite,
-      art: u.side === 'ally' ? cat.classes[u.defId]?.art : cat.enemies[u.defId]?.art,
+      ...(u.construct ? { construct: { text: cat.constructs[u.defId]?.text ?? '', ...(u.actsEvery ? { every: u.actsEvery } : {}) } } : {}),
+      art: u.construct ? cat.constructs[u.defId]?.art : u.side === 'ally' ? cat.classes[u.defId]?.art : cat.enemies[u.defId]?.art,
       hp: u.hp,
       maxHp: u.maxHp,
       block: u.block,
@@ -468,12 +471,14 @@ export function buildView(eng: Engine, s: CombatState, sel: Selection, hoverCard
     if (next) {
       const u = s.units[next.unitId];
       waitingOn = {
-        kind: next.kind === 'toll' ? 'toll' : next.kind === 'vote' ? 'vote' : 'enemy',
+        kind: next.kind === 'toll' ? 'toll' : next.kind === 'vote' ? 'vote' : next.kind === 'construct' ? 'construct' : 'enemy',
         name: next.kind === 'vote' ? 'The crowd' : (u?.name ?? ''),
         label:
           next.kind === 'toll'
             ? 'Toll comes due'
-            : next.kind === 'vote'
+            : next.kind === 'construct'
+              ? (cat.constructs[u?.defId ?? '']?.text ?? 'Acts')
+              : next.kind === 'vote'
               ? `Votes on ${u?.name ?? ''}: Clamor ${s.clamor ?? 0}/${RULES.crowdThreshold}`
               : (cat.intents[u?.intent?.intentId ?? '']?.label ?? ''),
       };

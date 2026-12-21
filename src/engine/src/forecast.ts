@@ -12,7 +12,7 @@ import type { Catalog, CombatAction, CombatState, GameEvent, Id } from './types'
 export type Certainty = 'now' | 'scheduled' | 'projected' | 'estimate';
 
 export interface TimelineEntry {
-  kind: 'ally' | 'enemy' | 'toll' | 'vote';
+  kind: 'ally' | 'construct' | 'enemy' | 'toll' | 'vote';
   unitId: Id;
   tick: number;
   certainty: Certainty;
@@ -23,7 +23,7 @@ export interface TimelineEntry {
 interface QItem extends TimelineEntry {
   slot: number;
   patternIndex?: number;
-  follow: 'activeReturn' | 'allyEstimate' | 'enemy' | 'vote' | 'none';
+  follow: 'activeReturn' | 'allyEstimate' | 'enemy' | 'vote' | 'construct' | 'none';
 }
 
 /** Ticks at which the active unit returns if it ends the turn now. */
@@ -43,7 +43,10 @@ export function forecastTimeline(cat: Catalog, s: CombatState, length: number = 
       continue;
     }
     if (!isUp(u)) continue;
-    if (s.active?.unitId === u.id) {
+    if (u.construct) {
+      // L19: constructs keep their own clock; a decoy never shows.
+      if (u.actsEvery) q.push({ kind: 'construct', unitId: u.id, tick: u.nextAt, certainty: 'scheduled', slot: u.slot, follow: 'construct' });
+    } else if (s.active?.unitId === u.id) {
       q.push({ kind: 'ally', unitId: u.id, tick: s.tick, certainty: 'now', slot: -1, follow: 'activeReturn' });
     } else if (u.side === 'ally') {
       q.push({ kind: 'ally', unitId: u.id, tick: u.nextAt, certainty: 'scheduled', slot: u.slot, follow: 'allyEstimate' });
@@ -90,6 +93,8 @@ export function forecastTimeline(cat: Catalog, s: CombatState, length: number = 
         slot: u.slot,
         follow: 'allyEstimate',
       });
+    } else if (it.follow === 'construct' && u.actsEvery) {
+      q.push({ kind: 'construct', unitId: u.id, tick: it.tick + u.actsEvery, certainty: 'projected', slot: u.slot, follow: 'construct' });
     } else if (it.follow === 'vote' && s.crowd) {
       q.push({ kind: 'vote', unitId: u.id, tick: it.tick + s.crowd.every, certainty: 'scheduled', slot: 99, follow: 'vote' });
     } else if (it.follow === 'enemy' && it.intentId !== undefined && it.patternIndex !== undefined) {

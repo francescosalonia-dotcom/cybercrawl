@@ -19,9 +19,37 @@ const ENEMY_X: Record<number, number[]> = {
   4: [1010, 1240, 1470, 1700],
 };
 
-function unitX(u: UnitVM, enemyIndex: number, enemyCount: number, allyIndex: number): number {
+/** Constructs (L19) stand between the crew and the enemy line, which steps back to make room. */
+const CONSTRUCT_X = [932, 1086];
+const ENEMY_LINE_END = 1700;
+const ENEMY_LINE_START_WITH_CONSTRUCTS = 1240;
+
+function unitX(u: UnitVM, enemyIndex: number, enemyCount: number, allyIndex: number, constructs = 0): number {
+  if (u.construct) return CONSTRUCT_X[allyIndex] ?? 932 + allyIndex * 154;
   if (u.side === 'ally') return ALLY_X[u.id] ?? 150 + allyIndex * 280;
+  if (constructs > 0) {
+    if (enemyCount <= 1) return 1470;
+    const step = (ENEMY_LINE_END - ENEMY_LINE_START_WITH_CONSTRUCTS) / (enemyCount - 1);
+    return ENEMY_LINE_START_WITH_CONSTRUCTS + enemyIndex * Math.min(step, 270);
+  }
   return ENEMY_X[enemyCount]?.[enemyIndex] ?? 1100 + enemyIndex * 200;
+}
+
+function ConstructSilhouette({ name }: { name: string }) {
+  return (
+    <svg className="unit__fallback unit__fallback--construct" viewBox="0 0 200 200" aria-hidden>
+      <g fill="#2b3746" stroke="#141e2b" strokeWidth="3">
+        <rect x="46" y="70" width="108" height="66" rx="6" />
+        <rect x="20" y="58" width="56" height="8" fill="#697c8d" />
+        <rect x="124" y="58" width="56" height="8" fill="#697c8d" />
+        <circle cx="100" cy="103" r="14" fill="#d5eb19" />
+        <path d="M70 136 l-14 44 M130 136 l14 44 M100 136 v44" fill="none" strokeWidth="6" stroke="#2b3746" />
+      </g>
+      <text x="100" y="196" textAnchor="middle" className="unit__fallback-label">
+        {name.toUpperCase()} · ART PENDING
+      </text>
+    </svg>
+  );
 }
 
 function Silhouette({ name, side }: { name: string; side: 'ally' | 'enemy' }) {
@@ -108,7 +136,7 @@ function UnitView({ u, x, compact, stagger }: { u: UnitVM; x: number; compact: b
   const choosing = useGame((s) => !!s.selection.cardId);
   const inspected = useGame((s) => s.inspectUnitId === u.id);
   // Off-target allies open the planning view of their hand instead.
-  const canInspect = u.side === 'ally' && !u.targetable && !choosing && !u.dead;
+  const canInspect = u.side === 'ally' && !u.construct && !u.targetable && !choosing && !u.dead;
   const setHover = useGame((s) => s.setHoverUnit);
   const hovered = useGame((s) => s.hoverUnitId === u.id);
   const fx = useGame((s) => s.fx).filter((f) => f.unitId === u.id);
@@ -121,6 +149,7 @@ function UnitView({ u, x, compact, stagger }: { u: UnitVM; x: number; compact: b
     'unit',
     `unit--${u.side}`,
     compact ? 'unit--compact' : '',
+    u.construct ? 'unit--construct' : '',
     stagger ? 'unit--stagger' : '',
     u.active ? 'unit--active' : '',
     u.targetable ? 'unit--targetable' : '',
@@ -154,6 +183,8 @@ function UnitView({ u, x, compact, stagger }: { u: UnitVM; x: number; compact: b
         <span className="unit__shadow" />
         {art ? (
           <img className={`unit__art ${art.pivot ? 'unit__art--pivot' : ''}`} src={art.url} alt="" draggable={false} style={pivotStyle(art, u.side)} />
+        ) : u.construct ? (
+          <ConstructSilhouette name={u.name} />
         ) : (
           <Silhouette name={u.name} side={u.side} />
         )}
@@ -172,7 +203,7 @@ function UnitView({ u, x, compact, stagger }: { u: UnitVM; x: number; compact: b
                 <s>{u.hp}</s> <b>{u.preview.down ? (u.side === 'enemy' ? 'DOWN' : 'FLAT') : u.preview.hp}</b>
               </>
             ) : u.dead ? (
-              u.side === 'enemy' ? 'DOWN' : 'GONE'
+              u.side === 'enemy' || u.construct ? 'DOWN' : 'GONE'
             ) : (
               u.hp
             )}{' '}
@@ -193,7 +224,13 @@ function UnitView({ u, x, compact, stagger }: { u: UnitVM; x: number; compact: b
               </span>
             </Tip>
           ) : null}
-          {u.side === 'ally' ? (
+          {u.construct ? (
+            <Tip title="Construct" text={u.construct.text}>
+              <span className="chip chip--construct">
+                <Icon name="accelerate" size={13} /> {u.construct.every ? `EVERY ${u.construct.every}` : 'DECOY'}
+              </span>
+            </Tip>
+          ) : u.side === 'ally' ? (
             <Tip title="Stress" text={term('stress')?.text ?? ''}>
               <span className="chip chip--stress">
                 <Icon name="stress" size={13} /> STR {pad2(u.preview?.stress ?? u.stress)}
@@ -235,7 +272,8 @@ export function Battlefield({ vm, background }: { vm: ViewModel; background?: st
   const shake = useGame((s) => s.shake);
   const motion = useGame((s) => s.reducedMotion);
   const enemies = vm.units.filter((u) => u.side === 'enemy');
-  const allies = vm.units.filter((u) => u.side === 'ally');
+  const allies = vm.units.filter((u) => u.side === 'ally' && !u.construct);
+  const constructs = vm.units.filter((u) => u.construct);
   const compact = enemies.length > 2;
   const nonce = useGame((s) => s.shakeNonce);
   return (
@@ -248,8 +286,11 @@ export function Battlefield({ vm, background }: { vm: ViewModel; background?: st
         {allies.map((u, i) => (
           <UnitView key={u.id} u={u} x={unitX(u, 0, 0, i)} compact={false} />
         ))}
+        {constructs.map((u, i) => (
+          <UnitView key={u.id} u={u} x={unitX(u, 0, 0, i)} compact />
+        ))}
         {enemies.map((u, i) => (
-          <UnitView key={u.id} u={u} x={unitX(u, i, enemies.length, 0)} compact={compact} stagger={compact && i % 2 === 1} />
+          <UnitView key={u.id} u={u} x={unitX(u, i, enemies.length, 0, constructs.length)} compact={compact || constructs.length > 0} stagger={compact && i % 2 === 1} />
         ))}
       </div>
       {vm.forecastLabel ? (
@@ -259,7 +300,7 @@ export function Battlefield({ vm, background }: { vm: ViewModel; background?: st
       ) : null}
       {vm.waitingOn ? (
         <div className="waiting" role="status">
-          <span>{vm.waitingOn.kind === 'toll' ? 'TOLL' : vm.waitingOn.kind === 'vote' ? 'CROWD' : 'ENEMY'}</span> {vm.waitingOn.name.toUpperCase()} · {vm.waitingOn.label}
+          <span>{vm.waitingOn.kind === 'toll' ? 'TOLL' : vm.waitingOn.kind === 'vote' ? 'CROWD' : vm.waitingOn.kind === 'construct' ? 'CONSTRUCT' : 'ENEMY'}</span> {vm.waitingOn.name.toUpperCase()} · {vm.waitingOn.label}
         </div>
       ) : null}
     </section>

@@ -70,6 +70,8 @@ export type Effect = (
   | { op: 'summon'; enemyId: Id; count: number; hpPct?: number }
   /** Campaign L18 (Mimus): raise or lower the crowd's Clamor. */
   | { op: 'clamor'; amount: number }
+  /** Campaign L19 (Faber): put a construct on the field, on the allies' side. */
+  | { op: 'construct'; constructId: Id }
 ) & { to?: EffectTo };
 
 export interface SyncClause {
@@ -141,6 +143,22 @@ export interface IntentDef {
   label: string;
 }
 
+/** Campaign L19: an allied construct (Faber). No deck, no Stress, no Flatline: at 0 HP it is scrap. */
+export interface ConstructDef {
+  id: Id;
+  name: string;
+  hp: number;
+  /** Acts every N ticks; absent = never acts (a decoy). */
+  every?: Tick;
+  effects?: Effect[];
+  target?: 'weakestEnemy' | 'allEnemies' | 'lowestHpAlly';
+  /** Applied to the construct itself when it lands (a decoy's Taunt). */
+  onDeploy?: Effect[];
+  /** One-line rules text (English). */
+  text: string;
+  art?: string;
+}
+
 export interface EnemyDef {
   id: Id;
   name: string;
@@ -181,6 +199,8 @@ export interface ClassDef {
   tollBonus?: number;
   /** Campaign L18 passive (Mimus, Stage Presence): every fight with this unit starts at this much more Clamor. */
   startClamor?: number;
+  /** Campaign L19 passive (Faber, Field Rig): every fight with this unit starts with this construct deployed. */
+  startConstruct?: Id;
   /** Campaign L18 (D6): the class joins the recruits only once this profile flag is set. */
   unlockFlag?: string;
   starterDeck: Id[];
@@ -198,6 +218,8 @@ export interface Catalog {
   cards: Record<Id, CardDef>;
   intents: Record<Id, IntentDef>;
   enemies: Record<Id, EnemyDef>;
+  /** Campaign L19: Faber constructs. */
+  constructs: Record<Id, ConstructDef>;
   programs: Record<Id, ProgramDef>;
   classes: Record<string, ClassDef>;
   conditions: Record<Id, AfflictionDef>;
@@ -402,6 +424,9 @@ export interface Unit {
   talents?: Id[];
   /** Campaign L13: cards played this fight, by base card id (for the Engram). */
   plays?: Record<Id, number>;
+  /** Campaign L19: an allied construct; acts every `actsEvery` ticks on its own (absent = never). */
+  construct?: boolean;
+  actsEvery?: Tick;
   /** Campaign L12: implants fitted on this ally. */
   implants?: Id[];
   /** Campaign L11: traits that act in combat (Cold: 10% less Stress). */
