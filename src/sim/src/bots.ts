@@ -1,6 +1,7 @@
 import {
   alliesOf,
   constructsUp,
+  itemUsability,
   RULES,
   enemiesOf,
   isUp,
@@ -102,6 +103,21 @@ export const heuristicBot: Bot = (s, eng) => {
   const enemies = enemiesOf(s).filter(isUp);
   const heavy = enemies.find((e) => e.intent && cat.intents[e.intent.intentId]?.heavy);
   const byDef = (id: string) => opts.find((o) => o.defId === id);
+
+  // Campaign L21: the backpack is used like a player would: a Crash Kit on a Flatlined ally,
+  // a calming item on a client close to breaking.
+  for (const it of s.items ?? []) {
+    if (it.qty <= 0) continue;
+    const use = cat.items[it.itemId]?.use;
+    if (!use) continue;
+    const p = itemUsability(cat, s, it.itemId);
+    if (!p.playable) continue;
+    if (use.target === 'allyFlatlined') return { type: 'useItem', itemId: it.itemId, targetId: p.targets[0]! };
+    if (use.effects.some((e) => e.op === 'stress' && e.amount < 0)) {
+      const t = p.targets.map((id) => s.units[id]!).sort((a, b) => b.stress - a.stress)[0];
+      if (t && t.stress >= 60) return { type: 'useItem', itemId: it.itemId, targetId: t.id };
+    }
+  }
 
   // Interrupt a heavy intent with any card that can (Somnus; Drown Out, L18).
   const stop = opts.find((o) => cat.cards[o.defId]!.effects.some((e) => e.op === 'interrupt') && heavy && o.targets.includes(heavy.id));

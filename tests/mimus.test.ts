@@ -42,12 +42,12 @@ describe('Mimus (campaign L18, GDD §6.2)', () => {
     const p = engine.playability(s, encore);
     expect(p.playable).toBe(false);
     expect(p.reason).toBe('Not enough Clamor (4 needed, 3 now)');
-    // Soothing Verse costs 2 of the 3: every ally loses 5 Stress and heals 6.
+    // Soothing Verse costs 2 of the 3: every ally loses 5 Stress and heals 8 (L21).
     const s0 = structuredClone(s);
     for (const u of Object.values(s0.units)) if (u.side === 'ally') Object.assign(u, { stress: 20, hp: u.maxHp - 10 });
     const r = step(s0, { type: 'playCard', cardId: cardInHand(s0, 'mimus', 'mimus.soothing-verse') });
     expect(r.state.clamor).toBe(1);
-    for (const u of Object.values(r.state.units)) if (u.side === 'ally') expect([u.stress, u.maxHp - u.hp]).toEqual([15, 4]);
+    for (const u of Object.values(r.state.units)) if (u.side === 'ally') expect([u.stress, u.maxHp - u.hp]).toEqual([15, 2]);
     expect(r.events.some((e) => e.type === 'ClamorChanged' && e.payload.cause === 'spent' && e.payload.delta === -2)).toBe(true);
   });
 
