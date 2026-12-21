@@ -10,5 +10,8 @@
     "starterDeck": ["medicus.patch", "medicus.patch", "medicus.scalpel", "medicus.scalpel", "medicus.stabilize", "medicus.stabilize", "medicus.triage", "medicus.triage"] },
   { "id": "mimus", "name": "Mimus", "hp": 40, "tempo": 6, "numenSlots": 0, "startClamor": 3, "unlockFlag": "classMimus", "art": "unit.mimus",
     "stats": { "brawn": 1, "craft": 0, "voice": 3, "streets": 1, "resolve": 1 },
-    "starterDeck": ["mimus.heckle", "mimus.heckle", "mimus.crowd-work", "mimus.crowd-work", "mimus.soothing-verse", "mimus.soothing-verse", "mimus.drown-out", "mimus.drown-out"] }
+    "starterDeck": ["mimus.heckle", "mimus.heckle", "mimus.crowd-work", "mimus.crowd-work", "mimus.soothing-verse", "mimus.soothing-verse", "mimus.drown-out", "mimus.drown-out"] },
+  { "id": "faber", "name": "Faber", "hp": 38, "tempo": 6, "numenSlots": 0, "startConstruct": "faber.drone", "unlockFlag": "classFaber", "art": "unit.faber",
+    "stats": { "brawn": 1, "craft": 3, "voice": 0, "streets": 1, "resolve": 1 },
+    "starterDeck": ["faber.deploy-drone", "faber.deploy-drone", "faber.spanner", "faber.spanner", "faber.overclock", "faber.overclock", "faber.patch-plate", "faber.patch-plate"] }
 ]

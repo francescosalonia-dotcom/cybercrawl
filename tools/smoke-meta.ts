@@ -602,6 +602,23 @@ try {
   await page.goto(`${BASE}?motion=reduced`);
   await page.evaluate(() => indexedDB.deleteDatabase('aes-alienum'));
 
+  // L19: a house with the Faber: Field Rig puts a Scrap Drone on the field, it shows on the timeline.
+  await page.goto(`${BASE}?lustrum=1&munus=0&faber=1&motion=reduced`);
+  await page.getByRole('button', { name: "THE PUBLICAN'S BOARD" }).click();
+  await page.getByRole('list', { name: 'Contracts' }).getByRole('listitem').first().getByRole('button', { name: 'SIGN' }).click();
+  await page.getByText('Faber').first().waitFor();
+  await page.getByRole('button', { name: 'SET OUT' }).click();
+  const fight2 = page.locator('.node--reachable button[aria-label^="FIGHT"], .node--reachable button[aria-label^="ELITE"]').first();
+  if (!(await fight2.count())) fail('faber house: no fight reachable from the start');
+  await fight2.click();
+  await page.locator('.hand .card').first().waitFor();
+  await page.locator('.unit--construct').first().waitFor();
+  await page.locator('.timeline__list').getByText('SCRAP DRONE').first().waitFor();
+  await page.screenshot({ path: `${OUT}/51-faber.png` });
+  console.log('✓ Faber: in the party, the fight opens with a Scrap Drone on the field and the timeline');
+  await page.goto(`${BASE}?motion=reduced`);
+  await page.evaluate(() => indexedDB.deleteDatabase('aes-alienum'));
+
   await page.goto(`${BASE}?encounter=subura-opening&motion=reduced`);
   await page.locator('.hand .card').first().waitFor();
   await page.locator('.timeline__clamor').getByText('CLAMOR').waitFor();

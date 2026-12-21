@@ -211,6 +211,9 @@ export const RULES = {
   crowdDelay: 5,
   crowdHeal: 20,
   summonDelay: 2,
+  /** Campaign L19: constructs on the field at once, and the first slot they take after the crew. PROVISIONAL. */
+  maxConstructs: 2,
+  constructSlotFrom: 4,
   /** Campaign L18 (D6): a class unlocked by the first munus of a kind won (its ClassDef.unlockFlag). */
   classUnlocks: [{ classId: 'mimus', flag: 'classMimus', munusKind: 'spectacle' }] as Array<{ classId: ClassId; flag: string; munusKind: string }>,
   /** Comitia I (GDD §9.2): the patron who buys the debt charges this rate, and the alliance it brings. */

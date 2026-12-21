@@ -897,3 +897,13 @@ a.link:hover, .link:hover { color: var(--aes-sulfur); }
 .clk--opus .seg i.seg--on { background: var(--aes-sulfur); }
 .clk em { font: 400 13px var(--aes-data); color: var(--aes-mist); font-style: normal; }
 .pin__opus { position: absolute; bottom: -4px; right: -4px; width: 18px; height: 18px; border-radius: 50%; background: var(--aes-sulfur); border: 3px solid var(--aes-ink); }
+
+/* Faber constructs (L19): small, in front of the crew, between the lines. */
+.unit.unit--construct { width: 150px; z-index: 3; }
+.unit.unit--construct .unit__hit { height: 190px; }
+.unit__fallback--construct { width: 100%; height: auto; }
+.unit.unit--construct .plate { width: 150px; padding: 5px 7px; margin-top: -14px; border-left-color: var(--aes-sulfur); }
+.unit.unit--construct .plate__name { font-size: 15px; }
+.unit.unit--construct .plate__hp { font-size: 15px; }
+.unit.unit--construct .plate__hp small { font-size: 11px; }
+.chip--construct { background: var(--aes-sulfur); color: var(--aes-ink); }

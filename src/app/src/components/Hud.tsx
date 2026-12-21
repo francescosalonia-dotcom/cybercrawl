@@ -314,7 +314,7 @@ export function Hand({ vm, inspect }: { vm: ViewModel; inspect?: InspectVM | und
 export function SquadTabs({ vm, inspectId }: { vm: ViewModel; inspectId?: string | undefined }) {
   const inspect = useGame((s) => s.inspect);
   const combat = useGame((s) => s.combat);
-  const allies = vm.units.filter((u) => u.side === 'ally');
+  const allies = vm.units.filter((u) => u.side === 'ally' && !u.construct);
   const shown = inspectId ?? vm.active?.unitId;
   return (
     <nav className="squad" aria-label="Squad: inspect hands">

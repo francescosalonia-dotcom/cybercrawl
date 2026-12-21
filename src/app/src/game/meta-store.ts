@@ -97,6 +97,13 @@ export const useMeta = create<MetaStore>((set, get) => ({
           const iunia = g.domus.roster.find((c) => c.classId === 'augur');
           if (iunia) Object.assign(iunia, { classId: 'mimus', stats: { ...cls.stats }, baseDeck: [...cls.starterDeck] });
         }
+        // ?faber=1: the Faber is unlocked and takes the Medicus's place (campaign L19, screen tests only).
+        if (q.has('faber')) {
+          g.profile.flags.classFaber = true;
+          const cls = catalog.classes.faber!;
+          const aemilia = g.domus.roster.find((c) => c.classId === 'medicus');
+          if (aemilia) Object.assign(aemilia, { classId: 'faber', stats: { ...cls.stats }, baseDeck: [...cls.starterDeck] });
+        }
         // ?homeevent=<id> opens an Interlude with that Domus card pending (screen tests only).
         const home = q.get('homeevent');
         if (home) g.domus.interlude = { ...startInterlude(g, []).interlude, events: [home] };

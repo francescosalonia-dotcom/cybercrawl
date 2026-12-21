@@ -4,6 +4,8 @@ import augurCards from './data/cards/augur.json';
 import gladiatorCards from './data/cards/gladiator.json';
 import medicusCards from './data/cards/medicus.json';
 import mimusCards from './data/cards/mimus.json';
+import faberCards from './data/cards/faber.json';
+import constructsData from './data/constructs.json';
 import systemCards from './data/cards/system.json';
 import implantCards from './data/cards/implant.json';
 import implantsData from './data/implants.json';
@@ -63,6 +65,7 @@ import {
   conditionSchema,
   encounterSchema,
   enemySchema,
+  constructSchema,
   eventCardSchema,
   locationSchema,
   intentSchema,
@@ -84,11 +87,12 @@ function byId<T extends { id: string }>(items: T[], kind: string): Record<string
 /** Parse + cross-reference every content file. Throws with a readable message on the first problem. */
 export function buildCatalog(): Catalog {
   const problems0: string[] = [];
-  const cards = withUpgrades(byId(z.array(cardSchema).parse([...gladiatorCards, ...augurCards, ...medicusCards, ...mimusCards, ...systemCards, ...implantCards]), 'card'));
+  const cards = withUpgrades(byId(z.array(cardSchema).parse([...gladiatorCards, ...augurCards, ...medicusCards, ...mimusCards, ...faberCards, ...systemCards, ...implantCards]), 'card'));
   const cat: Catalog = {
     cards: cards as Catalog['cards'],
     intents: byId(z.array(intentSchema).parse(intents), 'intent') as Catalog['intents'],
     enemies: byId(z.array(enemySchema).parse(enemies), 'enemy') as Catalog['enemies'],
+    constructs: byId(z.array(constructSchema).parse(constructsData), 'construct') as Catalog['constructs'],
     programs: byId(z.array(programSchema).parse(programs), 'program') as Catalog['programs'],
     classes: byId(z.array(classSchema).parse(classes), 'class') as Catalog['classes'],
     conditions: byId(z.array(conditionSchema).parse(conditions), 'condition'),
@@ -148,6 +152,8 @@ export function buildCatalog(): Catalog {
         (e.op === 'clock' && !cat.clocks[e.clock]);
       if (bad) problems0.push(`event ${ev.id}: bad ${e.op} effect`);
     }
+  for (const c of Object.values(cat.cards)) for (const e of c.effects) if (e.op === 'construct' && !cat.constructs[e.constructId]) problems0.push(`card ${c.id}: unknown construct ${e.constructId}`);
+  for (const cl of Object.values(cat.classes)) if (cl.startConstruct && !cat.constructs[cl.startConstruct]) problems0.push(`class ${cl.id}: unknown construct ${cl.startConstruct}`);
   for (const im of Object.values(cat.implants)) for (const id of im.cards ?? []) if (cat.cards[id]?.source !== 'implant') problems0.push(`implant ${im.id}: bad card ${id}`);
   for (const c of Object.values(cat.curios))
     for (const o of [c.complication, c.costly, c.success]) for (const it of o.items ?? []) if (!cat.items[it]) problems0.push(`curio ${c.id}: unknown item ${it}`);
