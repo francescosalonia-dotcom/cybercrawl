@@ -57,6 +57,8 @@ Stati: `proposed` (design non ancora approvato: **non lavorarla**) → `open` �
 | REQ-051 | `bg.place.<luogo>` ×8 | `environments/place-<luogo>.webp` | Fondali dei luoghi della Domus e della città per la vista del luogo (docs/INTERLUDE-REDESIGN.md §6). | P2 | open | Claude, 2026-12-20 |
 | REQ-052 | `portrait.<personaggio>` ×8 | `characters/portrait-<nome>.png` (Vell: `characters/marcus-vell-portrait.png`) | Ritratti dei personaggi della Domus nella vista del luogo (docs/INTERLUDE-REDESIGN.md §6). | P3 | open | Claude, 2026-12-20 |
 | REQ-053 | `bg.title` | `bg.title` → `environments/title-key-art.webp` | **Key art di copertina** sulla schermata del titolo, la prima che vede chi apre il gioco; anche copertina per pagina dello store e social. Ora fondale della Subura scurito (`standIn`). | P1 | verified | Francesco, 2026-12-20 |
+| REQ-054 | `unit.mimus` | `characters/mimus-idle.png` | Il Mimus, sesta classe della campagna (L18): artista di strada dello Spectacast, cappotto-toga rattoppato, impianto alla gola con griglia vocale gialla, lira-megafono a tracolla, mezza maschera dipinta sulla fronte. Stesse regole degli altri sprite (3:4, guarda a destra, piedi sul bordo). Ora usa lo sprite dell'Augur (`standIn`). | P1 | open | Claude, 2026-12-21 |
+| REQ-055 | `card.mimus.*` ×16 | `cards/mimus.<carta>.png` | Le 16 carte del Mimus (4 Core, 6 Loadout, 6 Prototype): Heckle, Crowd Work, Soothing Verse, Drown Out, Encore, Spotlight, Catcall, Stage Dive, Standing Ovation, Final Bow, Bootleg Track, Lullaby, Mic Feedback, Riot Anthem, Boo, Showstopper. 768×768, nessun testo; soggetto nel campo `subject` del manifest. | P2 | open | Claude, 2026-12-21 |
 
 ### Dettagli
 

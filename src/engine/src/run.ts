@@ -23,7 +23,7 @@ import { chromeLoad, setScars } from './chrome';
 import { echoCards, hasImago, memoriaFor, mourn } from './legacy';
 import { hasThreshold, interludeThresholds } from './thresholds';
 import { RULES } from './rules';
-import type { Catalog, CombatBoons, CombatState, EncounterAlly, EncounterDef, GameEvent, Id } from './types';
+import type { Catalog, ClassId, CombatBoons, CombatState, EncounterAlly, EncounterDef, GameEvent, Id } from './types';
 
 export interface GameReduceResult {
   state: GameState;
@@ -813,10 +813,18 @@ function closeRun(cat: Catalog, game: GameState, outcome: 'success' | 'extracted
   // L15: the footage of the munus can be sold at the Forum until the next one.
   if (run.clamor?.fights) d.flags.footage = Math.round(meanClamor(run));
   else delete d.flags.footage;
+  // L18 (D6): the first Spectacle won brings the Mimus to the Atrium's recruits.
+  const unlock = RULES.classUnlocks.find((u) => u.munusKind === m.kind && !s.profile.flags[u.flag]);
+  if (unlock && outcome === 'success') {
+    s.profile.flags[unlock.flag] = true;
+    events.push({ type: 'ClassUnlocked', payload: { classId: unlock.classId } });
+  }
   delete s.run;
   // Every munus, won or not, is followed by an Interlude (plan §2.1).
   const il = startInterlude(s, newScars);
   s.domus.interlude = il.interlude;
+  const unlockedNow = events.find((e) => e.type === 'ClassUnlocked')?.payload.classId as ClassId | undefined;
+  if (unlockedNow) s.domus.interlude.unlocked = unlockedNow;
   il.events.push(...snitchEvents);
   // §9.1 (L14): the gauges' extremes bite before the Domus cards are drawn.
   il.events.push(...interludeThresholds(cat, s));

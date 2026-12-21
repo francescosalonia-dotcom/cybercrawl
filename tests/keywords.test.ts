@@ -465,3 +465,20 @@ describe('purgeGlitches (campaign L6, Cooling Gel)', () => {
     for (const id of [...d.draw, ...d.hand, ...d.discard]) expect(r.state.cards[id]!.defId).not.toBe('glitch.static');
   });
 });
+
+describe('Clamor as a cost (campaign L18, Mimus)', () => {
+  it('a card with clamorCost is refused below it and spends it when played; op clamor adds', () => {
+    const enc = structuredClone(catalog.encounters['subura-opening']!) as EncounterDef;
+    enc.allies[0] = { unitId: 'mimus', classId: 'mimus', slot: 1, nextAt: 0, openingHand: ['mimus.stage-dive', 'mimus.crowd-work'] };
+    let s: CombatState = engine.start(enc).state;
+    expect(engine.playability(s, cardInHand(s, 'mimus', 'mimus.stage-dive')).playable).toBe((s.clamor ?? 0) >= 3);
+    s = { ...s, clamor: 2 };
+    expect(engine.playability(s, cardInHand(s, 'mimus', 'mimus.stage-dive')).reason).toBe('Not enough Clamor (3 needed, 2 now)');
+    s = play(s, 'mimus', 'mimus.crowd-work');
+    expect(s.clamor).toBe(5);
+    const hp = s.units.cutter!.hp;
+    s = play(s, 'mimus', 'mimus.stage-dive', 'cutter');
+    expect(s.clamor).toBe(2);
+    expect(s.units.cutter!.hp).toBeLessThan(hp);
+  });
+});

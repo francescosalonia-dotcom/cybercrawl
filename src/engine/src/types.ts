@@ -68,6 +68,8 @@ export type Effect = (
   | { op: 'purgeGlitches' }
   /** Campaign L16: new enemies join the fight (Brutus Kael's Call Gladiators). */
   | { op: 'summon'; enemyId: Id; count: number; hpPct?: number }
+  /** Campaign L18 (Mimus): raise or lower the crowd's Clamor. */
+  | { op: 'clamor'; amount: number }
 ) & { to?: EffectTo };
 
 export interface SyncClause {
@@ -84,6 +86,8 @@ export interface CardDef {
   classId: ClassId | 'neutral';
   type: 'attack' | 'skill' | 'program' | 'implant' | 'reaction' | 'glitch';
   cost: number;
+  /** Campaign L18 (Mimus): Clamor spent on top of the Tempo; unplayable below it. */
+  clamorCost?: number;
   target: CardTarget;
   tags: Tag[];
   rarity: Rarity;
@@ -108,6 +112,7 @@ export interface CardDef {
 /** What a card's `+` version changes (Refine, Fabrica Upgrade). Missing fields stay as the base card. */
 export interface CardUpgrade {
   cost?: number;
+  clamorCost?: number;
   strain?: number;
   effects?: Effect[];
   sync?: SyncClause;
@@ -174,6 +179,10 @@ export interface ClassDef {
   numenSlots: number;
   /** +N ticks to every party Toll while this unit is up (Medicus: Triage Eye). */
   tollBonus?: number;
+  /** Campaign L18 passive (Mimus, Stage Presence): every fight with this unit starts at this much more Clamor. */
+  startClamor?: number;
+  /** Campaign L18 (D6): the class joins the recruits only once this profile flag is set. */
+  unlockFlag?: string;
   starterDeck: Id[];
   art?: string;
 }
@@ -497,6 +506,8 @@ export interface UnitMods {
   itemStressMult?: number;
   /** Intents seen ahead for every enemy. */
   sight?: number;
+  /** Campaign L18: Clamor at the start of every fight. */
+  startClamor?: number;
 }
 
 /** A class talent (GDD §6.3, campaign L13): chosen at level 2 or 4 between two of the same tier. */

@@ -585,6 +585,23 @@ try {
   await page.screenshot({ path: `${OUT}/49-brutus.png` });
   console.log('✓ Brutus Kael: the boss fight opens with the Clamor meter');
 
+  // L18: a house with the Mimus: Stage Presence warms the crowd, Clamor-cost cards show their price.
+  await page.goto(`${BASE}?lustrum=1&munus=0&mimus=1&motion=reduced`);
+  await page.getByRole('button', { name: "THE PUBLICAN'S BOARD" }).click();
+  await page.getByRole('list', { name: 'Contracts' }).getByRole('listitem').first().getByRole('button', { name: 'SIGN' }).click();
+  await page.getByText('Mimus').first().waitFor();
+  await page.getByRole('button', { name: 'SET OUT' }).click();
+  const fight = page.locator('.node--reachable button[aria-label^="FIGHT"], .node--reachable button[aria-label^="ELITE"]').first();
+  if (!(await fight.count())) fail('mimus house: no fight reachable from the start');
+  await fight.click();
+  await page.locator('.hand .card').first().waitFor();
+  const clamor = await page.locator('.timeline__clamor').innerText();
+  if (!/\b3\b/.test(clamor)) fail(`mimus: the fight should open at 3 Clamor (${clamor})`);
+  await page.screenshot({ path: `${OUT}/50-mimus.png` });
+  console.log('✓ Mimus: in the party, the fight opens at 3 Clamor');
+  await page.goto(`${BASE}?motion=reduced`);
+  await page.evaluate(() => indexedDB.deleteDatabase('aes-alienum'));
+
   await page.goto(`${BASE}?encounter=subura-opening&motion=reduced`);
   await page.locator('.hand .card').first().waitFor();
   await page.locator('.timeline__clamor').getByText('CLAMOR').waitFor();

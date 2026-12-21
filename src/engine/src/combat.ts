@@ -174,6 +174,9 @@ export function createCombat(cat: Catalog, enc: EncounterDef): ReduceResult {
     if (!a.openingHand) deck.hand.push(...deck.draw.splice(0, RULES.handSize - (a.scars?.includes('tremor') ? 1 : 0)));
   }
 
+  // Campaign L18: Stage Presence (Mimus passive) and talents start the crowd warm.
+  const warm = enc.allies.reduce((n, a) => n + (cat.classes[a.classId]?.startClamor ?? 0) + modSum(cat, a, 'startClamor'), 0);
+  if (warm > 0) s.clamor = Math.min(RULES.clamorMax, warm);
   for (const e of enc.enemies) s.units[e.unitId] = makeEnemy(cat, e);
   // Campaign L16: the crowd votes on the boss every N ticks.
   if (enc.crowdVote) s.crowd = { unitId: enc.crowdVote.unitId, every: enc.crowdVote.every, nextAt: enc.crowdVote.every };
@@ -658,6 +661,7 @@ export function cardPlayability(
   if (isActive && s.active && cost > s.active.tempoLeft) {
     return no(`Not enough Tempo (${cost} needed, ${s.active.tempoLeft} left)`, cost);
   }
+  if (def.clamorCost && (s.clamor ?? 0) < def.clamorCost) return no(`Not enough Clamor (${def.clamorCost} needed, ${s.clamor ?? 0} now)`, cost);
   if (caster.afflictions.includes('fatalist') && givesBlock(def)) return no('Fatalist: no Block cards', cost);
   const install = def.effects.find((e) => e.op === 'install');
   if (install) {
@@ -739,6 +743,8 @@ function playCardInternal(
     reaction: opts.asReaction,
     tempoLeft: a && !opts.asReaction ? a.tempoLeft : undefined,
   });
+  // Campaign L18: a Mimus card spends the crowd's Clamor as it is played.
+  if (def.clamorCost) changeClamor(c, -def.clamorCost, 'spent');
 
   // Burned Fibula (§6.6): Net cards give 1 more Strain.
   // Pythia Fibula (L12): Program Strain ×1.5, rounded up.
@@ -846,7 +852,7 @@ function mergeBonus(base: Effect[], bonus: Effect[]): Effect[] {
 function resolveEffectTargets(c: Ctx, caster: Unit, chosen: Id | undefined, def: CardDef, eff: Effect): Unit[] {
   const allies = upAllies(c);
   const to = eff.to ?? 'target';
-  if (eff.op === 'draw' || eff.op === 'install' || eff.op === 'addGlitch' || eff.op === 'alert') return [caster];
+  if (eff.op === 'draw' || eff.op === 'install' || eff.op === 'addGlitch' || eff.op === 'alert' || eff.op === 'clamor') return [caster];
   switch (to) {
     case 'self':
       return [caster];
@@ -999,6 +1005,9 @@ function applyEffectTo(c: Ctx, src: Unit | undefined, targets: Unit[], eff: Effe
     case 'alert':
       c.s.alert += eff.amount;
       emit(c, 'AlertRaised', { amount: eff.amount, alert: c.s.alert });
+      break;
+    case 'clamor':
+      changeClamor(c, eff.amount, 'card');
       break;
   }
 }
@@ -1340,7 +1349,7 @@ function modsOf(cat: Catalog, u: { implants?: readonly Id[]; talents?: readonly 
 }
 
 /** Sum of a numeric mod field over a unit's implants and talents. */
-function modSum(cat: Catalog, u: { implants?: readonly Id[]; talents?: readonly Id[] }, key: 'startBlock' | 'startAccelerate' | 'bladeBonus' | 'sight'): number {
+function modSum(cat: Catalog, u: { implants?: readonly Id[]; talents?: readonly Id[] }, key: 'startBlock' | 'startAccelerate' | 'bladeBonus' | 'sight' | 'startClamor'): number {
   return modsOf(cat, u).reduce((n, m) => n + (m[key] ?? 0), 0);
 }
 

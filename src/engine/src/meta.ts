@@ -208,6 +208,8 @@ export interface OpusState {
 
 export interface InterludeState {
   tesserae: Tessera[];
+  /** Campaign L18 (D6): a class the last munus unlocked, announced in this Interlude. */
+  unlocked?: ClassId;
   /** Location actions already resolved (by action id, with repeats). */
   done: Id[];
   kalends: 'due' | 'paid' | 'missed';

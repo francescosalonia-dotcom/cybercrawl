@@ -287,6 +287,8 @@ button { font: inherit; color: inherit; }
 .card__cost { position: absolute; top: 0; left: 0; z-index: 2; width: 48px; height: 52px; display: grid; place-items: center;
   background: var(--aes-sulfur); color: var(--aes-ink); font: 700 40px/1 var(--aes-title);
   clip-path: polygon(0 0, 100% 0, 100% 70%, 70% 100%, 0 100%); }
+.card__clamor { position: absolute; top: 54px; left: 0; z-index: 2; width: 40px; padding: 2px 0; display: grid; place-items: center; background: var(--aes-ink); color: var(--aes-sulfur); font: 700 20px/1 var(--aes-title); border: 1px solid var(--aes-sulfur); }
+.card__clamor small { font: 600 9px var(--aes-data); letter-spacing: .1em; }
 .card__cost--down { background: var(--aes-paper); outline: 3px dashed var(--aes-ink); outline-offset: -6px; }
 .card__key { position: absolute; top: 6px; right: 8px; z-index: 2; font: 500 13px var(--aes-data); background: var(--aes-ink); color: var(--aes-paper); padding: 1px 5px; }
 .card__art { display: block; overflow: hidden; background: var(--aes-panel); }
@@ -772,6 +774,7 @@ a.link:hover, .link:hover { color: var(--aes-sulfur); }
 .il__thresholds { list-style: none; margin: 6px 0 0; padding: 0; display: flex; gap: 6px; flex-wrap: wrap; }
 .il__th { font: 600 12px var(--aes-data); letter-spacing: .12em; padding: 3px 8px; border: 1px solid var(--aes-sulfur); color: var(--aes-sulfur); cursor: help; }
 .il__th--bad { border-color: var(--aes-mist); color: var(--aes-paper, #eee); background: rgba(0,0,0,.35); }
+.il__unlocked { margin: 8px 0 0; font: 600 14px var(--aes-data); letter-spacing: .06em; color: var(--aes-sulfur); }
 /* Campaign L15: Clamor */
 .timeline__clamor b { white-space: nowrap; }
 .timeline__after { color: var(--aes-sulfur); font-size: .6em; }

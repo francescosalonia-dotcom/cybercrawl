@@ -90,6 +90,13 @@ export const useMeta = create<MetaStore>((set, get) => ({
           g.domus.cursus.munus = 0;
           g.domus.cursus.comitiaDue = 1;
         }
+        // ?mimus=1: the Mimus is unlocked and takes the Augur's place (campaign L18, screen tests only).
+        if (q.has('mimus')) {
+          g.profile.flags.classMimus = true;
+          const cls = catalog.classes.mimus!;
+          const iunia = g.domus.roster.find((c) => c.classId === 'augur');
+          if (iunia) Object.assign(iunia, { classId: 'mimus', stats: { ...cls.stats }, baseDeck: [...cls.starterDeck] });
+        }
         // ?homeevent=<id> opens an Interlude with that Domus card pending (screen tests only).
         const home = q.get('homeevent');
         if (home) g.domus.interlude = { ...startInterlude(g, []).interlude, events: [home] };
