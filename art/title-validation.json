@@ -1,0 +1,32 @@
+{
+  "files": [
+    {
+      "file": "public/assets/environments/title-key-art.webp",
+      "size": [
+        3840,
+        2160
+      ],
+      "mode": "RGB",
+      "passed": true
+    },
+    {
+      "file": "art/title-concepts/title-key-art-master.png",
+      "size": [
+        7680,
+        4320
+      ],
+      "mode": "RGB",
+      "passed": true
+    },
+    {
+      "file": "art/title-concepts/title-key-art-vertical.png",
+      "size": [
+        2160,
+        3840
+      ],
+      "mode": "RGB",
+      "passed": true
+    }
+  ],
+  "gameplay": "pending"
+}

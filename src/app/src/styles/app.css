@@ -351,6 +351,12 @@ button { font: inherit; color: inherit; }
 .title { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: 0 160px;
   background: linear-gradient(90deg, var(--aes-ink) 45%, rgba(20, 30, 43, .6)), var(--aes-ink); border-left: 14px solid var(--aes-sulfur); }
 .title { background-position: center; background-size: cover; background-repeat: no-repeat; }
+/* Key art (REQ-053): the face starts at ~38% of the width, so name, tagline and menu stay in the dark left column. */
+.title--art { background-position: right center; }
+.title--art > * { max-width: calc(37vw - 160px); }
+.title--art .title__name { font-size: clamp(96px, 8.2vw, 160px); }
+.title--art .title__actions > * { white-space: nowrap; }
+.title--art .title__tag { font-size: clamp(20px, 1.5vw, 28px); line-height: 1.35; }
 .title__name { margin: 0; font: 700 168px/0.9 var(--aes-title); letter-spacing: .02em; color: var(--aes-paper); }
 .title__tag { margin: 18px 0 48px; font: 500 28px var(--aes-data); color: var(--aes-mist); }
 .title__status { font: 500 20px var(--aes-data); color: var(--aes-mist); }
