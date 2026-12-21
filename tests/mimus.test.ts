@@ -24,15 +24,15 @@ describe('Mimus (campaign L18, GDD §6.2)', () => {
     expect(engine.start(loadEncounter('subura-opening', catalog)).state.clamor).toBe(0);
   });
 
-  it('op clamor: Heckle deals 3 and adds 1 Clamor; Crowd Work adds 2 and draws', () => {
+  it('op clamor: Heckle deals 6, Marks and adds 1 Clamor; Crowd Work adds 3 and draws', () => {
     let s = withMimus(['mimus.heckle', 'mimus.crowd-work', 'mimus.encore', 'mimus.soothing-verse']);
     const hp = s.units.cutter!.hp;
     s = play(s, 'mimus', 'mimus.heckle', 'cutter');
-    expect(s.units.cutter!.hp).toBe(hp - 3);
+    expect(s.units.cutter!.hp).toBe(hp - 6);
     expect(s.clamor).toBe(4);
     const hand = s.units.mimus!.deck!.hand.length;
     s = play(s, 'mimus', 'mimus.crowd-work');
-    expect(s.clamor).toBe(6);
+    expect(s.clamor).toBe(7);
     expect(s.units.mimus!.deck!.hand.length).toBe(hand); // played one, drew one
   });
 
@@ -42,12 +42,12 @@ describe('Mimus (campaign L18, GDD §6.2)', () => {
     const p = engine.playability(s, encore);
     expect(p.playable).toBe(false);
     expect(p.reason).toBe('Not enough Clamor (4 needed, 3 now)');
-    // Soothing Verse costs 2 of the 3: every ally loses 6 Stress.
+    // Soothing Verse costs 2 of the 3: every ally loses 5 Stress and heals 6.
     const s0 = structuredClone(s);
-    for (const u of Object.values(s0.units)) if (u.side === 'ally') u.stress = 20;
+    for (const u of Object.values(s0.units)) if (u.side === 'ally') Object.assign(u, { stress: 20, hp: u.maxHp - 10 });
     const r = step(s0, { type: 'playCard', cardId: cardInHand(s0, 'mimus', 'mimus.soothing-verse') });
     expect(r.state.clamor).toBe(1);
-    for (const u of Object.values(r.state.units)) if (u.side === 'ally') expect(u.stress).toBe(14);
+    for (const u of Object.values(r.state.units)) if (u.side === 'ally') expect([u.stress, u.maxHp - u.hp]).toEqual([15, 4]);
     expect(r.events.some((e) => e.type === 'ClamorChanged' && e.payload.cause === 'spent' && e.payload.delta === -2)).toBe(true);
   });
 

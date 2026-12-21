@@ -475,10 +475,10 @@ describe('Clamor as a cost (campaign L18, Mimus)', () => {
     s = { ...s, clamor: 2 };
     expect(engine.playability(s, cardInHand(s, 'mimus', 'mimus.stage-dive')).reason).toBe('Not enough Clamor (3 needed, 2 now)');
     s = play(s, 'mimus', 'mimus.crowd-work');
-    expect(s.clamor).toBe(4);
+    expect(s.clamor).toBe(5);
     const hp = s.units.cutter!.hp;
     s = play(s, 'mimus', 'mimus.stage-dive', 'cutter');
-    expect(s.clamor).toBe(1);
+    expect(s.clamor).toBe(2);
     expect(s.units.cutter!.hp).toBeLessThan(hp);
   });
 });
