@@ -37,6 +37,8 @@ async function playFight(page: import('playwright-core').Page) {
     });
     if (st.result) continue;
     if (!st.active) {
+      // A Flatline between turns opens the reaction window: let the Toll run.
+      if (await page.getByRole('region', { name: 'Reaction window' }).count()) await page.keyboard.press('Enter');
       await page.waitForTimeout(120);
       continue;
     }
