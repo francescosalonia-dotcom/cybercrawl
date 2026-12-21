@@ -211,4 +211,4 @@ Stati: `proposed` (design non ancora approvato: **non lavorarla**) → `open` �
 
 **REQ-053 · verifica in gioco 2026-12-21 · Claude.** Il Sigillo è sulla schermata del titolo con un velo leggero; nome, sottotitolo e menu stanno nella colonna scura a sinistra (il viso parte dal 38% della larghezza), controllato a 1366×768, 1600×900, 1920×1080 e 1920×1200.
 
-**REQ-041 / REQ-054 · consegna 2026-12-21, branch `art/ludus-mimus-priorita`.** Brutus Kael e Mimus in posa idle, PNG RGBA 960×1280; arena del Ludus, WebP opaco 3840×1600. Registrati in `art/ludus-mimus.runtime.json`. Verifica in gioco al codice.
+**REQ-041 / REQ-054 · consegna 2026-12-21, branch `art/ludus-mimus-priorita`.** Brutus Kael e Mimus (variante scelta «Il Contestatore») in posa idle, PNG RGBA 960×1280; arena del Ludus, WebP opaco 3840×1600. Registrati in `art/ludus-mimus.runtime.json`. Verifica in gioco al codice.
