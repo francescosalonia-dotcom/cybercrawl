@@ -94,6 +94,8 @@ Otto Opere, una o due per luogo, ricavate dagli archi dei personaggi del GDD §8
 
 **Come sono state costruite (I3, C65):** *Gallus's Edge* è il Prototype raro della classe del cliente che chiude l'Opera, non una carta nuova; il Pignus Vitae riusa il beneficio della Devotio (prima Flatline stabilizzata gratis) una volta; *Where the Pegs Go* riscatta tutti i pegni e, se fallisce, dà Invidia +6 e Claudia −5 invece del rincaro; le flag per i Comitia diventano +10 di alleanza in più quando si sceglie Collegia o Flavia; *The Voice in the Net* si chiama *A Voice in Numinet* (nome entro 4 parole). Un contratto riuscito per i Collegia o la Flavia avanza di un segmento l'Opera di quel patrono (Q4).
 
+**I4 (C71):** le occasioni (*Pegs*, *Prisca*, *Sextus*, *Aurelia*) se nessuno le avvia decadono senza conseguenze; le minacce (*Vell*, *Gallus*) mordono comunque. La coppia del Valetudinarium compare dal secondo munus.
+
 Le azioni a un dado di oggi restano tutte (Negotiate, Stabilize, Upgrade, Recruit, Hold audience, Fit, Remove, Treat, Detox, Offer, Consult, Blow off steam, Sell, Browse, Forumnet, Footage, Court a Toga). *Hold audience* continua a mettere una scena sul tavolo; alcune Opere nascono proprio da quelle scene.
 
 ## 4. Gli orologi del mondo

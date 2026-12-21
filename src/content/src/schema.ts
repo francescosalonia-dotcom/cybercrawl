@@ -504,6 +504,7 @@ export const opusSchema = z.object({
   requires: z.object({ opus: z.string(), progress: z.number().int().min(1) }).optional(),
   munusPatron: faction.optional(),
   excludes: z.array(z.string()).optional(),
+  lapses: z.boolean().optional(),
   cost: z.object({ complication: z.array(interludeEffectSchema), costly: z.array(interludeEffectSchema) }),
   success: z.array(interludeEffectSchema),
   failure: z.array(interludeEffectSchema),

@@ -24,7 +24,12 @@ export interface HouseReport {
   end: 'closed' | 'damnatio' | 'stalled';
   munera: MunusRow[];
   errors: string[];
+  /** Redesign I4: Opera ended in this house, by id. */
+  opera: Record<string, 'done' | 'failed'>;
 }
+
+const operaTally = (g: GameState): HouseReport['opera'] =>
+  Object.fromEntries(Object.entries(g.domus.opera ?? {}).flatMap(([id, st]) => (st.status === 'done' || st.status === 'failed' ? [[id, st.status]] : [])));
 
 /** A house just past the Munus Zero, at the start of Lustrum I. */
 export function lustrumStart(cat: Catalog, def: NewGameDef, seed: number): GameState {
@@ -40,19 +45,19 @@ export function playHouse(cat: Catalog, start: GameState, bot: BotName, seed: nu
   const rows: MunusRow[] = [];
   const errors: string[] = [];
   for (let k = 0; k < 8; k++) {
-    if (game.domus.cursus.ended) return { end: 'damnatio', munera: rows, errors };
-    if (game.domus.lustrum > 1) return { end: 'closed', munera: rows, errors };
+    if (game.domus.cursus.ended) return { end: 'damnatio', munera: rows, opera: operaTally(game), errors };
+    if (game.domus.lustrum > 1) return { end: 'closed', munera: rows, opera: operaTally(game), errors };
     const offers = contractOffers(cat, game);
-    if (!offers.length) return { end: 'stalled', munera: rows, errors: [...errors, `no contracts at munus ${game.domus.cursus.munus}`] };
+    if (!offers.length) return { end: 'stalled', munera: rows, opera: operaTally(game), errors: [...errors, `no contracts at munus ${game.domus.cursus.munus}`] };
     const best = offers.map((o, i) => ({ i, v: o.denars / o.risk })).sort((a, b) => b.v - a.v)[0]!.i;
     const munus = game.domus.cursus.munus;
     const munusId = offers[best]!.munusId;
     const signed = reduceGame(cat, game, { type: 'signContract', index: best });
-    if (signed.events[0]?.type === 'ActionRejected') return { end: 'stalled', munera: rows, errors: [...errors, String(signed.events[0].payload.reason)] };
+    if (signed.events[0]?.type === 'ActionRejected') return { end: 'stalled', munera: rows, opera: operaTally(game), errors: [...errors, String(signed.events[0].payload.reason)] };
     game = configureKits(cat, signed.state);
     const { game: after, report } = playRun(cat, game, bot, seed * 977 + k);
     game = after;
-    if (report.outcome === 'stalled') return { end: 'stalled', munera: rows, errors: [...errors, `run stalled at ${report.nodes.at(-1) ?? 'start'}`] };
+    if (report.outcome === 'stalled') return { end: 'stalled', munera: rows, opera: operaTally(game), errors: [...errors, `run stalled at ${report.nodes.at(-1) ?? 'start'}`] };
     game = reduceGame(cat, game, { type: 'closeRun' }).state;
     const il = playInterlude(cat, game);
     game = il.game;
@@ -69,5 +74,5 @@ export function playHouse(cat: Catalog, start: GameState, bot: BotName, seed: nu
     });
     if (game.domus.interlude && !game.domus.cursus.ended) errors.push(`Interlude left open after munus ${munus + 1}`);
   }
-  return { end: 'stalled', munera: rows, errors: [...errors, 'too many munera'] };
+  return { end: 'stalled', munera: rows, opera: operaTally(game), errors: [...errors, 'too many munera'] };
 }

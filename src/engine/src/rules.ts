@@ -227,6 +227,10 @@ export const RULES = {
   gallusBlindComponents: 1,
   /** PROVISIONAL (Interlude I3): extra alliance at Comitia I for the patron whose Opus the house finished. */
   comitiaOpusAlliance: 10,
+  /** Redesign I4: tesserae the Interlude bot puts into the Opera each night (sim only). PROVISIONAL */
+  botOperaPerInterlude: 2,
+  /** Redesign I4: lowest tessera + stat the bot puts into an Opus (4 = costly success, still +1). PROVISIONAL */
+  botOpusMinTotal: 4,
   comitiaPatrons: ['flavia', 'cornelia', 'claudia', 'collegia'] as const,
   /** Sync memory, longer than any Sync window in the catalogue. */
   recentPlaysWindow: 12,

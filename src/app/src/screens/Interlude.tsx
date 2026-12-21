@@ -136,6 +136,7 @@ function OpusCard({ o, vm, picks, onUse, style }: { o: OpusVM; vm: InterludeVM; 
           </li>
         ) : null}
       </ul>
+      {o.lapses && o.left !== undefined ? <p className="opus__excl">Left alone, it simply lapses.</p> : null}
       {o.closes.length ? <p className="opus__excl">Starting this closes {o.closes.map((n) => `"${n}"`).join(', ')}.</p> : null}
       <button type="button" className="aes-action act__go" disabled={!fc || !!blocked} onClick={onUse}>
         {blocked ? blocked.toUpperCase() : fc && who && band ? `${who.name.toUpperCase()}: ${fc.total} · +${band.step}` : 'PICK A TESSERA'}
