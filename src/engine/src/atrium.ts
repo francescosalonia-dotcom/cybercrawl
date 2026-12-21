@@ -16,10 +16,10 @@ export function livingClients(game: GameState): Character[] {
   return game.domus.roster.filter((c) => c.status !== 'dead' && c.status !== 'gone');
 }
 
-/** Classes a recruit can have: those with a starter deck (Faber, Mimus, Speculator join in Tappa E). */
-function recruitClasses(cat: Catalog): ClassId[] {
+/** Classes a recruit can have: those with a starter deck, and a class with an unlock flag only once the profile has it (D6, L18). */
+export function recruitClasses(cat: Catalog, game: GameState): ClassId[] {
   return Object.values(cat.classes)
-    .filter((c) => c.starterDeck.length > 0)
+    .filter((c) => c.starterDeck.length > 0 && (!c.unlockFlag || !!game.profile.flags[c.unlockFlag]))
     .map((c) => c.id);
 }
 
@@ -55,7 +55,7 @@ function rollTraits(cat: Catalog, s: GameState, origin: RecruitOffer['origin']):
 export function rollRecruits(cat: Catalog, s: GameState, count: number, discount = 0): GameEvent[] {
   const il = s.domus.interlude;
   if (!il || count <= 0) return [];
-  const classes = recruitClasses(cat);
+  const classes = recruitClasses(cat, s);
   const taken = new Set(livingClients(s).map((c) => c.name));
   const offers: RecruitOffer[] = [];
   for (let i = 0; i < count; i++) {

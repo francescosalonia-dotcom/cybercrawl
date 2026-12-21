@@ -3,6 +3,7 @@
   "hooks": {
     "gladiator": ["Lost a ludus contract over a broken jaw.", "Fights for the Flavia feeds, wants out.", "Ex-Cohort. Knees older than the rest of him.", "Owes a lanista a year of blood."],
     "augur": ["Reads the Numinet like weather. Sleeps badly.", "Burned out of the Augurum temple school.", "Sold forecasts to the Collegia. Then stopped.", "Hears the net hum even with the jack out."],
-    "medicus": ["Stitched dockers in Ostia for bread.", "Struck off the Valetudinarium rolls.", "Carries a field kit and a grudge.", "Patched Vigiles once. Never again, she says."]
+    "medicus": ["Stitched dockers in Ostia for bread.", "Struck off the Valetudinarium rolls.", "Carries a field kit and a grudge.", "Patched Vigiles once. Never again, she says."],
+    "mimus": ["Sang the Spectacast intros until the voice cracked.", "Banned from three Subura taverns for starting riots.", "Knows every chant in the Flavian stands.", "Busks for coins and for news. Mostly news."]
   }
 }

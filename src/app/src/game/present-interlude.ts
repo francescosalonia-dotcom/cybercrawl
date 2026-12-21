@@ -109,6 +109,8 @@ export interface InterludeVM {
   };
   /** Gauge thresholds in force (campaign L14, §9.1). */
   thresholds: Array<{ id: string; label: string; text: string; bad: boolean }>;
+  /** Campaign L18 (D6): a class unlocked by the last munus. */
+  unlocked?: string;
   /** Talents waiting to be chosen, per client (levels 2 and 4). */
   talents: Array<{ clientId: string; client: string; choices: Array<{ id: string; name: string; text: string }> }>;
   /** Collection cards the Fabrica can upgrade for good (campaign L8). */
@@ -260,6 +262,7 @@ export function buildInterlude(cat: Catalog, g: GameState): InterludeVM | undefi
       }),
     },
     thresholds: activeThresholds(g).map((id) => ({ id, ...THRESHOLD[id]! })),
+    ...(il.unlocked ? { unlocked: cat.classes[il.unlocked]?.name ?? il.unlocked } : {}),
     talents: livingClients(g)
       .map((c) => ({ clientId: c.id, client: c.name.split(' ')[0] ?? c.name, choices: talentChoices(cat, c).map((id) => ({ id, name: cat.talents[id]?.name ?? id, text: cat.talents[id]?.text ?? '' })) }))
       .filter((t) => t.choices.length > 0),

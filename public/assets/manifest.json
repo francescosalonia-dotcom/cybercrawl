@@ -3554,6 +3554,402 @@
    "status": "missing",
    "placeholder": null,
    "notes": "Domus character in the Interlude place view (REQ-052). Until delivered: an empty frame with the name."
+  },
+  {
+   "key": "unit.mimus",
+   "file": "characters/mimus-idle.png",
+   "group": "Unit",
+   "subject": "Mimus, street performer of the Spectacast: patched toga-coat over a padded jacket, throat implant with a sulfur-lit vocal grille, a battered loudhailer-lyre hybrid on a strap, painted half-mask pushed up on the forehead. Rome/cyber ≈ 35/65.",
+   "size": [
+    960,
+    1280
+   ],
+   "ratio": "3:4 canvas",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "faces right (toward enemies)",
+   "anchor": "bottom-centre at the feet (x 50%, y 100%); feet touch the bottom edge; same scale for all units (adult human ≈ 1150 px tall)",
+   "states": [
+    "idle (P1)",
+    "attack (P2)",
+    "hit (P2)",
+    "flatline/down (P2)"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Request REQ-054 in art/REQUESTS.md (campaign L18). Ship art/*.runtime.json entry \"mimus.idle\"; the game switches automatically.",
+   "runtime": "mimus.idle",
+   "standIn": "augur.idle"
+  },
+  {
+   "key": "card.mimus.heckle",
+   "file": "cards/mimus.heckle.png",
+   "group": "Card art",
+   "subject": "Heckle: Deal 6 damage. Marked 1. +1 Clamor. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Mimus core card (campaign L18), request REQ-055."
+  },
+  {
+   "key": "card.mimus.crowd-work",
+   "file": "cards/mimus.crowd-work.png",
+   "group": "Card art",
+   "subject": "Crowd Work: +3 Clamor. Draw 1. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Mimus core card (campaign L18), request REQ-055."
+  },
+  {
+   "key": "card.mimus.soothing-verse",
+   "file": "cards/mimus.soothing-verse.png",
+   "group": "Card art",
+   "subject": "Soothing Verse: Spend 2 Clamor. All allies lose 5 Stress and heal 6. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Mimus core card (campaign L18), request REQ-055."
+  },
+  {
+   "key": "card.mimus.encore",
+   "file": "cards/mimus.encore.png",
+   "group": "Card art",
+   "subject": "Encore: Spend 4 Clamor. Accelerate an ally by 3. They lose 4 Stress. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Mimus loadout card (campaign L18), request REQ-055."
+  },
+  {
+   "key": "card.mimus.spotlight",
+   "file": "cards/mimus.spotlight.png",
+   "group": "Card art",
+   "subject": "Spotlight: Gain 5 Block. Taunt for 6 ticks. +1 Clamor. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Mimus loadout card (campaign L18), request REQ-055."
+  },
+  {
+   "key": "card.mimus.drown-out",
+   "file": "cards/mimus.drown-out.png",
+   "group": "Card art",
+   "subject": "Drown Out: Spend 2 Clamor. Interrupt. Delay 2. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Mimus core card (campaign L18), request REQ-055."
+  },
+  {
+   "key": "card.mimus.catcall",
+   "file": "cards/mimus.catcall.png",
+   "group": "Card art",
+   "subject": "Catcall: Deal 2 damage. Exposed for 4 ticks. +1 Clamor. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Mimus loadout card (campaign L18), request REQ-055."
+  },
+  {
+   "key": "card.mimus.stage-dive",
+   "file": "cards/mimus.stage-dive.png",
+   "group": "Card art",
+   "subject": "Stage Dive: Spend 3 Clamor. Deal 12 damage. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Mimus loadout card (campaign L18), request REQ-055."
+  },
+  {
+   "key": "card.mimus.standing-ovation",
+   "file": "cards/mimus.standing-ovation.png",
+   "group": "Card art",
+   "subject": "Standing Ovation: Spend 6 Clamor. All allies lose 10 Stress and heal 4. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Mimus loadout card (campaign L18), request REQ-055."
+  },
+  {
+   "key": "card.mimus.final-bow",
+   "file": "cards/mimus.final-bow.png",
+   "group": "Card art",
+   "subject": "Final Bow: Spend 8 Clamor. Deal 8 damage to all enemies. Strain 4. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Mimus loadout card (campaign L18), request REQ-055."
+  },
+  {
+   "key": "card.mimus.bootleg-track",
+   "file": "cards/mimus.bootleg-track.png",
+   "group": "Card art",
+   "subject": "Bootleg Track: +2 Clamor. Draw 1. Strain 2. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Mimus prototype card (campaign L18), request REQ-055."
+  },
+  {
+   "key": "card.mimus.lullaby",
+   "file": "cards/mimus.lullaby.png",
+   "group": "Card art",
+   "subject": "Lullaby: An ally loses 8 Stress. +1 Clamor. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Mimus prototype card (campaign L18), request REQ-055."
+  },
+  {
+   "key": "card.mimus.mic-feedback",
+   "file": "cards/mimus.mic-feedback.png",
+   "group": "Card art",
+   "subject": "Mic Feedback: Deal 2 damage to all enemies. +1 Clamor. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Mimus prototype card (campaign L18), request REQ-055."
+  },
+  {
+   "key": "card.mimus.riot-anthem",
+   "file": "cards/mimus.riot-anthem.png",
+   "group": "Card art",
+   "subject": "Riot Anthem: Spend 5 Clamor. All allies +50% damage for 4 ticks. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Mimus prototype card (campaign L18), request REQ-055."
+  },
+  {
+   "key": "card.mimus.boo",
+   "file": "cards/mimus.boo.png",
+   "group": "Card art",
+   "subject": "Boo: Weak for 6 ticks. +2 Clamor. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Mimus prototype card (campaign L18), request REQ-055."
+  },
+  {
+   "key": "card.mimus.showstopper",
+   "file": "cards/mimus.showstopper.png",
+   "group": "Card art",
+   "subject": "Showstopper: Spend 5 Clamor. Interrupt. Delay 4. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Mimus prototype card (campaign L18), request REQ-055."
   }
  ]
 }

@@ -220,12 +220,18 @@ export function CardView({
         type="button"
         className={cls}
         aria-pressed={readOnly ? undefined : c.selected}
-        aria-label={`${c.def.name}, cost ${c.cost}. ${c.def.text}${c.playable || readOnly ? '' : ` Unavailable: ${c.reason}`}${readOnly ? ` (${c.owner}'s hand, planning view)` : ''}`}
+        aria-label={`${c.def.name}, cost ${c.cost}${c.def.clamorCost ? ` and ${c.def.clamorCost} Clamor` : ''}. ${c.def.text}${c.playable || readOnly ? '' : ` Unavailable: ${c.reason}`}${readOnly ? ` (${c.owner}'s hand, planning view)` : ''}`}
         onClick={() => !readOnly && c.playable && select(c.id)}
         onFocus={() => setHover(c.id)}
         onBlur={() => setHover(undefined)}
       >
         <span className={`card__cost ${c.cost < c.baseCost ? 'card__cost--down' : ''}`}>{c.cost}</span>
+        {c.def.clamorCost ? (
+          <span className="card__clamor" title={`Spends ${c.def.clamorCost} Clamor`}>
+            {c.def.clamorCost}
+            <small>CL</small>
+          </span>
+        ) : null}
         {readOnly ? null : <span className="card__key">{index + 1}</span>}
         <span className="card__art">
           {art ? (

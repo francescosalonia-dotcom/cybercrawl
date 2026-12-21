@@ -10,5 +10,9 @@
   { "id": "medicus.field-hands", "name": "Field Hands", "classId": "medicus", "level": 2, "startBlock": 3, "text": "Every fight starts with 3 Block." },
   { "id": "medicus.pharmacist", "name": "Pharmacist", "classId": "medicus", "level": 2, "itemStressMult": 0.5, "text": "Stress from consumables is halved." },
   { "id": "medicus.iron-stomach", "name": "Iron Stomach", "classId": "medicus", "level": 4, "maxHp": 8, "text": "+8 max HP." },
-  { "id": "medicus.quick-kit", "name": "Quick Kit", "classId": "medicus", "level": 4, "startAccelerate": 1, "text": "Accelerate 1 at the start of every fight." }
+  { "id": "medicus.quick-kit", "name": "Quick Kit", "classId": "medicus", "level": 4, "startAccelerate": 1, "text": "Accelerate 1 at the start of every fight." },
+  { "id": "mimus.histrio-voice", "name": "Histrio Voice", "classId": "mimus", "level": 2, "startClamor": 2, "text": "Every fight starts with 2 more Clamor." },
+  { "id": "mimus.cantor-calm", "name": "Cantor Calm", "classId": "mimus", "level": 2, "stats": { "resolve": 1 }, "text": "+1 Resolve." },
+  { "id": "mimus.histrio-stage", "name": "Histrio Stage", "classId": "mimus", "level": 4, "startBlock": 6, "text": "Every fight starts with 6 Block." },
+  { "id": "mimus.cantor-lungs", "name": "Cantor Lungs", "classId": "mimus", "level": 4, "maxHp": 8, "text": "+8 max HP." }
 ]

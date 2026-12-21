@@ -99,8 +99,9 @@ export const heuristicBot: Bot = (s, eng) => {
   const heavy = enemies.find((e) => e.intent && cat.intents[e.intent.intentId]?.heavy);
   const byDef = (id: string) => opts.find((o) => o.defId === id);
 
-  const somnus = byDef('augur.somnus');
-  if (somnus && heavy && somnus.targets.includes(heavy.id)) return act(somnus, heavy.id);
+  // Interrupt a heavy intent with any card that can (Somnus; Drown Out, L18).
+  const stop = opts.find((o) => cat.cards[o.defId]!.effects.some((e) => e.op === 'interrupt') && heavy && o.targets.includes(heavy.id));
+  if (stop && heavy) return act(stop, heavy.id);
 
   const hurt = alliesOf(s)
     .filter(isUp)
@@ -110,6 +111,14 @@ export const heuristicBot: Bot = (s, eng) => {
   if (hurt && triage) return act(triage);
   const patch = byDef('medicus.patch');
   if (hurt && patch) return act(patch, hurt.id);
+  // Campaign L18: any other card that heals the hurt one (Soothing Verse, Field Graft...).
+  const mend = opts.find((o) => cat.cards[o.defId]!.effects.some((e) => e.op === 'heal') && (!o.needsTarget || (hurt && o.targets.includes(hurt.id))));
+  if (hurt && mend) return act(mend, hurt.id);
+
+  // Campaign L18 (Mimus): calm a strained crew before it breaks.
+  const stressed = alliesOf(s).filter(isUp).sort((a, b) => b.stress - a.stress)[0];
+  const relief = opts.find((o) => cat.cards[o.defId]!.effects.some((e) => e.op === 'stress' && e.amount < 0) && (!o.needsTarget || (stressed && o.targets.includes(stressed.id))));
+  if (relief && stressed && stressed.stress >= 30) return act(relief, stressed.id);
 
   const ping = byDef('augur.ping');
   const focus = weakestEnemy(s, enemies.map((e) => e.id));
@@ -125,6 +134,9 @@ export const heuristicBot: Bot = (s, eng) => {
   const atk = attacks[0];
   // Keep 1-2 Tempo unspent sometimes to come back sooner.
   if (atk && s.active!.tempoSpent < 5) return act(atk, weakestEnemy(s, atk.targets));
+  // Campaign L18: with Tempo left and nothing to hit, warm the crowd.
+  const warm = opts.find((o) => cat.cards[o.defId]!.effects.some((e) => e.op === 'clamor' && e.amount > 0) && expectedDamage(cat, o.defId) === 0);
+  if (warm && s.active!.tempoSpent < 5) return act(warm);
   return { type: 'endTurn' };
 };
 

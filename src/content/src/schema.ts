@@ -26,6 +26,7 @@ export const effectSchema = z.discriminatedUnion('op', [
   z.object({ op: z.literal('alert'), amount: z.number().int(), ...effectBase }),
   z.object({ op: z.literal('purgeGlitches'), ...effectBase }),
   z.object({ op: z.literal('summon'), enemyId: z.string(), count: z.number().int().min(1), hpPct: z.number().int().min(1).max(100).optional(), ...effectBase }),
+  z.object({ op: z.literal('clamor'), amount: z.number().int(), ...effectBase }),
 ]);
 
 const classId = z.enum(['gladiator', 'augur', 'medicus', 'faber', 'mimus', 'speculator']);
@@ -36,6 +37,7 @@ export const cardSchema = z.object({
   classId: z.union([classId, z.literal('neutral')]),
   type: z.enum(['attack', 'skill', 'program', 'implant', 'reaction', 'glitch']),
   cost: z.number().int().min(0).max(4),
+  clamorCost: z.number().int().min(1).max(20).optional(),
   target: z.enum(['self', 'ally', 'allyFlatlined', 'enemy', 'allEnemies', 'allAllies', 'none']),
   tags: z.array(tag),
   rarity: z.enum(['common', 'uncommon', 'rare', 'engram']),
@@ -52,6 +54,7 @@ export const cardSchema = z.object({
   upgrade: z
     .object({
       cost: z.number().int().min(0).max(4).optional(),
+      clamorCost: z.number().int().min(1).max(20).optional(),
       strain: z.number().int().min(0).optional(),
       effects: z.array(effectSchema).optional(),
       sync: z.object({ tag, withinTicks: z.number().int().min(1), bonus: z.array(effectSchema) }).optional(),
@@ -102,6 +105,8 @@ export const classSchema = z.object({
   tempo: z.number().int().min(1),
   numenSlots: z.number().int().min(0),
   tollBonus: z.number().int().min(0).optional(),
+  startClamor: z.number().int().min(0).max(20).optional(),
+  unlockFlag: z.string().optional(),
   stats: z.object({ brawn: z.number(), craft: z.number(), voice: z.number(), streets: z.number(), resolve: z.number() }),
   starterDeck: z.array(z.string()).min(4).max(20),
   art: z.string().optional(),
@@ -421,6 +426,7 @@ const unitMods = {
   programStrainMult: z.number().positive().optional(),
   itemStressMult: z.number().min(0).optional(),
   sight: z.number().int().optional(),
+  startClamor: z.number().int().min(0).optional(),
 };
 
 /* Talents (GDD §6.3, campaign L13) */

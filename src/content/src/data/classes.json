@@ -7,5 +7,8 @@
     "starterDeck": ["augur.ping", "augur.ping", "augur.somnus", "augur.somnus", "augur.mercurius", "augur.mercurius", "augur.vulcanus", "augur.vulcanus"] },
   { "id": "medicus", "name": "Medicus", "hp": 38, "tempo": 6, "numenSlots": 0, "tollBonus": 2, "art": "unit.medicus",
     "stats": { "brawn": 1, "craft": 2, "voice": 1, "streets": 0, "resolve": 2 },
-    "starterDeck": ["medicus.patch", "medicus.patch", "medicus.scalpel", "medicus.scalpel", "medicus.stabilize", "medicus.stabilize", "medicus.triage", "medicus.triage"] }
+    "starterDeck": ["medicus.patch", "medicus.patch", "medicus.scalpel", "medicus.scalpel", "medicus.stabilize", "medicus.stabilize", "medicus.triage", "medicus.triage"] },
+  { "id": "mimus", "name": "Mimus", "hp": 40, "tempo": 6, "numenSlots": 0, "startClamor": 3, "unlockFlag": "classMimus", "art": "unit.mimus",
+    "stats": { "brawn": 1, "craft": 0, "voice": 3, "streets": 1, "resolve": 1 },
+    "starterDeck": ["mimus.heckle", "mimus.heckle", "mimus.crowd-work", "mimus.crowd-work", "mimus.soothing-verse", "mimus.soothing-verse", "mimus.drown-out", "mimus.drown-out"] }
 ]

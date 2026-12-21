@@ -1,8 +1,10 @@
 /**
- * `pnpm sim:campaign --houses=500 [--bot=greedy|heuristic]`: houses played through Lustrum I
+ * `pnpm sim:campaign --houses=500 [--bot=greedy|heuristic] [--swap=augur:mimus]`: houses played through Lustrum I
+ * (`--swap` changes a starting client's class, L18)
  * (campaign plan §5). v0 (L3): Lustrum closed or Damnatio, deaths, Kalends, denars after Kalends.
  */
 import { buildCatalog, loadNewGame } from '@aes/content';
+import type { ClassId } from '@aes/engine';
 import type { BotName } from './bots';
 import { lustrumStart, playHouse } from './campaign';
 
@@ -15,13 +17,20 @@ const args = Object.fromEntries(
 const houses = Number(args.houses ?? 500);
 const bots = (args.bot ? [args.bot] : ['greedy', 'heuristic']) as BotName[];
 const cat = buildCatalog();
+// L18: `--swap=augur:mimus` starts every house with a client of another class (bands per party).
+const swaps = String(args.swap ?? '').split(',').filter(Boolean).map((x) => x.split(':') as [ClassId, ClassId]);
+const def = () => {
+  const d = loadNewGame(cat);
+  for (const [from, to] of swaps) for (const c of d.roster) if (c.classId === from) c.classId = to;
+  return d;
+};
 const pct = (n: number, d: number) => Math.round((1000 * n) / Math.max(1, d)) / 10;
 const median = (xs: number[]) => {
   const s = [...xs].sort((a, b) => a - b);
   return s.length ? s[Math.floor(s.length / 2)]! : 0;
 };
 
-console.log(`Lustrum I · ${houses} houses per bot · D14 target: Lustrum closed without Damnatio in 55–65%`);
+console.log(`Lustrum I · ${houses} houses per bot${swaps.length ? ` · party ${swaps.map((x) => x.join('→')).join(', ')}` : ''} · D14 target: Lustrum closed without Damnatio in 55–65%`);
 let failed = false;
 const rows: Array<Record<string, number | string>> = [];
 for (const bot of bots) {
@@ -31,7 +40,7 @@ for (const bot of bots) {
   const fellAt = new Map<number, number>();
   const errors: string[] = [];
   for (let i = 0; i < houses; i++) {
-    const r = playHouse(cat, lustrumStart(cat, loadNewGame(cat), 7000 + i), bot, 1 + i);
+    const r = playHouse(cat, lustrumStart(cat, def(), 7000 + i), bot, 1 + i);
     ends[r.end]++;
     errors.push(...r.errors.map((e) => `house ${i}: ${e}`));
     if (r.end === 'damnatio') fellAt.set(r.munera.length, (fellAt.get(r.munera.length) ?? 0) + 1);

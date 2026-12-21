@@ -633,6 +633,11 @@ export function InterludeScreen() {
             ))}
           </ul>
         ) : null}
+        {vm.unlocked ? (
+          <p className="il__unlocked" role="status">
+            The crowd remembers you. A {vm.unlocked} now asks at the Atrium.
+          </p>
+        ) : null}
       </header>
       {gauges}
       {tray}
