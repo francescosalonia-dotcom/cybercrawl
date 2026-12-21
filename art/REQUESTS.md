@@ -56,7 +56,7 @@ Stati: `proposed` (design non ancora approvato: **non lavorarla**) → `open` �
 | REQ-050 | `bg.domus.city` | `environments/domus-city.webp` | Panorama dell'Interlude: Domus Vettia in sezione + città, con i luoghi come segnaposti (docs/INTERLUDE-REDESIGN.md §6). | P2 | open | Claude, 2026-12-20 |
 | REQ-051 | `bg.place.<luogo>` ×8 | `environments/place-<luogo>.webp` | Fondali dei luoghi della Domus e della città per la vista del luogo (docs/INTERLUDE-REDESIGN.md §6). | P2 | open | Claude, 2026-12-20 |
 | REQ-052 | `portrait.<personaggio>` ×8 | `characters/portrait-<nome>.png` (Vell: `characters/marcus-vell-portrait.png`) | Ritratti dei personaggi della Domus nella vista del luogo (docs/INTERLUDE-REDESIGN.md §6). | P3 | open | Claude, 2026-12-20 |
-| REQ-053 | `bg.title` | `bg.title` → `environments/title-key-art.webp` | **Key art di copertina** sulla schermata del titolo, la prima che vede chi apre il gioco; anche copertina per pagina dello store e social. Ora fondale della Subura scurito (`standIn`). | P1 | delivered | Francesco, 2026-12-20 |
+| REQ-053 | `bg.title` | `bg.title` → `environments/title-key-art.webp` | **Key art di copertina** sulla schermata del titolo, la prima che vede chi apre il gioco; anche copertina per pagina dello store e social. Ora fondale della Subura scurito (`standIn`). | P1 | verified | Francesco, 2026-12-20 |
 
 ### Dettagli
 
@@ -206,3 +206,5 @@ Stati: `proposed` (design non ancora approvato: **non lavorarla**) → `open` �
 **Verifica in gioco · 2026-12-20 · Claude.** REQ-006, 007, 015–018, 022, 024, 025, 027–029 uniti in main dalle PR #17, #29, #32, #35 e verificati in gioco (combattimenti del Lustrum I, mercato, Ferrer, rifugio, evento, bacheca, zaino, Damnatio): nessun file mancante, `pnpm assets` a 94 disponibili. Il gioco ora preferisce i ritratti consegnati nei chip della timeline e inquadra la testa degli sprite senza ritratto; la Damnatio ha una sfumatura scura a sinistra per leggere il testo sul fondale chiaro.
 
 **REQ-053 · consegna 2026-12-20, branch `art/title-concepts-053`, PR #46.** Francesco ha scelto la seconda proposta, Il Sigillo. Copertina WebP 3840×2160 registrata come `bg.title` in `art/title.runtime.json`; master PNG 7680×4320 e versione verticale ricomposta PNG 2160×3840 in `art/title-concepts/`. Dimensioni ricampionate da sorgenti native 1672×941 e 941×1672. Provenienza e prompt in `art/title-production.json` e `art/title-concepts/production.json`. Verifica in gioco al codice.
+
+**REQ-053 · verifica in gioco 2026-12-21 · Claude.** Il Sigillo è sulla schermata del titolo con un velo leggero; nome, sottotitolo e menu stanno nella colonna scura a sinistra (il viso parte dal 38% della larghezza), controllato a 1366×768, 1600×900, 1920×1080 e 1920×1200.
