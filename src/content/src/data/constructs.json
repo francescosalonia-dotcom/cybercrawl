@@ -1,6 +1,6 @@
 [
   { "id": "faber.drone", "name": "Scrap Drone", "hp": 12, "every": 4, "target": "weakestEnemy", "effects": [{ "op": "damage", "amount": 3 }], "text": "Every 4 ticks: 3 damage to the weakest enemy.", "art": "unit.construct.drone" },
   { "id": "faber.turret", "name": "Ballista Turret", "hp": 20, "every": 6, "target": "weakestEnemy", "effects": [{ "op": "damage", "amount": 7 }], "text": "Every 6 ticks: 7 damage to the weakest enemy.", "art": "unit.construct.turret" },
-  { "id": "faber.mender", "name": "Mender Drone", "hp": 10, "every": 5, "target": "lowestHpAlly", "effects": [{ "op": "heal", "amount": 4 }], "text": "Every 5 ticks: heal the most hurt ally 4.", "art": "unit.construct.mender" },
+  { "id": "faber.mender", "name": "Mender Drone", "hp": 10, "every": 5, "target": "lowestHpAlly", "effects": [{ "op": "heal", "amount": 5 }], "text": "Every 5 ticks: heal the most hurt ally 5.", "art": "unit.construct.mender" },
   { "id": "faber.scarecrow", "name": "Scarecrow", "hp": 18, "onDeploy": [{ "op": "status", "status": "taunt", "stacks": 1, "duration": 8 }], "text": "A decoy. Taunt for 8 ticks.", "art": "unit.construct.scarecrow" }
 ]

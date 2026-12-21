@@ -19,6 +19,7 @@
     "assets": "tsx tools/asset-inventory.ts",
     "smoke:meta": "tsx tools/smoke-meta.ts",
     "sim:campaign": "tsx src/sim/src/campaign-cli.ts",
+    "sim:parties": "tsx src/sim/src/parties-cli.ts",
     "bands": "tsx tools/bands.ts"
   },
   "devDependencies": {
