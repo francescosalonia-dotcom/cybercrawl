@@ -262,7 +262,7 @@ describe('Flatline and Toll (§5.7)', () => {
     const tl = forecastTimeline(catalog, s, 20);
     expect(tl.some((e) => e.kind === 'toll' && e.unitId === 'gladiator' && e.tick === 12)).toBe(true);
   });
-  it('Stabilize as a Reaction revives at 20% and taxes the next budget (min 2)', () => {
+  it('Stabilize as a Reaction revives at 10% and taxes the next budget (min 2)', () => {
     let s = until(flatlineGladiator(), 'medicus');
     s = endTurn(s); // Stabilize is kept in hand
     const stab = cardInHand(s, 'medicus', 'Stabilize');
@@ -272,7 +272,7 @@ describe('Flatline and Toll (§5.7)', () => {
     s = step(s, { type: 'playReaction', unitId: 'medicus', cardId: stab, targetId: 'gladiator' }).state;
     const g = s.units.gladiator!;
     expect(g.flatline).toBeUndefined();
-    expect(g.hp).toBe(Math.floor(48 * 0.2));
+    expect(g.hp).toBe(Math.floor(48 * 0.1));
     expect(g.stress).toBeGreaterThanOrEqual(15);
     expect(g.scars).toHaveLength(1);
     expect(s.units.medicus!.reactionDebt).toBe(1);

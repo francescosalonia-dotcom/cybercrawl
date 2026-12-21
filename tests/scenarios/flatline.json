@@ -14,7 +14,7 @@
     { "do": "advance", "expect": { "tick": 2, "varro.hp": 0, "varro.flatline": true, "event": "UnitFlatlined", "junkie.intent": "Frenzy" } },
     { "do": "advanceToActor", "actor": "aemilia", "expect": { "tick": 2 } },
     { "do": "play", "actor": "aemilia", "card": "medicus.stabilize", "target": "varro",
-      "expect": { "varro.flatline": false, "varro.hp": 9, "varro.maxHp": 42, "varro.scars": ["cold-lungs"], "event": "ScarRolled" } }
+      "expect": { "varro.flatline": false, "varro.hp": 4, "varro.maxHp": 42, "varro.scars": ["cold-lungs"], "event": "ScarRolled" } }
   ],
   "afterwards": { "run.varro.maxHp": 42, "nextFight.varro.maxHp": 42, "home.varro.maxHp": 42 }
 }
