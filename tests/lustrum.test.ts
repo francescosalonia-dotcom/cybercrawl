@@ -1,5 +1,5 @@
 import { loadNewGame } from '@aes/content';
-import { contractOffers, lustrumTargetNext, newGame, rebuildHouse, reduceGame, RULES, totalDebt, type GameState } from '@aes/engine';
+import { contractOffers, damnatioReason, lustrumTargetNext, newGame, rebuildHouse, reduceGame, RULES, totalDebt, type GameState } from '@aes/engine';
 import { describe, expect, it } from 'vitest';
 import { catalog } from './support';
 
@@ -35,26 +35,24 @@ function playContract(g0: GameState, outcome: 'success' | 'failed'): GameState {
 }
 
 describe('Lustrum cycle (campaign L3)', () => {
-  it('GDD §11: three Kalends missed in a row end the house; every action is then refused', () => {
+  it('C76: two Kalends missed in a row end the house; every action is then refused', () => {
     let g = lustrumHouse();
-    for (let i = 0; i < 2; i++) {
-      g = playContract(g, 'success');
-      g = ok(g, { type: 'missKalends' }).state;
-      expect(g.domus.cursus.ended).toBeUndefined();
-      g = ok(g, { type: 'endInterlude' }).state;
-    }
+    g = playContract(g, 'success');
+    g = ok(g, { type: 'missKalends' }).state;
+    expect(g.domus.cursus.ended).toBeUndefined();
+    g = ok(g, { type: 'endInterlude' }).state;
     g = playContract(g, 'success');
     const r = ok(g, { type: 'missKalends' });
-    expect(r.state.domus.cursus.ended).toEqual({ reason: 'kalends', lustrum: 1, munus: 3 });
+    expect(r.state.domus.cursus.ended).toEqual({ reason: 'kalends', lustrum: 1, munus: 2 });
     expect(r.events.some((e) => e.type === 'DamnatioMemoriae')).toBe(true);
     expect(r.state.profile.lifetime.damnatio).toBe(1);
     expect(act(r.state, { type: 'endInterlude' }).events[0]?.type).toBe('ActionRejected');
   });
 
-  it('two missed and one paid do not: the row starts again', () => {
+  it('one missed and one paid do not: the row starts again', () => {
     let g = lustrumHouse();
     g.domus.gauges.denars = 50_000;
-    for (const pay of [false, false, true, false, false]) {
+    for (const pay of [false, true, false, true, false]) {
       g = playContract(g, 'success');
       g = ok(g, { type: pay ? 'payKalends' : 'missKalends' }).state;
       expect(g.domus.cursus.ended).toBeUndefined();
@@ -62,7 +60,40 @@ describe('Lustrum cycle (campaign L3)', () => {
       // L16: crossing into Lustrum II the Comitia sits first.
       if (g.domus.cursus.comitiaDue) g = ok(g, { type: 'chooseComitia', patron: 'flavia' }).state;
     }
-    expect(g.domus.cursus.missedInARow).toBe(2);
+    expect(g.domus.cursus.missedInARow).toBe(1);
+  });
+
+  it('C76: a save from the three-Kalends rule, already at two, only falls if it misses the next', () => {
+    const g = lustrumHouse();
+    g.domus.cursus.missedInARow = 2;
+    g.domus.gauges.denars = 50_000;
+    const il = playContract(g, 'success');
+    expect(damnatioReason(il)).toBeUndefined();
+    const paid = ok(il, { type: 'payKalends' }).state;
+    expect(paid.domus.cursus.ended).toBeUndefined();
+    expect(paid.domus.cursus.missedInARow).toBe(0);
+    expect(ok(il, { type: 'missKalends' }).state.domus.cursus.ended?.reason).toBe('kalends');
+  });
+
+  it('C76: Kalends missed in the Munus Zero do not count once Lustrum I begins', () => {
+    const g = newGame(catalog, loadNewGame(catalog), 3);
+    g.domus.cursus.missedInARow = 2;
+    const s = ok(reduceGame(catalog, g, { type: 'startRun', munusId: 'munus-zero', seed: 1 }).state, { type: 'setOut' }).state;
+    s.run!.phase = { kind: 'debrief', outcome: 'success' };
+    const il = ok(quiet(ok(s, { type: 'closeRun' }).state), { type: 'missKalends' }).state;
+    const next = ok(il, { type: 'endInterlude' }).state;
+    expect(next.domus.lustrum).toBe(1);
+    expect(next.domus.cursus.missedInARow).toBe(0);
+  });
+
+  it('C76: each fallen house opens the next debt 10% lower, 30% at most', () => {
+    const def = loadNewGame(catalog);
+    const opening = def.debt.reduce((n, l) => n + l.principal, 0);
+    for (const [falls, share] of [[1, 0.9], [2, 0.8], [3, 0.7], [7, 0.7]] as const) {
+      const fallen = lustrumHouse();
+      fallen.profile.lifetime.damnatio = falls;
+      expect(totalDebt(rebuildHouse(catalog, def, fallen, 9))).toBe(Math.round(opening * share));
+    }
   });
 
   it('Vendetta: Invidia 100 with Fides under 40 ends the house at the Kalends, also when paid', () => {

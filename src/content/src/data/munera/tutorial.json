@@ -3,7 +3,7 @@
     { "text": "So you are the heir. I am the Lares. I keep this house, and its grudges." },
     { "text": "Your grandfather lost the villa. Your father lost the name. Try losing less. I will walk you through the first job." },
     { "target": "roster", "text": "Your clients. They owe you loyalty, you owe them a way home. HP is blood, Stress is nerve." },
-    { "target": "ledger", "text": "The debt. Three families, thirty thousand denars, two percent at every Kalends. The principal sleeps. The interest never does." },
+    { "target": "ledger", "text": "The debt. Three families, thirty thousand denars, three percent at every Kalends. The principal sleeps. The interest never does." },
     { "target": "gauges", "text": "The pulse of the house. Denars pay the bills. Fides is how far your clients trust you. Mens is your own nerve." },
     { "target": "gauges", "text": "High Dignitas pleases the Curia, low pleases the street. Invidia is how badly the city wants you gone." },
     { "target": "domusStart", "until": "RunStarted", "text": "One contract to begin with. Press it when you are done staring." }

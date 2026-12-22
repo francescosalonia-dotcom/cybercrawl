@@ -174,6 +174,12 @@ export const heuristicBot: Bot = (s, eng) => {
   return { type: 'endTurn' };
 };
 
-export const BOTS = { random: randomBot, greedy: greedyBot, heuristic: heuristicBot } as const;
+/**
+ * A middling player (C76): each decision is the heuristic's or the greedy's on a coin flip. The first
+ * Lustrum is tuned on this one; the greedy bot alone never completes a generated contract.
+ */
+export const mixedBot: Bot = (s, eng, rand) => (rand() < 0.5 ? heuristicBot : greedyBot)(s, eng, rand);
+
+export const BOTS = { random: randomBot, greedy: greedyBot, mixed: mixedBot, heuristic: heuristicBot } as const;
 export type BotName = keyof typeof BOTS;
 export { nextFloat };

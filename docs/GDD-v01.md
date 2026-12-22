@@ -244,7 +244,7 @@ Si sblocca dopo il primo finale. Ogni munus vale un **Annus**, e il punteggio è
 | Scalata | Nemici +6% PS e danni per Annus; interessi +0,25% per Annus |
 | Editti | Ogni Annus si sceglie un Editto di sfida tra tre (stile Balatro): ricompensa alta, vincolo duro |
 | Persistenza | Roster, collezione, Imagines e Domus della campagna restano |
-| Fine | Si perde per Damnatio Memoriae: mancato pagamento tre volte o Invidia a 100 senza protezione |
+| Fine | Si perde per Damnatio Memoriae: mancato pagamento due volte di fila (C76) o Invidia a 100 senza protezione |
 | Record | Anni sopravvissuti, Denars massimi, clienti persi; classifica locale |
 
 ### Difficoltà
@@ -769,16 +769,16 @@ Il debito iniziale è di **30.000 denars**, diviso in tre parti.
 
 | Creditore | Capitale | Interessi a Kalends | Garanzia |
 | --- | --- | --- | --- |
-| **Gens Flavia** | 12.000 | 2% (240) | Il tuo volto: i diritti d’immagine nei Spectacast |
-| **Gens Claudia** | 10.000 | 2% (200) | Tutti gli impianti Ferro (*pegged*) |
-| **Gens Cornelia** | 8.000 | 2% (160) | Il titolo di proprietà della Domus |
+| **Gens Flavia** | 12.000 | 3% (360) | Il tuo volto: i diritti d’immagine nei Spectacast |
+| **Gens Claudia** | 10.000 | 3% (300) | Tutti gli impianti Ferro (*pegged*) |
+| **Gens Cornelia** | 8.000 | 3% (240) | Il titolo di proprietà della Domus |
 
 Regole di pagamento:
 
 - **Minimo:** il pagamento minimo copre gli interessi della Kalends; di più riduce il capitale.
 - **Salto:** gli interessi non pagati si sommano al capitale e fanno avanzare di un segmento *Exactores Arrive*.
-- **Tre scadenze mancate di fila:** sequestro della Domus e finale **Damnatio Memoriae**.
-- **Entrate:** un munus rende circa 1.000–1.800 denars di contratto più il bottino, mentre gli interessi totali sono 600 a Kalends. Il debito si porta e non si estingue: vedere i finali.
+- **Due scadenze mancate di fila (C76):** sequestro della Domus e finale **Damnatio Memoriae**.
+- **Entrate:** un munus rende circa 1.000–1.800 denars di contratto più il bottino, mentre gli interessi totali sono 900 a Kalends (C76). Il debito si porta e non si estingue: vedere i finali.
 - **Comitia I:** il patrono che compra il tuo debito riduce gli interessi all’1,5% ma ti lega a lui politicamente.
 
 ### 9.3 Carte evento
@@ -882,7 +882,7 @@ Cinque esempi di scelte dirimenti:
 | **Tabulae Novae** | I registri bruciano e tutti i debiti sono cancellati, ma al prezzo di una città in fiamme | Alleanza Collegia ≥ 6; Dignitas ≤ −50; Fides ≥ 60; flag `ledgers_found` | *The Burning of the Ledgers* |
 | **Imperator** | Colpo di Stato con le legioni: l’erede diventa tiranno | Alleanza Legio ≥ 6; Invidia ≥ 50; Comitia II = Force | *The Purple Night* |
 | **Apotheosis** | L’erede si carica nel Numinet e diventa un dio, e con lei i Manes | Alleanza Augurum ≥ 6; `numen_pact` e `lares_truth`; Comitia II = Faith; Mens ≤ 40 | *The Dive* |
-| **Damnatio Memoriae** | Il nome della casata viene cancellato dai registri | Tre Kalends saltate di fila, oppure Vendetta (Invidia 100) con Fides < 40 | Nessuno (finale di sconfitta) |
+| **Damnatio Memoriae** | Il nome della casata viene cancellato dai registri | Due Kalends saltate di fila (C76), oppure Vendetta (Invidia 100) con Fides < 40 | Nessuno (finale di sconfitta) |
 | **Exile** (ripiego) | L’erede sopravvive, con il debito intatto, e lascia Roma | Nessun’altra condizione soddisfatta | *The Last Gate* |
 
 Ogni finale mostra un epilogo con il destino di ogni cliente, vivo o Manes, in forma di tavola di ritratti.
@@ -1415,7 +1415,7 @@ Niente finestre di tutorial. La Lares commenta, le mani sono pilotate e ogni nod
 | 1 | Il **Net Dive** (immersione nel Numinet) è un mini-gioco a parte? | 2, 7.8 | Nella 1.0 solo Curio digitali; il Dive come aggiunta successiva |
 | 2 | Un party sterminato disperde anche la panchina? | 6.8 | La panchina sopravvive |
 | 3 | Il roster massimo di cinque è adeguato? | 6 | Verificare con le simulazioni e il numero di tesserae |
-| 4 | Come si tara l’economia (interessi 2%, entrate 1.000–1.800)? | 9.2 | Simulazione dedicata dell’intera campagna |
+| 4 | Come si tara l’economia (interessi 3%, entrate 1.000–1.800)? | 9.2 | Simulazione dedicata dell’intera campagna |
 | 5 | Regole esatte del **Clamor** e dei munera Spectacle | 7.8, 11.4 | Definirle insieme al boss Brutus Kael |
 | 6 | Il **Pignus Vitae** è nella 1.0? | 6.7 | Sì, come opzione a costo elevato |
 | 7 | Si aggiunge la carica di **Aedile**? | 4 | Rimandata a un’espansione |

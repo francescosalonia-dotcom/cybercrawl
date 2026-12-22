@@ -141,6 +141,8 @@ export const RULES = {
   botExtractHpShare: 0.3,
   /** Sim only: denars a bot keeps aside after the Kalends before hiring. */
   botRecruitReserve: 300,
+  /** Sim only (C76): Imagines the Interlude bot saves up for, in this order. */
+  botImagines: ['physician', 'legate', 'gladiator', 'quaestor', 'vestal', 'gambler', 'spy', 'poet'],
   backpackSlots: 12,
   componentsPerSlot: 10,
   dropConsumable: 20,
@@ -161,8 +163,11 @@ export const RULES = {
   standInRate: 0.02,
   /** §6.8 Starter Trio (campaign plan L3): debt per client the Publican sends when the roster is empty. PROVISIONAL. */
   starterTrioDebt: 1500,
-  /** GDD §11 Damnatio Memoriae: Kalends missed in a row; Vendetta = Invidia at this value with Fides under the next. */
-  damnatioMissed: 3,
+  /** GDD §11 Damnatio Memoriae: Kalends missed in a row (two since C76, the GDD said three); Vendetta = Invidia at this value with Fides under the next. */
+  damnatioMissed: 2,
+  /** C76: each fallen house opens the next one's debt this much lower, up to `rebuildDebtCutMax` falls. PROVISIONAL. */
+  rebuildDebtCut: 0.1,
+  rebuildDebtCutMax: 3,
   damnatioInvidia: 100,
   damnatioFides: 40,
   /** §7.2 node weights for generated maps (Latibulum = the 5% random refuge; act refuges are fixed). */
