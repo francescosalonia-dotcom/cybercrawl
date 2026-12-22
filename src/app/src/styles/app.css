@@ -637,18 +637,12 @@ a.link:hover, .link:hover { color: var(--aes-sulfur); }
 .lares__say { display: flex; flex-direction: column; gap: 2px; }
 .lares__who { font: 600 15px var(--aes-data); letter-spacing: .16em; color: var(--aes-steel); }
 .lares__text { font: 600 26px/1.25 var(--aes-body); }
-/* The Lares' face: portrait.lares (REQ-061), or the bust drawn in code. */
+/* The Lares' face: portrait.lares (REQ-061). */
 .face { flex: none; display: block; overflow: hidden; background: var(--aes-ink); }
 .face--small { width: 78px; height: 88px; }
 .face--large { width: 168px; align-self: stretch; min-height: 224px; position: relative; }
 .face img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; display: block; }
-.face svg { width: 100%; height: 100%; display: block; }
-.face--large img, .face--large svg { position: absolute; inset: 0; }
-.face__bronze { fill: #6d6353; stroke: #2a2620; stroke-width: 2; }
-.face__fold, .face__laurel { fill: none; stroke: #a59a83; stroke-width: 3; stroke-linecap: round; }
-.face__screen { fill: #10180f; stroke: #2a2620; stroke-width: 2; }
-.face__line { fill: none; stroke: var(--aes-sulfur); stroke-width: 3; stroke-linecap: round; }
-.face__crack { fill: none; stroke: #a59a83; stroke-width: 1.5; }
+.face--large img { position: absolute; inset: 0; }
 
 /* ---------- First-run tutorial (C75) ---------- */
 .coach { position: absolute; inset: 0; z-index: 80; }

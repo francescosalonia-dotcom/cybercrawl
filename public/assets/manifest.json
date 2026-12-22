@@ -3444,7 +3444,7 @@
    "key": "portrait.lares",
    "file": "characters/portrait-lares.png",
    "group": "Portrait",
-   "subject": "The Lares, the house voice: an old domestic AI living in a small bronze household god. A readable, expressive face: patinated bronze head with rusted laurel of cables, the front replaced by a cracked phosphor glass on which an old, ironic human face is inked in acid yellow. Bust, facing right, no text. Rome/cyber ≈ 45/55.",
+   "subject": "The Lares, the house voice: a composite household god made of four hinged ancestral masks (old man, old woman, young woman, a darker half-face) over a core of black cables, bronze hinges and laurel, one acid-yellow lens. No text. Chosen by Francesco 2026-12-22 (Le Maschere).",
    "size": [
     768,
     1024
@@ -3461,7 +3461,7 @@
    "priority": "P1",
    "status": "missing",
    "placeholder": null,
-   "notes": "Beside every Lares message in the first-run tutorial (REQ-061), in the Lararium and on Lares event cards. Until delivered: a bust drawn in code."
+   "notes": "Beside every Lares message in the first-run tutorial (REQ-061), in the Lararium and on Lares event cards."
   },
   {
    "key": "portrait.quintilla",
