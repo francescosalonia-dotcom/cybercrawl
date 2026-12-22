@@ -1,0 +1,552 @@
+{
+  "barker.attack": {
+    "src": "/assets/characters/barker-attack.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.54167,
+      0.97969
+    ],
+    "facing": "left"
+  },
+  "barker.down": {
+    "src": "/assets/characters/barker-down.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.51979,
+      0.97969
+    ],
+    "facing": "left"
+  },
+  "barker.hit": {
+    "src": "/assets/characters/barker-hit.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.54479,
+      0.97969
+    ],
+    "facing": "left"
+  },
+  "bestiarius.attack": {
+    "src": "/assets/characters/bestiarius-attack.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.49792,
+      0.97969
+    ],
+    "facing": "left"
+  },
+  "bestiarius.down": {
+    "src": "/assets/characters/bestiarius-down.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.47656,
+      0.97969
+    ],
+    "facing": "left"
+  },
+  "bestiarius.hit": {
+    "src": "/assets/characters/bestiarius-hit.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.6026,
+      0.97969
+    ],
+    "facing": "left"
+  },
+  "card.faber.arc-welder": {
+    "src": "/assets/cards/faber.arc-welder.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.faber.deploy-drone": {
+    "src": "/assets/cards/faber.deploy-drone.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.faber.deploy-turret": {
+    "src": "/assets/cards/faber.deploy-turret.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.faber.jury-rig": {
+    "src": "/assets/cards/faber.jury-rig.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.faber.mender-drone": {
+    "src": "/assets/cards/faber.mender-drone.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.faber.overclock": {
+    "src": "/assets/cards/faber.overclock.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.faber.overdrive": {
+    "src": "/assets/cards/faber.overdrive.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.faber.patch-plate": {
+    "src": "/assets/cards/faber.patch-plate.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.faber.rivet-gun": {
+    "src": "/assets/cards/faber.rivet-gun.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.faber.scarecrow": {
+    "src": "/assets/cards/faber.scarecrow.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.faber.scrap-shield": {
+    "src": "/assets/cards/faber.scrap-shield.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.faber.shock-coil": {
+    "src": "/assets/cards/faber.shock-coil.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.faber.siege-rig": {
+    "src": "/assets/cards/faber.siege-rig.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.faber.spanner": {
+    "src": "/assets/cards/faber.spanner.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.faber.spare-drone": {
+    "src": "/assets/cards/faber.spare-drone.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.faber.tune-up": {
+    "src": "/assets/cards/faber.tune-up.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.mimus.boo": {
+    "src": "/assets/cards/mimus.boo.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.mimus.bootleg-track": {
+    "src": "/assets/cards/mimus.bootleg-track.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.mimus.catcall": {
+    "src": "/assets/cards/mimus.catcall.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.mimus.crowd-work": {
+    "src": "/assets/cards/mimus.crowd-work.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.mimus.drown-out": {
+    "src": "/assets/cards/mimus.drown-out.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.mimus.encore": {
+    "src": "/assets/cards/mimus.encore.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.mimus.final-bow": {
+    "src": "/assets/cards/mimus.final-bow.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.mimus.heckle": {
+    "src": "/assets/cards/mimus.heckle.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.mimus.lullaby": {
+    "src": "/assets/cards/mimus.lullaby.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.mimus.mic-feedback": {
+    "src": "/assets/cards/mimus.mic-feedback.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.mimus.riot-anthem": {
+    "src": "/assets/cards/mimus.riot-anthem.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.mimus.showstopper": {
+    "src": "/assets/cards/mimus.showstopper.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.mimus.soothing-verse": {
+    "src": "/assets/cards/mimus.soothing-verse.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.mimus.spotlight": {
+    "src": "/assets/cards/mimus.spotlight.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.mimus.stage-dive": {
+    "src": "/assets/cards/mimus.stage-dive.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.mimus.standing-ovation": {
+    "src": "/assets/cards/mimus.standing-ovation.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.speculator.big-score": {
+    "src": "/assets/cards/speculator.big-score.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.speculator.blackmail": {
+    "src": "/assets/cards/speculator.blackmail.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.speculator.dead-drop": {
+    "src": "/assets/cards/speculator.dead-drop.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.speculator.fence-the-goods": {
+    "src": "/assets/cards/speculator.fence-the-goods.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.speculator.ghost-protocol": {
+    "src": "/assets/cards/speculator.ghost-protocol.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.speculator.knife-in-the-crowd": {
+    "src": "/assets/cards/speculator.knife-in-the-crowd.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.speculator.long-lens": {
+    "src": "/assets/cards/speculator.long-lens.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.speculator.lowball": {
+    "src": "/assets/cards/speculator.lowball.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.speculator.pocket-the-take": {
+    "src": "/assets/cards/speculator.pocket-the-take.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.speculator.shadow": {
+    "src": "/assets/cards/speculator.shadow.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.speculator.skim": {
+    "src": "/assets/cards/speculator.skim.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.speculator.smoke-step": {
+    "src": "/assets/cards/speculator.smoke-step.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.speculator.snitch-wire": {
+    "src": "/assets/cards/speculator.snitch-wire.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.speculator.tag-target": {
+    "src": "/assets/cards/speculator.tag-target.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.speculator.trip-wire": {
+    "src": "/assets/cards/speculator.trip-wire.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.speculator.vanish": {
+    "src": "/assets/cards/speculator.vanish.png",
+    "width": 768,
+    "height": 768
+  },
+  "construct.drone": {
+    "src": "/assets/characters/construct-drone.png",
+    "width": 640,
+    "height": 640,
+    "pivot": [
+      0.46953,
+      0.97969
+    ],
+    "facing": "right"
+  },
+  "construct.mender": {
+    "src": "/assets/characters/construct-mender.png",
+    "width": 640,
+    "height": 640,
+    "pivot": [
+      0.53672,
+      0.97969
+    ],
+    "facing": "right"
+  },
+  "construct.scarecrow": {
+    "src": "/assets/characters/construct-scarecrow.png",
+    "width": 640,
+    "height": 640,
+    "pivot": [
+      0.46563,
+      0.97969
+    ],
+    "facing": "right"
+  },
+  "construct.turret": {
+    "src": "/assets/characters/construct-turret.png",
+    "width": 640,
+    "height": 640,
+    "pivot": [
+      0.56563,
+      0.97969
+    ],
+    "facing": "right"
+  },
+  "dockhand.attack": {
+    "src": "/assets/characters/dockhand-attack.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.51667,
+      0.97969
+    ],
+    "facing": "left"
+  },
+  "dockhand.down": {
+    "src": "/assets/characters/dockhand-down.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.53698,
+      0.97969
+    ],
+    "facing": "left"
+  },
+  "dockhand.hit": {
+    "src": "/assets/characters/dockhand-hit.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.39219,
+      0.97969
+    ],
+    "facing": "left"
+  },
+  "foreman.attack": {
+    "src": "/assets/characters/foreman-attack.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.53229,
+      0.97969
+    ],
+    "facing": "left"
+  },
+  "foreman.down": {
+    "src": "/assets/characters/foreman-down.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.50781,
+      0.97969
+    ],
+    "facing": "left"
+  },
+  "foreman.hit": {
+    "src": "/assets/characters/foreman-hit.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.50729,
+      0.97969
+    ],
+    "facing": "left"
+  },
+  "janus.attack": {
+    "src": "/assets/characters/janus-attack.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.50365,
+      0.97969
+    ],
+    "facing": "left"
+  },
+  "janus.down": {
+    "src": "/assets/characters/janus-down.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.55312,
+      0.97969
+    ],
+    "facing": "left"
+  },
+  "janus.hit": {
+    "src": "/assets/characters/janus-hit.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.48385,
+      0.97969
+    ],
+    "facing": "left"
+  },
+  "lanista.attack": {
+    "src": "/assets/characters/lanista-attack.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.4724,
+      0.97969
+    ],
+    "facing": "left"
+  },
+  "lanista.down": {
+    "src": "/assets/characters/lanista-down.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.50938,
+      0.97969
+    ],
+    "facing": "left"
+  },
+  "lanista.hit": {
+    "src": "/assets/characters/lanista-hit.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.5099,
+      0.97969
+    ],
+    "facing": "left"
+  },
+  "leech.attack": {
+    "src": "/assets/characters/leech-attack.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.55885,
+      0.97969
+    ],
+    "facing": "left"
+  },
+  "leech.down": {
+    "src": "/assets/characters/leech-down.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.47083,
+      0.97969
+    ],
+    "facing": "left"
+  },
+  "leech.hit": {
+    "src": "/assets/characters/leech-hit.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.40937,
+      0.97969
+    ],
+    "facing": "left"
+  },
+  "legionary.attack": {
+    "src": "/assets/characters/legionary-attack.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.58646,
+      0.97969
+    ],
+    "facing": "left"
+  },
+  "legionary.down": {
+    "src": "/assets/characters/legionary-down.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.41146,
+      0.97969
+    ],
+    "facing": "left"
+  },
+  "legionary.hit": {
+    "src": "/assets/characters/legionary-hit.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.52031,
+      0.97969
+    ],
+    "facing": "left"
+  },
+  "smuggler.attack": {
+    "src": "/assets/characters/smuggler-attack.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.53021,
+      0.97969
+    ],
+    "facing": "left"
+  },
+  "smuggler.down": {
+    "src": "/assets/characters/smuggler-down.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.54688,
+      0.97969
+    ],
+    "facing": "left"
+  },
+  "smuggler.hit": {
+    "src": "/assets/characters/smuggler-hit.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.5151,
+      0.97969
+    ],
+    "facing": "left"
+  }
+}
