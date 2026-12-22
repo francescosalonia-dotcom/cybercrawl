@@ -24,6 +24,8 @@ interface Store {
   shake: number;
   shakeNonce: number;
   glitchUnits: string[];
+  /** Short-lived sprite poses: the enemy that just acted, the unit that just took damage. */
+  poses: Record<string, 'attack' | 'hit'>;
   selection: Selection;
   hoverCardId?: string;
   hoverUnitId?: string;
@@ -60,8 +62,11 @@ function initial(key: EncounterKey, seed?: number) {
   return { state, events, seed: enc.seed };
 }
 
-function fxFrom(events: GameEvent[]): { fx: FxItem[]; shake: number; glitch: string[] } {
+let lastPoseNonce = 0;
+
+function fxFrom(events: GameEvent[]): { fx: FxItem[]; shake: number; glitch: string[]; poses: Record<string, 'attack' | 'hit'> } {
   const fx: FxItem[] = [];
+  const poses: Record<string, 'attack' | 'hit'> = {};
   let shake = 0;
   const glitch: string[] = [];
   for (const e of events) {
@@ -79,8 +84,10 @@ function fxFrom(events: GameEvent[]): { fx: FxItem[]; shake: number; glitch: str
     if (e.type === 'Delayed') fx.push({ id: ++serial, unitId: String(p.unitId), text: `DELAY ${p.ticks}`, kind: 'status' });
     if (e.type === 'IntentInterrupted') fx.push({ id: ++serial, unitId: String(p.unitId), text: 'INTERRUPTED', kind: 'status' });
     if (e.type === 'UnitFlatlined' || e.type === 'FurorStarted') glitch.push(String(p.unitId));
+    if (e.type === 'IntentResolved') poses[String(p.unitId)] = 'attack';
+    if (e.type === 'DamageDealt' && Number(p.hpLoss) > 0) poses[String(p.targetId)] = 'hit';
   }
-  return { fx, shake, glitch };
+  return { fx, shake, glitch, poses };
 }
 
 const params = typeof location !== 'undefined' ? new URLSearchParams(location.search) : new URLSearchParams();
@@ -99,6 +106,7 @@ export const useGame = create<Store>((set, get) => ({
   shake: 0,
   shakeNonce: 0,
   glitchUnits: [],
+  poses: {},
   selection: {},
   reducedMotion:
     params.get('motion') === 'reduced' ||
@@ -114,6 +122,7 @@ export const useGame = create<Store>((set, get) => ({
       fx: [],
       shake: 0,
       glitchUnits: [],
+      poses: {},
       log: [],
     });
   },
@@ -132,6 +141,7 @@ export const useGame = create<Store>((set, get) => ({
       fx: [],
       shake: 0,
       glitchUnits: [],
+      poses: {},
       log: events.map((e) => logLine(engine.catalog, state, e)).filter((t): t is string => !!t).map((text) => ({ id: ++serial, text, tick: 0 })),
     });
   },
@@ -145,9 +155,16 @@ export const useGame = create<Store>((set, get) => ({
       .map((e) => logLine(engine.catalog, state, e))
       .filter((t): t is string => !!t)
       .map((text) => ({ id: ++serial, text, tick: state.tick }));
-    const { fx, shake, glitch } = fxFrom(events);
+    const { fx, shake, glitch, poses } = fxFrom(events);
     // Floating numbers live 1.4 s; scheduled once per item, independent of renders.
     for (const f of fx) setTimeout(() => get().clearFx(f.id), 1400);
+    // Attack and hit poses hold for 0.7 s, then the idle sprite returns (unless a newer pose took over).
+    const poseNonce = ++serial;
+    if (Object.keys(poses).length)
+      setTimeout(() => {
+        if (lastPoseNonce === poseNonce) set({ poses: {} });
+      }, 700);
+    if (Object.keys(poses).length) lastPoseNonce = poseNonce;
     const turnChanged = before.active?.unitId !== state.active?.unitId;
     set((st) => ({
       combat: state,
@@ -157,6 +174,7 @@ export const useGame = create<Store>((set, get) => ({
       shake: st.reducedMotion ? 0 : shake,
       shakeNonce: shake > 0 ? st.shakeNonce + 1 : st.shakeNonce,
       glitchUnits: glitch,
+      ...(Object.keys(poses).length ? { poses } : {}),
       selection: {},
     }));
     return true;
