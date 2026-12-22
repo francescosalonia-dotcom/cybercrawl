@@ -1,0 +1,55 @@
+[
+  {
+    "id": "consul",
+    "name": "Consul",
+    "text": "Win inside the law, and own the ledger that owned you.",
+    "requires": [
+      { "label": "Curia 60", "when": { "op": "gte", "path": "domus.alliances.curia", "value": 60 } },
+      { "label": "Dignitas +50", "when": { "op": "gte", "path": "domus.gauges.dignitas", "value": 50 } },
+      { "label": "The Praetorship by Law", "when": { "op": "flag", "key": "comitia2-law" } },
+      {
+        "label": "Debt under 15,000, or an amnesty",
+        "when": { "op": "any", "conds": [{ "op": "lte", "path": "debt.total", "value": 15000 }, { "op": "flag", "key": "amnesty" }] }
+      }
+    ]
+  },
+  {
+    "id": "tabulae-novae",
+    "name": "Tabulae Novae",
+    "text": "Burn every ledger in the city, yours first.",
+    "requires": [
+      { "label": "Collegia 60", "when": { "op": "gte", "path": "domus.alliances.collegia", "value": 60 } },
+      { "label": "Dignitas −50", "when": { "op": "lte", "path": "domus.gauges.dignitas", "value": -50 } },
+      { "label": "Fides 60", "when": { "op": "gte", "path": "domus.gauges.fides", "value": 60 } },
+      { "label": "The ledgers found", "secret": true, "when": { "op": "flag", "key": "ledgers_found" } }
+    ]
+  },
+  {
+    "id": "imperator",
+    "name": "Imperator",
+    "text": "Take the city with soldiers and call it order.",
+    "requires": [
+      { "label": "Legio 60", "when": { "op": "gte", "path": "domus.alliances.legio", "value": 60 } },
+      { "label": "Invidia 50", "when": { "op": "gte", "path": "domus.gauges.invidia", "value": 50 } },
+      { "label": "The Praetorship by Force", "when": { "op": "flag", "key": "comitia2-force" } }
+    ]
+  },
+  {
+    "id": "apotheosis",
+    "name": "Apotheosis",
+    "text": "Go down into the net and do not come back a person.",
+    "requires": [
+      { "label": "Augurum 60", "when": { "op": "gte", "path": "domus.alliances.augurum", "value": 60 } },
+      { "label": "Mens 40 or less", "when": { "op": "lte", "path": "domus.gauges.mens", "value": 40 } },
+      { "label": "The Praetorship by Faith", "when": { "op": "flag", "key": "comitia2-faith" } },
+      { "label": "A pact with the Numen", "secret": true, "when": { "op": "flag", "key": "numen_pact" } },
+      { "label": "The truth about the Lares", "secret": true, "when": { "op": "flag", "key": "lares_truth" } }
+    ]
+  },
+  {
+    "id": "exile",
+    "name": "Exile",
+    "text": "Leave the name, the house and the debt behind the last gate.",
+    "requires": []
+  }
+]

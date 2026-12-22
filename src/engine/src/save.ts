@@ -5,7 +5,7 @@
 import type { GameState } from './meta';
 
 /** Bump when GameState changes shape, and add a migration from the previous version. */
-export const SAVE_VERSION = 4;
+export const SAVE_VERSION = 5;
 
 export interface SaveFile {
   version: number;
@@ -49,6 +49,21 @@ export const MIGRATIONS: Record<number, Migration> = {
     d.comitia ??= {};
     const flags = ((g.profile as Record<string, unknown> | undefined)?.flags ?? {}) as Record<string, unknown>;
     if (flags.munusZeroDone && d.lustrum === 0 && !d.interlude && !g.run) d.lustrum = 1;
+    return g;
+  },
+  /**
+   * 4 → 5 (Honores M1): `domus.comitia` was an unused double of `cursus.comitia`. A house already in the
+   * provisional Lustrum III never sat Comitia II, so it owes it; one stuck after the twelfth munus goes
+   * back before the final one.
+   */
+  4: (g) => {
+    const d = g.domus as Record<string, unknown>;
+    delete d.comitia;
+    const cursus = d.cursus as { munus: number; comitiaDue?: number; comitia?: Record<string, unknown> };
+    if (d.lustrum === 3 && !cursus.comitia?.['2']) {
+      cursus.comitiaDue = 2;
+      if (!g.run && !d.interlude) cursus.munus = Math.min(3, cursus.munus);
+    }
     return g;
   },
 };

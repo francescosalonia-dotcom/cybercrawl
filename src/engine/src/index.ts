@@ -30,6 +30,8 @@ export { checkCondition, eventAvailable, applyEffects, readPath } from './events
 export { reduceDomus, startInterlude, bandFor, kalendsToPay, locationAction, standInsDue, upgradableInCollection, drawDomusEvents, actionClosed } from './domus';
 export { hireProblem, householdUpkeep, livingClients, recruitClasses, rollRecruits, drawScene, settleHousehold } from './atrium';
 export { advanceClock, clockFull, CLOCK } from './clocks';
+export { FORCES, rivalOf, contractStanding, runStanding, bestAlly } from './alliances';
+export { pathStatus, endingOpen, type PathStatus } from './endings';
 export { generateMap } from './mapgen';
 export { chooseComitia, contractOffers, awaitingContract, lustrumTargetNext, damnatioReason, rebuildHouse, rebuildDebtCut, MUNERA_PER_LUSTRUM } from './cursus';
 export { ALERT, alertTier, alertLootMult, lockdown, startingAlert, patrolEncounter, reinforce, type AlertTier } from './alert';

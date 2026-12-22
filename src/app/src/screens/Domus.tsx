@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { RULES } from '@aes/engine';
+import { PathsButton } from '../components/Paths';
 import { artMeta, artUrl } from '../game/assets';
 import { catalog } from '../game/engine';
 import { useMeta } from '../game/meta-store';
@@ -148,6 +149,7 @@ export function DomusScreen() {
         >
           {vm.cursus ? (vm.contractsOpen ? "THE PUBLICAN'S BOARD" : 'LUSTRUM CLOSED · NEXT BUILD') : vm.attempts > 0 ? 'TRY MUNUS ZERO AGAIN' : 'BEGIN MUNUS ZERO'}
         </button>
+        <PathsButton />
         <a className="link" href="?encounter=subura-opening">
           COMBAT SANDBOX
         </a>

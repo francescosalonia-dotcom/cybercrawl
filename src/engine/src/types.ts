@@ -7,7 +7,7 @@
  * (no classes, functions or cycles) so it can go through JSON.stringify.
  */
 
-import type { MunusDef, RewardDef, EventCardDef, LocationDef, ClockDef, CurioDef, OpusDef } from './meta';
+import type { EndingDef, MunusDef, RewardDef, EventCardDef, LocationDef, ClockDef, CurioDef, OpusDef } from './meta';
 
 export type Id = string;
 export type Tick = number;
@@ -246,6 +246,8 @@ export interface Catalog {
   clocks: Record<Id, ClockDef>;
   /** Interlude redesign I2: Opera by id. */
   opera: Record<Id, OpusDef>;
+  /** Honores M1: the endings and their requirements (GDD §10.4). */
+  endings: Record<Id, EndingDef>;
   /** Recruit traits (GDD §6.9, campaign L11): good or bad for recruit rolls, stat changes applied once on gain. */
   traits: Record<Id, { id: Id; name: string; text: string; polarity: 'good' | 'bad'; stats?: Partial<Record<'brawn' | 'craft' | 'voice' | 'streets' | 'resolve', number>> }>;
   /** Campaign L13: class talents (§6.3), same mod fields as implants. */

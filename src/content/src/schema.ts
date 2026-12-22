@@ -331,6 +331,14 @@ export const eventCardSchema = z.object({
   due: z.boolean().optional(),
 });
 
+/** Endings (GDD §10.4; Honores M1). */
+export const endingSchema = z.object({
+  id: z.string().regex(/^[a-z][a-z0-9-]*$/),
+  name: z.string().min(1).max(24),
+  text: z.string().refine(wordsMax(14), 'ending text: at most 14 words'),
+  requires: z.array(z.object({ label: z.string().min(1).max(40), when: eventConditionSchema, secret: z.boolean().optional() })),
+});
+
 /* Domus locations (GDD §8.3) */
 const interludeEffectSchema = z.union([
   eventEffectSchema,

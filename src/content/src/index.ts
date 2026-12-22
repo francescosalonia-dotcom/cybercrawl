@@ -1,4 +1,4 @@
-import type { Catalog, ClockDef, OpusDef, CurioDef, ImplantDef, TalentDef, EncounterDef, ItemDef, EventCardDef, LocationDef, MunusDef, NewGameDef } from '@aes/engine';
+import type { Catalog, ClockDef, EndingDef, OpusDef, CurioDef, ImplantDef, TalentDef, EncounterDef, ItemDef, EventCardDef, LocationDef, MunusDef, NewGameDef } from '@aes/engine';
 import { z } from 'zod';
 import augurCards from './data/cards/augur.json';
 import gladiatorCards from './data/cards/gladiator.json';
@@ -43,6 +43,9 @@ import recruitsData from './data/recruits.json';
 import locationsData from './data/domus/locations.json';
 import clocksData from './data/domus/clocks.json';
 import operaData from './data/domus/opera.json';
+import endingsData from './data/endings.json';
+import campusRaid from './data/munera/campus-raid.json';
+import hillsRetrieval from './data/munera/hills-retrieval.json';
 import laresData from './data/munera/lares.json';
 import tutorialData from './data/munera/tutorial.json';
 import intents from './data/intents.json';
@@ -68,6 +71,7 @@ import {
   encounterSchema,
   enemySchema,
   constructSchema,
+  endingSchema,
   eventCardSchema,
   locationSchema,
   intentSchema,
@@ -128,6 +132,7 @@ export function buildCatalog(): Catalog {
     locations: byId(z.array(locationSchema).parse(locationsData) as LocationDef[], 'location'),
     clocks: byId(z.array(clockSchema).parse(clocksData) as ClockDef[], 'clock'),
     opera: byId(z.array(opusSchema).parse(operaData) as OpusDef[], 'opus'),
+    endings: byId(z.array(endingSchema).parse(endingsData) as EndingDef[], 'ending'),
     items: byId(z.array(itemSchema).parse(itemsData) as ItemDef[], 'item'),
     curios: byId(z.array(curioSchema).parse(curiosData) as CurioDef[], 'curio'),
     implants: byId(z.array(implantSchema).parse(implantsData) as ImplantDef[], 'implant'),
@@ -177,7 +182,7 @@ export function buildCatalog(): Catalog {
     if (cat.encounters[enc.id]) throw new Error(`Duplicate encounter id: ${enc.id}`);
     cat.encounters[enc.id] = enc;
   }
-  for (const raw of [munusZero, streetJob, ostiaRetrieval, suburaCulling, ostiaDataRun, suburaSpectacle, ludusGate, theLudus]) {
+  for (const raw of [munusZero, streetJob, ostiaRetrieval, suburaCulling, ostiaDataRun, suburaSpectacle, campusRaid, hillsRetrieval, ludusGate, theLudus]) {
     const m = munusSchema.parse(raw) as MunusDef;
     if (cat.munera[m.id]) throw new Error(`Duplicate munus id: ${m.id}`);
     if (m.generate) {

@@ -48,7 +48,6 @@ export function newGame(cat: Catalog, def: NewGameDef, seed: number): GameState 
       cursus: { munus: 0, missedInARow: 0 },
       clocks: Object.values(cat.clocks).map((c) => ({ id: c.id, segments: c.segments, filled: 0, kind: c.kind })),
       alliances: {},
-      comitia: {},
       rng: { seed: (seed ^ 0x5bd1e995) >>> 0, cursor: 0 },
     },
   };

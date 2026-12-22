@@ -1,0 +1,127 @@
+{
+  "id": "hills-retrieval",
+  "name": "Retrieval · The Sealed Will",
+  "kind": "retrieval",
+  "patrons": [
+    "curia"
+  ],
+  "districts": [
+    "colli"
+  ],
+  "lustra": [
+    2,
+    3
+  ],
+  "fee": [
+    850,
+    1200
+  ],
+  "risk": 2,
+  "pitch": "A dead senator left a will. The Curia wants it unread.",
+  "party": [],
+  "contract": {
+    "denars": 1300,
+    "xp": 45
+  },
+  "background": "bg.subura-causeway",
+  "generate": {
+    "acts": 3,
+    "cols": 3,
+    "lanes": [
+      2,
+      3
+    ],
+    "weights": {
+      "combat": 32,
+      "elite": 14,
+      "event": 16,
+      "curio": 8,
+      "market": 8,
+      "ferrer": 6,
+      "latibulum": 6
+    },
+    "pools": [
+      {
+        "act": 1,
+        "encounters": [
+          "l1-quay-toll",
+          "l1-salt-runners",
+          "l1-alley-knives"
+        ],
+        "elites": []
+      },
+      {
+        "act": 2,
+        "encounters": [
+          "l2-warehouse",
+          "l2-customs",
+          "l2-daemon-nest"
+        ],
+        "elites": [
+          "e-dock-foreman",
+          "e-cohort-optio"
+        ]
+      },
+      {
+        "act": 3,
+        "encounters": [
+          "l3-guild-muscle",
+          "l3-night-dock",
+          "l3-numinet-breach"
+        ],
+        "elites": [
+          "e-dock-foreman",
+          "e-cohort-optio"
+        ]
+      }
+    ],
+    "events": [
+      "quiet-tax",
+      "wounded-courier",
+      "vigiles-checkpoint",
+      "street-preacher",
+      "collapsed-stair",
+      "spectacast-crew",
+      "garum-stall",
+      "rival-crew",
+      "daemon-graffiti",
+      "chrome-dealer",
+      "aqueduct-leak",
+      "old-scar"
+    ],
+    "rewards": [
+      "mz-n2",
+      "mz-n5",
+      "mz-n6"
+    ],
+    "target": {
+      "encounter": "e-dock-foreman",
+      "reward": "mz-n6",
+      "label": "The Notary Guard"
+    },
+    "loot": {
+      "combat": {
+        "denars": 20,
+        "components": 1
+      },
+      "elite": {
+        "denars": 80,
+        "components": 2
+      },
+      "target": {
+        "denars": 150,
+        "components": 3
+      }
+    },
+    "curios": [
+      "sealed-aqueduct-terminal",
+      "vigiles-lockbox",
+      "collapsed-insula",
+      "street-shrine",
+      "fence-in-the-arch",
+      "abandoned-ferry-crate",
+      "numinet-ghost",
+      "gang-toll-gate"
+    ]
+  }
+}

@@ -63,6 +63,9 @@ export interface ActionVM {
 }
 
 export interface InterludeVM {
+  /** Honores M1: principal bought back in one payment; undefined before Lustrum I. */
+  payStep?: number;
+  denars: number;
   gauges: Array<{ key: string; label: string; value: number }>;
   components: number;
   tesserae: TesseraVM[];
@@ -167,6 +170,8 @@ export function buildInterlude(cat: Catalog, g: GameState): InterludeVM | undefi
       ? Object.values(cat.locations).flatMap((l) => l.actions).find((a) => a.id === last.actionId)
       : undefined;
   return {
+    ...(g.domus.lustrum > 0 ? { payStep: RULES.payPrincipalStep } : {}),
+    denars: g.domus.gauges.denars,
     gauges: (Object.keys(GAUGE_LABEL) as Array<keyof typeof GAUGE_LABEL>).map((key) => ({ key, label: GAUGE_LABEL[key], value: g.domus.gauges[key] })),
     components: g.domus.components,
     tesserae: il.tesserae.map((t) => ({ id: t.id, ownerId: t.ownerId, owner: first(t.ownerId), value: t.value, quality: t.quality, used: t.used })),

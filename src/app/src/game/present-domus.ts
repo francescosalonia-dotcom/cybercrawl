@@ -1,7 +1,7 @@
 /** Adapter: GameState → what the Domus screen shows. Pure; no rules here. */
-import { MUNERA_PER_LUSTRUM, awaitingContract, characterMaxHp, kalendsDue, totalDebt, type Catalog, type GameState } from '@aes/engine';
+import { MUNERA_PER_LUSTRUM, awaitingContract, characterMaxHp, kalendsDue, totalDebt, type Catalog, type Faction, type GameState } from '@aes/engine';
 
-const CREDITOR: Record<string, string> = { flavia: 'Gens Flavia', claudia: 'Gens Claudia', cornelia: 'Gens Cornelia' };
+const CREDITOR: Record<string, string> = { flavia: 'Gens Flavia', claudia: 'Gens Claudia', cornelia: 'Gens Cornelia', collegia: 'The Collegia' };
 const COLLATERAL: Record<string, string> = {
   flavia: 'Your face, on every Spectacast',
   claudia: 'Every Ferro implant, pegged',
@@ -23,7 +23,7 @@ export interface DomusVM {
     stats: Array<{ label: string; value: number }>;
     deck: Array<{ name: string; count: number }>;
   }>;
-  debt: Array<{ creditor: string; collateral: string; principal: number; interest: number; ratePct: string }>;
+  debt: Array<{ id: Faction; creditor: string; collateral: string; principal: number; interest: number; ratePct: string }>;
   totalDebt: number;
   kalendsDue: number;
   attempts: number;
@@ -74,6 +74,7 @@ export function buildDomusView(cat: Catalog, g: GameState): DomusVM {
         };
       }),
     debt: d.debt.map((l) => ({
+      id: l.creditor,
       creditor: CREDITOR[l.creditor] ?? l.creditor,
       collateral: COLLATERAL[l.creditor] ?? '',
       principal: l.principal,

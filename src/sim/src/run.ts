@@ -281,6 +281,11 @@ export function playInterlude(cat: Catalog, start: GameState): { game: GameState
     if (!used) break;
   }
   if (!step({ type: 'payKalends' })) step({ type: 'missKalends' });
+  // Honores M1 policy: from Lustrum II, spare denars buy the principal back, the dearest rate first.
+  while (game.domus.lustrum > 1 && game.domus.interlude && game.domus.gauges.denars > RULES.botPrincipalReserve + RULES.payPrincipalStep) {
+    const line = [...game.domus.debt].filter((l) => l.principal > 0).sort((a, b) => b.rate - a.rate)[0];
+    if (!line || !step({ type: 'payPrincipal', creditor: line.creditor })) break;
+  }
   step({ type: 'endInterlude' });
   return { game, events: log };
 }

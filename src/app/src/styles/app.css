@@ -972,3 +972,25 @@ a.link:hover, .link:hover { color: var(--aes-sulfur); }
 .map__exit { display: flex; align-items: center; gap: 10px; max-width: 520px; }
 .map__exit p { margin: 0; font: 400 15px/1.3 var(--aes-ui, inherit); color: var(--aes-paper); }
 .map__exit .aes-action { white-space: nowrap; }
+
+/* Paths to an ending (Honores M1) */
+.il__ledger td + td { padding-left: 10px; }
+.paths { position: absolute; inset: 0; z-index: 60; background: var(--aes-ink); color: var(--aes-paper); padding: 56px; display: flex; flex-direction: column; gap: 28px; text-align: left; }
+.paths__head { display: flex; justify-content: space-between; align-items: center; }
+.paths__head h2 { margin: 0; font: 700 56px var(--aes-title); color: var(--aes-paper); }
+.paths__forces { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, 1fr); gap: 12px; }
+.paths__forces li { background: var(--aes-panel); padding: 12px 14px; display: flex; justify-content: space-between; align-items: baseline; font: 400 17px var(--aes-body); }
+.paths__forces b { font: 700 24px var(--aes-data); }
+.paths__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; align-items: stretch; }
+.path { background: var(--aes-panel); padding: 22px; border-top: 6px solid var(--aes-steel); font: 400 19px var(--aes-body); }
+.path--open { border-top-color: var(--aes-sulfur); }
+.path h3 { margin: 0 0 8px; font: 700 30px var(--aes-title); }
+.path p { margin: 0 0 18px; color: var(--aes-mist); }
+.path ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.path li { color: var(--aes-mist); }
+.path li small { display: block; padding-left: 24px; font: 400 15px var(--aes-data); }
+.path li i { font-style: normal; }
+.path .path__met { color: var(--aes-paper); }
+.path .path__met i { color: var(--aes-sulfur); }
+.il__paydown { padding: 2px 8px; font: 600 14px var(--aes-data); white-space: nowrap; }
+.offer__standing { margin: 0; font: 400 16px var(--aes-data); color: inherit; opacity: .8; }
