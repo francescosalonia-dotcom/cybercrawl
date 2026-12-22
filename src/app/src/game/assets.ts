@@ -23,6 +23,8 @@ interface RuntimeEntry {
 
 export interface ArtMeta {
   url: string;
+  /** Runtime key the art comes from (the stand-in's while one is used). */
+  source?: string;
   width?: number;
   height?: number;
   pivot?: [number, number];
@@ -55,7 +57,7 @@ function runtimeMeta(rtKey: string | undefined): ArtMeta | undefined {
   if (!r) return undefined;
   const url = urlByPath.get(r.src.replace(/^\/?assets\//, ''));
   if (!url) return undefined;
-  return { url, ...(r.width ? { width: r.width } : {}), ...(r.height ? { height: r.height } : {}), ...(r.pivot ? { pivot: r.pivot } : {}), ...(r.facing ? { facing: r.facing } : {}) };
+  return { url, ...(rtKey ? { source: rtKey } : {}), ...(r.width ? { width: r.width } : {}), ...(r.height ? { height: r.height } : {}), ...(r.pivot ? { pivot: r.pivot } : {}), ...(r.facing ? { facing: r.facing } : {}) };
 }
 
 /** An art runtime entry matches the manifest's `runtime` field, or the manifest key itself (cards.runtime.json). */
