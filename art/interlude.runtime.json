@@ -1,0 +1,47 @@
+{
+  "bg.domus.city": {
+    "src": "/assets/environments/domus-city.webp",
+    "width": 3840,
+    "height": 2160
+  },
+  "bg.place.tablinum": {
+    "src": "/assets/environments/place-tablinum.webp",
+    "width": 3840,
+    "height": 2160
+  },
+  "bg.place.atrium": {
+    "src": "/assets/environments/place-atrium.webp",
+    "width": 3840,
+    "height": 2160
+  },
+  "bg.place.lararium": {
+    "src": "/assets/environments/place-lararium.webp",
+    "width": 3840,
+    "height": 2160
+  },
+  "bg.place.valetudinarium": {
+    "src": "/assets/environments/place-valetudinarium.webp",
+    "width": 3840,
+    "height": 2160
+  },
+  "bg.place.fabrica": {
+    "src": "/assets/environments/place-fabrica.webp",
+    "width": 3840,
+    "height": 2160
+  },
+  "bg.place.subura": {
+    "src": "/assets/environments/place-subura.webp",
+    "width": 3840,
+    "height": 2160
+  },
+  "bg.place.forum": {
+    "src": "/assets/environments/place-forum.webp",
+    "width": 3840,
+    "height": 2160
+  },
+  "bg.place.thermae": {
+    "src": "/assets/environments/place-thermae.webp",
+    "width": 3840,
+    "height": 2160
+  }
+}
