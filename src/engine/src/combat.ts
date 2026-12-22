@@ -12,6 +12,7 @@ import type {
   CombatState,
   Effect,
   EncounterDef,
+  FieldRule,
   GameEvent,
   Id,
   IntentDef,
@@ -321,6 +322,16 @@ function proceed(c: Ctx): void {
   }
 }
 
+/** Drops the imposed rules that match (time is up, or their enemy fell). */
+function endRules(c: Ctx, over: (r: FieldRule) => boolean): void {
+  if (!c.s.rules) return;
+  const gone = c.s.rules.filter(over);
+  if (!gone.length) return;
+  c.s.rules = c.s.rules.filter((r) => !over(r));
+  if (!c.s.rules.length) delete c.s.rules;
+  for (const r of gone) emit(c, 'RuleEnded', { rule: r.id, name: r.name });
+}
+
 function setTick(c: Ctx, t: number): void {
   if (t <= c.s.tick) return;
   c.s.tick = t;
@@ -336,6 +347,7 @@ function setTick(c: Ctx, t: number): void {
     if (p.expiresAt <= t) emit(c, 'ProgramExpired', { programId: p.programId, ownerId: p.ownerId });
   }
   c.s.programs = keep;
+  endRules(c, (r) => r.expiresAt !== undefined && r.expiresAt <= t);
   c.s.recentPlays = c.s.recentPlays.filter((p) => t - p.tick <= RULES.recentPlaysWindow);
 }
 
@@ -483,6 +495,12 @@ function pickByRule(c: Ctx, rule: IntentDef['target']): Unit | undefined {
       return allies.slice().sort((a, b) => a.hp - b.hp || a.slot - b.slot)[0];
     case 'highestStressAlly':
       return allies.slice().sort((a, b) => b.stress - a.stress || a.slot - b.slot)[0];
+    case 'nextAlly':
+      return allies.slice().sort((a, b) => a.nextAt - b.nextAt || a.slot - b.slot)[0];
+    case 'markedAlly': {
+      const marked = allies.filter((a) => hasStatus(a, 'marked')).sort((a, b) => (getStatus(b, 'marked')?.stacks ?? 0) - (getStatus(a, 'marked')?.stacks ?? 0) || a.slot - b.slot)[0];
+      return marked ?? pick(c.s.rng, allies);
+    }
     case 'randomAlly':
     default:
       return pick(c.s.rng, allies);
@@ -490,7 +508,13 @@ function pickByRule(c: Ctx, rule: IntentDef['target']): Unit | undefined {
 }
 
 function isSingleAllyRule(rule: IntentDef['target']): boolean {
-  return rule === 'randomAlly' || rule === 'lowestHpAlly' || rule === 'highestStressAlly';
+  return rule !== 'allAllies' && rule !== 'allEnemies' && rule !== 'self';
+}
+
+/** The client this enemy is duelling, while the challenge holds (Honores M4). */
+function duelTarget(c: Ctx, u: Unit): Unit | undefined {
+  const t = unit(c, u.duel);
+  return t && isUp(t) && hasStatus(t, 'challenged') ? t : undefined;
 }
 
 function selectIntentTarget(c: Ctx, u: Unit, pinned?: Id): void {
@@ -498,7 +522,8 @@ function selectIntentTarget(c: Ctx, u: Unit, pinned?: Id): void {
   const def = intentDef(c.cat, u.intent.intentId);
   if (isSingleAllyRule(def.target)) {
     const pinnedUnit = unit(c, pinned);
-    const target = isUp(pinnedUnit) ? pinnedUnit : pickByRule(c, def.target);
+    const foe = def.target === 'duelAlly' ? duelTarget(c, u) : undefined;
+    const target = isUp(pinnedUnit) ? pinnedUnit : foe && !taunter(c) ? foe : pickByRule(c, def.target);
     if (target) u.intent.targetId = target.id;
     else delete u.intent.targetId;
   } else {
@@ -576,7 +601,12 @@ export function effectiveCost(s: CombatState, caster: Unit, def: CardDef): numbe
   let cost = def.cost;
   if (hasStatus(caster, 'overclocked')) cost -= 1;
   if (caster.afflictions.includes('reckless')) cost -= 1;
-  return Math.max(0, cost);
+  return Math.max(0, cost) + ruleSurcharge(s, def);
+}
+
+/** Extra Tempo a card costs under the rules in force (Honores M4). */
+export function ruleSurcharge(s: CombatState, def: CardDef): number {
+  return (s.rules ?? []).reduce((n, r) => n + (r.tagCost && def.tags.includes(r.tagCost.tag) ? r.tagCost.amount : 0), 0);
 }
 
 function givesBlock(def: CardDef): boolean {
@@ -745,7 +775,7 @@ function playCardInternal(
     a.tempoSpent += cost;
     a.cardsPlayed += 1;
   }
-  if (cost < def.cost || u.virtues.includes('surge')) {
+  if (cost < def.cost + ruleSurcharge(c.s, def) || u.virtues.includes('surge')) {
     const oc = getStatus(u, 'overclocked');
     if (oc) u.statuses = u.statuses.filter((st) => st !== oc);
     if (u.virtues.includes('surge')) u.virtues = u.virtues.filter((v) => v !== 'surge');
@@ -935,6 +965,9 @@ function applyEffectTo(c: Ctx, src: Unit | undefined, targets: Unit[], eff: Effe
           t.hp = 0;
           onZeroHp(c, t);
         }
+        // Riposte (Honores M4): once per attack effect, whatever the number of hits.
+        const back = getStatus(t, 'riposte')?.stacks ?? 0;
+        if (back && meta.fromCard && meta.isAttack && src && isUp(src) && isUp(t) && !c.s.result) applyRawDamage(c, t, src, scaledDamage(c.s, back), { ignoreBlock: false, cause: 'riposte' });
       }
       break;
     }
@@ -1040,7 +1073,36 @@ function applyEffectTo(c: Ctx, src: Unit | undefined, targets: Unit[], eff: Effe
       c.s.loot = (c.s.loot ?? 0) + eff.denars;
       emit(c, 'LootPocketed', { unitId: src?.id, denars: eff.denars, total: c.s.loot });
       break;
+    case 'rule': {
+      const def = c.cat.rules[eff.rule];
+      if (!def) break;
+      const expiresAt = c.s.tick + eff.duration;
+      c.s.rules = [...(c.s.rules ?? []).filter((r) => r.id !== def.id), { ...structuredClone(def), ...(src ? { sourceId: src.id } : {}), expiresAt }];
+      emit(c, 'RuleImposed', { rule: def.id, name: def.name, text: def.text, unitId: src?.id, expiresAt });
+      break;
+    }
+    case 'muster':
+      for (const e of enemiesOf(c.s)) if (isUp(e) && e.id !== src?.id) e.nextAt = Math.min(e.nextAt, c.s.tick + 1);
+      emit(c, 'Mustered', { unitId: src?.id, tick: c.s.tick + 1 });
+      break;
+    case 'duel': {
+      const t = targets.find(isUp);
+      if (!t || !src) break;
+      endDuel(c, src);
+      src.duel = t.id;
+      if (!hasStatus(t, 'challenged')) addStatus(c, t, 'challenged', 1);
+      break;
+    }
   }
+}
+
+/** The challenge ends when the duellist falls or picks someone else (Honores M4). */
+function endDuel(c: Ctx, u: Unit): void {
+  const id = u.duel;
+  if (!id) return;
+  delete u.duel;
+  const t = c.s.units[id];
+  if (t && !enemiesOf(c.s).some((e) => isUp(e) && e.duel === id)) t.statuses = t.statuses.filter((st) => st.id !== 'challenged');
 }
 
 function gainBlock(c: Ctx, t: Unit, amount: number): void {
@@ -1077,6 +1139,8 @@ function dealHit(c: Ctx, src: Unit | undefined, t: Unit, base: number, meta: Eff
     marked.stacks -= 1;
     if (marked.stacks <= 0) t.statuses = t.statuses.filter((st) => st !== marked);
   }
+  // A duel (Honores M4): the duellist hits its client harder.
+  if (src?.duel === t.id && hasStatus(t, 'challenged')) dmg += scaledDamage(c.s, RULES.duelBonus);
   let mult = 1;
   if (src && hasStatus(src, 'weak')) mult *= RULES.weakMultiplier;
   if (src && hasStatus(src, 'empowered')) mult *= RULES.empoweredMultiplier;
@@ -1139,6 +1203,8 @@ function onZeroHp(c: Ctx, t: Unit): void {
     t.statuses = [];
     delete t.intent;
     emit(c, 'EnemyKilled', { unitId: t.id });
+    endDuel(c, t);
+    endRules(c, (r) => r.sourceId === t.id);
     changeClamor(c, RULES.clamorKill, 'kill');
   } else {
     flatline(c, t);

@@ -21,6 +21,8 @@ import suburaOpening from './data/encounters/subura-opening.json';
 import vigilesOptio from './data/encounters/vigiles-optio.json';
 import mzCutter from './data/encounters/mz-cutter.json';
 import mzFlatline from './data/encounters/mz-flatline.json';
+import lustrum2Encounters from './data/encounters/lustrum-2.json';
+import fieldRules from './data/rules.json';
 import mzTarget from './data/encounters/mz-target.json';
 import lustrum1Encounters from './data/encounters/lustrum-1.json';
 import munusZero from './data/munera/munus-zero.json';
@@ -80,6 +82,7 @@ import {
   intentSchema,
   munusSchema,
   programSchema,
+  fieldRuleSchema,
 } from './schema';
 
 export * from './schema';
@@ -103,6 +106,7 @@ export function buildCatalog(): Catalog {
     enemies: byId(z.array(enemySchema).parse(enemies), 'enemy') as Catalog['enemies'],
     constructs: byId(z.array(constructSchema).parse(constructsData), 'construct') as Catalog['constructs'],
     programs: byId(z.array(programSchema).parse(programs), 'program') as Catalog['programs'],
+    rules: byId(z.array(fieldRuleSchema).parse(fieldRules), 'rule') as Catalog['rules'],
     classes: byId(z.array(classSchema).parse(classes), 'class') as Catalog['classes'],
     conditions: byId(z.array(conditionSchema).parse(conditions), 'condition'),
     scars: z.array(z.string()).parse(scars),
@@ -170,6 +174,11 @@ export function buildCatalog(): Catalog {
     for (const o of [c.complication, c.costly, c.success]) for (const it of o.items ?? []) if (!cat.items[it]) problems0.push(`curio ${c.id}: unknown item ${it}`);
   for (const r of Object.values(cat.rewards))
     for (const id of r.cards) if (!cat.cards[id]) problems0.push(`reward ${r.id}: unknown card ${id}`);
+  for (const it of Object.values(cat.intents))
+    for (const e of it.effects) {
+      if (e.op === 'rule' && !cat.rules[e.rule]) problems0.push(`intent ${it.id}: unknown rule ${e.rule}`);
+      if (e.op === 'summon' && !cat.enemies[e.enemyId]) problems0.push(`intent ${it.id}: unknown enemy ${e.enemyId}`);
+    }
   const problems: string[] = [...problems0];
   for (const e of Object.values(cat.enemies))
     for (const p of e.pattern) if (!cat.intents[p]) problems.push(`enemy ${e.id}: unknown intent ${p}`);
@@ -248,6 +257,7 @@ export const rawEncounters = {
   'mz-target': mzTarget,
   // Lustrum I pools (campaign L9): one file, keyed by id.
   ...(Object.fromEntries(lustrum1Encounters.map((e) => [e.id, e])) as Record<string, unknown>),
+  ...(Object.fromEntries(lustrum2Encounters.map((e) => [e.id, e])) as Record<string, unknown>),
   ...(Object.fromEntries(bossEncounters.map((e) => [e.id, e])) as Record<string, unknown>),
 } as const;
 export type EncounterKey = keyof typeof rawEncounters;

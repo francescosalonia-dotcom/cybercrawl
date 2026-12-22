@@ -124,7 +124,7 @@ export function encounterFromRun(cat: Catalog, game: GameState, enc: EncounterDe
     if (!m) continue;
     used.add(m.characterId);
     idMap.set(a.unitId, m.characterId);
-    const { unitId: _u, classId: _c, deck: _d, hp: _h, stress: _s, level: _l, openingHand, drawOrder, hpPct, ...rest } = a;
+    const { unitId: _u, classId: _c, deck: _d, hp: _h, stress: _s, level: _l, openingHand, drawOrder, hpPct, talents: _t, ...rest } = a;
     // Scripted hands only while the Lares guides (first Munus Zero attempt, plan §2.1).
     const guided = run.presetKit ? { ...(openingHand ? { openingHand } : {}), ...(drawOrder ? { drawOrder } : {}) } : {};
     const ally = toAlly(m, { ...rest, ...guided });

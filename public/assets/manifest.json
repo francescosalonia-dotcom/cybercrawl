@@ -4915,6 +4915,332 @@
    "status": "missing",
    "placeholder": null,
    "notes": "Speculator card (campaign L20), request REQ-060."
+  },
+  {
+   "key": "unit.signifer",
+   "file": "characters/signifer-idle.png",
+   "group": "Unit",
+   "subject": "Cohort Signifer: Legio standard-bearer in light powered lorica, wolf pelt over a cable hood, tall bronze standard whose eagle is a dead antenna with one sulfur light. Rome/cyber ≈ 45/55.",
+   "size": [
+    960,
+    1280
+   ],
+   "ratio": "3:4 canvas",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "faces left (toward party)",
+   "anchor": "bottom-centre at the feet (x 50%, y 100%); feet touch the bottom edge; same scale for all units (adult human ≈ 1150 px tall)",
+   "states": [
+    "idle (P1)",
+    "attack (P2)",
+    "hit (P2)",
+    "flatline/down (P2)"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Request REQ-064 in art/REQUESTS.md (Honores M4). Ship art/*.runtime.json entry \"signifer.idle\"; the game switches automatically.",
+   "runtime": "signifer.idle",
+   "standIn": "legionary.idle"
+  },
+  {
+   "key": "unit.ballista",
+   "file": "characters/ballista-idle.png",
+   "group": "Unit",
+   "subject": "Ballista Crew: one stocky Legio gunner braced behind a compact shoulder-high ballista on a tripod, bronze arms, server-rack battery, one heavy bolt loaded. Gunner and weapon read as a single silhouette. Rome/cyber ≈ 40/60.",
+   "size": [
+    960,
+    1280
+   ],
+   "ratio": "3:4 canvas",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "faces left (toward party)",
+   "anchor": "bottom-centre at the feet (x 50%, y 100%); feet touch the bottom edge; same scale for all units (adult human ≈ 1150 px tall)",
+   "states": [
+    "idle (P1)",
+    "attack (P2)",
+    "hit (P2)",
+    "flatline/down (P2)"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Request REQ-064 in art/REQUESTS.md (Honores M4). Ship art/*.runtime.json entry \"ballista.idle\"; the game switches automatically.",
+   "runtime": "ballista.idle",
+   "standIn": "dockhand.idle"
+  },
+  {
+   "key": "unit.praetorian",
+   "file": "characters/praetorian-idle.png",
+   "group": "Unit",
+   "subject": "Praetorian Guard: massive guard in black muscle cuirass over exoskeleton, tall oval shield held high, short gladius, crest cut low, sulfur slit visor. Rome/cyber ≈ 45/55.",
+   "size": [
+    960,
+    1280
+   ],
+   "ratio": "3:4 canvas",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "faces left (toward party)",
+   "anchor": "bottom-centre at the feet (x 50%, y 100%); feet touch the bottom edge; same scale for all units (adult human ≈ 1150 px tall)",
+   "states": [
+    "idle (P1)",
+    "attack (P2)",
+    "hit (P2)",
+    "flatline/down (P2)"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Request REQ-064 in art/REQUESTS.md (Honores M4). Ship art/*.runtime.json entry \"praetorian.idle\"; the game switches automatically.",
+   "runtime": "praetorian.idle",
+   "standIn": "enforcer.idle"
+  },
+  {
+   "key": "unit.marksman",
+   "file": "characters/marksman-idle.png",
+   "group": "Unit",
+   "subject": "Cornelian Marksman: lean long-coated shooter of the gens Cornelia, one eye replaced by a rangefinder, long bolt rifle in travertine-grey wraps, spent cells on the belt. Rome/cyber ≈ 35/65.",
+   "size": [
+    960,
+    1280
+   ],
+   "ratio": "3:4 canvas",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "faces left (toward party)",
+   "anchor": "bottom-centre at the feet (x 50%, y 100%); feet touch the bottom edge; same scale for all units (adult human ≈ 1150 px tall)",
+   "states": [
+    "idle (P1)",
+    "attack (P2)",
+    "hit (P2)",
+    "flatline/down (P2)"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Request REQ-064 in art/REQUESTS.md (Honores M4). Ship art/*.runtime.json entry \"marksman.idle\"; the game switches automatically.",
+   "runtime": "marksman.idle",
+   "standIn": "smuggler.idle"
+  },
+  {
+   "key": "unit.lictor",
+   "file": "characters/lictor-idle.png",
+   "group": "Unit",
+   "subject": "Curia Lictor: heavy official escort in a dark toga over ballistic plates, fasces of shock rods bound with cable across the shoulder, open palm barring the way. Rome/cyber ≈ 50/50.",
+   "size": [
+    960,
+    1280
+   ],
+   "ratio": "3:4 canvas",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "faces left (toward party)",
+   "anchor": "bottom-centre at the feet (x 50%, y 100%); feet touch the bottom edge; same scale for all units (adult human ≈ 1150 px tall)",
+   "states": [
+    "idle (P1)",
+    "attack (P2)",
+    "hit (P2)",
+    "flatline/down (P2)"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Request REQ-064 in art/REQUESTS.md (Honores M4). Ship art/*.runtime.json entry \"lictor.idle\"; the game switches automatically.",
+   "runtime": "lictor.idle",
+   "standIn": "legionary.idle"
+  },
+  {
+   "key": "unit.writ-server",
+   "file": "characters/writ-server-idle.png",
+   "group": "Unit",
+   "subject": "Writ Server: thin Curia clerk in a rain cape hung with sealed blank tablets, chest printer feeding a long blank strip, wax-stamp gauntlet. No readable text. Rome/cyber ≈ 45/55.",
+   "size": [
+    960,
+    1280
+   ],
+   "ratio": "3:4 canvas",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "faces left (toward party)",
+   "anchor": "bottom-centre at the feet (x 50%, y 100%); feet touch the bottom edge; same scale for all units (adult human ≈ 1150 px tall)",
+   "states": [
+    "idle (P1)",
+    "attack (P2)",
+    "hit (P2)",
+    "flatline/down (P2)"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Request REQ-064 in art/REQUESTS.md (Honores M4). Ship art/*.runtime.json entry \"writ-server.idle\"; the game switches automatically.",
+   "runtime": "writ-server.idle",
+   "standIn": "barker.idle"
+  },
+  {
+   "key": "unit.duellist",
+   "file": "characters/duellist-idle.png",
+   "group": "Unit",
+   "subject": "Gilded Duellist: patrician swordsman in half-buttoned gilded doublet over a chrome spine, thin rapier-like spatha pointed forward, off hand behind the back. Rome/cyber ≈ 45/55.",
+   "size": [
+    960,
+    1280
+   ],
+   "ratio": "3:4 canvas",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "faces left (toward party)",
+   "anchor": "bottom-centre at the feet (x 50%, y 100%); feet touch the bottom edge; same scale for all units (adult human ≈ 1150 px tall)",
+   "states": [
+    "idle (P1)",
+    "attack (P2)",
+    "hit (P2)",
+    "flatline/down (P2)"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Request REQ-064 in art/REQUESTS.md (Honores M4). Ship art/*.runtime.json entry \"duellist.idle\"; the game switches automatically.",
+   "runtime": "duellist.idle",
+   "standIn": "bestiarius.idle"
+  },
+  {
+   "key": "unit.hound",
+   "file": "characters/hound-idle.png",
+   "group": "Unit",
+   "subject": "Garden Hound: lean guard mastiff on four legs with chrome jaw and patched hide, broken leash cable, low running stance. Much lower than a person. Rome/cyber ≈ 35/65.",
+   "size": [
+    960,
+    1280
+   ],
+   "ratio": "3:4 canvas",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "faces left (toward party)",
+   "anchor": "bottom-centre at the feet (x 50%, y 100%); feet touch the bottom edge; same scale for all units (adult human ≈ 1150 px tall)",
+   "states": [
+    "idle (P1)",
+    "attack (P2)",
+    "hit (P2)",
+    "flatline/down (P2)"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Request REQ-064 in art/REQUESTS.md (Honores M4). Ship art/*.runtime.json entry \"hound.idle\"; the game switches automatically.",
+   "runtime": "hound.idle",
+   "standIn": "leech.idle"
+  },
+  {
+   "key": "unit.tribune",
+   "file": "characters/tribune-idle.png",
+   "group": "Unit",
+   "subject": "Cohort Tribune (elite): young Legio officer in ceremonial powered lorica, broad cape of cable mesh, long cavalry blade raised to give the step. Bigger than the troops. Rome/cyber ≈ 45/55.",
+   "size": [
+    960,
+    1280
+   ],
+   "ratio": "3:4 canvas",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "faces left (toward party)",
+   "anchor": "bottom-centre at the feet (x 50%, y 100%); feet touch the bottom edge; same scale for all units (adult human ≈ 1150 px tall)",
+   "states": [
+    "idle (P1)",
+    "attack (P2)",
+    "hit (P2)",
+    "flatline/down (P2)"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Request REQ-064 in art/REQUESTS.md (Honores M4). Ship art/*.runtime.json entry \"tribune.idle\"; the game switches automatically.",
+   "runtime": "tribune.idle",
+   "standIn": "optio.idle"
+  },
+  {
+   "key": "unit.steward",
+   "file": "characters/steward-idle.png",
+   "group": "Unit",
+   "subject": "Villa Steward (elite): imposing old majordomo in immaculate layered robes over a hidden exoskeleton, brass-tipped cane, ring of house keys and a hand bell, medical drip at the hip. Bigger than the troops. Rome/cyber ≈ 45/55.",
+   "size": [
+    960,
+    1280
+   ],
+   "ratio": "3:4 canvas",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "faces left (toward party)",
+   "anchor": "bottom-centre at the feet (x 50%, y 100%); feet touch the bottom edge; same scale for all units (adult human ≈ 1150 px tall)",
+   "states": [
+    "idle (P1)",
+    "attack (P2)",
+    "hit (P2)",
+    "flatline/down (P2)"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Request REQ-064 in art/REQUESTS.md (Honores M4). Ship art/*.runtime.json entry \"steward.idle\"; the game switches automatically.",
+   "runtime": "steward.idle",
+   "standIn": "foreman.idle"
+  },
+  {
+   "key": "bg.campo-marzio",
+   "file": "environments/campo-marzio.webp",
+   "group": "Background",
+   "subject": "Campo Marzio at night in the rain: a wide drill ground of wet travertine, voting pens on one side, triumphal arch with server blades, rows of parked legion carriers under tarps, one sulfur floodlight. Empty, no figures. Rome/cyber ≈ 40/60.",
+   "size": [
+    3840,
+    1600
+   ],
+   "ratio": "2.4:1",
+   "format": "WebP or PNG, opaque",
+   "alpha": false,
+   "orientation": "Panoramic combat backdrop, same horizon and floor line as bg.subura-causeway",
+   "anchor": "centre",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Combat backdrop for a district (Honores M4, REQ-065). Until delivered the fight uses plain dark paper."
+  },
+  {
+   "key": "bg.colli",
+   "file": "environments/colli.webp",
+   "group": "Background",
+   "subject": "The Hills at night in the rain: terrace garden of a senatorial villa, clipped cypresses, a dry nymphaeum fed by cable bundles, security pylons between marble statues, the low city glowing far below. Empty, no figures. Rome/cyber ≈ 50/50.",
+   "size": [
+    3840,
+    1600
+   ],
+   "ratio": "2.4:1",
+   "format": "WebP or PNG, opaque",
+   "alpha": false,
+   "orientation": "Panoramic combat backdrop, same horizon and floor line as bg.subura-causeway",
+   "anchor": "centre",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Combat backdrop for a district (Honores M4, REQ-065). Until delivered the fight uses plain dark paper."
   }
  ]
 }
