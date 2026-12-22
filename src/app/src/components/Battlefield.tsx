@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { artMeta, type ArtMeta } from '../game/assets';
+import { artMeta, poseMeta, type ArtMeta } from '../game/assets';
 import { canvasHeight, figureHeight } from '../game/stature';
 import { pad2, type UnitVM, type ViewModel } from '../game/present';
 import { useGame, type FxItem } from '../game/store';
@@ -188,8 +188,11 @@ function UnitView({ u, x, compact }: { u: UnitVM; x: number; compact: boolean })
   const hovered = useGame((s) => s.hoverUnitId === u.id);
   const fx = useGame((s) => s.fx).filter((f) => f.unitId === u.id);
   const glitch = useGame((s) => s.glitchUnits.includes(u.id));
-  const art = artMeta(u.art);
   const down = u.dead || u.flatlineTollAt !== undefined;
+  const flash = useGame((s) => s.poses[u.id]);
+  // Delivered poses replace the idle sprite: fallen enemies lie down, the actor strikes, the struck one reels.
+  const pose = u.dead ? poseMeta(u.art, 'down') : flash ? poseMeta(u.art, flash) : undefined;
+  const art = pose ?? artMeta(u.art);
   const hpPct = Math.max(0, Math.min(100, (100 * u.hp) / u.maxHp));
   const hpAfterPct = u.preview?.hp !== undefined ? Math.max(0, (100 * u.preview.hp) / u.maxHp) : undefined;
   const chips = chipCount(u);
@@ -231,7 +234,7 @@ function UnitView({ u, x, compact }: { u: UnitVM; x: number; compact: boolean })
       >
         <span className="unit__shadow" />
         {art ? (
-          <img className={`unit__art ${art.pivot ? 'unit__art--pivot' : ''}`} src={art.url} alt="" draggable={false} style={pivotStyle(art, u.side, u.art ?? '')} />
+          <img className={`unit__art ${art.pivot ? 'unit__art--pivot' : ''} ${pose ? 'unit__art--pose' : ''}`} src={art.url} alt="" draggable={false} style={pivotStyle(art, u.side, u.art ?? '')} />
         ) : u.construct ? (
           <ConstructSilhouette name={u.name} />
         ) : hovers ? (
