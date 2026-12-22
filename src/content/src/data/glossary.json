@@ -9,6 +9,8 @@
   { "id": "weak", "name": "Weak", "text": "Deals 25% less damage while it lasts." },
   { "id": "exposed", "name": "Exposed", "text": "Takes 25% more damage while it lasts." },
   { "id": "empowered", "name": "Empowered", "text": "Deals 50% more damage while it lasts." },
+  { "id": "riposte", "name": "Riposte", "text": "Each attack card played against this unit deals N damage back. Block absorbs it." },
+  { "id": "challenged", "name": "Challenged", "text": "A duellist hunts this unit and hits it for 5 more, until the duellist falls or the status is wiped." },
   { "id": "delay", "name": "Delay", "text": "Pushes an enemy's next action N ticks later. A second Delay within 8 ticks is halved." },
   { "id": "accelerate", "name": "Accelerate", "text": "An ally acts N ticks sooner, but never before the next tick." },
   { "id": "interrupt", "name": "Interrupt", "text": "Cancels a HEAVY intent. The enemy moves to its next intent, which runs after its own delay." },

@@ -129,6 +129,16 @@ export function Timeline({ vm }: { vm: ViewModel }) {
           );
         })}
       </ol>
+      {vm.rules.length ? (
+        <ul className="rules" aria-label="Rules in force">
+          {vm.rules.map((r) => (
+            <li key={r.id}>
+              <Icon name="rule" size={16} /> <b>{r.name}</b> {r.text}
+              {r.left !== undefined ? <span>{pad2(r.left)}t</span> : null}
+            </li>
+          ))}
+        </ul>
+      ) : null}
     </header>
   );
 }

@@ -1,0 +1,20 @@
+[
+  {
+    "id": "writ-blades",
+    "name": "Writ of Arms",
+    "text": "Blade cards cost 1 more Tempo.",
+    "tagCost": {
+      "tag": "blade",
+      "amount": 1
+    }
+  },
+  {
+    "id": "writ-nets",
+    "name": "Writ of Silence",
+    "text": "Net cards cost 1 more Tempo.",
+    "tagCost": {
+      "tag": "net",
+      "amount": 1
+    }
+  }
+]

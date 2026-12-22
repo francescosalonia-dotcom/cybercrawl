@@ -112,6 +112,8 @@ export interface ReactionOfferVM {
 
 export interface ViewModel {
   tick: number;
+  /** Honores M4: rules an enemy has imposed on the crew. */
+  rules: Array<{ id: string; name: string; text: string; left?: number }>;
   /** Campaign L15: the crowd's Clamor, and what the selected action would leave it at (exact preview). */
   clamor: { value: number; max: number; after?: number };
   timeline: Array<TimelineEntry & { name: string; changed: boolean }>;
@@ -146,12 +148,15 @@ const STATUS_LABEL: Record<StatusId, string> = {
   weak: 'Weak',
   exposed: 'Exposed',
   empowered: 'Empowered',
+  riposte: 'Riposte',
+  challenged: 'Challenged',
 };
 
 function statusVMs(s: CombatState, u: Unit): StatusVM[] {
   return u.statuses.map((st) => {
     const timed = st.expiresAt !== undefined;
-    const value = timed ? `${pad2((st.expiresAt ?? 0) - s.tick)}t` : String(st.stacks);
+    // Riposte says how hard it bites and for how long; a challenge has no number.
+    const value = st.id === 'challenged' ? '' : st.id === 'riposte' && timed ? `${st.stacks} · ${pad2((st.expiresAt ?? 0) - s.tick)}t` : timed ? `${pad2((st.expiresAt ?? 0) - s.tick)}t` : String(st.stacks);
     return {
       id: st.id,
       label: STATUS_LABEL[st.id],
@@ -492,6 +497,7 @@ export function buildView(eng: Engine, s: CombatState, sel: Selection, hoverCard
     tick: s.tick,
     clamor: { value: clamorNow, max: RULES.clamorMax, ...(clamorAfter !== clamorNow ? { after: clamorAfter } : {}) },
     timeline,
+    rules: (s.rules ?? []).map((r) => ({ id: r.id, name: r.name, text: r.text, ...(r.expiresAt !== undefined ? { left: r.expiresAt - s.tick } : {}) })),
     ...(forecastName ? { forecastLabel: forecastName } : {}),
     units,
     ...(activeVM ? { active: activeVM } : {}),
@@ -534,6 +540,12 @@ export function logLine(cat: Catalog, s: CombatState, e: GameEvent): string | nu
       return `${n(p.unitId)} is down.`;
     case 'CrowdVoted':
       return p.vote === 'down' ? `Thumbs down! ${n(p.unitId)} is held back ${p.delay} ticks.` : `Thumbs up. ${n(p.unitId)} heals ${p.heal} and is Overclocked.`;
+    case 'RuleImposed':
+      return `${String(p.name)}: ${String(p.text)}`;
+    case 'RuleEnded':
+      return `${String(p.name)} is lifted.`;
+    case 'Mustered':
+      return `${n(p.unitId)} calls the step. The line moves as one.`;
     case 'BossPhase':
       return p.line ? String(p.line) : `${n(p.unitId)} changes tactics.`;
     case 'EnemySummoned':

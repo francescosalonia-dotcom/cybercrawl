@@ -229,6 +229,8 @@ export const RULES = {
   footagePerClamor: 15,
   /** Brutus Kael's crowd vote (GDD §11.4, D7): threshold, Thumbs Down delay, Thumbs Up heal. Summons act this many ticks later. PROVISIONAL. */
   crowdThreshold: 10,
+  /** Honores M4: extra damage a duellist deals to the client it challenged. PROVISIONAL. */
+  duelBonus: 5,
   crowdDelay: 5,
   crowdHeal: 20,
   summonDelay: 2,

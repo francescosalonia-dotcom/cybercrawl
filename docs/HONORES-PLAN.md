@@ -228,7 +228,7 @@ La colonna **G3** dice quanto la fetta dipende dal playtest del Lustrum I: **no*
 
 | # | Fetta | Cosa si costruisce | Accettazione | G3 |
 |---|---|---|---|---|
-| **M4** | Nemici di Campo Marzio e Colli | 8 nemici, 2 élite, `CombatState.rules`, 18 incontri | Incontri nelle fasce §5.9 con le squadre campione | numeri |
+| **M4** ✓ | Nemici di Campo Marzio e Colli | 8 nemici, 2 élite, `CombatState.rules`, 18 incontri | Incontri nelle fasce §5.9 con le squadre campione | numeri |
 | **M5** | Contratti ed eventi | 5 contratti, 10 eventi di run, 4 Curio; i contratti del Lustrum I spariscono dalla bacheca del II | Ogni forza del Lustrum ha almeno un contratto | no |
 | **M6** | Domus e trama | Praetorian Purge, 5 Opere, 12 carte, scelte dei munera 2, 6 e 8, rivelazione | Test per orologio, flag ed esclusioni | no |
 | **M7** | Prefetto Lucan e Comitia II | Boss, Standing Orders, munus *The Prefecture*, conseguenze dei Comitia | Scenario di regressione del boss; anteprima esatta degli ordini | numeri |
@@ -283,8 +283,8 @@ Entrano in `art/REQUESTS.md` solo quando la fetta aggiunge la chiave al manifest
 
 | ID proposto | Soggetto | Quantità | Fetta | Priorità |
 |---|---|---|---|---|
-| REQ-062 | Nemici ed élite del Lustrum II | 10 sprite | M4 | P1 |
-| REQ-063 | Fondali Campo Marzio e Colli | 2 | M4 | P1 |
+| REQ-064 (in coda) | Nemici ed élite del Lustrum II | 10 sprite | M4 | P1 |
+| REQ-065 (in coda) | Fondali Campo Marzio e Colli | 2 | M4 | P1 |
 | REQ-064 | Prefetto Lucan e la sua arena | 1 sprite, 1 fondale | M7 | P1 |
 | REQ-065 | Scena dei Comitia | 1 fondale | M2 | P2 |
 | REQ-066 | Nemici ed élite del Lustrum III | 10 sprite | M9 | P1 |
