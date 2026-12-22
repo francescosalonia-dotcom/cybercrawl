@@ -9,6 +9,7 @@ import { drawScene, hire, hireProblem, householdUpkeep, rollRecruits, settleHous
 import { advanceClock, CLOCK } from './clocks';
 import { advanceOpus, opusProblem, registerOpera, settleOpera, syncOpera } from './opera';
 import { damnatioReason, MUNERA_PER_LUSTRUM } from './cursus';
+import { lastRoadDue } from './scenes';
 import { applyEffects, applyTraitStats, eventAvailable } from './events';
 import { kalendsDue } from './game';
 import type { Character, GameAction, GameState, InterludeEffect, InterludeState, LocationActionDef, Tessera, TesseraBand } from './meta';
@@ -505,20 +506,23 @@ export function reduceDomus(cat: Catalog, game: GameState, action: GameAction): 
             events.push({ type: 'StarterTrioSent', payload: { clients: sent.map((e) => e.payload.characterId), debt: sent.length * RULES.starterTrioDebt } });
           events.push(...sent);
         }
-        // GDD §4: four munera close the Lustrum (the Comitia comes in L16). Lustra II and III reuse
+        // GDD §4: four munera close the Lustrum and its Comitia sits. Lustra II and III reuse
         // Lustrum I contracts until their own content exists (Phase 4).
-        if (d.cursus.munus >= MUNERA_PER_LUSTRUM) {
+        // Honores M2 (H2): Comitia III sits before the last munus. A house from an older save steps back to it.
+        if (d.lustrum === 3 && !d.path && d.cursus.munus >= MUNERA_PER_LUSTRUM - 1) {
+          d.cursus.munus = MUNERA_PER_LUSTRUM - 1;
+          d.cursus.comitiaDue = lastRoadDue(s) ? 3 : 2;
+        }
+        if (d.lustrum < 3 && d.cursus.munus >= MUNERA_PER_LUSTRUM) {
           events.push({ type: 'LustrumEnded', payload: { lustrum: d.lustrum } });
-          // L16: Comitia I sits before Lustrum II's first contract.
-          if (d.lustrum === 1) d.cursus.comitiaDue = 1;
-          if (d.lustrum < 3) {
-            d.lustrum = (d.lustrum + 1) as 1 | 2 | 3;
-            d.cursus.munus = 0;
-            // Redesign I3: Opus effects that last "for a Lustrum" end here.
-            delete d.flags.gallusBlind;
-            delete d.flags.sextusProtection;
-            events.push({ type: 'LustrumBegins', payload: { lustrum: d.lustrum } });
-          }
+          // L16, Honores M2: the Comitia of the Lustrum just closed sits before the next one's first contract.
+          d.cursus.comitiaDue = d.lustrum;
+          d.lustrum = (d.lustrum + 1) as 1 | 2 | 3;
+          d.cursus.munus = 0;
+          // Redesign I3: Opus effects that last "for a Lustrum" end here.
+          delete d.flags.gallusBlind;
+          delete d.flags.sextusProtection;
+          events.push({ type: 'LustrumBegins', payload: { lustrum: d.lustrum } });
         }
       }
       return { state: s, events };

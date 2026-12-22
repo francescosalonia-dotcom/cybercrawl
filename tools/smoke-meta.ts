@@ -649,10 +649,52 @@ try {
   await page.goto(`${BASE}?lustrum=1&munus=0&comitia=1&motion=reduced`);
   await page.getByRole('heading', { name: 'Who buys your debt?' }).waitFor();
   await page.screenshot({ path: `${OUT}/48-comitia.png` });
-  await page.getByRole('button', { name: 'SELL TO GENS CORNELIA' }).click();
+  await page.getByRole('button', { name: 'SELL TO CORNELIA' }).click();
   await page.getByText("THE PUBLICAN'S BOARD").waitFor();
   console.log('✓ Comitia I: Cornelia buys the debt, Lustrum II board open');
   await page.goto(`${BASE}?motion=reduced`);
+  await page.evaluate(() => indexedDB.deleteDatabase('aes-alienum'));
+
+  // Honores M2: Comitia II, then the road to Exile, its last munus and the epilogue.
+  await page.goto(`${BASE}?lustrum=2&comitia=2&motion=reduced`);
+  await page.getByRole('heading', { name: 'How do you take the Praetorship?' }).waitFor();
+  await page.screenshot({ path: `${OUT}/48-comitia-2.png` });
+  await page.getByRole('button', { name: 'BY THE CROWD' }).click();
+  await page.getByRole('button', { name: "THE PUBLICAN'S BOARD" }).waitFor();
+  await page.getByRole('button', { name: /^PATHS/ }).click();
+  await page.getByRole('dialog', { name: 'Where this ends' }).getByText('Exile').waitFor();
+  await page.screenshot({ path: `${OUT}/48-paths.png` });
+  await page.keyboard.press('Escape');
+  await page.goto(`${BASE}?lustrum=3&comitia=3&motion=reduced`);
+  await page.getByRole('heading', { name: 'Which road do you take?' }).waitFor();
+  if (await page.getByRole('button', { name: 'TAKE THE CONSULSHIP' }).isEnabled()) fail('the Consul road should be shut');
+  await page.screenshot({ path: `${OUT}/48-comitia-3.png` });
+  await page.getByRole('button', { name: 'LEAVE ROME' }).click();
+  await page.getByRole('button', { name: "THE PUBLICAN'S BOARD" }).click();
+  if ((await page.getByRole('button', { name: 'SIGN' }).count()) !== 1) fail('the last munus should stand alone on the board');
+  await page.getByRole('heading', { name: 'The Last Gate' }).waitFor();
+  await page.getByRole('button', { name: 'SIGN' }).click();
+  await page.getByRole('button', { name: /^SET OUT/ }).waitFor();
+  await page.waitForTimeout(300);
+  await page.evaluate(async () => {
+    const req = indexedDB.open('aes-alienum');
+    const db: IDBDatabase = await new Promise((res) => (req.onsuccess = () => res(req.result)));
+    const os = db.transaction('saves', 'readwrite').objectStore('saves');
+    const row: any = await new Promise((res) => {
+      const g = os.get('auto');
+      g.onsuccess = () => res(g.result);
+    });
+    row.file.game.run.phase = { kind: 'debrief', outcome: 'success' };
+    row.file.game.run.party[0].dead = true;
+    await new Promise((res) => (os.put(row).onsuccess = () => res(undefined)));
+  });
+  await page.goto(`${BASE}?motion=reduced`);
+  await page.getByRole('button', { name: 'BACK TO THE DOMUS' }).click();
+  await page.getByRole('main', { name: 'Epilogue: Exile' }).waitFor();
+  await page.screenshot({ path: `${OUT}/48-epilogue.png` });
+  await page.getByRole('button', { name: 'FOUND A NEW HOUSE' }).click();
+  await page.getByRole('button', { name: "THE PUBLICAN'S BOARD" }).waitFor();
+  console.log('✓ Comitia II and III, Paths, The Last Gate alone on the board, Exile epilogue, a new house after it');
   await page.evaluate(() => indexedDB.deleteDatabase('aes-alienum'));
 
   // L16: Brutus Kael's fight shows the crowd vote on the timeline.

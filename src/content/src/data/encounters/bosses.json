@@ -36,5 +36,54 @@
     "nextAt": 3
    }
   ]
+ },
+ {
+  "id": "last-gate",
+  "name": "The Last Gate",
+  "seed": 6202,
+  "background": "bg.subura-causeway",
+  "allies": [
+   {
+    "unitId": "augur",
+    "classId": "augur",
+    "slot": 1,
+    "nextAt": 0
+   },
+   {
+    "unitId": "gladiator",
+    "classId": "gladiator",
+    "slot": 2,
+    "nextAt": 1
+   },
+   {
+    "unitId": "medicus",
+    "classId": "medicus",
+    "slot": 3,
+    "nextAt": 3
+   }
+  ],
+  "enemies": [
+   {
+    "unitId": "legionary",
+    "enemyId": "cohort-legionary",
+    "slot": 1,
+    "nextAt": 5,
+    "hp": 43
+   },
+   {
+    "unitId": "optio",
+    "enemyId": "vigiles-optio",
+    "slot": 2,
+    "nextAt": 3,
+    "hp": 170
+   },
+   {
+    "unitId": "enforcer",
+    "enemyId": "vigiles-enforcer",
+    "slot": 3,
+    "nextAt": 7,
+    "hp": 40
+   }
+  ]
  }
 ]

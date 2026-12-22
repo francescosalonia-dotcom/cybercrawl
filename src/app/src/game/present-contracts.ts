@@ -13,7 +13,7 @@ export const PATRON: Record<string, { name: string; seal: string }> = {
   vigiles: { name: 'The Vigiles', seal: 'VG' },
 };
 const DISTRICT: Record<string, string> = { subura: 'Subura', ostia: 'Ostia', 'campo-marzio': 'Campo Marzio', colli: 'The Hills' };
-const KIND: Record<string, string> = { raid: 'RAID', retrieval: 'RETRIEVAL', dataRun: 'DATA RUN', spectacle: 'SPECTACLE', culling: 'CULLING', boss: 'LUSTRUM TARGET' };
+const KIND: Record<string, string> = { raid: 'RAID', retrieval: 'RETRIEVAL', dataRun: 'DATA RUN', spectacle: 'SPECTACLE', culling: 'CULLING', boss: 'LUSTRUM TARGET', final: 'THE LAST MUNUS' };
 
 export interface ContractVM {
   index: number;
@@ -55,7 +55,7 @@ export function buildContracts(cat: Catalog, g: GameState): ContractVM[] {
       denars: o.denars,
       xp: o.xp,
       risk: o.risk,
-      standing: standingLine(contractStanding(o.patron, 'success')),
+      standing: m.kind === 'final' ? 'No extraction. Lose it, and the house ends in exile.' : standingLine(contractStanding(o.patron, 'success')),
     };
   });
 }

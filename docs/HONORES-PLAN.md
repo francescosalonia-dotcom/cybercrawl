@@ -219,7 +219,7 @@ La colonna **G3** dice quanto la fetta dipende dal playtest del Lustrum I: **no*
 |---|---|---|---|---|
 | **M0** ✓ | Misura | `sim:campaign --lustra=3`; nemici +6% per Lustrum nei contenuti provvisori; tabelle D14 per Lustrum. La correzione del bot si fa prima, insieme alla nuova difficoltà del Lustrum I | Zero casate ferme su 500 per bot | no |
 | **M1** ✓ | Alleanze, capitale, salvataggio v5 | Guadagni e rivalità, offerta garantita, *Pay down* del capitale a passi di 500, pannello Paths | Ogni forza raggiunge 60 in uno scenario di test; migrazione 4 → 5 su salvataggi di ogni Lustrum | numeri |
-| **M2** | Scene, Comitia e finali come dati | `SceneDef`, Comitia I migrati, Comitia II e III, `EndingDef`, Exile giocabile con nemici di oggi, epilogo essenziale | Smoke: una casata di prova arriva da Lustrum II all'Exile. Nessun vicolo cieco | no |
+| **M2** ✓ | Scene, Comitia e finali come dati | `SceneDef`, Comitia I migrati, Comitia II e III, `EndingDef`, Exile giocabile con nemici di oggi, epilogo essenziale | Smoke: una casata di prova arriva da Lustrum II all'Exile. Nessun vicolo cieco | no |
 | **M3** | Clienti di alto livello | Slot di loadout ai livelli 3 e 5, 12 capstone, rimpiazzi al livello del Lustrum (H6) | Un test per capstone; `sim:parties` senza squadre sopra il 95% | numeri |
 
 **Mini-gate:** la campagna si gioca dall'inizio a un finale, anche se con nemici provvisori.

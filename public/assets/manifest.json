@@ -1988,6 +1988,29 @@
    "notes": "Damnatio Memoriae screen (campaign L3), the end of a house. No text or letters: the erased name is only chisel marks. Until delivered the screen is plain dark paper."
   },
   {
+   "key": "bg.comitia",
+   "file": "environments/comitia.webp",
+   "group": "Background",
+   "subject": "The voting pens of Campo Marzio at night in the rain: travertine barriers, empty turnstiles with cracked phosphor displays, ballot urns wired to a data trunk, a raised rostrum left empty in the middle distance. Wide, quiet, centre and lower half dark for text and cards. No people in the foreground, no text, no letters.",
+   "size": [
+    3840,
+    1600
+   ],
+   "ratio": "2.4:1",
+   "format": "WebP or PNG, opaque",
+   "alpha": false,
+   "orientation": "Panoramic; quiet centre and lower half for text and cards",
+   "anchor": "centre",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Background of the Comitia and of long scenes (Honores M2). Until delivered the scene uses the ink background."
+  },
+  {
    "key": "icon.alert.30",
    "file": "icons/alert-30.png",
    "group": "Icon",

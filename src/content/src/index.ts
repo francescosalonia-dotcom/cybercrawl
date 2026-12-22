@@ -1,4 +1,4 @@
-import type { Catalog, ClockDef, EndingDef, OpusDef, CurioDef, ImplantDef, TalentDef, EncounterDef, ItemDef, EventCardDef, LocationDef, MunusDef, NewGameDef } from '@aes/engine';
+import type { Catalog, ClockDef, EndingDef, SceneDef, OpusDef, CurioDef, ImplantDef, TalentDef, EncounterDef, ItemDef, EventCardDef, LocationDef, MunusDef, NewGameDef } from '@aes/engine';
 import { z } from 'zod';
 import augurCards from './data/cards/augur.json';
 import gladiatorCards from './data/cards/gladiator.json';
@@ -43,6 +43,8 @@ import recruitsData from './data/recruits.json';
 import locationsData from './data/domus/locations.json';
 import clocksData from './data/domus/clocks.json';
 import operaData from './data/domus/opera.json';
+import longScenes from './data/domus/scenes.json';
+import lastGate from './data/munera/last-gate.json';
 import endingsData from './data/endings.json';
 import campusRaid from './data/munera/campus-raid.json';
 import hillsRetrieval from './data/munera/hills-retrieval.json';
@@ -72,6 +74,7 @@ import {
   enemySchema,
   constructSchema,
   endingSchema,
+  sceneSchema,
   eventCardSchema,
   locationSchema,
   intentSchema,
@@ -133,6 +136,7 @@ export function buildCatalog(): Catalog {
     clocks: byId(z.array(clockSchema).parse(clocksData) as ClockDef[], 'clock'),
     opera: byId(z.array(opusSchema).parse(operaData) as OpusDef[], 'opus'),
     endings: byId(z.array(endingSchema).parse(endingsData) as EndingDef[], 'ending'),
+    scenes: byId(z.array(sceneSchema).parse(longScenes) as SceneDef[], 'scene'),
     items: byId(z.array(itemSchema).parse(itemsData) as ItemDef[], 'item'),
     curios: byId(z.array(curioSchema).parse(curiosData) as CurioDef[], 'curio'),
     implants: byId(z.array(implantSchema).parse(implantsData) as ImplantDef[], 'implant'),
@@ -182,7 +186,7 @@ export function buildCatalog(): Catalog {
     if (cat.encounters[enc.id]) throw new Error(`Duplicate encounter id: ${enc.id}`);
     cat.encounters[enc.id] = enc;
   }
-  for (const raw of [munusZero, streetJob, ostiaRetrieval, suburaCulling, ostiaDataRun, suburaSpectacle, campusRaid, hillsRetrieval, ludusGate, theLudus]) {
+  for (const raw of [munusZero, streetJob, ostiaRetrieval, suburaCulling, ostiaDataRun, suburaSpectacle, campusRaid, hillsRetrieval, ludusGate, theLudus, lastGate]) {
     const m = munusSchema.parse(raw) as MunusDef;
     if (cat.munera[m.id]) throw new Error(`Duplicate munus id: ${m.id}`);
     if (m.generate) {
@@ -210,6 +214,13 @@ export function buildCatalog(): Catalog {
     }
     cat.munera[m.id] = m;
   }
+  // Honores M2: a road that can be taken has its final munus and its epilogue; scenes name real roads.
+  for (const e of Object.values(cat.endings)) {
+    if (!!e.finalMunus !== !!e.epilogue) throw new Error(`ending ${e.id}: a final munus needs an epilogue, and the other way round`);
+    if (e.finalMunus && cat.munera[e.finalMunus]?.kind !== 'final') throw new Error(`ending ${e.id}: ${e.finalMunus} is not a final munus`);
+  }
+  for (const sc of Object.values(cat.scenes))
+    for (const c of sc.choices) for (const e of c.effects) if (e.op === 'path' && !cat.endings[e.ending]) throw new Error(`scene ${sc.id}: unknown ending ${e.ending}`);
   return cat;
 }
 

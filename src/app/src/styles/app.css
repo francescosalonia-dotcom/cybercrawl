@@ -836,13 +836,6 @@ a.link:hover, .link:hover { color: var(--aes-sulfur); }
 .timeline__clamor b { white-space: nowrap; }
 .timeline__after { color: var(--aes-sulfur); font-size: .6em; }
 .tl__vote { font: 700 13px var(--aes-data); color: var(--aes-sulfur); letter-spacing: .1em; }
-/* Campaign L16: Comitia I */
-.comitia__bids { list-style: none; margin: 18px 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; max-width: 1600px; }
-.comitia__bid { display: flex; flex-direction: column; gap: 8px; background: var(--aes-panel); padding: 16px; font: 400 16px var(--aes-body); }
-.comitia__bid b { font: 700 24px var(--aes-title); }
-.comitia__bid small { color: var(--aes-mist); }
-.comitia__bid .aes-action { margin-top: auto; }
-.comitia__note { color: var(--aes-mist); }
 
 /* Interlude redesign I1 (docs/INTERLUDE-REDESIGN.md): city view and place view. 1920×1080 stage. */
 .il { position: absolute; inset: 0; background: var(--aes-ink); overflow: hidden; }
@@ -994,3 +987,29 @@ a.link:hover, .link:hover { color: var(--aes-sulfur); }
 .path .path__met i { color: var(--aes-sulfur); }
 .il__paydown { padding: 2px 8px; font: 600 14px var(--aes-data); white-space: nowrap; }
 .offer__standing { margin: 0; font: 400 16px var(--aes-data); color: inherit; opacity: .8; }
+
+/* Long scenes, Comitia and epilogue (Honores M2) */
+.scene { position: absolute; inset: 0; padding: 56px; display: flex; flex-direction: column; gap: 32px; background: var(--aes-ink) center / cover no-repeat; color: var(--aes-paper); }
+.scene__head h1 { margin: 6px 0 0; font: 700 72px/1 var(--aes-title); }
+.scene__speech { display: flex; gap: 32px; align-items: flex-start; }
+.scene__portrait { width: 300px; height: 360px; flex: none; background: var(--aes-panel); display: grid; place-items: center; overflow: hidden; font: 700 72px var(--aes-title); color: var(--aes-mist); }
+.scene__portrait img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.scene__speech blockquote { margin: 0; display: flex; flex-direction: column; gap: 14px; align-items: flex-start; max-width: 1200px; }
+.scene__speech blockquote b { font: 700 28px var(--aes-title); color: var(--aes-sulfur); }
+.scene__speech blockquote p { margin: 0; font: 400 30px/1.3 var(--aes-body); }
+.scene__speech blockquote small { font: 500 19px var(--aes-data); color: var(--aes-mist); }
+.scene__choices { list-style: none; margin: auto 0 0; padding: 0; display: grid; gap: 16px; }
+.scene__choice { background: var(--aes-panel); border-top: 6px solid var(--aes-sulfur); padding: 22px; display: flex; flex-direction: column; gap: 14px; min-height: 270px; font: 400 21px/1.35 var(--aes-body); }
+.scene__choice b { font: 700 30px var(--aes-title); }
+.scene__choice small { font: 400 16px/1.4 var(--aes-body); color: var(--aes-mist); }
+.scene__choice .aes-action { margin-top: auto; cursor: pointer; }
+.scene__choice .aes-action:disabled { opacity: .4; cursor: default; }
+.scene__choice--shut { border-top-color: var(--aes-steel); color: var(--aes-mist); }
+.epilogue__lines p { margin: 0 0 14px; font: 400 34px/1.3 var(--aes-body); max-width: 1300px; }
+.epilogue__clients { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; overflow-y: auto; align-content: start; flex: 1; min-height: 0; }
+.fate { background: var(--aes-panel); border-left: 6px solid var(--aes-sulfur); padding: 16px 18px; display: flex; flex-direction: column; gap: 6px; font: 400 19px/1.35 var(--aes-body); }
+.fate b { font: 700 26px var(--aes-title); }
+.fate small { font: 500 14px var(--aes-data); letter-spacing: .08em; color: var(--aes-mist); }
+.fate--scarred { border-left-color: var(--aes-mist); }
+.fate--dead { border-left-color: var(--aes-steel); color: var(--aes-mist); }
+.epilogue__next { align-self: flex-start; cursor: pointer; font-size: 26px; padding: .5em 1.4em; }

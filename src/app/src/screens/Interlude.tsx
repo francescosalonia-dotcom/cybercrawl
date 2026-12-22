@@ -815,7 +815,7 @@ export function FinaleScreen({ kind, lustrum, onClose }: { kind: 'munus-zero' | 
         <span className="domus__kicker">LUSTRUM {ROMAN[lustrum - 1]} · CLOSED</span>
         <h1>Lustrum {ROMAN[lustrum]} begins</h1>
         <p>Four munera paid in blood. The ledger turns a page.</p>
-        <p>The Comitia and the new districts open in a later build.</p>
+        <p>The Comitia sits tonight. The city wants an answer.</p>
         <button type="button" className="aes-action" autoFocus onClick={onClose}>
           BACK TO THE DOMUS
         </button>

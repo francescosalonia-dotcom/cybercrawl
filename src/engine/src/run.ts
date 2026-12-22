@@ -11,7 +11,8 @@ import { advanceOpus, openOpera, registerOpera } from './opera';
 import { runStanding, shiftAlliance } from './alliances';
 import { advanceClock } from './clocks';
 import { ALERT, alertLootMult, lockdown, patrolEncounter, reinforce, startingAlert } from './alert';
-import { chooseComitia, contractOffers } from './cursus';
+import { contractOffers } from './cursus';
+import { chooseScene } from './scenes';
 import { drawOffer, offersFor } from './rewards';
 import { curioTesters, resolveCurio } from './curio';
 import { ferrerPrice, playedId, refinable, rollMarket, upgradedId } from './nodes';
@@ -225,7 +226,8 @@ function classOfMember(game: GameState, p: RunMember): string {
 
 /** The living client who can call an emergency extraction (L20), if the munus still allows one. */
 export function emergencyExtractor(cat: Catalog, game: GameState, run: RunState): Id | undefined {
-  if (run.emergencyUsed || !run.contract) return undefined;
+  // H5: nobody walks out of the final munus.
+  if (run.emergencyUsed || !run.contract || munusOf(cat, run).kind === 'final') return undefined;
   return run.party.find((p) => !p.dead && cat.classes[classOfMember(game, p)]?.emergencyExtract)?.characterId;
 }
 
@@ -306,10 +308,11 @@ function signContract(cat: Catalog, game: GameState, index: number): GameReduceR
 export function reduceGame(cat: Catalog, game: GameState, action: GameAction): GameReduceResult {
   // Damnatio Memoriae (L3): the house is gone; only a new house (rebuildHouse) goes on.
   if (game.domus.cursus.ended) return reject(game, 'The house has fallen');
+  if (game.domus.cursus.finished) return reject(game, 'The story of this house is over');
   if (action.type === 'startRun') return startRun(cat, game, action.munusId, action.seed);
   if (action.type === 'signContract') return signContract(cat, game, action.index);
-  if (action.type === 'chooseComitia') {
-    const r = chooseComitia(game, action.patron);
+  if (action.type === 'chooseScene') {
+    const r = chooseScene(cat, game, action.choice);
     return typeof r === 'string' ? reject(game, r) : r;
   }
   if (
@@ -420,7 +423,7 @@ export function reduceGame(cat: Catalog, game: GameState, action: GameAction): G
         if (m.generate) for (const itemId of rollDrops(cat, r, node)) events.push(...gainItem(cat, s, r, itemId));
         if (m.generate) {
           // §7.6 (L5): offers drawn from the Prototype pools by rarity, over the crew's classes.
-          const { count, rareFirst } = offersFor(node, r, m.kind === 'boss');
+          const { count, rareFirst } = offersFor(node, r, m.kind === 'boss' || m.kind === 'final');
           for (let k = 0; k < count; k++) {
             const cards = drawOffer(cat, s, r, r.rng, rareFirst && k === 0).filter((id) => ownerOf(cat, s, id));
             if (!cards.length) continue;
@@ -570,6 +573,7 @@ export function reduceGame(cat: Catalog, game: GameState, action: GameAction): G
       }
       if (choice === 'extract') {
         if (lockdown(run)) return reject(game, 'Lockdown: the Vigiles hold every exit');
+        if (m.kind === 'final') return reject(game, 'There is no way back from the last munus');
         return {
           state: { ...game, run: { ...run, phase: { kind: 'debrief', outcome: 'extracted' } } },
           events: [{ type: 'RunExtracted', payload: { nodeId: node.id, denars: run.denars } }],
@@ -824,7 +828,7 @@ function closeRun(cat: Catalog, game: GameState, outcome: 'success' | 'extracted
     d.gauges.invidia = clampGauge(d.gauges.invidia + RULES.extractInvidia, 0, 100);
   }
   // Honores M1: the patron remembers a job done (and so does its rival) or left half done.
-  if (d.lustrum > 0) for (const c of runStanding(run)) events.push(shiftAlliance(s, c.faction, c.delta));
+  if (d.lustrum > 0 && m.kind !== 'final') for (const c of runStanding(run)) events.push(shiftAlliance(s, c.faction, c.delta));
   if (outcome === 'failed') {
     d.gauges.denars = Math.floor(d.gauges.denars * (1 - WIPE.denarsPct));
     d.gauges.fides = clampGauge(d.gauges.fides + WIPE.fides, 0, 100);
@@ -834,7 +838,7 @@ function closeRun(cat: Catalog, game: GameState, outcome: 'success' | 'extracted
   // §6.7: mourning, Fides −8 for each death; Memoria for the munus (§8.6).
   // A wipe's own Fides hit (§6.8) already carries the grief: mourning does not stack on it (C58).
   if (fallen.length && outcome !== 'failed') d.gauges.fides = clampGauge(d.gauges.fides + RULES.mourningFides * fallen.length, 0, 100);
-  const memoria = memoriaFor(outcome, m.kind === 'boss', fallen);
+  const memoria = memoriaFor(outcome, m.kind === 'boss' || m.kind === 'final', fallen);
   s.profile.memoria += memoria;
   events.push({ type: 'MemoriaGained', payload: { memoria, total: s.profile.memoria } });
   // Snitch (§6.9): someone in the crew talks; the Vigiles hear of it.
@@ -867,6 +871,22 @@ function closeRun(cat: Catalog, game: GameState, outcome: 'success' | 'extracted
     events.push({ type: 'ClassUnlocked', payload: { classId: unlock.classId } });
   }
   delete s.run;
+  // Honores M2: the final munus closes the campaign, no Interlude after it. Lost, whatever the road, it is Exile (H5).
+  if (m.kind === 'final') {
+    const won = outcome === 'success';
+    const ending = won ? (d.path ?? 'exile') : 'exile';
+    d.cursus.finished = { ending, won };
+    // H13: only a final munus won counts as an ending reached.
+    if (won && !s.profile.endings?.includes(ending)) s.profile.endings = [...(s.profile.endings ?? []), ending];
+    return {
+      state: s,
+      events: [
+        { type: 'RunClosed', payload: { munusId: m.id, outcome, denars, components: pay.loot.components, prototypes: pay.prototypes.length } },
+        ...events,
+        { type: 'CampaignEnded', payload: { ending, won } },
+      ],
+    };
+  }
   // Every munus, won or not, is followed by an Interlude (plan §2.1).
   const il = startInterlude(s, newScars);
   s.domus.interlude = il.interlude;

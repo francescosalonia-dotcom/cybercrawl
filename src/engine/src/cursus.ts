@@ -11,10 +11,10 @@ import { newGame } from './game';
 import type { ContractOffer, DamnatioReason, GameState, NewGameDef } from './meta';
 import { nextInt, shuffle } from './rng';
 import { RULES } from './rules';
-import type { Catalog, Faction, GameEvent, Id } from './types';
+import type { Catalog, Faction, Id } from './types';
 
 /** Munera per Lustrum (GDD §4); the last one is the Lustrum's Target (L3, L16). */
-export const MUNERA_PER_LUSTRUM = 4;
+export const MUNERA_PER_LUSTRUM = RULES.muneraPerLustrum;
 
 function mix(a: number, b: number): number {
   let h = 0x811c9dc5;
@@ -29,7 +29,7 @@ function mix(a: number, b: number): number {
 /** True while the house waits in the Domus for its next contract. */
 export function awaitingContract(game: GameState): boolean {
   const d = game.domus;
-  return d.lustrum > 0 && !game.run && !d.interlude && !d.cursus.comitiaDue && d.cursus.munus < MUNERA_PER_LUSTRUM;
+  return d.lustrum > 0 && !game.run && !d.interlude && !d.cursus.comitiaDue && !d.scene && !d.cursus.finished && d.cursus.munus < MUNERA_PER_LUSTRUM;
 }
 
 /** The three contracts on the board now (empty when the house is not choosing one). */
@@ -38,6 +38,8 @@ export function contractOffers(cat: Catalog, game: GameState): ContractOffer[] {
   const d = game.domus;
   // The fourth munus of a Lustrum is its Target (L3; the real boss arrives in L16): only boss contracts then.
   const lastOne = d.cursus.munus === MUNERA_PER_LUSTRUM - 1;
+  // Honores M2: in Lustrum III it is the munus of the road chosen at Comitia III.
+  const finalMunus = lastOne && d.path ? cat.endings[d.path]?.finalMunus : undefined;
   // §9.1 (L14): at a Dignitas extreme the other side's patrons shut their doors; the near side pays more.
   const closed = closedPatrons(game);
   const favoured = favouredPatron(game);
@@ -45,11 +47,11 @@ export function contractOffers(cat: Catalog, game: GameState): ContractOffer[] {
   const templates = Object.values(cat.munera).filter(
     (m) =>
       m.kind !== 'tutorial' &&
-      (m.kind === 'boss') === lastOne &&
+      (finalMunus ? m.id === finalMunus : m.kind !== 'final' && (m.kind === 'boss') === lastOne) &&
       m.generate &&
       (m.lustra ?? [1]).includes(d.lustrum as 1 | 2 | 3) &&
       (m.conditions ?? []).every((c) => checkCondition(game, c)) &&
-      (m.kind === 'boss' || patronsOf(m).length > 0),
+      (lastOne || patronsOf(m).length > 0),
   );
   if (!templates.length) return [];
   const rng = { seed: mix(d.rng.seed, d.lustrum * 64 + d.cursus.munus), cursor: 0 };
@@ -122,25 +124,4 @@ export function rebuildHouse(cat: Catalog, def: NewGameDef, fallen: GameState, s
   const cut = rebuildDebtCut(fallen);
   for (const l of g.domus.debt) l.principal = Math.round((l.principal * (1 - cut)) / 100) * 100;
   return g;
-}
-
-/**
- * Comitia I (GDD §4, §9.2; campaign L16): one patron buys every line of the debt. It becomes a
- * single line at 1.5%, the house is bound to that patron (alliance) and the choice is remembered.
- */
-export function chooseComitia(game: GameState, patron: Faction): { state: GameState; events: GameEvent[] } | string {
-  const d = game.domus;
-  if (d.cursus.comitiaDue !== 1) return 'No Comitia is sitting';
-  if (!(RULES.comitiaPatrons as readonly string[]).includes(patron)) return 'That patron is not bidding';
-  const s = structuredClone(game);
-  const sd = s.domus;
-  const principal = sd.debt.reduce((n, l) => n + l.principal, 0);
-  sd.debt = [{ creditor: patron, principal, rate: RULES.comitiaRate, missed: 0 }];
-  // Redesign I3: an Opus finished for this patron's side weighs in their favour.
-  const opusBonus = (patron === 'collegia' && sd.flags['opus-sextus-protection-done']) || (patron === 'flavia' && sd.flags['opus-aurelia-votes-done']) ? RULES.comitiaOpusAlliance : 0;
-  sd.alliances[patron] = Math.min(100, (sd.alliances[patron] ?? 0) + RULES.comitiaAlliance + opusBonus);
-  sd.cursus.comitia = { ...sd.cursus.comitia, '1': patron };
-  delete sd.cursus.comitiaDue;
-  sd.flags[`comitia1-${patron}`] = true;
-  return { state: s, events: [{ type: 'ComitiaChosen', payload: { comitia: 1, patron, principal, rate: RULES.comitiaRate } }] };
 }

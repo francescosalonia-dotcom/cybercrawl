@@ -4,7 +4,7 @@
  * contract = best fee per point of risk; run = the run bot (playRun); Interlude = playInterlude
  * (Fabrica, then Negotiate; Kalends paid when the denars are there).
  */
-import { chooseComitia, contractOffers, newGame, rebuildHouse, reduceGame, totalDebt, type Catalog, type Faction, type GameState, type NewGameDef } from '@aes/engine';
+import { contractOffers, currentScene, sceneChoiceProblem, newGame, rebuildHouse, reduceGame, totalDebt, type Catalog, type Faction, type GameState, type Id, type NewGameDef } from '@aes/engine';
 import type { BotName } from './bots';
 import { configureKits, playInterlude, playRun, type RunReport } from './run';
 
@@ -45,17 +45,19 @@ export function lustrumStart(cat: Catalog, def: NewGameDef, seed: number): GameS
   return g;
 }
 
-/** Honores M0 policy: the debt goes to the patron the house stands best with (first listed on a tie). */
-function sitComitia(cat: Catalog, game: GameState): GameState {
-  void cat;
-  const patrons: Faction[] = ['collegia', 'cornelia', 'flavia', 'claudia'];
-  const best = patrons.reduce((a, b) => ((game.domus.alliances[b] ?? 0) > (game.domus.alliances[a] ?? 0) ? b : a));
-  const r = chooseComitia(game, best);
-  return typeof r === 'string' ? game : r.state;
-}
+/** Which force each Comitia answer leans on (bot policy). */
+const LEAN: Record<Id, Faction> = { law: 'curia', force: 'legio', faith: 'augurum', crowd: 'collegia' };
 
-/** The last Lustrum's fourth munus is closed and its Interlude too (Lustrum III does not roll over). */
-const campaignOver = (g: GameState) => g.domus.lustrum === 3 && g.domus.cursus.munus >= 4 && !g.domus.interlude;
+/** Honores M2 policy: a Comitia goes to the force the house stands best with; the last one to the first road open. */
+function answerScene(cat: Catalog, start: GameState): GameState {
+  let game = start;
+  for (let def = currentScene(cat, game), guard = 0; def && guard < 4; def = currentScene(cat, game), guard++) {
+    const at = (id: Id) => game.domus.alliances[LEAN[id] ?? (id as Faction)] ?? 0;
+    const pick = def.choices.filter((c) => !sceneChoiceProblem(cat, game, c)).reduce((a, b) => (at(b.id) > at(a.id) ? b : a));
+    game = reduceGame(cat, game, { type: 'chooseScene', choice: pick.id }).state;
+  }
+  return game;
+}
 
 /** Plays a house from its current Lustrum to the end of Lustrum `lastLustrum` (default: Lustrum I only). */
 export function playHouse(cat: Catalog, start: GameState, bot: BotName, seed: number, lastLustrum: 1 | 2 | 3 = 1): HouseReport {
@@ -64,8 +66,8 @@ export function playHouse(cat: Catalog, start: GameState, bot: BotName, seed: nu
   const errors: string[] = [];
   for (let k = 0; k < 4 * lastLustrum + 4; k++) {
     if (game.domus.cursus.ended) return { end: 'damnatio', munera: rows, opera: operaTally(game), game, errors };
-    if (game.domus.lustrum > lastLustrum || campaignOver(game)) return { end: 'closed', munera: rows, opera: operaTally(game), game, errors };
-    if (game.domus.cursus.comitiaDue) game = sitComitia(cat, game);
+    if (game.domus.lustrum > lastLustrum || game.domus.cursus.finished) return { end: 'closed', munera: rows, opera: operaTally(game), game, errors };
+    game = answerScene(cat, game);
     const offers = contractOffers(cat, game);
     if (!offers.length) return { end: 'stalled', munera: rows, opera: operaTally(game), game, errors: [...errors, `no contracts at munus ${game.domus.cursus.munus}`] };
     const best = offers.map((o, i) => ({ i, v: o.denars / o.risk })).sort((a, b) => b.v - a.v)[0]!.i;
@@ -81,7 +83,8 @@ export function playHouse(cat: Catalog, start: GameState, bot: BotName, seed: nu
     game = reduceGame(cat, game, { type: 'closeRun' }).state;
     const il = playInterlude(cat, game);
     game = il.game;
-    const paid = il.events.some((e) => e.type === 'KalendsPaid');
+    // The last munus has no Kalends after it.
+    const paid = il.events.some((e) => e.type === 'KalendsPaid') || !!game.domus.cursus.finished;
     rows.push({
       lustrum,
       munus: munus + 1,

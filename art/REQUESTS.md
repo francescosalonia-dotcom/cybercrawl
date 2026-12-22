@@ -66,6 +66,7 @@ Stati: `proposed` (design non ancora approvato: **non lavorarla**) → `open` �
 | REQ-060 | `card.speculator.*` ×16 | `cards/speculator.<carta>.png` | Le 16 carte dello Speculator (4 Core, 6 Loadout, 6 Prototype): Tag Target, Smoke Step, Pocket the Take, Dead Drop, Trip Wire, Fence the Goods, Long Lens, Knife in the Crowd, Vanish, Ghost Protocol, Lowball, Shadow, Skim, Snitch Wire, Blackmail, Big Score. 768×768, nessun testo; soggetto nel campo `subject` del manifest. | P2 | verified | Claude, 2026-12-21 |
 | REQ-061 | `portrait.lares` | `characters/portrait-lares.png` | **Il volto della Lares**, la voce della casa e guida del tutorial: compare di fianco a ogni suo messaggio per tutta la prima run, poi nel Lararium e nelle carte evento in cui parla lei. Ora un busto disegnato in codice. | P1 | open | Francesco, 2026-12-22 |
 | REQ-062 | `icon.patron.curia`, `icon.patron.legio` | `icons/patron-<id>.png` | Sigilli della Curia e della Legio sulla bacheca dei contratti (dal Lustrum II, Honores M1). Stesse specifiche di REQ-018; soggetti nel campo `subject` del manifest. Ora iniziali in un cerchio tratteggiato. | P2 | open | Claude, 2026-12-22 |
+| REQ-063 | `bg.comitia` | `environments/comitia.webp` | Fondale dei Comitia e delle scene lunghe (Honores M2): i recinti di voto di Campo Marzio di notte, sotto la pioggia, senza persone né scritte. Stesse specifiche di `bg.damnatio`; metà bassa e centro scuri, perché sopra ci vanno testo e carte. Ora fondo scuro senza immagine. | P2 | open | Claude, 2026-12-22 |
 
 ### Dettagli
 

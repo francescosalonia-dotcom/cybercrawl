@@ -217,7 +217,7 @@ const eventConditionSchemaRef = () => z.lazy(() => eventConditionSchema);
 export const munusSchema = z.object({
   id: z.string(),
   name: z.string(),
-  kind: z.enum(['raid', 'retrieval', 'dataRun', 'spectacle', 'culling', 'tutorial', 'boss']),
+  kind: z.enum(['raid', 'retrieval', 'dataRun', 'spectacle', 'culling', 'tutorial', 'boss', 'final']),
   patrons: z.array(faction).min(1).optional(),
   districts: z.array(z.string().regex(/^[a-z][a-z0-9-]*$/)).min(1).optional(),
   lustra: z.array(z.union([z.literal(1), z.literal(2), z.literal(3)])).min(1).optional(),
@@ -331,12 +331,44 @@ export const eventCardSchema = z.object({
   due: z.boolean().optional(),
 });
 
+const spokenLine = z.string().min(1).refine(wordsMax(14), 'dialogue: at most 14 words');
+
 /** Endings (GDD §10.4; Honores M1). */
 export const endingSchema = z.object({
   id: z.string().regex(/^[a-z][a-z0-9-]*$/),
   name: z.string().min(1).max(24),
   text: z.string().refine(wordsMax(14), 'ending text: at most 14 words'),
   requires: z.array(z.object({ label: z.string().min(1).max(40), when: eventConditionSchema, secret: z.boolean().optional() })),
+  finalMunus: z.string().optional(),
+  epilogue: z
+    .object({
+      won: z.array(spokenLine).min(1).max(8),
+      lost: z.array(spokenLine).min(1).max(8).optional(),
+      clients: z.object({ alive: z.array(spokenLine).min(1), scarred: z.array(spokenLine).min(1), dead: z.array(spokenLine).min(1) }),
+    })
+    .optional(),
+});
+
+/** Long scenes and Comitia (Honores M2). */
+export const sceneSchema = z.object({
+  id: z.string().regex(/^[a-z][a-z0-9-]*$/),
+  kicker: z.string().max(48),
+  title: z.string().max(48),
+  speaker: z.string(),
+  speakerName: z.string(),
+  lines: z.array(spokenLine).min(1).max(8),
+  choices: z
+    .array(
+      z.object({
+        id: z.string(),
+        label: z.string().refine(wordsMax(4), 'choice label: at most 4 words'),
+        note: spokenLine.optional(),
+        effects: z.array(z.union([eventEffectSchema, z.object({ op: z.literal('sellDebt'), patron: faction }), z.object({ op: z.literal('path'), ending: z.string() })])),
+        conditions: z.array(eventConditionSchema).optional(),
+      }),
+    )
+    .min(1)
+    .max(5),
 });
 
 /* Domus locations (GDD §8.3) */
