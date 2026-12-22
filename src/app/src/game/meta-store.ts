@@ -93,6 +93,8 @@ export const useMeta = create<MetaStore>((set, get) => ({
         const g = devHouse(Number(q.get('lustrum')) || 1, Number(q.get('munus')) || 0);
         // ?damnatio=1 shows a fallen house (screen tests only).
         if (q.has('damnatio')) g.domus.cursus.ended = { reason: 'kalends', lustrum: g.domus.lustrum, munus: g.domus.cursus.munus };
+        // As a real fall does: the screen tells what the next debt opens at (C76).
+        if (q.has('damnatio')) g.profile.lifetime.damnatio = 1;
         // ?comitia=1: Lustrum I just ended and the Comitia sits (campaign L16).
         if (q.has('comitia')) {
           g.domus.lustrum = 2;

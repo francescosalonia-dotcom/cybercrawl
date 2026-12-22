@@ -4,7 +4,7 @@
  * contract = best fee per point of risk; run = the run bot (playRun); Interlude = playInterlude
  * (Fabrica, then Negotiate; Kalends paid when the denars are there).
  */
-import { contractOffers, newGame, reduceGame, totalDebt, type Catalog, type GameState, type NewGameDef } from '@aes/engine';
+import { contractOffers, newGame, rebuildHouse, reduceGame, totalDebt, type Catalog, type GameState, type NewGameDef } from '@aes/engine';
 import type { BotName } from './bots';
 import { configureKits, playInterlude, playRun, type RunReport } from './run';
 
@@ -26,6 +26,8 @@ export interface HouseReport {
   errors: string[];
   /** Redesign I4: Opera ended in this house, by id. */
   opera: Record<string, 'done' | 'failed'>;
+  /** The house as it stood at the end (its profile goes to the next one). */
+  game: GameState;
 }
 
 const operaTally = (g: GameState): HouseReport['opera'] =>
@@ -45,19 +47,19 @@ export function playHouse(cat: Catalog, start: GameState, bot: BotName, seed: nu
   const rows: MunusRow[] = [];
   const errors: string[] = [];
   for (let k = 0; k < 8; k++) {
-    if (game.domus.cursus.ended) return { end: 'damnatio', munera: rows, opera: operaTally(game), errors };
-    if (game.domus.lustrum > 1) return { end: 'closed', munera: rows, opera: operaTally(game), errors };
+    if (game.domus.cursus.ended) return { end: 'damnatio', munera: rows, opera: operaTally(game), game, errors };
+    if (game.domus.lustrum > 1) return { end: 'closed', munera: rows, opera: operaTally(game), game, errors };
     const offers = contractOffers(cat, game);
-    if (!offers.length) return { end: 'stalled', munera: rows, opera: operaTally(game), errors: [...errors, `no contracts at munus ${game.domus.cursus.munus}`] };
+    if (!offers.length) return { end: 'stalled', munera: rows, opera: operaTally(game), game, errors: [...errors, `no contracts at munus ${game.domus.cursus.munus}`] };
     const best = offers.map((o, i) => ({ i, v: o.denars / o.risk })).sort((a, b) => b.v - a.v)[0]!.i;
     const munus = game.domus.cursus.munus;
     const munusId = offers[best]!.munusId;
     const signed = reduceGame(cat, game, { type: 'signContract', index: best });
-    if (signed.events[0]?.type === 'ActionRejected') return { end: 'stalled', munera: rows, opera: operaTally(game), errors: [...errors, String(signed.events[0].payload.reason)] };
+    if (signed.events[0]?.type === 'ActionRejected') return { end: 'stalled', munera: rows, opera: operaTally(game), game, errors: [...errors, String(signed.events[0].payload.reason)] };
     game = configureKits(cat, signed.state);
     const { game: after, report } = playRun(cat, game, bot, seed * 977 + k);
     game = after;
-    if (report.outcome === 'stalled') return { end: 'stalled', munera: rows, opera: operaTally(game), errors: [...errors, `run stalled at ${report.nodes.at(-1) ?? 'start'}`] };
+    if (report.outcome === 'stalled') return { end: 'stalled', munera: rows, opera: operaTally(game), game, errors: [...errors, `run stalled at ${report.nodes.at(-1) ?? 'start'}`] };
     game = reduceGame(cat, game, { type: 'closeRun' }).state;
     const il = playInterlude(cat, game);
     game = il.game;
@@ -74,5 +76,33 @@ export function playHouse(cat: Catalog, start: GameState, bot: BotName, seed: nu
     });
     if (game.domus.interlude && !game.domus.cursus.ended) errors.push(`Interlude left open after munus ${munus + 1}`);
   }
-  return { end: 'stalled', munera: rows, opera: operaTally(game), errors: [...errors, 'too many munera'] };
+  return { end: 'stalled', munera: rows, opera: operaTally(game), game, errors: [...errors, 'too many munera'] };
+}
+
+export interface CareerHouse extends HouseReport {
+  /** 1 = the first house, straight out of the Munus Zero; 2 = the one rebuilt after its Damnatio; … */
+  house: number;
+}
+
+/**
+ * One player's career (C76): the Munus Zero until it is done, then house after house on the same
+ * profile until one closes Lustrum I (or `maxHouses`). Shows whether what the profile keeps
+ * after a Damnatio makes the next attempt easier.
+ */
+export function playCareer(cat: Catalog, def: NewGameDef, bot: BotName, seed: number, maxHouses = 5): CareerHouse[] {
+  let game = newGame(cat, def, 7000 + seed);
+  for (let attempt = 1; attempt <= 20 && game.domus.lustrum === 0; attempt++) {
+    game = configureKits(cat, reduceGame(cat, game, { type: 'startRun', munusId: 'munus-zero', seed: seed * 31 + attempt }).state);
+    game = playRun(cat, game, bot, seed * 977 + attempt).game;
+    game = playInterlude(cat, reduceGame(cat, game, { type: 'closeRun' }).state).game;
+  }
+  const out: CareerHouse[] = [];
+  if (game.domus.lustrum === 0) return out;
+  for (let house = 1; house <= maxHouses; house++) {
+    const r = playHouse(cat, game, bot, seed * 53 + house);
+    out.push({ ...r, house });
+    if (r.end !== 'damnatio') break;
+    game = rebuildHouse(cat, def, r.game, 7000 + seed * 101 + house);
+  }
+  return out;
 }

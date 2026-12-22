@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { RULES } from '@aes/engine';
 import { artMeta, artUrl } from '../game/assets';
 import { catalog } from '../game/engine';
 import { useMeta } from '../game/meta-store';
@@ -130,7 +131,7 @@ export function DomusScreen() {
         </p>
         {vm.cursus && vm.cursus.missedInARow > 0 ? (
           <p className="ledger__warn" role="status">
-            Kalends missed in a row: <b>{vm.cursus.missedInARow} of 3</b>. A third ends the house.
+            Kalends missed in a row: <b>{vm.cursus.missedInARow} of {RULES.damnatioMissed}</b>. {vm.cursus.missedInARow >= RULES.damnatioMissed - 1 ? 'Miss the next and the house falls.' : null}
           </p>
         ) : null}
         {vm.cursus ? <Clocks clocks={vm.clocks} /> : null}

@@ -1,9 +1,10 @@
+import { rebuildDebtCut } from '@aes/engine';
 import { artUrl } from '../game/assets';
 import { useMeta } from '../game/meta-store';
 
 const ROMAN = ['', 'I', 'II', 'III'];
 const REASON = {
-  kalends: 'Three Kalends missed in a row. The Exactores took the door.',
+  kalends: 'Two Kalends missed in a row. The Exactores took the door.',
   vendetta: 'Rome turned on the house, and no friend stood at the door.',
 } as const;
 
@@ -13,6 +14,7 @@ export function DamnatioScreen() {
   const rebuild = useMeta((s) => s.rebuild);
   const end = game.domus.cursus.ended!;
   const bg = artUrl('bg.damnatio');
+  const cut = Math.round(rebuildDebtCut(game) * 100);
   const kept = Object.values(game.profile.collection).reduce((n, k) => n + k, 0);
   return (
     <main className="stub finale damnatio" data-art-key="bg.damnatio" style={bg ? { backgroundImage: `linear-gradient(90deg, rgba(13,12,10,.92) 0%, rgba(13,12,10,.75) 38%, rgba(13,12,10,.1) 70%), url(${bg})` } : undefined}>
@@ -24,6 +26,7 @@ export function DamnatioScreen() {
       <p>
         What the family learned stays: {kept} stabilized card{kept === 1 ? '' : 's'}, {game.profile.memoria} Memoria.
       </p>
+      {cut > 0 ? <p>The creditors settle for less: the next debt opens {cut}% lower.</p> : null}
       <button type="button" className="aes-action" autoFocus onClick={() => void rebuild()}>
         FOUND A NEW HOUSE
       </button>

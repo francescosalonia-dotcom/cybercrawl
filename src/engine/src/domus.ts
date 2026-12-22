@@ -457,7 +457,7 @@ export function reduceDomus(cat: Catalog, game: GameState, action: GameAction): 
       const upkeep = householdUpkeep(game);
       if (upkeep && s.domus.debt.length) biggestLine(s).principal += upkeep;
       s.domus.interlude!.kalends = 'missed';
-      // §8.4, §9.2: every missed Kalends moves the collectors closer; three in a row ends the house (L3).
+      // §8.4, §9.2: every missed Kalends moves the collectors closer; RULES.damnatioMissed in a row end the house (L3, C76).
       s.domus.cursus.missedInARow += 1;
       const events: GameEvent[] = [{ type: 'KalendsMissed', payload: { due: kalendsToPay(game), inARow: s.domus.cursus.missedInARow } }];
       events.push(...advanceClock(s, CLOCK.exactores, 1));
@@ -481,6 +481,8 @@ export function reduceDomus(cat: Catalog, game: GameState, action: GameAction): 
       if (d.lustrum === 0 && !s.profile.flags.munusZeroDone) events.push(...sendStandIns(cat, s, standInsDue(cat, s), RULES.standInDebt));
       if (s.profile.flags.munusZeroDone && d.lustrum === 0) {
         d.lustrum = 1;
+        // C76: Kalends missed during the Munus Zero stay out of the Damnatio count (the debt keeps them).
+        d.cursus.missedInARow = 0;
         events.push({ type: 'LustrumBegins', payload: { lustrum: 1 } });
       }
       if (d.lustrum > 0) {
