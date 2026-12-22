@@ -354,6 +354,8 @@ export interface EncounterDef {
   boons?: CombatBoons;
   /** Campaign L16: the crowd votes on this enemy every N ticks. */
   crowdVote?: { unitId: Id; every: number };
+  /** Honores M0: enemy HP and damage multiplier (contracts replayed in a later Lustrum). Absent = 1. */
+  enemyScale?: number;
 }
 
 /** Imago boons a fight starts with (GDD §8.6, campaign L13). */
@@ -498,6 +500,8 @@ export interface CombatState {
   /** Campaign L16: the crowd votes on a boss every `every` ticks (GDD §11.4). */
   crowd?: { unitId: Id; every: number; nextAt: number };
   scriptedScar?: Id;
+  /** Honores M0: enemy HP and damage multiplier. Absent = 1. */
+  enemyScale?: number;
   /** Consumables carried in the backpack (campaign L6): used with `useItem`, handed back to the run after the fight. */
   items?: Array<{ itemId: Id; qty: number }>;
   /** Votives active in this fight (their combat triggers). */

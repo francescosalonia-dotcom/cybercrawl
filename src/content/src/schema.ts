@@ -221,6 +221,7 @@ export const munusSchema = z.object({
   patrons: z.array(faction).min(1).optional(),
   districts: z.array(z.string().regex(/^[a-z][a-z0-9-]*$/)).min(1).optional(),
   lustra: z.array(z.union([z.literal(1), z.literal(2), z.literal(3)])).min(1).optional(),
+  tier: z.union([z.literal(1), z.literal(2), z.literal(3)]).optional(),
   conditions: z.array(eventConditionSchemaRef()).optional(),
   fee: z.tuple([z.number().int().min(0), z.number().int().min(0)]).refine(([a, b]) => a <= b, 'fee: min ≤ max').optional(),
   risk: z.union([z.literal(1), z.literal(2), z.literal(3)]).optional(),

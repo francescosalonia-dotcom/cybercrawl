@@ -363,6 +363,8 @@ export interface MunusDef {
   districts?: Id[];
   /** Lustra in which the Publican offers it. */
   lustra?: Array<1 | 2 | 3>;
+  /** Honores M0: the Lustrum its fights are tuned for (default 1); a later one makes its enemies tougher. */
+  tier?: 1 | 2 | 3;
   conditions?: Condition[];
   /** Fee range in denars; the offer rolls a value in 50s. */
   fee?: [number, number];

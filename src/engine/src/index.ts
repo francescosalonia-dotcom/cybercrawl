@@ -23,7 +23,7 @@ export { newGame, characterMaxHp, kalendsDue, totalDebt } from './game';
 export { SAVE_VERSION, MIGRATIONS, toSave, fromSave } from './save';
 export type { SaveFile, Migration } from './save';
 export { patternOf } from './combat';
-export { reduceGame, startRun, encounterFromRun, reachableNodes, munusOf, nodeOf, mapOf, runPayout, levelFor, meanClamor, spectacleBonus, partyLootBonus, emergencyExtractor } from './run';
+export { reduceGame, startRun, enemyScale, encounterFromRun, reachableNodes, munusOf, nodeOf, mapOf, runPayout, levelFor, meanClamor, spectacleBonus, partyLootBonus, emergencyExtractor } from './run';
 export type { GameReduceResult, RunPayout } from './run';
 export { kitSwapProblem, takeProblem, ownerOf, coreCards } from './deck';
 export { checkCondition, eventAvailable, applyEffects, readPath } from './events';
@@ -35,7 +35,7 @@ export { chooseComitia, contractOffers, awaitingContract, lustrumTargetNext, dam
 export { ALERT, alertTier, alertLootMult, lockdown, startingAlert, patrolEncounter, reinforce, type AlertTier } from './alert';
 export { rarityWeights, rollRarity, prototypePool, drawOffer, offersFor } from './rewards';
 export { slotsUsed, hasRoomFor, componentRoom, gainItem, rollDrops, shardValue } from './items';
-export { itemUsability, upcomingIntents, crewSight, constructsUp } from './combat';
+export { itemUsability, intentLabel, scaledDamage, upcomingIntents, crewSight, constructsUp } from './combat';
 export { curioTesters, resolveCurio, outcomeFor } from './curio';
 export { baseCardId, upgradedId, playedId, refinable, priceOf, rollMarket, ferrerPrice } from './nodes';
 export { chromeLoad, implantProblem, aurumUpkeep } from './chrome';
