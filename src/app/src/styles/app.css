@@ -64,7 +64,7 @@ button { font: inherit; color: inherit; }
 [data-motion='reduced'] .backdrop__rain { animation: none; }
 
 .unit {
-  /* The unit hangs from the ground line: figure above, intent band and plate below (DECISIONS C73). */
+  /* The unit hangs from the ground line: figure above, plate and intent band below (DECISIONS C73, C74). */
   position: absolute; top: 444px; width: 300px; transform: translateX(-50%);
   display: flex; flex-direction: column; align-items: center; z-index: 2;
 }
@@ -109,9 +109,9 @@ button { font: inherit; color: inherit; }
 .unit--active .plate { border-left-color: var(--aes-sulfur); }
 .unit--enemy .plate { border-left-color: var(--aes-paper); }
 .unit--targeted .plate { outline: 3px solid var(--aes-sulfur); }
-.plate__top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.plate__top { min-height: 27px; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .plate__name { font: 700 24px/1 var(--aes-title); letter-spacing: .01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.unit--compact .plate__name { font-size: 20px; }
+.unit--compact .plate__name { font-size: 20px; line-height: 24px; }
 .plate__hp { font: 500 20px var(--aes-data); white-space: nowrap; }
 .plate__hp small { font-size: 13px; opacity: .8; }
 .plate__hp s { opacity: .6; }
@@ -119,15 +119,16 @@ button { font: inherit; color: inherit; }
 .plate__bar { position: relative; height: 6px; background: #3a4a5c; margin: 6px 0 6px; }
 .plate__bar-fill { position: absolute; inset: 0 auto 0 0; background: var(--aes-paper); transition: width var(--aes-motion); }
 .plate__bar-loss { position: absolute; top: 0; bottom: 0; background: repeating-linear-gradient(45deg, var(--aes-sulfur) 0 4px, transparent 4px 7px); }
-.unit--enemy .plate { margin-top: 0; }
-.unit--enemy .plate--dense { padding-block: 5px 4px; }
-.unit--enemy .plate--dense .plate__bar { margin-block: 3px 4px; }
-.unit--enemy .plate--packed { padding-block: 2px 3px; }
-.unit--enemy .plate--packed .plate__bar { height: 4px; margin-block: 1px 3px; }
-.plate--packed .plate__hp { font-size: 17px; line-height: 19px; }
 .plate--dense .plate__chips { gap: 3px; min-height: 18px; }
 .plate--dense .chip { font-size: 11px; line-height: 14px; padding: 0 4px; gap: 3px; }
-.plate__chips { display: flex; flex-wrap: wrap; gap: 4px; min-height: 22px; }
+.plate__chips { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 4px; min-height: 22px; }
+.field__stage--chips-2 .unit--enemy .plate__chips { min-height: 34px; }
+.field__stage--chips-3 .unit--enemy .plate__chips { min-height: 52px; }
+.field__stage--chips-3 .unit--enemy .plate { padding-bottom: 4px; }
+.field__stage--chips-3 .unit--enemy .intent { min-height: 44px; padding-block: 2px; }
+.field__stage--chips-3 .unit--enemy .intent__label { line-height: 20px; }
+.field__stage--chips-3 .unit--enemy .intent__row--sub { height: 19px; }
+.field__stage--chips-2 .intent__ahead, .field__stage--chips-3 .intent__ahead { max-height: 12px; white-space: nowrap; text-overflow: ellipsis; }
 .chip { display: inline-flex; align-items: center; gap: 4px; font: 500 13px var(--aes-data); padding: 1px 6px; background: var(--aes-panel); color: var(--aes-paper); white-space: nowrap; }
 .chip--block { background: var(--aes-mist); color: var(--aes-ink); }
 .chip--marked, .chip--exposed { background: var(--aes-sulfur); color: var(--aes-ink); }
@@ -136,8 +137,9 @@ button { font: inherit; color: inherit; }
 .chip--next { border: 1px dashed var(--aes-sulfur); background: transparent; }
 .plate__toll { margin-top: 6px; font: 700 16px var(--aes-title); color: var(--aes-sulfur); display: flex; gap: 6px; align-items: center; }
 
-/* Next move: a fixed band under the enemy's feet, never over the art. */
-.intent-band { margin-top: 8px; width: 270px; min-height: 54px; }
+/* Next move: a band under the enemy's plate, never over the art. */
+/* Hangs from the plate, whose height is the same for every enemy. */
+.intent-band { margin-top: 0; width: 270px; min-height: 54px; }
 .unit--compact .intent-band { width: 220px; }
 .intent {
   min-height: 54px; box-sizing: border-box; background: var(--aes-paper); color: var(--aes-ink); padding: 5px 10px 4px;
