@@ -1,0 +1,27 @@
+{
+  "mimus.idle": {
+    "src": "/assets/characters/mimus-idle.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.47917,
+      0.97969
+    ],
+    "facing": "right"
+  },
+  "brutus.idle": {
+    "src": "/assets/characters/brutus-idle.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.51738,
+      0.97969
+    ],
+    "facing": "left"
+  },
+  "bg.ludus-arena": {
+    "src": "/assets/environments/ludus-arena.webp",
+    "width": 3840,
+    "height": 1600
+  }
+}
