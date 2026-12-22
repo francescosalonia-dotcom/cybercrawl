@@ -116,8 +116,8 @@ function FxLayer({ items }: { items: FxItem[] }) {
 }
 
 /**
- * The enemy's next move, in the band between its feet and its plate: always two rows
- * in the same place for every enemy, so it never covers the art (DECISIONS C73).
+ * The enemy's next move, in the band under its plate: plates line up with the crew's and
+ * the moves line up with each other, never over the art (DECISIONS C73, C74).
  */
 function IntentBadge({ u }: { u: UnitVM }) {
   const it = u.intent;
@@ -167,6 +167,16 @@ function IntentBadge({ u }: { u: UnitVM }) {
   );
 }
 
+function chipCount(u: UnitVM): number {
+  return u.statuses.length + u.conditions.length + (u.block || u.preview?.block ? 1 : 0) + (u.side === 'ally' ? 1 : 0) + (u.preview?.nextAt !== undefined ? 1 : 0);
+}
+
+/** Rows of chips the busiest enemy needs: every enemy plate reserves them, so the moves below stay level. */
+function enemyChipRows(enemies: UnitVM[]): 1 | 2 | 3 {
+  const most = Math.max(0, ...enemies.map(chipCount));
+  return most > 4 ? 3 : most > 2 ? 2 : 1;
+}
+
 function UnitView({ u, x, compact }: { u: UnitVM; x: number; compact: boolean }) {
   const setTarget = useGame((s) => s.setTarget);
   const inspect = useGame((s) => s.inspect);
@@ -182,7 +192,7 @@ function UnitView({ u, x, compact }: { u: UnitVM; x: number; compact: boolean })
   const down = u.dead || u.flatlineTollAt !== undefined;
   const hpPct = Math.max(0, Math.min(100, (100 * u.hp) / u.maxHp));
   const hpAfterPct = u.preview?.hp !== undefined ? Math.max(0, (100 * u.preview.hp) / u.maxHp) : undefined;
-  const chips = u.statuses.length + u.conditions.length + (u.block || u.preview?.block ? 1 : 0) + (u.side === 'ally' ? 1 : 0) + (u.preview?.nextAt !== undefined ? 1 : 0);
+  const chips = chipCount(u);
   const hovers = !art && u.art === 'unit.drone';
   const cls = [
     'unit',
@@ -231,8 +241,7 @@ function UnitView({ u, x, compact }: { u: UnitVM; x: number; compact: boolean })
         {u.targetable || u.targeted ? <span className="unit__brackets" /> : null}
       </button>
       <FxLayer items={fx} />
-      {u.side === 'enemy' ? <div className="intent-band">{u.dead ? null : <IntentBadge u={u} />}</div> : null}
-      <div className={`plate ${chips > (u.side === 'enemy' ? 2 : 4) ? 'plate--dense' : ''} ${chips > 4 && u.side === 'enemy' ? 'plate--packed' : ''}`}>
+      <div className={`plate ${chips > (u.side === 'enemy' ? 2 : 4) ? 'plate--dense' : ''}`}>
         <div className="plate__top">
           <span className="plate__name" title={u.name}>
             {u.shortName.toUpperCase()}
@@ -305,6 +314,7 @@ function UnitView({ u, x, compact }: { u: UnitVM; x: number; compact: boolean })
           </Tip>
         ) : null}
       </div>
+      {u.side === 'enemy' ? <div className="intent-band">{u.dead ? null : <IntentBadge u={u} />}</div> : null}
     </div>
   );
 }
@@ -320,7 +330,7 @@ export function Battlefield({ vm, background }: { vm: ViewModel; background?: st
   return (
     <section className="field" aria-label="Battlefield">
       <div
-        className={`field__stage ${shake > 0 && !motion ? `field__stage--shake-${nonce % 2}` : ''}`}
+        className={`field__stage field__stage--chips-${enemyChipRows(enemies)} ${shake > 0 && !motion ? `field__stage--shake-${nonce % 2}` : ''}`}
         style={{ ['--shake' as string]: `${Math.min(14, 2 + shake * 0.6)}px` }}
       >
         <Backdrop {...(background ? { artKey: background } : {})} />
