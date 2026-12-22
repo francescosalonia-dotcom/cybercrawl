@@ -647,7 +647,7 @@ a.link:hover, .link:hover { color: var(--aes-sulfur); }
 .face__line { fill: none; stroke: var(--aes-sulfur); stroke-width: 3; stroke-linecap: round; }
 .face__crack { fill: none; stroke: #a59a83; stroke-width: 1.5; }
 
-/* ---------- First-run tutorial (C74) ---------- */
+/* ---------- First-run tutorial (C75) ---------- */
 .coach { position: absolute; inset: 0; z-index: 80; }
 .coach--waiting { pointer-events: none; }
 .coach__dark { position: absolute; inset: 0; background: rgba(8, 13, 20, .66); }

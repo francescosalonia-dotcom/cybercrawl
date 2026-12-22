@@ -30,7 +30,7 @@ export function laresFor(lines: readonly LaresLine[], events: readonly GameEvent
 }
 
 /* ------------------------------------------------------------------ */
-/* First-run tutorial (DECISIONS C74)                                 */
+/* First-run tutorial (DECISIONS C75)                                 */
 /* ------------------------------------------------------------------ */
 
 /** What a lesson can ask about the screen the player is looking at. */

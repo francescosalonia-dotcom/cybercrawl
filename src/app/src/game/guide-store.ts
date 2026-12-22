@@ -1,5 +1,5 @@
 /**
- * First-run tutorial (DECISIONS C74): which lesson is open and which ones were already given.
+ * First-run tutorial (DECISIONS C75): which lesson is open and which ones were already given.
  * Presentation only: it never touches the game state. Progress lives in localStorage beside the save.
  */
 import { tutorial, type TutorialLesson } from '@aes/content';

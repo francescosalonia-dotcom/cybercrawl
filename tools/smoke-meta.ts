@@ -28,7 +28,7 @@ async function goPlace(page: Page, name: string) {
   await page.getByRole('region', { name }).waitFor();
 }
 
-/** Tutorial (C74): lessons given and steps whose target was not on screen, across reloads. */
+/** Tutorial (C75): lessons given and steps whose target was not on screen, across reloads. */
 const lessons = { given: new Set<string>(), missed: new Set<string>() };
 
 /** Let the Lares talk: Enter until she is quiet or hands over the controls. LESSON_SHOTS=1 keeps every step. */

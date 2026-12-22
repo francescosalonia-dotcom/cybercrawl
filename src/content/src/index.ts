@@ -301,7 +301,7 @@ export interface TutorialStep {
   at?: [number, number];
 }
 
-/** First-run lesson (DECISIONS C74): opens by itself, once, when every condition fits the screen. */
+/** First-run lesson (DECISIONS C75): opens by itself, once, when every condition fits the screen. */
 export interface TutorialLesson {
   id: string;
   scene: TutorialScene;

@@ -13,7 +13,7 @@ const start: GameAction = { type: 'startRun', munusId: 'munus-zero', seed: 9 };
 const ctxOf = (g: GameState, extra = {}) => sceneOf({ game: g, ...(g.run?.combat ? { combat: g.run.combat } : {}), ...extra });
 const lessonAt = (g: GameState, seen: string[] = []) => nextLesson(tutorial, ctxOf(g)!, new Set(seen), none)?.id;
 
-describe('first-run tutorial (C74)', () => {
+describe('first-run tutorial (C75)', () => {
   it('every target, event, node, card and unit named by a lesson exists', () => {
     const src = readdirSync('src/engine/src').map((f) => readFileSync(`src/engine/src/${f}`, 'utf8')).join('\n');
     const nodes = catalog.munera['munus-zero']!.nodes.map((n) => n.id);

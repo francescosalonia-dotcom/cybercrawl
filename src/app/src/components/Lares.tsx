@@ -98,7 +98,7 @@ export function placePanel(r: Rect | undefined, w: number, h: number): { x: numb
 const sameRect = (a: Rect | undefined, b: Rect | undefined) =>
   a === b || (!!a && !!b && Math.abs(a.x - b.x) < 1 && Math.abs(a.y - b.y) < 1 && Math.abs(a.w - b.w) < 1 && Math.abs(a.h - b.h) < 1);
 
-/** First-run tutorial (DECISIONS C74): the Lares lights one component at a time and explains it. */
+/** First-run tutorial (DECISIONS C75): the Lares lights one component at a time and explains it. */
 export function Coach() {
   const game = useMeta((s) => s.game);
   const finale = useMeta((s) => s.finale);
