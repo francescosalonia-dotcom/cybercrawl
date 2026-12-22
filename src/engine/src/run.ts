@@ -865,7 +865,7 @@ function closeRun(cat: Catalog, game: GameState, outcome: 'success' | 'extracted
   else delete d.flags.footage;
   // L18 (D6): the first Spectacle won brings the Mimus to the Atrium's recruits.
   const unlock = RULES.classUnlocks.find(
-    (u) => (!u.munusKind || u.munusKind === m.kind) && (!u.district || u.district === run.contract?.district) && !s.profile.flags[u.flag],
+    (u) => (!u.munusKind || u.munusKind === m.kind) && (!u.districts || u.districts.includes(run.contract?.district ?? '')) && !s.profile.flags[u.flag],
   );
   if (unlock && outcome === 'success') {
     s.profile.flags[unlock.flag] = true;
