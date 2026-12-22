@@ -1,0 +1,32 @@
+{
+  "faber.idle": {
+    "src": "/assets/characters/faber-idle.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.50208,
+      0.97969
+    ],
+    "facing": "right"
+  },
+  "speculator.idle": {
+    "src": "/assets/characters/speculator-idle.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.51719,
+      0.97969
+    ],
+    "facing": "right"
+  },
+  "card.implant.mantis-burst": {
+    "src": "/assets/cards/implant.mantis-burst.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.implant.cut-down": {
+    "src": "/assets/cards/implant.cut-down.png",
+    "width": 768,
+    "height": 768
+  }
+}
