@@ -217,6 +217,7 @@ function UnitView({ u, x, compact }: { u: UnitVM; x: number; compact: boolean })
     <div
       className={cls}
       style={{ left: x, ['--figure-h' as string]: `${figureHeight(u.art ?? '')}px` }}
+      data-unit={u.id}
       onMouseEnter={() => setHover(u.id)}
       onMouseLeave={() => setHover(undefined)}
     >

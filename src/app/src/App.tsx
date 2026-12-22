@@ -8,7 +8,8 @@ import { encounterFor, engine } from './game/engine';
 import { buildInspect, buildView } from './game/present';
 import { useGame } from './game/store';
 import { useMeta } from './game/meta-store';
-import { LaresBar } from './components/Lares';
+import { Coach, LaresBar } from './components/Lares';
+import { useGuide } from './game/guide-store';
 
 function EndOverlay({ result }: { result: 'victory' | 'defeat' }) {
   const mode = useGame((s) => s.mode);
@@ -145,11 +146,13 @@ export function App() {
   // Enemy / Toll entries resolve on their own, one by one, so each can be read.
   // A reaction window (e.g. Stabilize while an ally is down) pauses the clock.
   const reactionWindow = vm.reactions.length > 0 && !combat.active;
+  // So does the Lares while a lesson is open.
+  const lesson = useGuide((s) => !!s.lesson);
   useEffect(() => {
-    if (combat.active || combat.result || reactionWindow) return;
+    if (combat.active || combat.result || reactionWindow || lesson) return;
     const t = setTimeout(() => dispatch({ type: 'advance' }), reduced ? 450 : 950);
     return () => clearTimeout(t);
-  }, [combat, reduced, dispatch, reactionWindow]);
+  }, [combat, reduced, dispatch, reactionWindow, lesson]);
 
   // Keyboard: 1–9 cards, ←/→ or Tab targets, Enter confirm, Esc cancel, Space end turn, L log.
   useEffect(() => {
@@ -216,6 +219,7 @@ export function App() {
         <Menu />
         <LaresBar />
         {vm.result ? <EndOverlay result={vm.result} /> : null}
+        <Coach />
       </div>
     </div>
   );

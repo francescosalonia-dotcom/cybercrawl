@@ -630,11 +630,51 @@ a.link:hover, .link:hover { color: var(--aes-sulfur); }
 .reward__deckhead .aes-action { cursor: pointer; }
 
 /* ---------- Lares (S3) ---------- */
-.lares { position: absolute; left: 50%; top: 104px; transform: translateX(-50%); z-index: 30; display: flex; gap: 16px; align-items: baseline;
-  max-width: 1100px; padding: 14px 26px; background: var(--aes-paper); color: var(--aes-ink); border: 0; border-left: 10px solid var(--aes-sulfur);
+.lares { position: absolute; left: 50%; top: 104px; transform: translateX(-50%); z-index: 30; display: flex; gap: 20px; align-items: center;
+  max-width: 1100px; padding: 0 26px 0 0; background: var(--aes-paper); color: var(--aes-ink); border: 0; border-left: 10px solid var(--aes-sulfur);
   box-shadow: 0 10px 30px rgba(0, 0, 0, .45); cursor: pointer; text-align: left; }
+.lares__say { display: flex; flex-direction: column; gap: 2px; }
 .lares__who { font: 600 15px var(--aes-data); letter-spacing: .16em; color: var(--aes-steel); }
 .lares__text { font: 600 26px/1.25 var(--aes-body); }
+/* The Lares' face: portrait.lares (REQ-061), or the bust drawn in code. */
+.face { flex: none; display: block; overflow: hidden; background: var(--aes-ink); }
+.face--small { width: 78px; height: 88px; }
+.face--large { width: 168px; align-self: stretch; min-height: 224px; position: relative; }
+.face img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; display: block; }
+.face svg { width: 100%; height: 100%; display: block; }
+.face--large img, .face--large svg { position: absolute; inset: 0; }
+.face__bronze { fill: #6d6353; stroke: #2a2620; stroke-width: 2; }
+.face__fold, .face__laurel { fill: none; stroke: #a59a83; stroke-width: 3; stroke-linecap: round; }
+.face__screen { fill: #10180f; stroke: #2a2620; stroke-width: 2; }
+.face__line { fill: none; stroke: var(--aes-sulfur); stroke-width: 3; stroke-linecap: round; }
+.face__crack { fill: none; stroke: #a59a83; stroke-width: 1.5; }
+
+/* ---------- First-run tutorial (C75) ---------- */
+.coach { position: absolute; inset: 0; z-index: 80; }
+.coach--waiting { pointer-events: none; }
+.coach__dark { position: absolute; inset: 0; background: rgba(8, 13, 20, .66); }
+.coach__light { position: absolute; box-shadow: 0 0 0 4000px rgba(8, 13, 20, .66); outline: 4px solid var(--aes-sulfur); pointer-events: none;
+  transition: left var(--aes-motion), top var(--aes-motion), width var(--aes-motion), height var(--aes-motion); }
+.coach--waiting .coach__light { box-shadow: 0 0 0 4000px rgba(8, 13, 20, .3); }
+.coach--waiting .coach__dark { background: rgba(8, 13, 20, .3); }
+.coach__panel { position: absolute; display: flex; background: var(--aes-paper); color: var(--aes-ink); border-left: 10px solid var(--aes-sulfur);
+  box-shadow: 0 16px 44px rgba(0, 0, 0, .6); pointer-events: auto; box-sizing: border-box; }
+.coach__body { flex: 1; min-width: 0; padding: 16px 20px 14px; display: flex; flex-direction: column; gap: 8px; }
+.coach__body .lares__who { display: flex; justify-content: space-between; }
+.coach__body .lares__who i { font-style: normal; letter-spacing: .06em; }
+.coach__body p { margin: 0; flex: 1; font: 500 24px/1.32 var(--aes-body); }
+.coach__actions { display: flex; align-items: center; gap: 18px; }
+.coach__actions .link { color: var(--aes-steel); font-size: 14px; }
+.coach__actions .link:hover { color: var(--aes-ink); }
+.coach__next, .coach__your { margin-left: auto; }
+.coach__next { cursor: pointer; font-size: 22px; padding: .3em 1.1em; }
+.coach__your { font: 700 20px var(--aes-title); letter-spacing: .1em; background: var(--aes-ink); color: var(--aes-sulfur); padding: 4px 14px; }
+.coach__panel :focus-visible { outline: 3px solid var(--aes-ink); outline-offset: 2px; box-shadow: none; }
+/* The odds of an action only show on hover: open them while the Lares explains them. */
+.stage:has(.coach[data-lesson="place"][data-step="1"]) .act--card:first-of-type .act__bands { display: flex; }
+.coach__tab { position: absolute; left: 0; top: 34%; z-index: 12; transform: translateY(-50%); writing-mode: vertical-rl; background: var(--aes-ink); color: var(--aes-sulfur);
+  border: 0; border-right: 3px solid var(--aes-sulfur); padding: 12px 5px; font: 600 12px var(--aes-data); letter-spacing: .14em; cursor: pointer; }
+.coach__tab:hover { background: var(--aes-sulfur); color: var(--aes-ink); }
 .stage--meta .lares { top: auto; bottom: 150px; }
 .party__scars small { text-transform: none; color: var(--aes-steel); }
 
