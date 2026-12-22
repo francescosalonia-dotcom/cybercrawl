@@ -27,7 +27,9 @@ export function ContractBoard({ onBack }: { onBack: () => void }) {
       </header>
       <p className="board__intro">
         {lustrumTargetNext(game)
-          ? "The Lustrum's Target. One contract, no choice: it closes the five years."
+          ? game.domus.path
+            ? 'The last contract the house will ever sign.'
+            : "The Lustrum's Target. One contract, no choice: it closes the five years."
           : 'Three contracts tonight. Sign one; the other two go to someone else.'}
       </p>
       {notice ? <p className="kit__notice" role="alert">{notice}</p> : null}

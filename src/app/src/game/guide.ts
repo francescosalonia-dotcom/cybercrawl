@@ -64,7 +64,7 @@ export interface SceneInput {
  * closing screen. Undefined everywhere else, so the campaign never sees a lesson.
  */
 export function sceneOf({ game, combat, finale, place }: SceneInput): SceneContext | undefined {
-  if (!game || game.domus.cursus.ended) return undefined;
+  if (!game || game.domus.cursus.ended || game.domus.cursus.finished) return undefined;
   const run = game.run;
   const names: Record<string, string> = {};
   for (const c of run ? run.party.flatMap((m) => game.domus.roster.find((x) => x.id === m.characterId) ?? []) : game.domus.roster)

@@ -68,6 +68,8 @@ export interface Profile {
   imagines?: Id[];
   /** Campaign L13: Engrams of the fallen (§6.7): their card plays as + with the Echo flaw. */
   engrams?: Array<{ characterName: string; classId: ClassId; cardId: Id; trait?: Id }>;
+  /** Honores M2: endings reached by winning their final munus, kept across houses. */
+  endings?: Id[];
   flags: Record<string, boolean | number>;
   lifetime: { munera: number; deaths: number; munusZeroAttempts: number; houses?: number; damnatio?: number };
 }
@@ -97,6 +99,10 @@ export interface DomusState {
   manes?: Array<{ characterId: Id; name: string; classId: ClassId; level: number; lastWords: string; lustrum: number }>;
   /** Campaign L10: items found at home, packed into the next munus's backpack. */
   stash?: Id[];
+  /** Honores M2: a long scene waiting for its choice (the Comitia live in `cursus.comitiaDue`). */
+  scene?: Id;
+  /** Honores M2: the ending chosen at Comitia III. */
+  path?: Id;
   rng: RngState;
 }
 
@@ -111,10 +117,12 @@ export interface CursusState {
   missedInARow: number;
   /** Set when the house falls (Damnatio Memoriae, GDD §11): every action is refused, the profile survives (D2). */
   ended?: { reason: DamnatioReason; lustrum: number; munus: number };
-  /** Campaign L16: the Comitia owed at the end of a Lustrum (1 after Lustrum I), until the house chooses. */
+  /** The Comitia owed (I and II at the end of their Lustrum, III before the last munus), until the house chooses. */
   comitiaDue?: number;
   /** Choices made at each Comitia, by number. */
-  comitia?: Partial<Record<'1' | '2' | '3', Faction>>;
+  comitia?: { '1'?: Faction; '2'?: 'law' | 'force' | 'faith' | 'crowd'; '3'?: Id };
+  /** Honores M2: the campaign is over. `won` = the final munus was; a lost one ends in Exile (H5). */
+  finished?: { ending: Id; won: boolean };
 }
 
 /** Why a house fell: three Kalends missed in a row, or Vendetta (Invidia 100) with Fides under 40 (GDD §11). */
@@ -350,7 +358,7 @@ export interface NodeDef {
 export interface MunusDef {
   id: Id;
   name: string;
-  kind: 'raid' | 'retrieval' | 'dataRun' | 'spectacle' | 'culling' | 'tutorial' | 'boss';
+  kind: 'raid' | 'retrieval' | 'dataRun' | 'spectacle' | 'culling' | 'tutorial' | 'boss' | 'final';
   /** Authored map (Munus Zero); empty when the map is generated. */
   nodes: NodeDef[];
   start: Id;
@@ -599,8 +607,8 @@ export type GameAction =
   | { type: 'startRun'; munusId: Id; seed: number }
   /** Tablinum: sign one of the three contracts on the board (Lustrum only). */
   | { type: 'signContract'; index: number }
-  /** Campaign L16: Comitia I, who buys the house's debt (GDD §4, §9.2). */
-  | { type: 'chooseComitia'; patron: Faction }
+  /** Honores M2: answer the open scene (a Comitia, a revelation) by choice id. */
+  | { type: 'chooseScene'; choice: Id }
   /** Preparation: choose who goes (three active clients, or all of them if fewer). */
   | { type: 'pickParty'; characterIds: Id[] }
   /** Atrium (campaign L11): hire one of the recruits waiting. */
@@ -666,7 +674,39 @@ export interface EndingDef {
   text: string;
   /** Every one must hold. `secret` ones read "?" in the Paths panel until they do (H10). */
   requires: Array<{ label: string; when: Condition; secret?: boolean }>;
+  /** Its last munus (kind `final`); absent = not built yet, the road cannot be taken. */
+  finalMunus?: Id;
+  /** Closing lines, won or lost, and one line per client (`{name}`) by how they came out. */
+  epilogue?: { won: string[]; lost?: string[]; clients: Record<'alive' | 'scarred' | 'dead', string[]> };
 }
+
+/** A long scene (Honores M2): at most eight lines of 14 words, one to five choices. */
+export interface SceneDef {
+  id: Id;
+  kicker: string;
+  title: string;
+  speaker: Id;
+  speakerName: string;
+  lines: string[];
+  choices: SceneChoice[];
+}
+
+export interface SceneChoice {
+  id: Id;
+  /** ≤ 4 words. */
+  label: string;
+  /** What it means, ≤ 14 words (a road's line comes from its ending). */
+  note?: string;
+  effects: SceneEffect[];
+  conditions?: Condition[];
+}
+
+export type SceneEffect =
+  | EventEffect
+  /** Comitia I: this patron buys every debt line. */
+  | { op: 'sellDebt'; patron: Faction }
+  /** Comitia III: the road to this ending. */
+  | { op: 'path'; ending: Id };
 
 /* ------------------------------------------------------------------ */
 /* Content that seeds a new game                                      */

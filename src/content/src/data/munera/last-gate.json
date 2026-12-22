@@ -1,0 +1,126 @@
+{
+  "id": "last-gate",
+  "name": "Final · The Last Gate",
+  "kind": "final",
+  "patrons": [
+    "collegia"
+  ],
+  "districts": [
+    "subura"
+  ],
+  "lustra": [
+    3
+  ],
+  "fee": [
+    0,
+    0
+  ],
+  "risk": 3,
+  "pitch": "Sextus knows a gate nobody guards. He was wrong about nobody.",
+  "party": [],
+  "contract": {
+    "denars": 0,
+    "xp": 0
+  },
+  "background": "bg.subura-causeway",
+  "generate": {
+    "acts": 3,
+    "cols": 3,
+    "lanes": [
+      2,
+      3
+    ],
+    "weights": {
+      "combat": 37,
+      "elite": 12,
+      "event": 12,
+      "curio": 8,
+      "market": 8,
+      "ferrer": 6,
+      "latibulum": 6
+    },
+    "pools": [
+      {
+        "act": 1,
+        "encounters": [
+          "l1-alley-knives",
+          "l1-garum-den",
+          "l1-market-crowd"
+        ],
+        "elites": []
+      },
+      {
+        "act": 2,
+        "encounters": [
+          "l2-cohort-patrol",
+          "l2-broadcast-ambush",
+          "l2-daemon-nest"
+        ],
+        "elites": [
+          "e-cohort-optio",
+          "vigiles-optio"
+        ]
+      },
+      {
+        "act": 3,
+        "encounters": [
+          "l3-ludus-scouts",
+          "l3-cohort-line",
+          "l3-numinet-breach"
+        ],
+        "elites": [
+          "e-cohort-optio",
+          "vigiles-optio"
+        ]
+      }
+    ],
+    "events": [
+      "quiet-tax",
+      "wounded-courier",
+      "vigiles-checkpoint",
+      "street-preacher",
+      "collapsed-stair",
+      "spectacast-crew",
+      "garum-stall",
+      "rival-crew",
+      "daemon-graffiti",
+      "chrome-dealer",
+      "aqueduct-leak",
+      "old-scar"
+    ],
+    "rewards": [
+      "mz-n2",
+      "mz-n5",
+      "mz-n6"
+    ],
+    "target": {
+      "encounter": "last-gate",
+      "reward": "mz-n6",
+      "label": "The Last Gate"
+    },
+    "loot": {
+      "combat": {
+        "denars": 20,
+        "components": 1
+      },
+      "elite": {
+        "denars": 80,
+        "components": 2
+      },
+      "target": {
+        "denars": 150,
+        "components": 3
+      }
+    },
+    "curios": [
+      "sealed-aqueduct-terminal",
+      "vigiles-lockbox",
+      "collapsed-insula",
+      "street-shrine",
+      "fence-in-the-arch",
+      "abandoned-ferry-crate",
+      "numinet-ghost",
+      "gang-toll-gate"
+    ]
+  }
+}

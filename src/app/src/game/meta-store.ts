@@ -97,9 +97,12 @@ export const useMeta = create<MetaStore>((set, get) => ({
         if (q.has('damnatio')) g.profile.lifetime.damnatio = 1;
         // ?comitia=1: Lustrum I just ended and the Comitia sits (campaign L16).
         if (q.has('comitia')) {
-          g.domus.lustrum = 2;
-          g.domus.cursus.munus = 0;
-          g.domus.cursus.comitiaDue = 1;
+          // ?comitia=1|2|3: that Comitia sits now (Honores M2).
+          const n = Math.max(1, Math.min(3, Number(q.get('comitia')) || 1)) as 1 | 2 | 3;
+          g.domus.lustrum = n === 1 ? 2 : 3;
+          g.domus.cursus.munus = n === 3 ? 3 : 0;
+          g.domus.cursus.comitia = { ...(n > 1 ? { '1': 'collegia' as const } : {}), ...(n > 2 ? { '2': 'crowd' as const } : {}) };
+          g.domus.cursus.comitiaDue = n;
         }
         // ?mimus=1: the Mimus is unlocked and takes the Augur's place (campaign L18, screen tests only).
         if (q.has('mimus')) {
@@ -195,5 +198,10 @@ function devHouse(lustrum: number, munus: number): GameState {
   g.profile.lifetime.munusZeroAttempts = 1;
   g.domus.lustrum = Math.max(1, Math.min(3, lustrum)) as 1 | 2 | 3;
   g.domus.cursus.munus = Math.max(0, Math.min(3, munus));
+  // Honores M2: the last munus of Lustrum III waits for its road.
+  if (lustrum >= 3 && g.domus.cursus.munus === 3) {
+    g.domus.cursus.comitia = { '1': 'collegia', '2': 'crowd' };
+    g.domus.cursus.comitiaDue = 3;
+  }
   return g;
 }

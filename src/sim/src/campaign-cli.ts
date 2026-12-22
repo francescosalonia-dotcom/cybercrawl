@@ -42,10 +42,13 @@ for (const bot of bots) {
   const fellAt = new Map<number, number>();
   const errors: string[] = [];
   const byLustrum: Record<number, MunusRow[]> = {};
+  const endings = new Map<string, number>();
   const opera = new Map<string, { done: number; failed: number }>();
   for (let i = 0; i < houses; i++) {
     const r = playHouse(cat, lustrumStart(cat, def(), 7000 + i), bot, 1 + i, lustra);
     ends[r.end]++;
+    const fin = r.game.domus.cursus.finished;
+    if (fin) endings.set(`${fin.ending}${fin.won ? '' : ' (lost)'}`, (endings.get(`${fin.ending}${fin.won ? '' : ' (lost)'}`) ?? 0) + 1);
     errors.push(...r.errors.map((e) => `house ${i}: ${e}`));
     if (r.end === 'damnatio') fellAt.set(r.munera.length, (fellAt.get(r.munera.length) ?? 0) + 1);
     if (r.munera.some((m) => m.kalends === 'missed')) anyMissed++;
@@ -87,6 +90,7 @@ for (const bot of bots) {
   };
   rows.push(row);
   console.table(row);
+  if (endings.size) console.log('Endings, % of houses:', Object.fromEntries([...endings].map(([k, n]) => [k, pct(n, houses)])));
   if (lustra > 1)
     console.table(
       Object.fromEntries(

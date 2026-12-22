@@ -115,8 +115,8 @@ export function playRun(
         // Campaign L17 policy: under contract, a broken party takes the 40% and goes home.
         const hpShare = alive.reduce((n, p) => n + p.hp, 0) / Math.max(1, run.party.reduce((n, p) => n + p.maxHp, 0));
         if (run.contract && hpShare < RULES.botExtractHpShare) {
-          step({ type: 'latibulum', choice: 'extract' });
-          break;
+          const out = step({ type: 'latibulum', choice: 'extract' });
+          if (out.events[0]?.type !== 'ActionRejected') break;
         }
         step({ type: 'latibulum', choice: meanStress > 40 ? 'calm' : 'rest' });
         break;

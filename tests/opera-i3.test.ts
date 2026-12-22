@@ -90,7 +90,7 @@ describe('Opera of Lustrum I (Interlude redesign I3)', () => {
     cm.domus.cursus.comitiaDue = 1;
     delete cm.domus.interlude;
     const base = cm.domus.alliances.collegia ?? 0;
-    const after = ok(cm, { type: 'chooseComitia', patron: 'collegia' }).state;
+    const after = ok(cm, { type: 'chooseScene', choice: 'collegia' }).state;
     expect(after.domus.alliances.collegia).toBe(Math.min(100, base + RULES.comitiaAlliance + RULES.comitiaOpusAlliance));
   });
 

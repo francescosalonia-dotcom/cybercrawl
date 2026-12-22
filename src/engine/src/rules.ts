@@ -165,6 +165,8 @@ export const RULES = {
   starterTrioDebt: 1500,
   /** Honores M0 (Cursus D13): enemy HP and damage per Lustrum above the one a contract is tuned for. PROVISIONAL. */
   enemyScalePerLustrum: 0.06,
+  /** Munera in a Lustrum (GDD §4); the last one is its Target. */
+  muneraPerLustrum: 4,
   /** Honores M1: standing with the patron of a contract won, its rival's answer, and a job left half done. PROVISIONAL. */
   allianceContract: 8,
   allianceRival: -3,
@@ -246,7 +248,6 @@ export const RULES = {
   botOperaPerInterlude: 2,
   /** Redesign I4: lowest tessera + stat the bot puts into an Opus (4 = costly success, still +1). PROVISIONAL */
   botOpusMinTotal: 4,
-  comitiaPatrons: ['flavia', 'cornelia', 'claudia', 'collegia'] as const,
   /** Sync memory, longer than any Sync window in the catalogue. */
   recentPlaysWindow: 12,
 } as const;

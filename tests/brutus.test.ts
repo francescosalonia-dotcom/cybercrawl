@@ -97,9 +97,9 @@ describe('The Ludus and Comitia I (campaign L16)', () => {
     expect(g.domus.cursus.comitiaDue).toBe(1);
     expect(awaitingContract(g)).toBe(false);
     expect(reduceGame(catalog, g, { type: 'signContract', index: 0 }).events[0]!.type).toBe('ActionRejected');
-    expect(reduceGame(catalog, g, { type: 'chooseComitia', patron: 'legio' }).events[0]!.type).toBe('ActionRejected');
+    expect(reduceGame(catalog, g, { type: 'chooseScene', choice: 'legio' }).events[0]!.type).toBe('ActionRejected');
     const total = g.domus.debt.reduce((n, l) => n + l.principal, 0);
-    const c = ok(g, { type: 'chooseComitia', patron: 'cornelia' }).state;
+    const c = ok(g, { type: 'chooseScene', choice: 'cornelia' }).state;
     expect(c.domus.debt).toEqual([{ creditor: 'cornelia', principal: total, rate: 0.015, missed: 0 }]);
     expect(c.domus.alliances.cornelia).toBe((g.domus.alliances.cornelia ?? 0) + 20);
     expect(c.domus.cursus.comitia).toEqual({ '1': 'cornelia' });

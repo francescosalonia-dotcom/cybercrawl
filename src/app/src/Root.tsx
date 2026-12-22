@@ -2,9 +2,10 @@ import { useEffect } from 'react';
 import { App } from './App';
 import { Coach, LaresBar } from './components/Lares';
 import { Stage } from './components/Stage';
+import { currentScene } from '@aes/engine';
+import { catalog } from './game/engine';
 import { useMeta } from './game/meta-store';
 import { ItemsScreen } from './screens/Backpack';
-import { ComitiaScreen } from './screens/Comitia';
 import { CurioScreen } from './screens/Curio';
 import { DamnatioScreen } from './screens/Damnatio';
 import { DomusScreen } from './screens/Domus';
@@ -12,6 +13,7 @@ import { EventScreen } from './screens/Event';
 import { FinaleScreen, InterludeScreen } from './screens/Interlude';
 import { DebriefScreen, MapScreen, RefugeScreen, RunCombat, StubScreen } from './screens/Run';
 import { RewardScreen, SetupScreen } from './screens/Kit';
+import { EpilogueScreen, SceneScreen } from './screens/Scene';
 import { FerrerScreen, MarketScreen } from './screens/Shop';
 import { TitleScreen } from './screens/Title';
 
@@ -28,7 +30,8 @@ function GameRoot() {
   const finale = useMeta((s) => s.finale);
   const lustrum = useMeta((s) => s.game?.domus.lustrum ?? 0);
   const fallen = useMeta((s) => !!s.game?.domus.cursus.ended);
-  const comitia = useMeta((s) => !s.game?.run && !s.game?.domus.interlude && !!s.game?.domus.cursus.comitiaDue);
+  const scene = useMeta((s) => !!s.game && !!currentScene(catalog, s.game));
+  const finished = useMeta((s) => !!s.game?.domus.cursus.finished);
   const closeFinale = useMeta((s) => s.closeFinale);
   const boot = useMeta((s) => s.boot);
   useEffect(() => {
@@ -42,6 +45,8 @@ function GameRoot() {
         <TitleScreen />
       ) : fallen ? (
         <DamnatioScreen />
+      ) : finished ? (
+        <EpilogueScreen />
       ) : phase === 'setup' ? (
         <SetupScreen />
       ) : phase === 'reward' ? (
@@ -70,8 +75,8 @@ function GameRoot() {
         <EventScreen />
       ) : interlude ? (
         <InterludeScreen />
-      ) : comitia ? (
-        <ComitiaScreen />
+      ) : scene ? (
+        <SceneScreen />
       ) : (
         <DomusScreen />
       )}

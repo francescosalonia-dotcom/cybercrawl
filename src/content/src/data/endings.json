@@ -50,6 +50,16 @@
     "id": "exile",
     "name": "Exile",
     "text": "Leave the name, the house and the debt behind the last gate.",
-    "requires": []
+    "requires": [],
+    "finalMunus": "last-gate",
+    "epilogue": {
+      "won": ["The gate closes behind you. Nobody calls your name.", "The creditors keep the house. The house keeps the rats.", "Somewhere past the wall, the rain has no owner."],
+      "lost": ["The gate never opened. What was left of you walked out at dawn.", "They let you go. A debtor with nothing is not worth a guard."],
+      "clients": {
+        "alive": ["{name} walks beside you, and does not look back."],
+        "scarred": ["{name} limps out last, still counting the scars."],
+        "dead": ["{name} stays in Rome, in a wall, in the wire."]
+      }
+    }
   }
 ]

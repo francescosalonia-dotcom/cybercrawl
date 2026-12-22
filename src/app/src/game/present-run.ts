@@ -265,7 +265,7 @@ export function buildRefuge(cat: Catalog, g: GameState): RefugeVM | undefined {
         effects: [],
         ...(refineClosed ? { closed: refineClosed } : {}),
       },
-      { choice: 'extract', title: 'EXTRACT', line: g.run?.contract ? `Go home with what you carry and ${Math.round(g.run.contract.denars * RULES.extractFeePct)} of the fee. The patron will remember.` : 'Go home now with what you carry. No fee.', effects: [], ...(lockdown(run) ? { closed: 'Lockdown: the Vigiles hold every exit' } : {}) },
+      { choice: 'extract', title: 'EXTRACT', line: g.run?.contract ? `Go home with what you carry and ${Math.round(g.run.contract.denars * RULES.extractFeePct)} of the fee. The patron will remember.` : 'Go home now with what you carry. No fee.', effects: [], ...(lockdown(run) ? { closed: 'Lockdown: the Vigiles hold every exit' } : munusOf(cat, run).kind === 'final' ? { closed: 'No way back from the last munus' } : {}) },
     ],
   };
 }
@@ -295,7 +295,7 @@ export function buildDebrief(cat: Catalog, g: GameState): DebriefVM | undefined 
     ...(pay.clamor ? { clamor: pay.clamor } : {}),
     feeXp: pay.outcome === 'success' ? (g.run!.contract?.xp ?? munusOf(cat, g.run!).contract.xp) : 0,
     loot: pay.loot,
-    standing: g.domus.lustrum > 0 ? standingLine(runStanding(g.run)) : '',
+    standing: g.domus.lustrum > 0 && munusOf(cat, g.run!).kind !== 'final' ? standingLine(runStanding(g.run)) : '',
     clients: pay.clients.map((c) => ({
       id: c.characterId,
       name: first(c.characterId),

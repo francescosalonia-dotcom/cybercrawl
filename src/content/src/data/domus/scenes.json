@@ -1,0 +1,78 @@
+[
+  {
+    "id": "comitia-1",
+    "kicker": "COMITIA I · END OF LUSTRUM I",
+    "title": "Who buys your debt?",
+    "speaker": "marcus-vell",
+    "speakerName": "Marcus Vell",
+    "lines": [
+      "Five years, heir. The creditors are tired of waiting.",
+      "Four bidders want the whole ledger. One hand, one rate.",
+      "The winner holds it at one and a half percent. And holds you.",
+      "There is no taking it back."
+    ],
+    "choices": [
+      { "id": "flavia", "label": "Sell to Flavia", "note": "The arena family. Your face is already on their screens.", "effects": [{ "op": "sellDebt", "patron": "flavia" }] },
+      { "id": "cornelia", "label": "Sell to Cornelia", "note": "The soldiers' family. They hold the deed to the house.", "effects": [{ "op": "sellDebt", "patron": "cornelia" }] },
+      { "id": "claudia", "label": "Sell to Claudia", "note": "The surgeons' family. They own the chrome in your clients.", "effects": [{ "op": "sellDebt", "patron": "claudia" }] },
+      { "id": "collegia", "label": "Sell to the Collegia", "note": "The street guilds. Sextus says they look after their own.", "effects": [{ "op": "sellDebt", "patron": "collegia" }] }
+    ]
+  },
+  {
+    "id": "comitia-2",
+    "kicker": "COMITIA II · END OF LUSTRUM II",
+    "title": "How do you take the Praetorship?",
+    "speaker": "marcus-vell",
+    "speakerName": "Marcus Vell",
+    "lines": [
+      "Ten years. The city wants a praetor, and it looks at you.",
+      "Nobody wins that chair clean. You only pick the stain.",
+      "Whoever lifts you up will want the favour back."
+    ],
+    "choices": [
+      {
+        "id": "law",
+        "label": "By the law",
+        "note": "Bribes with receipts. The Curia votes, you pay.",
+        "effects": [{ "op": "alliance", "faction": "curia", "delta": 20 }, { "op": "gauge", "gauge": "dignitas", "delta": 10 }, { "op": "denars", "amount": -500 }]
+      },
+      {
+        "id": "force",
+        "label": "By force",
+        "note": "Soldiers at the polls. The Legio counts the votes.",
+        "effects": [{ "op": "alliance", "faction": "legio", "delta": 20 }, { "op": "gauge", "gauge": "invidia", "delta": 10 }]
+      },
+      {
+        "id": "faith",
+        "label": "By faith",
+        "note": "An omen on every screen. The Augurum writes it.",
+        "effects": [{ "op": "alliance", "faction": "augurum", "delta": 20 }, { "op": "gauge", "gauge": "mens", "delta": -10 }]
+      },
+      {
+        "id": "crowd",
+        "label": "By the crowd",
+        "note": "The Subura in the streets. The Collegia open the gates.",
+        "effects": [{ "op": "alliance", "faction": "collegia", "delta": 20 }, { "op": "gauge", "gauge": "dignitas", "delta": -15 }]
+      }
+    ]
+  },
+  {
+    "id": "comitia-3",
+    "kicker": "COMITIA III · BEFORE THE LAST MUNUS",
+    "title": "Which road do you take?",
+    "speaker": "marcus-vell",
+    "speakerName": "Marcus Vell",
+    "lines": [
+      "One contract left, heir. After it the ledger closes for good.",
+      "The roads you built stand open. The others never were.",
+      "No extraction this time. You finish it, or it finishes you."
+    ],
+    "choices": [
+      { "id": "consul", "label": "Take the consulship", "effects": [{ "op": "path", "ending": "consul" }] },
+      { "id": "tabulae-novae", "label": "Burn the ledgers", "effects": [{ "op": "path", "ending": "tabulae-novae" }] },
+      { "id": "imperator", "label": "Take the purple", "effects": [{ "op": "path", "ending": "imperator" }] },
+      { "id": "apotheosis", "label": "Dive", "effects": [{ "op": "path", "ending": "apotheosis" }] },
+      { "id": "exile", "label": "Leave Rome", "effects": [{ "op": "path", "ending": "exile" }] }
+    ]
+  }
+]
