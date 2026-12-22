@@ -110,6 +110,7 @@ export function createCombat(cat: Catalog, enc: EncounterDef): ReduceResult {
     serial: 0,
     turn: 0,
     ...(enc.scriptedScar ? { scriptedScar: enc.scriptedScar } : {}),
+    ...(enc.enemyScale && enc.enemyScale !== 1 ? { enemyScale: enc.enemyScale } : {}),
     ...(enc.boons ? { boons: { ...enc.boons } } : {}),
     ...(enc.items?.length ? { items: enc.items.map((i) => ({ ...i })) } : {}),
     ...(enc.votives?.length ? { votives: [...enc.votives] } : {}),
@@ -183,7 +184,7 @@ export function createCombat(cat: Catalog, enc: EncounterDef): ReduceResult {
   // Campaign L18: Stage Presence (Mimus passive) and talents start the crowd warm.
   const warm = enc.allies.reduce((n, a) => n + (cat.classes[a.classId]?.startClamor ?? 0) + modSum(cat, a, 'startClamor'), 0);
   if (warm > 0) s.clamor = Math.min(RULES.clamorMax, warm);
-  for (const e of enc.enemies) s.units[e.unitId] = makeEnemy(cat, e);
+  for (const e of enc.enemies) s.units[e.unitId] = makeEnemy(cat, e, enc.enemyScale);
   // Campaign L16: the crowd votes on the boss every N ticks.
   if (enc.crowdVote) s.crowd = { unitId: enc.crowdVote.unitId, every: enc.crowdVote.every, nextAt: enc.crowdVote.every };
   emit(c, 'CombatStarted', { encounterId: enc.id });
@@ -1035,12 +1036,26 @@ function gainBlock(c: Ctx, t: Unit, amount: number): void {
   emit(c, 'BlockGained', { unitId: t.id, amount, block: t.block });
 }
 
+/** An enemy hit's printed damage in this fight (Honores M0: contracts replayed in a later Lustrum hit harder). */
+export function scaledDamage(s: CombatState, amount: number): number {
+  return Math.round(amount * (s.enemyScale ?? 1));
+}
+
+/** An intent's label with the damage it really deals in this fight. */
+export function intentLabel(cat: Catalog, s: CombatState, intentId: Id): string {
+  const def = cat.intents[intentId];
+  if (!def) return intentId;
+  const hit = def.effects.find((e) => e.op === 'damage');
+  if (!hit || hit.op !== 'damage' || (s.enemyScale ?? 1) === 1) return def.label;
+  return def.label.replace(new RegExp(`(?<!\\d)${hit.amount}(?!\\d)`), String(scaledDamage(s, hit.amount)));
+}
+
 /**
  * Damage pipeline (documented in DECISIONS):
- * base (+ Focused) + Marked → × Weak/Empowered/Furor/Exposed → floor → Janus Gate → Block → HP.
+ * base (enemies: × enemyScale, rounded; Honores M0) (+ Focused) + Marked → × Weak/Empowered/Furor/Exposed → floor → Janus Gate → Block → HP.
  */
 function dealHit(c: Ctx, src: Unit | undefined, t: Unit, base: number, meta: EffectMeta): void {
-  let dmg = base;
+  let dmg = meta.fromEnemy ? scaledDamage(c.s, base) : base;
   // Mantis Blades (§6.5, L12): blade cards hit harder.
   if (src && meta.tags?.includes('blade')) dmg += modSum(c.cat, src, 'bladeBonus');
   if (src?.virtues.includes('focused')) dmg += RULES.focusedBonus;
@@ -1399,7 +1414,7 @@ export function crewSight(cat: Catalog, s: CombatState): { ahead: number; hideFa
 }
 
 /** An enemy unit from its encounter entry (also used by `summon`, L16). */
-function makeEnemy(cat: Catalog, e: EncounterDef['enemies'][number]): Unit {
+function makeEnemy(cat: Catalog, e: EncounterDef['enemies'][number], scale = 1): Unit {
   const def = cat.enemies[e.enemyId];
   if (!def) throw new Error(`Unknown enemy ${e.enemyId}`);
   const start = (e.patternStart ?? 0) % def.pattern.length;
@@ -1411,8 +1426,8 @@ function makeEnemy(cat: Catalog, e: EncounterDef['enemies'][number]): Unit {
       defId: def.id,
       name: def.name,
       slot: e.slot,
-      hp: e.hp ?? def.hp,
-      maxHp: def.hp,
+      hp: Math.round((e.hp ?? def.hp) * scale),
+      maxHp: Math.round(def.hp * scale),
       block: def.startBlock ?? 0,
       stress: 0,
       statuses: [],
@@ -1457,7 +1472,7 @@ function summonEnemies(c: Ctx, src: Unit | undefined, enemyId: Id, count: number
     if (enemiesOf(c.s).filter(isUp).length >= RULES.maxEnemies) break;
     const slot = Math.max(0, ...Object.values(c.s.units).filter((x) => x.side === 'enemy').map((x) => x.slot)) + 1;
     const id = `${src?.id ?? 'summon'}-s${slot}`;
-    const u = makeEnemy(c.cat, { unitId: id, enemyId, slot, nextAt: c.s.tick + RULES.summonDelay + k });
+    const u = makeEnemy(c.cat, { unitId: id, enemyId, slot, nextAt: c.s.tick + RULES.summonDelay + k }, c.s.enemyScale);
     if (hpPct !== undefined) u.hp = Math.max(1, Math.floor((u.maxHp * hpPct) / 100));
     c.s.units[id] = u;
     emit(c, 'EnemySummoned', { unitId: id, enemyId, by: src?.id });

@@ -158,6 +158,12 @@ export function encounterFromRun(cat: Catalog, game: GameState, enc: EncounterDe
   };
 }
 
+/** Enemy HP and damage multiplier of a munus now (Honores M0): +6% per Lustrum above its tier. */
+export function enemyScale(game: GameState, m: MunusDef): number {
+  if (m.kind === 'tutorial') return 1;
+  return 1 + RULES.enemyScalePerLustrum * Math.max(0, game.domus.lustrum - (m.tier ?? 1));
+}
+
 /** Fold a finished combat back into the run (HP, Stress, scars, afflictions, deaths, Alert, XP). */
 function harvestCombat(cat: Catalog, run: RunState, combat: CombatState, game: GameState): void {
   // Imago boons spent in this fight (L13): Legate's is the first fight; the others when used.
@@ -340,6 +346,8 @@ export function reduceGame(cat: Catalog, game: GameState, action: GameAction): G
         const enc = cat.encounters[encId];
         if (!enc) throw new Error(`Node ${node.id}: unknown encounter ${encId}`);
         let def = encounterFromRun(cat, s, enc, mix(r.seed, node.seed));
+        const scale = enemyScale(s, m);
+        if (scale !== 1) def = { ...def, enemyScale: scale };
         if (patrol) {
           r.patrols = [...(r.patrols ?? []), node.id];
           events.push({ type: 'PatrolMet', payload: { nodeId: node.id, encounter: patrol } });

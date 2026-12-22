@@ -1,12 +1,12 @@
 /**
- * `pnpm sim:campaign --houses=500 [--bot=greedy|heuristic] [--swap=augur:mimus]`: houses played through Lustrum I
+ * `pnpm sim:campaign --houses=500 [--bot=greedy|mixed|heuristic] [--swap=augur:mimus] [--lustra=3]`: houses played through Lustrum I
  * (`--swap` changes a starting client's class, L18)
  * (campaign plan §5). v0 (L3): Lustrum closed or Damnatio, deaths, Kalends, denars after Kalends.
  */
 import { buildCatalog, loadNewGame } from '@aes/content';
 import type { ClassId } from '@aes/engine';
 import type { BotName } from './bots';
-import { lustrumStart, playHouse } from './campaign';
+import { lustrumStart, playHouse, type MunusRow } from './campaign';
 
 const args = Object.fromEntries(
   process.argv.slice(2).map((a) => {
@@ -15,6 +15,8 @@ const args = Object.fromEntries(
   }),
 );
 const houses = Number(args.houses ?? 500);
+// Honores M0: how many Lustra a house plays (1–3).
+const lustra = Math.max(1, Math.min(3, Number(args.lustra ?? 1))) as 1 | 2 | 3;
 const bots = (args.bot ? [args.bot] : ['greedy', 'heuristic']) as BotName[];
 const cat = buildCatalog();
 // L18: `--swap=augur:mimus` starts every house with a client of another class (bands per party).
@@ -30,7 +32,7 @@ const median = (xs: number[]) => {
   return s.length ? s[Math.floor(s.length / 2)]! : 0;
 };
 
-console.log(`Lustrum I · ${houses} houses per bot${swaps.length ? ` · party ${swaps.map((x) => x.join('→')).join(', ')}` : ''} · target: Lustrum closed without Damnatio in 45–55% (C76)`);
+console.log(`${['Lustrum I', 'Lustra I–II', 'Lustra I–III'][lustra - 1]} · ${houses} houses per bot${swaps.length ? ` · party ${swaps.map((x) => x.join('→')).join(', ')}` : ''} ${lustra === 1 ? ' · target: Lustrum closed without Damnatio in 45–55% (C76)' : ''}`);
 let failed = false;
 const rows: Array<Record<string, number | string>> = [];
 for (const bot of bots) {
@@ -39,9 +41,10 @@ for (const bot of bots) {
   const denars: number[] = [];
   const fellAt = new Map<number, number>();
   const errors: string[] = [];
+  const byLustrum: Record<number, MunusRow[]> = {};
   const opera = new Map<string, { done: number; failed: number }>();
   for (let i = 0; i < houses; i++) {
-    const r = playHouse(cat, lustrumStart(cat, def(), 7000 + i), bot, 1 + i);
+    const r = playHouse(cat, lustrumStart(cat, def(), 7000 + i), bot, 1 + i, lustra);
     ends[r.end]++;
     errors.push(...r.errors.map((e) => `house ${i}: ${e}`));
     if (r.end === 'damnatio') fellAt.set(r.munera.length, (fellAt.get(r.munera.length) ?? 0) + 1);
@@ -53,6 +56,7 @@ for (const bot of bots) {
     }
     for (const m of r.munera) {
       munera++;
+      (byLustrum[m.lustrum] ??= []).push(m);
       if (m.outcome === 'success') success++;
       if (m.outcome === 'extracted') extracted++;
       if (cat.munera[m.munusId]?.kind === 'boss') {
@@ -68,7 +72,7 @@ for (const bot of bots) {
   }
   console.log(`\nbot: ${bot}`);
   const row = {
-    'Lustrum closed %': pct(ends.closed, houses),
+    [lustra === 1 ? 'Lustrum closed %' : 'campaign closed %']: pct(ends.closed, houses),
     'Damnatio %': pct(ends.damnatio, houses),
     stalled: ends.stalled,
     'munus completed %': pct(success, munera),
@@ -83,6 +87,32 @@ for (const bot of bots) {
   };
   rows.push(row);
   console.table(row);
+  if (lustra > 1)
+    console.table(
+      Object.fromEntries(
+        Object.entries(byLustrum).map(([l, ms]) => {
+          const last = ms.filter((m) => m.munus === 4);
+          return [
+            `Lustrum ${l}`,
+            {
+              'houses in': ms.filter((m) => m.munus === 1).length,
+              'played 4th': last.length,
+              'munus completed %': pct(ms.filter((m) => m.outcome === 'success').length, ms.length),
+              'boss %': pct(last.filter((m) => m.outcome === 'success').length, last.length),
+              'end: level': median(last.map((m) => m.state.bestLevel)),
+              dead: median(last.map((m) => m.state.dead)),
+              denars: median(last.map((m) => m.state.gauges.denars)),
+              debt: median(last.map((m) => m.debt)),
+              fides: median(last.map((m) => m.state.gauges.fides)),
+              mens: median(last.map((m) => m.state.gauges.mens)),
+              dignitas: median(last.map((m) => m.state.gauges.dignitas)),
+              invidia: median(last.map((m) => m.state.gauges.invidia)),
+              alliance: median(last.map((m) => m.state.alliance)),
+            },
+          ];
+        }),
+      ),
+    );
   // Redesign I4: how often each Opus ends, per house (the rest are still open, closed by a rival, or never seen).
   console.table(Object.fromEntries(Object.keys(cat.opera).map((id) => [id, { 'done %': pct(opera.get(id)?.done ?? 0, houses), 'failed %': pct(opera.get(id)?.failed ?? 0, houses) }])));
   if (fellAt.size) console.log('Damnatio after munus:', Object.fromEntries([...fellAt.entries()].sort((a, b) => a[0] - b[0])));
@@ -93,7 +123,7 @@ for (const bot of bots) {
 }
 // D14 is judged on the mean of the two bots for house outcomes, on the heuristic bot for what happens
 // inside a munus (DECISIONS C62: the greedy bot cannot survive a three-act map).
-if (rows.length === 2) {
+if (rows.length === 2 && lustra === 1) {
   const [g, h] = rows as [Record<string, number>, Record<string, number>];
   const mean = (k: string) => Math.round(((Number(g[k]) + Number(h[k])) / 2) * 10) / 10;
   console.log('\nD14 check');

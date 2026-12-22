@@ -163,6 +163,8 @@ export const RULES = {
   standInRate: 0.02,
   /** §6.8 Starter Trio (campaign plan L3): debt per client the Publican sends when the roster is empty. PROVISIONAL. */
   starterTrioDebt: 1500,
+  /** Honores M0 (Cursus D13): enemy HP and damage per Lustrum above the one a contract is tuned for. PROVISIONAL. */
+  enemyScalePerLustrum: 0.06,
   /** GDD §11 Damnatio Memoriae: Kalends missed in a row (two since C76, the GDD said three); Vendetta = Invidia at this value with Fides under the next. */
   damnatioMissed: 2,
   /** C76: each fallen house opens the next one's debt this much lower, up to `rebuildDebtCutMax` falls. PROVISIONAL. */

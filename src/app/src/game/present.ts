@@ -17,7 +17,7 @@ import {
   type Preview,
   type StatusId,
   type TimelineEntry,
-  type Unit, crewSight, upcomingIntents } from '@aes/engine';
+  type Unit, crewSight, intentLabel, upcomingIntents } from '@aes/engine';
 import type { Engine } from './engine';
 
 export const pad2 = (n: number) => String(Math.max(0, n)).padStart(2, '0');
@@ -167,7 +167,7 @@ function intentVM(cat: Catalog, s: CombatState, u: Unit): IntentVM | undefined {
   if (!def) return undefined;
   const target = u.intent.targetId ? s.units[u.intent.targetId] : undefined;
   return {
-    label: def.label,
+    label: intentLabel(cat, s, u.intent.intentId),
     tick: u.nextAt,
     heavy: !!def.heavy,
     kind: def.kind,
@@ -360,7 +360,7 @@ export function buildView(eng: Engine, s: CombatState, sel: Selection, hoverCard
       const sight = crewSight(cat, s);
       const far = Math.max(...Object.values(s.units).filter((x) => x.side === 'enemy' && isUp(x)).map((x) => x.slot));
       if (sight.hideFar && u.slot === far) intent = { label: '?', tick: intent.tick, heavy: false, kind: 'hidden', hidden: true };
-      else if (sight.ahead > 0) intent.ahead = upcomingIntents(cat, s, u.id, sight.ahead).map((id) => cat.intents[id]?.label ?? id);
+      else if (sight.ahead > 0) intent.ahead = upcomingIntents(cat, s, u.id, sight.ahead).map((id) => intentLabel(cat, s, id));
     }
     if (intent) {
       if (after && preview?.ok) {
@@ -369,7 +369,7 @@ export function buildView(eng: Engine, s: CombatState, sel: Selection, hoverCard
         if (changed) {
           const def = ai ? cat.intents[ai.intentId] : undefined;
           intent.after = {
-            label: def?.label ?? '—',
+            label: ai ? intentLabel(cat, preview.after, ai.intentId) : '—',
             tick: after.nextAt,
             heavy: !!def?.heavy,
             cancelled: !isUp(after) || ai?.intentId !== u.intent?.intentId,
@@ -480,7 +480,7 @@ export function buildView(eng: Engine, s: CombatState, sel: Selection, hoverCard
               ? (cat.constructs[u?.defId ?? '']?.text ?? 'Acts')
               : next.kind === 'vote'
               ? `Votes on ${u?.name ?? ''}: Clamor ${s.clamor ?? 0}/${RULES.crowdThreshold}`
-              : (cat.intents[u?.intent?.intentId ?? '']?.label ?? ''),
+              : (u?.intent ? intentLabel(cat, s, u.intent.intentId) : ''),
       };
     }
   }
@@ -515,7 +515,7 @@ export function logLine(cat: Catalog, s: CombatState, e: GameEvent): string | nu
     case 'DamageDealt':
       return `${n(p.targetId)} takes ${p.hpLoss}${Number(p.blocked) ? ` (${p.blocked} blocked)` : ''}${p.cause !== 'hit' ? ` from ${p.cause}` : ''}.`;
     case 'IntentResolved':
-      return `${n(p.unitId)}: ${cat.intents[String(p.intentId)]?.label}.`;
+      return `${n(p.unitId)}: ${intentLabel(cat, s, String(p.intentId))}.`;
     case 'IntentInterrupted':
       return `${n(p.unitId)} interrupted. Next: ${cat.intents[String(p.next)]?.name} at ${pad2(Number(p.resolveAt))}.`;
     case 'Delayed':
