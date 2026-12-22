@@ -8,24 +8,11 @@ import { useMeta } from '../game/meta-store';
 import { useGame } from '../game/store';
 import { STAGE_H, STAGE_W } from './Stage';
 
-/** The Lares' face (portrait.lares, REQ-061): beside everything it says. Drawn in code until the art arrives. */
+/** The Lares' face (portrait.lares, REQ-061): beside everything it says. */
 function LaresFace({ size }: { size: 'small' | 'large' }) {
-  const art = artUrl('portrait.lares');
   return (
     <span className={`face face--${size}`} data-art-key="portrait.lares" aria-hidden="true">
-      {art ? (
-        <img src={art} alt="" draggable={false} />
-      ) : (
-        <svg viewBox="0 0 120 160" preserveAspectRatio="xMidYMax slice">
-          <path className="face__bronze" d="M8 160c2-28 18-38 38-42v-14h28v14c20 4 36 14 38 42z" />
-          <path className="face__fold" d="M30 128c14 10 40 14 62 2M22 142c22 12 56 12 78-2" />
-          <path className="face__bronze" d="M26 60c0-30 14-44 34-44s34 14 34 44c0 28-14 50-34 50S26 88 26 60z" />
-          <path className="face__screen" d="M35 58c0-20 10-30 25-30s25 10 25 30c0 22-10 40-25 40S35 80 35 58z" />
-          <path className="face__line" d="M43 56h12M65 53l12-3M60 58v14l-4 3M49 84c8 4 14 3 22-3" />
-          <path className="face__crack" d="M80 34 70 47l5 8-11 14" />
-          <path className="face__laurel" d="M24 46c-8-14 0-30 14-38M96 46c8-14 0-30-14-38M20 34l-8-3M27 20l-7-6M100 34l8-3M93 20l7-6" />
-        </svg>
-      )}
+      <img src={artUrl('portrait.lares')} alt="" draggable={false} />
     </span>
   );
 }

@@ -23,5 +23,10 @@
     "src": "/assets/characters/enforcer-portrait.png",
     "width": 512,
     "height": 512
+  },
+  "portrait.lares": {
+    "src": "/assets/characters/portrait-lares.png",
+    "width": 768,
+    "height": 1024
   }
 }
