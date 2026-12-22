@@ -66,6 +66,11 @@ export const HEAD_TOP: Record<string, number> = {
   'optio.idle': 0.12,
   'foreman.idle': 0.015,
   'brutus.idle': 0.04,
+  // Faber constructs (machines: top of the object)
+  'construct.drone': 0.28,
+  'construct.turret': 0.145,
+  'construct.mender': 0.144,
+  'construct.scarecrow': 0.105,
 };
 const DEFAULT_HEAD_TOP = 0.09;
 
