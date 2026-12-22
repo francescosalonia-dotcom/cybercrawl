@@ -21,20 +21,35 @@ function fitsClass(cat: Catalog, cardId: Id, classId: string): boolean {
   return !!def && (def.classId === classId || def.classId === 'neutral') && def.type !== 'glitch' && def.source !== 'system';
 }
 
+/** Loadout slots a client has earned (GDD §6.3, Honores M3): extra advanced cards on top of the base kit. */
+export function loadoutSlots(ch: Pick<Character, 'level'>): number {
+  return RULES.loadoutSlotLevels.filter((l) => ch.level >= l).length;
+}
+
+/** Cards of the base kit proper: positions from here on are loadout slots. */
+export function kitBaseSize(cat: Catalog, ch: Pick<Character, 'classId'>): number {
+  return cat.classes[ch.classId]?.starterDeck.length ?? RULES.deckMin;
+}
+
 /** Run-start kit: card `cardId` at `index` of the character's base kit. */
-export function kitSwapProblem(cat: Catalog, game: GameState, ch: Character, index: number, cardId: Id): string | undefined {
-  if (index < 0 || index >= ch.baseDeck.length) return 'No such slot';
+export function kitSwapProblem(cat: Catalog, game: GameState, ch: Character, index: number, cardId: Id | null): string | undefined {
+  const base = kitBaseSize(cat, ch);
+  const slots = loadoutSlots(ch);
+  // The first free loadout slot sits right after the last card.
+  if (index < 0 || index > ch.baseDeck.length || index >= base + slots) return 'No such slot';
+  if (cardId === null) return index >= base && index < ch.baseDeck.length ? undefined : 'Only a loadout slot can be emptied';
   if (!fitsClass(cat, cardId, ch.classId)) return 'Wrong class for that card';
   const next = ch.baseDeck.slice();
   next[index] = cardId;
   const def = cat.cards[cardId]!;
+  if (index >= base && def.source === 'core') return 'A loadout slot takes an advanced card';
   if (def.source !== 'core') {
     const owned = game.profile.collection[cardId] ?? 0;
     if (owned < copies(next, cardId)) return owned ? `You own ${owned} ${owned === 1 ? 'copy' : 'copies'}` : 'Not in the collection';
   }
   if (copies(next, cardId) > RULES.maxCopies) return `At most ${RULES.maxCopies} copies`;
   const advanced = next.filter((id) => cat.cards[id]?.source !== 'core').length;
-  if (advanced > RULES.maxKitSwaps) return `At most ${RULES.maxKitSwaps} advanced cards at the start`;
+  if (advanced > RULES.maxKitSwaps + slots) return `At most ${RULES.maxKitSwaps + slots} advanced cards at the start`;
   for (const core of coreCards(cat, ch.classId))
     if (!next.includes(core)) return `Keep at least one ${cat.cards[core]?.name ?? core}`;
   return undefined;

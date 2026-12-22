@@ -58,6 +58,8 @@ export const RULES = {
   maxCopies: 2,
   /** PROVISIONAL (D2): advanced cards allowed in the base kit at run start. */
   maxKitSwaps: 4,
+  /** Honores M3 (GDD §6.3): each of these levels opens one more loadout slot, on top of the 8 base cards. */
+  loadoutSlotLevels: [3, 5],
   /** Latibulum (plan §2, S4). Rest: heal this share of max HP (rounded down). PROVISIONAL. */
   latibulumRestPct: 0.25,
   /** L17: Rest on a contract's generated map (three acts, ~13 nodes) heals more than in the Munus Zero. PROVISIONAL. */
@@ -163,6 +165,8 @@ export const RULES = {
   standInRate: 0.02,
   /** §6.8 Starter Trio (campaign plan L3): debt per client the Publican sends when the roster is empty. PROVISIONAL. */
   starterTrioDebt: 1500,
+  /** Honores M3 (H6): replacements arrive at the Lustrum's level and cost this much more per level above 1. PROVISIONAL. */
+  starterTrioDebtPerLevel: 500,
   /** Honores M0 (Cursus D13): enemy HP and damage per Lustrum above the one a contract is tuned for. PROVISIONAL. */
   enemyScalePerLustrum: 0.06,
   /** Munera in a Lustrum (GDD §4); the last one is its Target. */

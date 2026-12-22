@@ -50,7 +50,7 @@ export interface Character {
   afflictions: Id[];
   /** One-line hook shown in the roster (English). */
   hook?: string;
-  /** Campaign L13: talents chosen at levels 2 and 4 (§6.3). */
+  /** Campaign L13: talents chosen at levels 2, 4 and 6 (§6.3). */
   talents?: Id[];
   /** Campaign L12: implants fitted (§6.5); `pegged` = on the Claudia's pledge, taken back at a missed Kalends. */
   implants?: Array<{ id: Id; kind: 'ferro' | 'aurum'; pegged?: boolean }>;
@@ -624,7 +624,7 @@ export type GameAction =
   /** Campaign L20 (Speculator): leave the munus from any node, once, paid like Extract. */
   | { type: 'emergencyExtract' }
   /** Setup: put a card in a client's base kit at `index` (persists on the character). */
-  | { type: 'configureDeck'; characterId: Id; index: number; cardId: Id }
+  | { type: 'configureDeck'; characterId: Id; index: number; /** null empties a loadout slot (Honores M3). */ cardId: Id | null }
   /** Setup done: on to the map. */
   | { type: 'setOut' }
   /** Reward: take a card from the current offer into its owner's run deck. */

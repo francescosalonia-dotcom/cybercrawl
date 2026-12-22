@@ -737,6 +737,26 @@ try {
   await page.goto(`${BASE}?motion=reduced`);
   await page.evaluate(() => indexedDB.deleteDatabase('aes-alienum'));
 
+  // Honores M3: a level 5 client has two loadout slots.
+  {
+    await page.goto(`${BASE}?lustrum=2&munus=1&level=5&motion=reduced`);
+    await page.locator('.domus__foot .aes-action').click();
+    await page.locator('.board').getByRole('button', { name: 'SIGN' }).first().click();
+    const slots = page.locator('.kit__slots').first();
+    await slots.getByRole('button', { name: '2 free slots' }).waitFor();
+    const member = page.locator('.kit__member').first();
+    await member.locator('.kit__collection .kit__chip').first().click();
+    await page.screenshot({ path: `${OUT}/60-kit-slots.png` });
+    await slots.getByRole('button', { name: 'Put it in the slot' }).click();
+    await slots.getByRole('button', { name: /^Take out/ }).waitFor();
+    if ((await member.locator('.decklist__row').count()) !== 9) fail('the loadout slot should make a 9 card kit');
+    await slots.getByRole('button', { name: /^Take out/ }).click();
+    await slots.getByRole('button', { name: '2 free slots' }).waitFor();
+    console.log('✓ loadout slots: two at level 5, a card goes in and out');
+    await page.goto(`${BASE}?motion=reduced`);
+    await page.evaluate(() => indexedDB.deleteDatabase('aes-alienum'));
+  }
+
   // L20: a house with the Speculator: one emergency extraction from the map, two clicks, paid like Extract.
   await page.goto(`${BASE}?lustrum=1&munus=0&speculator=1&motion=reduced`);
   await page.getByRole('button', { name: "THE PUBLICAN'S BOARD" }).click();

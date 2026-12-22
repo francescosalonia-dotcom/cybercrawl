@@ -452,7 +452,8 @@ export function reduceGame(cat: Catalog, game: GameState, action: GameAction): G
       if (problem) return reject(game, problem);
       const s = structuredClone(game);
       const sch = s.domus.roster.find((c) => c.id === ch.id)!;
-      sch.baseDeck[action.index] = action.cardId;
+      if (action.cardId === null) sch.baseDeck.splice(action.index, 1);
+      else sch.baseDeck[action.index] = action.cardId;
       const mem = s.run!.party.find((p) => p.characterId === ch.id)!;
       mem.deck = sch.baseDeck.map((defId) => ({ defId, origin: 'base' as const }));
       return { state: s, events: [{ type: 'KitConfigured', payload: { characterId: ch.id, index: action.index, cardId: action.cardId } }] };

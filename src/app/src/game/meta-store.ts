@@ -3,7 +3,7 @@
  * Combat keeps its own store (store.ts); this one decides which screen is shown.
  */
 import { laresLines, loadNewGame, type LaresLine } from '@aes/content';
-import { newGame, rebuildHouse, reduceGame, startInterlude, type CombatState, type GameAction, type GameEvent, type GameState } from '@aes/engine';
+import { newGame, rebuildHouse, reduceGame, RULES, startInterlude, type CombatState, type GameAction, type GameEvent, type GameState } from '@aes/engine';
 import { create } from 'zustand';
 import { catalog } from './engine';
 import { laresFor } from './guide';
@@ -103,6 +103,12 @@ export const useMeta = create<MetaStore>((set, get) => ({
           g.domus.cursus.munus = n === 3 ? 3 : 0;
           g.domus.cursus.comitia = { ...(n > 1 ? { '1': 'collegia' as const } : {}), ...(n > 2 ? { '2': 'crowd' as const } : {}) };
           g.domus.cursus.comitiaDue = n;
+        }
+        // ?level=1..6: the whole crew at that level, with a few advanced cards owned (Honores M3, screen tests only).
+        if (q.has('level')) {
+          const level = Math.max(1, Math.min(RULES.levelXp.length, Number(q.get('level')) || 1));
+          for (const c of g.domus.roster) Object.assign(c, { level, xp: RULES.levelXp[level - 1] });
+          for (const c of Object.values(catalog.cards)) if (c.source === 'loadout' && !c.baseId) g.profile.collection[c.id] ??= 2;
         }
         // ?mimus=1: the Mimus is unlocked and takes the Augur's place (campaign L18, screen tests only).
         if (q.has('mimus')) {

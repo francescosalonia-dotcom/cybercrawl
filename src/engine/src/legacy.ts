@@ -55,7 +55,7 @@ export function echoCards(game: GameState): Id[] {
 /** Talents a client may pick now: their class's tier at each level reached and not yet chosen. */
 export function talentChoices(cat: Catalog, ch: Character): Id[] {
   const have = new Set(ch.talents ?? []);
-  const tiers = ([2, 4] as const).filter((l) => ch.level >= l && !Object.values(cat.talents).some((t) => t.classId === ch.classId && t.level === l && have.has(t.id)));
+  const tiers = ([2, 4, 6] as const).filter((l) => ch.level >= l && !Object.values(cat.talents).some((t) => t.classId === ch.classId && t.level === l && have.has(t.id)));
   const tier = tiers[0];
   if (!tier) return [];
   return Object.values(cat.talents)

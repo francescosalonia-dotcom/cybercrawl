@@ -501,9 +501,10 @@ export function reduceDomus(cat: Catalog, game: GameState, action: GameAction): 
       if (d.lustrum > 0) {
         // §6.8: with no client left the Publican sends a Starter Trio on credit, so the house goes on.
         if (!d.roster.some((c) => c.status === 'active' || c.status === 'bench')) {
-          const sent = sendStandIns(cat, s, starterClasses(cat), RULES.starterTrioDebt);
+          const terms = starterTrioTerms(s);
+          const sent = sendStandIns(cat, s, starterClasses(cat), terms.debt, terms.level);
           if (sent.length)
-            events.push({ type: 'StarterTrioSent', payload: { clients: sent.map((e) => e.payload.characterId), debt: sent.length * RULES.starterTrioDebt } });
+            events.push({ type: 'StarterTrioSent', payload: { clients: sent.map((e) => e.payload.characterId), debt: sent.length * terms.debt, level: terms.level } });
           events.push(...sent);
         }
         // GDD §4: four munera close the Lustrum and its Comitia sits. Lustra II and III reuse
@@ -545,6 +546,13 @@ export function standInsDue(cat: Catalog, game: GameState): ClassId[] {
   return classes.filter((classId) => !d.roster.some((c) => c.classId === classId && c.status === 'active'));
 }
 
+/** Level and debt per client of the next Starter Trio (Honores M3, H6): the level of the Lustrum they will fight in. */
+export function starterTrioTerms(game: GameState): { level: number; debt: number } {
+  const { lustrum, cursus } = game.domus;
+  const level = Math.max(1, Math.min(3, lustrum + (cursus.munus >= MUNERA_PER_LUSTRUM ? 1 : 0)));
+  return { level, debt: RULES.starterTrioDebt + RULES.starterTrioDebtPerLevel * (level - 1) };
+}
+
 /** Classes of the Starter Trio (§6.8): the unlocked classes; for now those of the Munus Zero crew. */
 function starterClasses(cat: Catalog): ClassId[] {
   const m = Object.values(cat.munera).find((x) => x.kind === 'tutorial');
@@ -562,7 +570,7 @@ function fall(s: GameState): GameEvent[] {
 }
 
 /** Clients on credit, one per class (Munus Zero stand-ins, Starter Trio). Mutates the clone `s`. */
-function sendStandIns(cat: Catalog, s: GameState, classes: ClassId[], debt: number): GameEvent[] {
+function sendStandIns(cat: Catalog, s: GameState, classes: ClassId[], debt: number, level = 1): GameEvent[] {
   const m = Object.values(cat.munera).find((x) => x.kind === 'tutorial');
   if (!m?.standIns) return [];
   const d = s.domus;
@@ -579,8 +587,8 @@ function sendStandIns(cat: Catalog, s: GameState, classes: ClassId[], debt: numb
       id,
       name: pick.name,
       classId,
-      level: 1,
-      xp: 0,
+      level,
+      xp: RULES.levelXp[level - 1] ?? 0,
       stats: { ...cls.stats },
       traits: [],
       scars: [],
