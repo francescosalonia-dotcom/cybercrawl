@@ -217,7 +217,7 @@ La colonna **G3** dice quanto la fetta dipende dal playtest del Lustrum I: **no*
 
 | # | Fetta | Cosa si costruisce | Accettazione | G3 |
 |---|---|---|---|---|
-| **M0** | Misura | Il bot risponde alle carte nate a metà Interlude; `sim:campaign --lustra=3`; nemici +6% per Lustrum nei contenuti provvisori; C71 e tabelle D14 rimisurate | Zero casate ferme su 500 per bot | no |
+| **M0** | Misura | `sim:campaign --lustra=3`; nemici +6% per Lustrum nei contenuti provvisori; tabelle D14 per Lustrum. La correzione del bot si fa prima, insieme alla nuova difficoltà del Lustrum I | Zero casate ferme su 500 per bot | no |
 | **M1** | Alleanze, capitale, salvataggio v5 | Guadagni e rivalità, offerta garantita, *Pay down* del capitale a passi di 500, pannello Paths | Ogni forza raggiunge 60 in uno scenario di test; migrazione 4 → 5 su salvataggi di ogni Lustrum | numeri |
 | **M2** | Scene, Comitia e finali come dati | `SceneDef`, Comitia I migrati, Comitia II e III, `EndingDef`, Exile giocabile con nemici di oggi, epilogo essenziale | Smoke: una casata di prova arriva da Lustrum II all'Exile. Nessun vicolo cieco | no |
 | **M3** | Clienti di alto livello | Slot di loadout ai livelli 3 e 5, 12 capstone, rimpiazzi al livello del Lustrum (H6) | Un test per capstone; `sim:parties` senza squadre sopra il 95% | numeri |
@@ -268,6 +268,7 @@ La colonna **G3** dice quanto la fetta dipende dal playtest del Lustrum I: **no*
 
 | Esito del playtest | Cosa tocca |
 |---|---|
+| Nuova difficoltà del Lustrum I (50% alla prima run, in lavorazione) | Fasce H9, squadre campione e quante casate arrivano al Lustrum II |
 | Damnatio dopo 2 Kalends invece di 3 | Quante casate arrivano al Lustrum II (M8, M17) e la durata dell'Endless (M18) |
 | Compensi, cure del Medicus, forza dell'Augur | Squadre campione, quindi ogni incontro di M4 e M9 |
 | Munus troppo lungo o troppo corto | Forma delle mappe: M5, M10 e il numero di incontri |
@@ -308,7 +309,7 @@ In totale circa 40 immagini grandi e 20 icone.
 | H6 | A che livello arrivano i rimpiazzi dopo uno sterminio? | Livello pari al Lustrum (II: 2, III: 3), ma più cari: 2.000 e 2.500 di debito a cliente invece di 1.500. |
 | H7 | Quanti nemici nuovi? | 16 normali e 4 élite, meno del GDD. Se l'arte procede bene si aggiungono dopo. |
 | H8 | È confermata la svolta della trama? | Sì: la Lares è la somma dei Manes di quattro generazioni, il nonno li ha dati in pegno, il padre ha venduto il nome per coprirlo. Il Numen finale è il nonno. |
-| H9 | Quali fasce di difficoltà? | Munera 70–80%, boss 50–60% come nel Lustrum I. Lustrum II chiuso dal 60–70% di chi ci arriva. **Una casata su quattro o cinque arriva a un finale al primo profilo**, circa metà con un profilo maturo. Ogni finale raggiungibile da almeno il 40% dei bot che lo inseguono. Da confermare dopo il playtest. |
+| H9 | Quali fasce di difficoltà? | Lustrum I: **circa 50% alla prima run, poi via via più facile** con il profilo (Francesco, 2026-12-22; lavoro a parte, già avviato). Lustra II e III seguono la stessa curva. Munera 70–80%, boss 50–60%, da rivedere con i numeri nuovi del Lustrum I. Lustrum II chiuso dal 60–70% di chi ci arriva. **Una casata su quattro o cinque arriva a un finale al primo profilo**, circa metà con un profilo maturo. Ogni finale raggiungibile da almeno il 40% dei bot che lo inseguono. Da confermare dopo il playtest. |
 | H10 | Il giocatore vede i requisiti dei finali? | Sì, dal Lustrum II, con i segreti di trama nascosti da «?». |
 | H11 | Chi muore può tornare? | Sì, una volta sola e nelle Catacombe: livello 1, 1.000 di debito, Mens −10. |
 | H12 | Dopo un finale, quale casata va in Endless? | La stessa, con roster, collezione e debito al momento del finale, qualunque finale sia. Ad Infinitum è fuori dalla trama. |
