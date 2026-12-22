@@ -1,6 +1,6 @@
 # Piano tecnico · Fase 4, Honores (Lustra II e III, finali, Endless)
 
-Stato: **proposta del 2026-12-22, da approvare** (domande H1–H14 in §9). Nessun codice scritto. Fonti: GDD §4, §8–§11, §15; `docs/CAMPAIGN-PLAN.md` (formato, sistemi su cui si costruisce); `docs/INTERLUDE-REDESIGN.md`; `docs/DECISIONS.md` fino a C75; codice su `main` dopo la PR 62; simulazioni del 2026-12-22 (§2).
+Stato: **approvato da Francesco il 2026-12-22** con le proposte H1–H14 (§9) e il via alla sola Tappa F; la Tappa G aspetta il playtest del Lustrum I. Fonti: GDD §4, §8–§11, §15; `docs/CAMPAIGN-PLAN.md` (formato, sistemi su cui si costruisce); `docs/INTERLUDE-REDESIGN.md`; `docs/DECISIONS.md` fino a C75; codice su `main` dopo la PR 62; simulazioni del 2026-12-22 (§2).
 
 Il nome viene dal *cursus honorum*: Praetor, poi Consul.
 
@@ -60,7 +60,7 @@ Quattro conseguenze per il piano:
 3. **Gli stermini azzerano la squadra.** Al Lustrum II una casata può avere clienti di livello 5 oppure uno Starter Trio di livello 1: gli stessi incontri non vanno bene per entrambi (H6).
 4. **I denars si accumulano** nel Lustrum III: serve qualcosa che valga la pena comprare.
 
-**Un errore di misura da correggere subito.** `pnpm sim:campaign` segna come ferme circa un quarto delle casate dell'euristico (53 su 200). Quando un'Opera si completa durante l'Interlude, mette una carta sul tavolo; il bot non risponde e si blocca. Riguarda il bot: la schermata mostra quella carta al giocatore. Con il bot che risponde, l'euristico chiude il Lustrum I nel **97%** dei casi, non nel 70%. Anche il calo «84% → 70%» annotato in C71 contiene quindi un po' di questo errore. La difficoltà del Lustrum I è meno punitiva di quanto dicano i report: conta per la scelta sulla Damnatio dopo il playtest.
+**Un errore di misura, corretto con la PR 67 (C76).** I numeri qui sopra sono precedenti a C76. `pnpm sim:campaign` segna come ferme circa un quarto delle casate dell'euristico (53 su 200). Quando un'Opera si completa durante l'Interlude, mette una carta sul tavolo; il bot non risponde e si blocca. Riguarda il bot: la schermata mostra quella carta al giocatore. Con il bot che risponde, l'euristico chiude il Lustrum I nel **97%** dei casi, non nel 70%. Anche il calo «84% → 70%» annotato in C71 contiene quindi un po' di questo errore. La difficoltà del Lustrum I è meno punitiva di quanto dicano i report: conta per la scelta sulla Damnatio dopo il playtest.
 
 ## 3. La campagna a colpo d'occhio
 
@@ -94,7 +94,7 @@ Alleanze sulla scala 0–100 (GDD × 10). I requisiti sono dati in `endings.json
 | **Imperator** | Legio ≥ 60, Invidia ≥ 50, Comitia II = Force | *The Purple Night* | L'Imperatore |
 | **Apotheosis** | Augurum ≥ 60, `numen_pact`, `lares_truth`, Comitia II = Faith, Mens ≤ 40 | *The Dive* | Il Numen |
 | **Exile** | Sempre disponibile | *The Last Gate* | Élite dei creditori, nessun boss nuovo |
-| **Damnatio Memoriae** | Tre Kalends di fila (regola da confermare) o Vendetta | Nessuno | Esiste già |
+| **Damnatio Memoriae** | Due Kalends saltate di fila (C76) o Vendetta | Nessuno | Esiste già |
 
 - **Il giocatore vede la strada.** Dal Lustrum II il Tablinum mostra un pannello *Paths* con i requisiti soddisfatti e mancanti. I flag di trama non ancora scoperti compaiono come «?».
 - **Niente rete di sicurezza.** Nel munus finale non c'è Extract. Se la squadra viene sterminata, la casata finisce in Exile (H5).
@@ -268,8 +268,8 @@ La colonna **G3** dice quanto la fetta dipende dal playtest del Lustrum I: **no*
 
 | Esito del playtest | Cosa tocca |
 |---|---|
-| Nuova difficoltà del Lustrum I (50% alla prima run, in lavorazione) | Fasce H9, squadre campione e quante casate arrivano al Lustrum II |
-| Damnatio dopo 2 Kalends invece di 3 | Quante casate arrivano al Lustrum II (M8, M17) e la durata dell'Endless (M18) |
+| Nuova difficoltà del Lustrum I (50% alla prima run, C76) | Fasce H9, squadre campione e quante casate arrivano al Lustrum II |
+| Ripensamento sulla Damnatio dopo 2 Kalends o sugli interessi al 3% (C76) | Quante casate arrivano al Lustrum II (M8, M17) e la durata dell'Endless (M18) |
 | Compensi, cure del Medicus, forza dell'Augur | Squadre campione, quindi ogni incontro di M4 e M9 |
 | Munus troppo lungo o troppo corto | Forma delle mappe: M5, M10 e il numero di incontri |
 | Opere troppo lente (in C71 il bot chiude lo 0% di *Sextus*, *Aurelia* e *Pegs*) | Segmenti delle Opere nuove (M6, M11). Alcune portano ai finali: è il punto più delicato |
@@ -309,7 +309,7 @@ In totale circa 40 immagini grandi e 20 icone.
 | H6 | A che livello arrivano i rimpiazzi dopo uno sterminio? | Livello pari al Lustrum (II: 2, III: 3), ma più cari: 2.000 e 2.500 di debito a cliente invece di 1.500. |
 | H7 | Quanti nemici nuovi? | 16 normali e 4 élite, meno del GDD. Se l'arte procede bene si aggiungono dopo. |
 | H8 | È confermata la svolta della trama? | Sì: la Lares è la somma dei Manes di quattro generazioni, il nonno li ha dati in pegno, il padre ha venduto il nome per coprirlo. Il Numen finale è il nonno. |
-| H9 | Quali fasce di difficoltà? | Lustrum I: **circa 50% alla prima run, poi via via più facile** con il profilo (Francesco, 2026-12-22; lavoro a parte, già avviato). Lustra II e III seguono la stessa curva. Munera 70–80%, boss 50–60%, da rivedere con i numeri nuovi del Lustrum I. Lustrum II chiuso dal 60–70% di chi ci arriva. **Una casata su quattro o cinque arriva a un finale al primo profilo**, circa metà con un profilo maturo. Ogni finale raggiungibile da almeno il 40% dei bot che lo inseguono. Da confermare dopo il playtest. |
+| H9 | Quali fasce di difficoltà? | Lustrum I: **circa 50% alla prima run, poi via via più facile** con il profilo (Francesco, 2026-12-22; C76). Lustra II e III seguono la stessa curva. Munera 70–80%, boss 50–60%, da rivedere con i numeri nuovi del Lustrum I. Lustrum II chiuso dal 60–70% di chi ci arriva. **Una casata su quattro o cinque arriva a un finale al primo profilo**, circa metà con un profilo maturo. Ogni finale raggiungibile da almeno il 40% dei bot che lo inseguono. Da confermare dopo il playtest. |
 | H10 | Il giocatore vede i requisiti dei finali? | Sì, dal Lustrum II, con i segreti di trama nascosti da «?». |
 | H11 | Chi muore può tornare? | Sì, una volta sola e nelle Catacombe: livello 1, 1.000 di debito, Mens −10. |
 | H12 | Dopo un finale, quale casata va in Endless? | La stessa, con roster, collezione e debito al momento del finale, qualunque finale sia. Ad Infinitum è fuori dalla trama. |
