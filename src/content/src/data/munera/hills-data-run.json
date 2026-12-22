@@ -1,0 +1,126 @@
+{
+  "id": "hills-data-run",
+  "name": "Data Run · The Sleeping Senator",
+  "kind": "dataRun",
+  "patrons": [
+    "augurum"
+  ],
+  "districts": [
+    "colli"
+  ],
+  "lustra": [
+    2,
+    3
+  ],
+  "tier": 2,
+  "fee": [
+    850,
+    1200
+  ],
+  "risk": 2,
+  "pitch": "A senator dreams on a private server. The Augurum want the dream.",
+  "party": [],
+  "contract": {
+    "denars": 1250,
+    "xp": 45
+  },
+  "background": "bg.colli",
+  "generate": {
+    "acts": 3,
+    "cols": 3,
+    "lanes": [
+      2,
+      3
+    ],
+    "weights": {
+      "combat": 29,
+      "elite": 12,
+      "event": 12,
+      "curio": 16,
+      "market": 8,
+      "ferrer": 6,
+      "latibulum": 6
+    },
+    "pools": [
+      {
+        "act": 1,
+        "encounters": [
+          "p1-garden-wall",
+          "p1-notice-of-debt",
+          "p1-toll-of-statues"
+        ],
+        "elites": []
+      },
+      {
+        "act": 2,
+        "encounters": [
+          "p2-duel-at-dawn",
+          "p2-court-in-session",
+          "p2-eagle-guard"
+        ],
+        "elites": [
+          "pe-steward",
+          "pe-tribune"
+        ]
+      },
+      {
+        "act": 3,
+        "encounters": [
+          "p3-summer-villa",
+          "p3-senators-walk",
+          "p3-rostra"
+        ],
+        "elites": [
+          "pe-steward",
+          "pe-tribune"
+        ]
+      }
+    ],
+    "events": [
+      "servants-door",
+      "dry-nymphaeum",
+      "notary-cart",
+      "hunting-party",
+      "funeral-masks",
+      "quiet-tax",
+      "wounded-courier",
+      "daemon-graffiti",
+      "chrome-dealer",
+      "aqueduct-leak",
+      "old-scar"
+    ],
+    "rewards": [
+      "mz-n2",
+      "mz-n5",
+      "mz-n6"
+    ],
+    "target": {
+      "encounter": "pe-steward",
+      "reward": "mz-n6",
+      "label": "The Bedside Watch"
+    },
+    "loot": {
+      "combat": {
+        "denars": 20,
+        "components": 1
+      },
+      "elite": {
+        "denars": 80,
+        "components": 2
+      },
+      "target": {
+        "denars": 150,
+        "components": 3
+      }
+    },
+    "curios": [
+      "ancestor-gallery",
+      "sunken-cellar",
+      "sealed-aqueduct-terminal",
+      "vigiles-lockbox",
+      "street-shrine",
+      "fence-in-the-arch",
+      "numinet-ghost"
+    ]
+  }
+}

@@ -49,7 +49,10 @@ import longScenes from './data/domus/scenes.json';
 import lastGate from './data/munera/last-gate.json';
 import endingsData from './data/endings.json';
 import campusRaid from './data/munera/campus-raid.json';
+import campusSpectacle from './data/munera/campus-spectacle.json';
 import hillsRetrieval from './data/munera/hills-retrieval.json';
+import hillsDataRun from './data/munera/hills-data-run.json';
+import hillsCulling from './data/munera/hills-culling.json';
 import laresData from './data/munera/lares.json';
 import tutorialData from './data/munera/tutorial.json';
 import intents from './data/intents.json';
@@ -195,7 +198,7 @@ export function buildCatalog(): Catalog {
     if (cat.encounters[enc.id]) throw new Error(`Duplicate encounter id: ${enc.id}`);
     cat.encounters[enc.id] = enc;
   }
-  for (const raw of [munusZero, streetJob, ostiaRetrieval, suburaCulling, ostiaDataRun, suburaSpectacle, campusRaid, hillsRetrieval, ludusGate, theLudus, lastGate]) {
+  for (const raw of [munusZero, streetJob, ostiaRetrieval, suburaCulling, ostiaDataRun, suburaSpectacle, campusRaid, campusSpectacle, hillsRetrieval, hillsDataRun, hillsCulling, ludusGate, theLudus, lastGate]) {
     const m = munusSchema.parse(raw) as MunusDef;
     if (cat.munera[m.id]) throw new Error(`Duplicate munus id: ${m.id}`);
     if (m.generate) {
