@@ -1,0 +1,167 @@
+[
+  { "id": "domus", "scene": "domus", "first": true, "steps": [
+    { "text": "So you are the heir. I am the Lares. I keep this house, and its grudges." },
+    { "text": "Your grandfather lost the villa. Your father lost the name. Try losing less. I will walk you through the first job." },
+    { "target": "roster", "text": "Your clients. They owe you loyalty, you owe them a way home. HP is blood, Stress is nerve." },
+    { "target": "ledger", "text": "The debt. Three families, thirty thousand denars, two percent at every Kalends. The principal sleeps. The interest never does." },
+    { "target": "gauges", "text": "The pulse of the house. Denars pay the bills. Fides is how far your clients trust you. Mens is your own nerve." },
+    { "target": "gauges", "text": "High Dignitas pleases the Curia, low pleases the street. Invidia is how badly the city wants you gone." },
+    { "target": "domusStart", "until": "RunStarted", "text": "One contract to begin with. Press it when you are done staring." }
+  ] },
+  { "id": "domus-again", "scene": "domus", "first": false, "steps": [
+    { "target": "domusStart", "until": "RunStarted", "text": "Same job, same street. What you learned, you keep. Go again." }
+  ] },
+
+  { "id": "kit", "scene": "kit", "piloted": true, "steps": [
+    { "target": "kitDecks", "text": "Everyone fights with their own deck. Eight cards each, never shared." },
+    { "target": "kitCost", "text": "The number is the price in Tempo. Low is quick. High hurts, and makes them wait." },
+    { "target": "kitPreset", "text": "I packed the bags. One swap for {gladiator}, one for {augur}. Next time you choose." },
+    { "target": "headAction", "until": "SetOut", "text": "Nothing else to do here. Set out." }
+  ] },
+  { "id": "kit-own", "scene": "kit", "piloted": false, "steps": [
+    { "target": "kitCollection", "text": "This time you pack. Cards you stabilized at home wait in the collection." },
+    { "target": "kitDecks", "text": "Pick one there, then the Core card it replaces. One copy of each Core always stays." }
+  ] },
+
+  { "id": "map", "scene": "map", "after": "start", "steps": [
+    { "target": "mapNodes", "text": "A contract is a road. Fights, strangers, now and then a bed. You only walk forward." },
+    { "target": "mapReachable", "text": "Bright stops are open to you. Dashed ones are sealed tonight." },
+    { "target": "mapTarget", "text": "The road ends at the Target. Win there, and the contract pays." },
+    { "target": "mapLoot", "text": "Loot is yours once someone carries it home. If all three fall, it is gone." },
+    { "target": "mapAlert", "text": "Every fight makes noise, and the Vigiles listen. On later contracts, noise brings company. Tonight they are lazy." },
+    { "target": "mapReachable", "until": "NodeEntered", "text": "First stop. Click it. One street at a time." }
+  ] },
+  { "id": "map-wounds", "scene": "map", "after": "n1", "steps": [
+    { "target": "party", "text": "Look at them before every stop. Wounds stay after a fight. So does Stress. Walk in hurt, fight hurt." }
+  ] },
+
+  { "id": "n1-augur", "scene": "combat", "node": "n1", "piloted": true, "active": "augur", "steps": [
+    { "text": "One thug, one knife. Good. We learn on the cheap ones." },
+    { "target": "timeline", "text": "This is the line. Leftmost acts first. The numbers are ticks, small beats of time. There are no rounds here." },
+    { "target": "intent", "text": "Enemies show their next blow. What it does, when it lands, who it hurts. Rude of them. Useful for you." },
+    { "target": "tempo", "text": "{augur} is up. Six Tempo a turn. There is no other coin in a fight." },
+    { "target": "hand", "text": "Her hand. The corner number is the price in Tempo. Hover a card and its strange words get explained." },
+    { "target": "card:augur.ping", "until": "see:cardSelected", "at": [640, 150], "text": "Take Ping. Click it, or press 1." },
+    { "target": "confirm", "text": "Nothing is spent yet. This is the forecast: what the card does, and where the line moves." },
+    { "target": "confirmPlay", "until": "CardPlayed", "at": [640, 150], "text": "Convinced? Press Play, or Enter. Changed your mind? Escape." },
+    { "target": "returnTick", "text": "Now the trick. She acts again at now, plus three, plus the Tempo she spent. Spend little, return soon." },
+    { "target": "confirm", "until": "TurnEnded", "at": [640, 150], "text": "Play more, or end the turn with Space. Tempo you leave is not saved. It only brings her back sooner." }
+  ] },
+  { "id": "n1-gladiator", "scene": "combat", "node": "n1", "piloted": true, "active": "gladiator", "steps": [
+    { "target": "timeline", "text": "See? {augur} slid down the line by what she spent. Everybody pays that way." },
+    { "target": "intent", "text": "The Cutter comes for {gladiator}. You know it before he swings. Use that." },
+    { "target": "card:gladiator.scutum-up", "text": "Scutum Up gives Block. Block eats damage first, then fades when his next turn starts." },
+    { "target": "card:gladiator.execute", "text": "Execute says Sync Net. If an ally played a Net card just before, it hits harder. {augur} plays nothing else." },
+    { "text": "Shield him, or gut the man first. I have opinions. I will keep them." }
+  ] },
+  { "id": "medicus", "scene": "combat", "active": "medicus", "steps": [
+    { "target": "hand", "text": "{medicus} keeps the others breathing. Patch and Triage mend. The Scalpel does not." },
+    { "target": "card:medicus.stabilize", "text": "Stabilize is a Reaction. It waits in her hand, turn after turn, for a very bad day." },
+    { "target": "squad", "text": "Each client draws the next hand when their turn ends. Click a name to read it. Plan two turns ahead." }
+  ] },
+
+  { "id": "n2-augur", "scene": "combat", "node": "n2", "active": "augur", "steps": [
+    { "target": "enemies", "text": "Four of them. They will not wait politely. Read the line before you pick a victim." },
+    { "target": "unit:enforcer", "text": "The Vig's baton is marked HEAVY. Heavy blows hurt most, and they are the only ones you can break." },
+    { "target": "card:augur.somnus", "text": "Somnus breaks it. Interrupt cancels the blow. Delay shoves him down the line. Time is a weapon." },
+    { "target": "stress", "text": "Strain is the bill. Those cards cost her Stress too. Past her limit, she may crack. At a hundred, she will." }
+  ] },
+  { "id": "n2-gladiator", "scene": "combat", "node": "n2", "active": "gladiator", "steps": [
+    { "target": "card:gladiator.arena-roar", "text": "Arena Roar is a Taunt. While it lasts, single blows come to {gladiator}. Give him Block, or flowers." },
+    { "target": "clamor", "text": "Clamor is the crowd. Some contracts pay for it. Not this one. Let them shout." }
+  ] },
+  { "id": "program", "scene": "combat", "active": "augur", "hand": "augur.janus-gate", "steps": [
+    { "target": "card:augur.janus-gate", "text": "Janus Gate is a Program. Play it once and it keeps working for twelve ticks." },
+    { "target": "numen", "text": "Each Program takes a Numen slot. She has two. Choose who lives in her head." }
+  ] },
+  { "id": "resolve", "scene": "combat", "on": "ResolveCheck", "steps": [
+    { "text": "Somebody's nerve was tested. It can hold, harden, or break. If it changed them, a tag under the name says how." },
+    { "target": "allies", "text": "An affliction stays until the contract ends. Calm them at the refuge before it comes to that." }
+  ] },
+  { "id": "n5-start", "scene": "combat", "node": "n5", "steps": [
+    { "target": "unit:junkie", "text": "Full of garum, and swinging at {gladiator}. Who is already bleeding. This one I cannot stop." },
+    { "text": "Watch, and do not panic. What comes next can be undone. Once you know how." }
+  ] },
+  { "id": "flatline", "scene": "combat", "flatline": true, "steps": [
+    { "target": "toll", "text": "No HP left. This is a Flatline. Down, not gone." },
+    { "target": "timelineToll", "text": "That is the Toll. If it reaches the front of the line, I light a lamp. For good." },
+    { "target": "stabilize", "text": "{medicus} has the answer: Stabilize. It works even out of turn. Then the price comes off her next Tempo." },
+    { "target": "stabilize", "until": "UnitStabilized", "at": [640, 110], "text": "Bring them back. Click Stabilize, then Play. I am not lighting lamps tonight." }
+  ] },
+  { "id": "scar", "scene": "combat", "on": "ScarRolled", "steps": [
+    { "target": "allies", "text": "Up again, barely. A little HP, more Stress, and a Scar. Every Flatline leaves one." },
+    { "text": "Rest does not close Scars. They walk home too. A fourth one breaks a client for good." }
+  ] },
+  { "id": "n6-start", "scene": "combat", "node": "n6", "steps": [
+    { "target": "unit:optio", "text": "The Target. An Optio, a hundred HP, and a very bad temper." },
+    { "target": "enemies", "text": "His Cleave is HEAVY and hits everyone. Keep an Interrupt for it. The contract closes when all three are down." }
+  ] },
+
+  { "id": "reward", "scene": "reward", "steps": [
+    { "target": "rewardCards", "text": "Spoils. Street cards, called Prototypes. The name below says who can use each. Take one, or none." },
+    { "target": "rewardCards", "until": "see:rewardPicked", "at": [1060, 420], "text": "Click one. You will see the deck it joins." },
+    { "target": "rewardDeck", "text": "Add it, or let it take another card's seat. A thin deck finds its best cards sooner." },
+    { "target": "rewardLeave", "text": "Or leave them all. What you take lasts until the contract ends. After that, we shall see." }
+  ] },
+
+  { "id": "refuge", "scene": "refuge", "steps": [
+    { "target": "party", "text": "A cellar with a door that locks. Look at them first. Blood or nerve: which is shorter?" },
+    { "target": "refugeRest", "text": "Rest gives back a quarter of their HP. It does nothing for their heads." },
+    { "target": "refugeCalm", "text": "Calm takes Stress off everyone, and lets the Vigiles forget you a little." },
+    { "target": "refugeExtract", "text": "Extract ends it here. You keep the loot and lose the fee. There is no shame in walking out." },
+    { "target": "refugeOptions", "text": "One night, one choice. The road does not come back this way." }
+  ] },
+
+  { "id": "event", "scene": "event", "steps": [
+    { "target": "eventCard", "text": "Marcus Vell. He collects your debt, and he smiles. Count your fingers afterwards." },
+    { "target": "eventChoices", "text": "Two answers, never a third. The arrows show what moves and which way. More arrows, bigger move." },
+    { "target": "eventGauges", "text": "Those are the numbers that move. Some answers also come back later. With interest." }
+  ] },
+
+  { "id": "debrief-success", "scene": "debrief", "outcome": "success", "steps": [
+    { "target": "debriefTake", "text": "Paid. The fee, the loot, and what they learned. Enough XP and a client gains a level." },
+    { "target": "party", "text": "They mend their wounds at home. Stress and Scars they keep. Remember that when you pick the next job." },
+    { "target": "debriefPrototypes", "text": "The street cards came home too. They will not keep. The Fabrica can make them yours." }
+  ] },
+  { "id": "debrief-extracted", "scene": "debrief", "outcome": "extracted", "steps": [
+    { "target": "debriefTake", "text": "No fee, but the loot is yours. The crew is out. Your father never learned that trick." },
+    { "text": "The job is still open. We go home, we breathe, we try it again." }
+  ] },
+  { "id": "debrief-failed", "scene": "debrief", "outcome": "failed", "steps": [
+    { "text": "All three. I have lit lamps for better heirs, and for worse." },
+    { "target": "debriefTake", "text": "The loot is lost. Marcus Vell will lend you new hands, and write them on your debt." },
+    { "text": "What you know, you keep. That is how this house has lasted. Up." }
+  ] },
+
+  { "id": "city", "scene": "city", "steps": [
+    { "text": "Home. The Interlude is the time between jobs. The house gets better here, or it gets buried." },
+    { "target": "tesserae", "text": "Each tessera is a day of someone's time. A high number means a good day. Scars and Stress spoil them." },
+    { "target": "tesserae", "until": "see:tesseraPicked", "at": [640, 400], "text": "Pick one. Click it, or press its number." },
+    { "target": "nudge", "text": "Bad number? Fortuna changes one die, once. After that you burn denars or Mens for it." },
+    { "target": "pins", "text": "Places to spend it. Dim ones open later. A mark means something waits for you there." },
+    { "target": "clocks", "text": "Clocks fill while you look elsewhere. Some are threats. Hover one to see what it wants." },
+    { "target": "kalends", "text": "The Kalends is why we bleed. Pay the interest before you leave. Miss it, and it joins the debt." },
+    { "target": "pinFabrica", "until": "see:actionCard", "text": "Start at the Fabrica if you carried a street card home. Otherwise, the Tablinum." }
+  ] },
+  { "id": "place", "scene": "place", "steps": [
+    { "target": "actionCard", "text": "Every card here is work. The number on the tessera, plus the client's stat, decides how it goes." },
+    { "target": "actionBands", "text": "Three or less goes wrong. Four or five works, at a cost. Six and up is clean. Hover any card to check." },
+    { "target": "actionGo", "text": "With a tessera in hand, this button tells you the result before you pay. I dislike surprises." }
+  ] },
+  { "id": "fabrica", "scene": "place", "place": "fabrica", "steps": [
+    { "target": "prototypes", "text": "Your street cards, waiting for solder. Whatever is not stabilized is lost when the Interlude ends." },
+    { "target": "actionCard", "text": "One Component and one tessera each. A stabilized card is yours on every contract." }
+  ] },
+  { "id": "tablinum", "scene": "place", "place": "tablinum", "steps": [
+    { "target": "placeLedger", "text": "Every creditor, every rate. Learn the names. They learned yours at your birth." },
+    { "target": "actionCard", "text": "Negotiate shaves the rate on the largest debt. Send whoever talks best." }
+  ] },
+  { "id": "city-settled", "scene": "city", "settled": true, "steps": [
+    { "target": "interludeEnd", "text": "The Kalends is settled. Spend the tesserae you have left, then end the Interlude." }
+  ] },
+
+  { "id": "finale", "scene": "finale", "steps": [
+    { "at": [1180, 700], "text": "That was the easy one. From here you choose the contracts, and who bleeds for them." },
+    { "at": [1180, 700], "text": "Four jobs to a Lustrum. The last one bites. I will be in the walls, if you need me." }
+  ] }
+]

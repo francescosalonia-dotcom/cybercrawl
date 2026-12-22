@@ -1,21 +1,9 @@
 [
-  { "id": "kit", "on": "RunStarted", "text": "I packed the bags. One old favourite each. Go." },
-  { "id": "set-out", "on": "SetOut", "text": "One street at a time. The refuge is past the causeway." },
-  { "id": "n1-start", "node": "n1", "on": "CombatStarted", "text": "Every card costs Tempo. Spend less, and you act sooner." },
   { "id": "n1-light", "node": "n1", "on": "TurnEnded", "lte": { "tempoSpent": 2 }, "text": "A light turn comes back first. Watch the line above." },
   { "id": "n1-heavy", "node": "n1", "on": "TurnEnded", "gte": { "tempoSpent": 5 }, "text": "A heavy turn. Now you wait for it." },
-  { "id": "n2-start", "node": "n2", "on": "CombatStarted", "text": "The Vig's baton is heavy. Heavy blows can be broken." },
   { "id": "n2-interrupt", "node": "n2", "on": "IntentInterrupted", "text": "Broken. Now his next blow starts from nothing." },
   { "id": "n2-delay", "node": "n2", "on": "Delayed", "match": { "unitId": "enforcer" }, "text": "Pushed back down the line. Time is the only coin here." },
-  { "id": "offer", "on": "CardOffered", "text": "Street finds. They stay until the contract ends." },
-  { "id": "flatline", "on": "UnitFlatlined", "text": "Down, not gone. Reach them before the Toll." },
-  { "id": "refuge", "on": "NodeEntered", "match": { "nodeType": "latibulum" }, "text": "Rest mends bodies. Calm mends heads and cools the Vigs." },
   { "id": "refuge-done", "on": "RefugeUsed", "text": "Stress walks home with them. Watch it like blood." },
-  { "id": "event", "on": "EventShown", "text": "Every answer moves the house. The arrows show which way." },
-  { "id": "n5-start", "node": "n5", "on": "CombatStarted", "text": "The Junkie wants Varro. If he drops, Aemilia can bring him back." },
-  { "id": "scar", "on": "ScarRolled", "text": "That one stays with him. Scars walk home too." },
-  { "id": "n6-start", "node": "n6", "on": "CombatStarted", "text": "The Optio. Bring him down and the contract closes." },
-  { "id": "il-start", "on": "InterludeStarted", "text": "Each tessera is a day of someone's time. Spend them well." },
   { "id": "il-stabilize", "on": "PrototypeStabilized", "text": "That one is ours now. It comes on every munus." },
   { "id": "il-kalends", "on": "KalendsPaid", "text": "Paid. The creditors smile. It never lasts." }
 ]

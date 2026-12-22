@@ -7,6 +7,7 @@ import { newGame, rebuildHouse, reduceGame, startInterlude, type CombatState, ty
 import { create } from 'zustand';
 import { catalog } from './engine';
 import { laresFor } from './guide';
+import { useGuide } from './guide-store';
 import { createSaveStore, type SaveStore } from './storage';
 import { setCombatEventSink } from './store';
 
@@ -24,6 +25,8 @@ interface MetaStore {
   laresSeen: string[];
   hear(events: GameEvent[]): void;
   dismissLares(): void;
+  /** A lesson takes the word: the line on screen is dropped and may come back later. */
+  hushLares(): void;
   /** Lustrum I just began (end of a completed Munus Zero): show the closing screen once. */
   finale?: 'munus-zero' | 'lustrum';
   closeFinale(): void;
@@ -51,6 +54,7 @@ export const useMeta = create<MetaStore>((set, get) => ({
   laresSeen: [],
 
   hear(events) {
+    useGuide.getState().hear(events);
     const g = get().game;
     const run = g?.run;
     // The Lares guides the first attempt and the first Interlude after it.
@@ -63,6 +67,11 @@ export const useMeta = create<MetaStore>((set, get) => ({
 
   dismissLares() {
     set({ lares: undefined });
+  },
+
+  hushLares() {
+    const line = get().lares;
+    if (line) set((st) => ({ lares: undefined, laresSeen: st.laresSeen.filter((id) => id !== line.id) }));
   },
 
   closeFinale() {
@@ -128,6 +137,8 @@ export const useMeta = create<MetaStore>((set, get) => ({
 
   async newGame(seed) {
     const s = seed ?? Math.floor(Math.random() * 2 ** 31);
+    useGuide.getState().reset();
+    set({ lares: undefined, laresSeen: [] });
     await get().commit(newGame(catalog, loadNewGame(catalog), s));
   },
 

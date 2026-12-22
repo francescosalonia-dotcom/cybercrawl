@@ -3375,7 +3375,7 @@
    "key": "portrait.lares",
    "file": "characters/portrait-lares.png",
    "group": "Portrait",
-   "subject": "The Lares, the house voice: an old domestic AI shown as a small bronze household god with a cracked display face. Half-length, facing right, no text. Rome/cyber ≈ 45/55.",
+   "subject": "The Lares, the house voice: an old domestic AI living in a small bronze household god. A readable, expressive face: patinated bronze head with rusted laurel of cables, the front replaced by a cracked phosphor glass on which an old, ironic human face is inked in acid yellow. Bust, facing right, no text. Rome/cyber ≈ 45/55.",
    "size": [
     768,
     1024
@@ -3389,10 +3389,10 @@
     "base"
    ],
    "variants": [],
-   "priority": "P3",
+   "priority": "P1",
    "status": "missing",
    "placeholder": null,
-   "notes": "Domus character in the Interlude place view (REQ-052). Until delivered: an empty frame with the name."
+   "notes": "Beside every Lares message in the first-run tutorial (REQ-061), in the Lararium and on Lares event cards. Until delivered: a bust drawn in code."
   },
   {
    "key": "portrait.quintilla",

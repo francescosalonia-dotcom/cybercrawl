@@ -44,6 +44,7 @@ import locationsData from './data/domus/locations.json';
 import clocksData from './data/domus/clocks.json';
 import operaData from './data/domus/opera.json';
 import laresData from './data/munera/lares.json';
+import tutorialData from './data/munera/tutorial.json';
 import intents from './data/intents.json';
 import programs from './data/programs.json';
 import glossaryData from './data/glossary.json';
@@ -284,6 +285,72 @@ const laresSchema = z.array(
   }),
 );
 export const laresLines: LaresLine[] = laresSchema.parse(laresData);
+
+/** Screens the tutorial knows about (app/game/guide.ts derives the current one from the game state). */
+export const TUTORIAL_SCENES = ['domus', 'kit', 'map', 'combat', 'reward', 'refuge', 'event', 'debrief', 'city', 'place', 'finale'] as const;
+export type TutorialScene = (typeof TUTORIAL_SCENES)[number];
+
+export interface TutorialStep {
+  /** What the Lares says; `{gladiator}`, `{augur}` and `{medicus}` become the client's first name. */
+  text: string;
+  /** Component to light up: a key of app/game/guide-targets.ts, `card:<id>` or `unit:<id>`. A missing one skips the step. */
+  target?: string;
+  /** Hands the controls to the player until a domain event fires, or until `see:<target>` is on screen. */
+  until?: string;
+  /** Top-left corner of the panel on the 1920×1080 stage, when the automatic place would be in the way. */
+  at?: [number, number];
+}
+
+/** First-run lesson (DECISIONS C74): opens by itself, once, when every condition fits the screen. */
+export interface TutorialLesson {
+  id: string;
+  scene: TutorialScene;
+  /** Combat node, or the last node visited on the map ("start" = none yet). */
+  node?: string;
+  after?: string;
+  /** First Munus Zero attempt / scripted hands. */
+  first?: boolean;
+  piloted?: boolean;
+  /** Class of the acting client, a card in their hand, an ally in Flatline. */
+  active?: string;
+  hand?: string;
+  flatline?: boolean;
+  /** Domain event that must have fired on this screen. */
+  on?: string;
+  outcome?: string;
+  place?: string;
+  settled?: boolean;
+  steps: TutorialStep[];
+}
+
+/** Voice rules: sentences of ≤ 14 words, at most four per step. */
+export const sentences = (t: string): string[] => t.split(/(?<=[.?!])\s+/);
+const spoken = z
+  .string()
+  .refine((t) => sentences(t).every((s) => s.split(/\s+/).length <= 14), 'Tutorial sentence over 14 words')
+  .refine((t) => sentences(t).length <= 4, 'Tutorial step over 4 sentences');
+
+const tutorialSchema = z.array(
+  z.strictObject({
+    id: z.string(),
+    scene: z.enum(TUTORIAL_SCENES),
+    node: z.string().optional(),
+    after: z.string().optional(),
+    first: z.boolean().optional(),
+    piloted: z.boolean().optional(),
+    active: z.string().optional(),
+    hand: z.string().optional(),
+    flatline: z.boolean().optional(),
+    on: z.string().optional(),
+    outcome: z.string().optional(),
+    place: z.string().optional(),
+    settled: z.boolean().optional(),
+    steps: z
+      .array(z.strictObject({ text: spoken, target: z.string().optional(), until: z.string().optional(), at: z.tuple([z.number(), z.number()]).optional() }))
+      .min(1),
+  }),
+);
+export const tutorial: TutorialLesson[] = tutorialSchema.parse(tutorialData);
 
 /** One line per Scar for tooltips (GDD §6.6). Every Scar in scars.json must have one. */
 export const scarTexts: Record<string, string> = z.record(z.string(), z.string().max(60)).parse(scarTextsData);

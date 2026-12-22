@@ -168,6 +168,7 @@ function UnitView({ u, x, compact, stagger }: { u: UnitVM; x: number; compact: b
     <div
       className={cls}
       style={{ left: x }}
+      data-unit={u.id}
       onMouseEnter={() => setHover(u.id)}
       onMouseLeave={() => setHover(undefined)}
     >

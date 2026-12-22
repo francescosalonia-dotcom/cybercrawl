@@ -1398,6 +1398,8 @@ Le decisioni di progetto prese fin qui sono diciassette; restano quattordici dom
 
 Niente finestre di tutorial. La Lares commenta, le mani sono pilotate e ogni nodo introduce una sola idea.
 
+> Aggiornamento 2026-12-22 (DECISIONS C74): dopo i test la prima run ha un tutorial esplicito, guidato dalla Lares. Mani pilotate e ordine delle idee restano questi.
+
 1. **Combat contro un Subura Cutter.** Mani fisse: si vede che le carte costano Tempo e che spenderne meno fa tornare prima.
 2. **Combat contro Cutter ed Enforcer.** Il Baton è telegrafato e in mano c’è *Somnus*: si impara Delay e Interrupt.
 3. **Latibulum.** La scelta tra Rest e Calm introduce lo Stress.

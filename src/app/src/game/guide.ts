@@ -1,8 +1,8 @@
 /**
  * Lares guidance (plan §3.5): match domain events to authored lines. Pure; never touches game state.
  */
-import type { LaresLine } from '@aes/content';
-import type { GameEvent } from '@aes/engine';
+import type { LaresLine, TutorialLesson, TutorialScene } from '@aes/content';
+import type { CombatState, GameEvent, GameState } from '@aes/engine';
 
 export interface GuideContext {
   /** Node the event happened in (combat events), if any. */
@@ -27,4 +27,102 @@ export function laresFor(lines: readonly LaresLine[], events: readonly GameEvent
     if (line) return line;
   }
   return undefined;
+}
+
+/* ------------------------------------------------------------------ */
+/* First-run tutorial (DECISIONS C74)                                 */
+/* ------------------------------------------------------------------ */
+
+/** What a lesson can ask about the screen the player is looking at. */
+export interface SceneContext {
+  scene: TutorialScene;
+  node?: string;
+  /** Map: last node visited, "start" before the first. */
+  after?: string;
+  first: boolean;
+  piloted: boolean;
+  active?: string;
+  hand: string[];
+  flatline: boolean;
+  outcome?: string;
+  place?: string;
+  settled: boolean;
+  /** First names of the crew by class, for the `{class}` tokens. */
+  names: Record<string, string>;
+}
+
+export interface SceneInput {
+  game?: GameState;
+  /** Live state of the fight on screen (the combat store runs ahead of the saved run). */
+  combat?: CombatState;
+  finale?: string;
+  place?: string;
+}
+
+/**
+ * The guided part of the game: the Munus Zero until it is completed, the Interlude after it and its
+ * closing screen. Undefined everywhere else, so the campaign never sees a lesson.
+ */
+export function sceneOf({ game, combat, finale, place }: SceneInput): SceneContext | undefined {
+  if (!game || game.domus.cursus.ended) return undefined;
+  const run = game.run;
+  const names: Record<string, string> = {};
+  for (const c of run ? run.party.flatMap((m) => game.domus.roster.find((x) => x.id === m.characterId) ?? []) : game.domus.roster)
+    names[c.classId] ??= c.name.split(' ')[0] ?? c.name;
+  const base = { first: game.profile.lifetime.munusZeroAttempts === 0, piloted: !!run?.presetKit, hand: [], flatline: false, settled: false, names };
+  if (finale === 'munus-zero' && !run) return { ...base, scene: 'finale' };
+  if (game.domus.lustrum > 0) return undefined;
+  if (run) {
+    const ph = run.phase;
+    switch (ph.kind) {
+      case 'setup':
+        return { ...base, scene: 'kit' };
+      case 'map':
+        return { ...base, scene: 'map', after: run.position ?? 'start' };
+      case 'reward':
+        return { ...base, scene: 'reward' };
+      case 'latibulum':
+        return { ...base, scene: 'refuge' };
+      case 'event':
+        return { ...base, scene: 'event' };
+      case 'debrief':
+        return { ...base, scene: 'debrief', outcome: ph.outcome };
+      case 'combat': {
+        if (!combat || combat.result) return undefined;
+        const u = combat.active ? combat.units[combat.active.unitId] : undefined;
+        return {
+          ...base,
+          scene: 'combat',
+          node: ph.nodeId,
+          ...(u?.side === 'ally' ? { active: u.defId } : {}),
+          hand: u?.side === 'ally' ? (u.deck?.hand ?? []).map((id) => combat.cards[id]?.defId ?? '') : [],
+          flatline: Object.values(combat.units).some((x) => x.side === 'ally' && !x.dead && !!x.flatline),
+        };
+      }
+      default:
+        return undefined;
+    }
+  }
+  const il = game.domus.interlude;
+  if (!il) return { ...base, scene: 'domus' };
+  // A Domus card pending covers the city.
+  if (il.events?.length) return undefined;
+  return { ...base, scene: place ? 'place' : 'city', ...(place ? { place } : {}), settled: il.kalends !== 'due' };
+}
+
+const KEYS = ['scene', 'node', 'after', 'first', 'piloted', 'active', 'flatline', 'outcome', 'place', 'settled'] as const;
+
+/** Every condition written on the lesson holds (its `on` event aside). */
+export function lessonFits(l: TutorialLesson, ctx: SceneContext): boolean {
+  return KEYS.every((k) => l[k] === undefined || l[k] === ctx[k]) && (!l.hand || ctx.hand.includes(l.hand));
+}
+
+/** First lesson not given yet that fits the screen; `on` lessons also need their event. */
+export function nextLesson(lessons: readonly TutorialLesson[], ctx: SceneContext, seen: ReadonlySet<string>, heard: ReadonlySet<string>): TutorialLesson | undefined {
+  return lessons.find((l) => !seen.has(l.id) && (!l.on || heard.has(l.on)) && lessonFits(l, ctx));
+}
+
+/** `{gladiator}` → the first name of the crew's Gladiator (stand-ins included). */
+export function spokenText(text: string, names: Record<string, string>): string {
+  return text.replace(/\{(\w+)\}/g, (_, c: string) => names[c] ?? c);
 }

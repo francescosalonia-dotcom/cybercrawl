@@ -28,15 +28,57 @@ async function goPlace(page: Page, name: string) {
   await page.getByRole('region', { name }).waitFor();
 }
 
+/** Tutorial (C74): lessons given and steps whose target was not on screen, across reloads. */
+const lessons = { given: new Set<string>(), missed: new Set<string>() };
+
+/** Let the Lares talk: Enter until she is quiet or hands over the controls. LESSON_SHOTS=1 keeps every step. */
+async function talk(page: Page, settle = 250) {
+  await page.waitForTimeout(settle);
+  for (let i = 0; i < 60; i++) {
+    const st = await page.evaluate(() => {
+      const g = (window as any).__guide?.getState();
+      const p = document.querySelector<HTMLElement>('.coach__panel');
+      return g?.lesson ? { id: g.lesson.id as string, step: g.step as number, until: g.lesson.steps[g.step].until as string | undefined, up: p?.style.visibility === 'visible', missed: g.missed as string[] } : { missed: (g?.missed ?? []) as string[] };
+    });
+    for (const m of st.missed) lessons.missed.add(m);
+    if (!('id' in st) || !st.id) return;
+    lessons.given.add(st.id);
+    if (!st.up) {
+      await page.waitForTimeout(60);
+      continue;
+    }
+    const shot = `${st.id}-${st.step}`;
+    if (process.env.LESSON_SHOTS && !shots.has(shot)) {
+      shots.add(shot);
+      await page.waitForTimeout(150);
+      await page.screenshot({ path: `${OUT}/lesson-${String(shots.size).padStart(2, '0')}-${shot}.png` });
+    }
+    if (st.until) return;
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(40);
+  }
+  throw new Error('the Lares never stops talking');
+}
+const shots = new Set<string>();
+
 async function playFight(page: import('playwright-core').Page) {
   for (let i = 0; i < 400; i++) {
     if (await page.locator('.end').count()) return;
+    if (await page.locator('.coach').count()) await talk(page, 0);
     const st = await page.evaluate(() => {
       const s = (window as unknown as W).__aes.getState();
       return { active: !!s.combat.active, result: s.combat.result as string | undefined };
     });
     if (st.result) continue;
     if (!st.active) {
+      // The Lares asks for a Stabilize: do it once, as a new player would.
+      const save = page.locator('.coach--waiting[data-lesson="flatline"]');
+      if ((await save.count()) && (await page.locator('.reactions__btn').count())) {
+        await page.locator('.reactions__btn').first().click();
+        await page.locator('.confirm__play').click();
+        await page.waitForTimeout(120);
+        continue;
+      }
       // A Flatline between turns opens the reaction window: let the Toll run.
       if (await page.getByRole('region', { name: 'Reaction window' }).count()) await page.keyboard.press('Enter');
       await page.waitForTimeout(120);
@@ -77,6 +119,17 @@ try {
   await page.getByRole('button', { name: 'TAKE THE SEAL' }).click();
   await page.getByRole('heading', { name: 'Varro Nine' }).waitFor();
   await page.getByText(/^SAVED \d\d:\d\d$/).waitFor();
+  await page.getByText('So you are the heir.').waitFor();
+  // Nothing under a lesson can be pressed by mistake.
+  if (await page.getByRole('button', { name: 'BEGIN MUNUS ZERO' }).click({ timeout: 400 }).then(() => true, () => false)) fail('the page answers under a lesson');
+  await page.reload();
+  await page.getByText('So you are the heir.').waitFor();
+  await talk(page);
+  await page.getByRole('button', { name: 'SKIP THIS ONE' }).click();
+  await page.getByRole('button', { name: 'ASK THE LARES' }).click();
+  await page.getByText('So you are the heir.').waitFor();
+  await page.getByRole('button', { name: 'SKIP THIS ONE' }).click();
+  console.log('✓ tutorial: the first lesson survives a reload, ends, and can be asked again');
   await page.waitForLoadState('networkidle');
   await page.waitForTimeout(500);
   await page.screenshot({ path: `${OUT}/20-domus.png` });
@@ -91,17 +144,20 @@ try {
   await page.getByRole('button', { name: 'BEGIN MUNUS ZERO' }).click();
   await page.getByRole('heading', { name: 'The kit' }).waitFor();
   await page.getByText(/Lares: Arena Roar for Shield Bash/).waitFor();
-  await page.getByText('I packed the bags. One old favourite each. Go.').waitFor();
+  await talk(page);
   await page.screenshot({ path: `${OUT}/23-kit.png` });
   await page.getByRole('button', { name: 'SET OUT' }).click();
   console.log('✓ kit: Lares preset shown, set out');
+  await talk(page);
   await page.getByRole('button', { name: /^FIGHT: Causeway Steps/ }).waitFor();
   if (!(await page.getByRole('button', { name: /^FIGHT: Subura Causeway/ }).isDisabled())) fail('node 2 reachable before node 1');
   await page.waitForLoadState('networkidle');
   await page.screenshot({ path: `${OUT}/21-map.png` });
   await page.getByRole('button', { name: /^FIGHT: Causeway Steps/ }).click();
   await page.locator('.hand .card').first().waitFor();
-  await page.getByText('Every card costs Tempo. Spend less, and you act sooner.').waitFor();
+  await page.getByText('One thug, one knife.').waitFor();
+  await talk(page);
+  await page.getByText('Take Ping.').waitFor();
   const firstHand = await page.locator('.hand .card__title').allInnerTexts();
   if (firstHand.join() !== 'PING,MERCURIUS,SOMNUS,VULCANUS') fail(`node 1 hand not piloted: ${firstHand}`);
   await page.waitForLoadState('networkidle');
@@ -114,6 +170,7 @@ try {
   await page.getByRole('button', { name: 'CONTINUE' }).click();
   await page.getByRole('button', { name: /^FIGHT: Subura Causeway/ }).waitFor();
   if (await page.getByRole('button', { name: /^FIGHT: Subura Causeway/ }).isDisabled()) fail('node 2 not reachable after node 1');
+  await talk(page);
   await page.screenshot({ path: `${OUT}/22-map-after-node1.png` });
   console.log('✓ victory → back on the map, node 2 open, HP carried');
   await page.reload();
@@ -127,7 +184,9 @@ try {
   if (await page.locator('.end__title--defeat').count()) fail('lost node 2 in the smoke run');
   await page.getByRole('button', { name: 'CONTINUE' }).click();
   await page.getByRole('heading', { name: 'Take one card' }).waitFor();
+  await talk(page);
   await page.locator('.reward__pick').nth(1).click();
+  await talk(page);
   await page.waitForLoadState('networkidle');
   await page.screenshot({ path: `${OUT}/24-reward.png` });
   await page.getByRole('button', { name: /^ADD ECHO SHARD/ }).click();
@@ -149,6 +208,7 @@ try {
   await page.getByRole('list', { name: 'Refuge choices' }).waitFor();
   await page.reload();
   await page.getByRole('list', { name: 'Refuge choices' }).waitFor();
+  await talk(page);
   await page.getByRole('button', { name: /^REFINE.*workbench/ }).click({ force: true });
   await page.getByRole('alert').filter({ hasText: 'workbench' }).waitFor();
   await page.getByRole('button', { name: /^EXTRACT/ }).click();
@@ -168,6 +228,7 @@ try {
   await page.getByRole('heading', { name: 'Marcus Vell' }).waitFor();
   await page.reload();
   await page.getByRole('heading', { name: 'Marcus Vell' }).waitFor();
+  await talk(page);
   if (/\d{3}/.test(await page.locator('.ev__choices').innerText())) fail('event effects show numbers');
   await page.waitForLoadState('networkidle');
   await page.screenshot({ path: `${OUT}/26-event.png` });
@@ -187,6 +248,7 @@ try {
 
   // S6: Garum Alley, the scripted Flatline.
   await page.getByRole('button', { name: /^FIGHT: Garum Alley/ }).click();
+  await talk(page);
   await page.locator('.hand .card').first().waitFor();
   await page.waitForTimeout(400);
   await page.screenshot({ path: `${OUT}/27-flatline-start.png` });
@@ -209,6 +271,7 @@ try {
   // S7: the Target and the debrief.
   await page.getByRole('button', { name: 'LEAVE IT' }).click();
   await page.getByRole('button', { name: /^TARGET: The Optio/ }).click();
+  await talk(page);
   await page.locator('.hand .card').first().waitFor();
   await playFight(page);
   const won = !(await page.locator('.end__title--defeat').count());
@@ -221,6 +284,7 @@ try {
   await page.getByRole('heading', { name: won ? 'CONTRACT CLOSED' : 'ALL FLATLINED' }).waitFor();
   await page.reload();
   await page.getByText('DEBRIEF').waitFor();
+  await talk(page);
   await page.waitForLoadState('networkidle');
   await page.screenshot({ path: `${OUT}/28-debrief.png` });
   await page.getByRole('button', { name: 'BACK TO THE DOMUS' }).click();
@@ -243,9 +307,12 @@ try {
   await page.getByRole('heading', { name: 'Between munera' }).waitFor();
   await page.reload();
   await page.getByRole('heading', { name: 'Between munera' }).waitFor();
+  await talk(page);
   if (won) {
     await page.getByRole('button', { name: /^Iunia's tessera/ }).click();
+    await talk(page);
     await goPlace(page, 'Fabrica');
+    await talk(page);
     await page.getByRole('region', { name: 'Fabrica' }).getByRole('button', { name: /^IUNIA: / }).click();
     await page.getByRole('status').filter({ hasText: 'Stabilize' }).waitFor();
     // An unstable tessera can roll a complication (d6 1 + Craft 3 − 1): the Prototype then stays uncollected.
@@ -257,7 +324,11 @@ try {
   const pay = page.getByRole('button', { name: /^PAY \d+/ });
   if (await pay.isEnabled()) await pay.click();
   else await page.getByRole('button', { name: /^Miss it/ }).click();
+  await talk(page);
   await page.getByRole('button', { name: 'END THE INTERLUDE' }).click();
+  await talk(page);
+  if (lessons.missed.size) fail(`tutorial steps without their target: ${[...lessons.missed].join(', ')}`);
+  console.log(`✓ tutorial: ${lessons.given.size} lessons given, every highlight found (${[...lessons.given].join(', ')})`);
   if (won) {
     await page.getByRole('heading', { name: 'Lustrum I begins' }).waitFor();
     await page.screenshot({ path: `${OUT}/30-finale.png` });
@@ -289,6 +360,7 @@ try {
   await page.reload();
   await page.getByRole('button', { name: 'TAKE THE SEAL' }).click();
   await page.getByRole('heading', { name: 'Varro Nine' }).waitFor();
+  await talk(page);
   await page.getByRole('button', { name: 'NEW HOUSE' }).click();
   await page.getByRole('button', { name: 'YES, NEW HOUSE' }).click();
   await page.getByRole('button', { name: 'TAKE THE SEAL' }).waitFor();
