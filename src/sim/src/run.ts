@@ -1,7 +1,7 @@
 /**
  * Whole-run bot (plan §3.9): plays a munus through reduceGame with a combat bot and simple policies.
  */
-import { createEngine, emergencyExtractor, hireProblem, kalendsToPay, livingClients, openOpera, opusProblem, reachableNodes, reduceGame, RULES, type Catalog, type GameAction, type GameState, type GameEvent } from '@aes/engine';
+import { createEngine, emergencyExtractor, hasImago, hireProblem, kalendsToPay, livingClients, openOpera, opusProblem, reachableNodes, reduceGame, RULES, talentChoices, type Catalog, type GameAction, type GameState, type GameEvent } from '@aes/engine';
 import { BOTS, type BotName } from './bots';
 import { nextFloat } from './rand';
 
@@ -196,18 +196,36 @@ export function measureNodeFight(cat: Catalog, makeStart: (i: number) => GameSta
 export function playInterlude(cat: Catalog, start: GameState): { game: GameState; events: GameEvent[] } {
   let game = start;
   const log: GameEvent[] = [];
-  const step = (a: GameAction) => {
+  const send = (a: GameAction) => {
     const r = reduceGame(cat, game, a);
     log.push(...r.events);
     if (r.events[0]?.type !== 'ActionRejected') game = r.state;
     return r.events[0]?.type !== 'ActionRejected';
   };
   // Campaign L10 policy: answer Domus cards on the side that costs fewer denars.
-  for (let guard = 0; guard < 6 && game.domus.interlude?.events?.length; guard++) {
-    const def = cat.events[game.domus.interlude.events[0]!]!;
-    const cost = (side: 'left' | 'right') => def[side].effects.reduce((n, e) => n + (e.op === 'denars' ? -e.amount : 0), 0);
-    step({ type: 'chooseDomusEvent', side: cost('left') <= cost('right') ? 'left' : 'right' });
-  }
+  const answerCards = () => {
+    for (let guard = 0; guard < 8 && game.domus.interlude?.events?.length; guard++) {
+      const def = cat.events[game.domus.interlude.events[0]!]!;
+      const cost = (side: 'left' | 'right') => def[side].effects.reduce((n, e) => n + (e.op === 'denars' ? -e.amount : 0), 0);
+      if (!send({ type: 'chooseDomusEvent', side: cost('left') <= cost('right') ? 'left' : 'right' })) break;
+    }
+  };
+  // A finished Opus can put its card on the table mid-Interlude, and the engine then waits for the
+  // answer: cards are answered after every step, or the house would stall there (C76).
+  const step = (a: GameAction) => {
+    const ok = send(a);
+    answerCards();
+    return ok;
+  };
+  answerCards();
+  // C76 policy: talents as soon as they are due (the first of the tier), then the Imagines the
+  // Memoria can pay for, in RULES.botImagines order (it saves up for the next one on the list).
+  for (const c of livingClients(game)) for (let t = talentChoices(cat, c)[0], g = 0; t && g < 2; g++, t = talentChoices(cat, game.domus.roster.find((x) => x.id === c.id)!)[0]) step({ type: 'chooseTalent', characterId: c.id, talentId: t });
+  if (game.domus.lustrum > 0)
+    for (const id of RULES.botImagines) {
+      if (hasImago(game, id)) continue;
+      if (!step({ type: 'buyImago', imagoId: id })) break;
+    }
   const active = () => game.domus.roster.filter((c) => c.status === 'active');
   const best = (stat: 'craft' | 'voice') => [...active()].sort((a, b) => b.stats[stat] - a.stats[stat])[0];
   // Campaign L11 policy: with fewer than four clients and money to spare, send word out and hire the cheapest.

@@ -85,15 +85,21 @@ export function lustrumTargetNext(game: GameState): boolean {
 }
 
 /**
- * Damnatio Memoriae (GDD §11, §9.2), checked at each Kalends from Lustrum I on: three missed in a
- * row, or Vendetta (Invidia 100) with Fides under 40. The Munus Zero never ends a house (C48).
+ * Damnatio Memoriae (GDD §11, §9.2), checked at each Kalends from Lustrum I on: two missed in a row
+ * (C76), or Vendetta (Invidia 100) with Fides under 40. The Munus Zero never ends a house (C48).
  */
 export function damnatioReason(game: GameState): DamnatioReason | undefined {
   const d = game.domus;
   if (d.lustrum < 1) return undefined;
-  if (d.cursus.missedInARow >= RULES.damnatioMissed) return 'kalends';
+  // Only the Kalends just missed can end the house: a save from the three-Kalends rule may stand at two.
+  if (d.interlude?.kalends === 'missed' && d.cursus.missedInARow >= RULES.damnatioMissed) return 'kalends';
   if (d.gauges.invidia >= RULES.damnatioInvidia && d.gauges.fides < RULES.damnatioFides) return 'vendetta';
   return undefined;
+}
+
+/** Share of the opening debt written off for the next house (C76): grows with each fall, up to a cap. */
+export function rebuildDebtCut(game: GameState): number {
+  return RULES.rebuildDebtCut * Math.min(RULES.rebuildDebtCutMax, game.profile.lifetime.damnatio ?? 0);
 }
 
 /**
@@ -106,6 +112,8 @@ export function rebuildHouse(cat: Catalog, def: NewGameDef, fallen: GameState, s
   g.profile.lifetime.houses = (g.profile.lifetime.houses ?? 1) + 1;
   g.profile.flags.munusZeroDone = true;
   g.domus.lustrum = 1;
+  const cut = rebuildDebtCut(fallen);
+  for (const l of g.domus.debt) l.principal = Math.round((l.principal * (1 - cut)) / 100) * 100;
   return g;
 }
 
