@@ -59,7 +59,7 @@ export function SetupScreen() {
       <p className="kit__intro">
         {vm.preset
           ? 'The Lares packed the bags this time. Next time the kit is yours to choose.'
-          : 'Swap Core cards for advanced ones you own. At least one copy of each Core stays.'}
+          : 'Swap Core cards for advanced ones you own. At least one copy of each Core stays. Levels 3 and 5 open a slot for one more card.'}
       </p>
       {notice ? <p className="kit__notice" role="alert">{notice}</p> : null}
       {vm.roster ? (
@@ -98,6 +98,27 @@ export function SetupScreen() {
                   }
                 : {})}
             />
+            {m.freeSlots || m.deck.some((r) => r.slot) ? (
+              <div className="kit__slots" role="group" aria-label={`${m.name}'s loadout slots`}>
+                {m.freeSlot !== undefined ? (
+                  <button
+                    type="button"
+                    className="kit__chip"
+                    disabled={picked?.member !== m.id}
+                    onClick={() =>
+                      picked && void act({ type: 'configureDeck', characterId: m.id, index: m.freeSlot!, cardId: picked.cardId }).then((ok) => ok && setPicked(undefined))
+                    }
+                  >
+                    {picked?.member === m.id ? 'Put it in the slot' : `${m.freeSlots} free ${m.freeSlots === 1 ? 'slot' : 'slots'}`}
+                  </button>
+                ) : null}
+                {m.deck.filter((r) => r.slot).map((r) => (
+                  <button key={r.index} type="button" className="kit__chip" onClick={() => void act({ type: 'configureDeck', characterId: m.id, index: r.index, cardId: null })}>
+                    Take out {r.name}
+                  </button>
+                ))}
+              </div>
+            ) : null}
             {!vm.preset ? (
               <div className="kit__collection">
                 <span className="kit__label">COLLECTION</span>

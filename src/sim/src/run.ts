@@ -314,6 +314,15 @@ export function configureKits(cat: Catalog, start: GameState): GameState {
             placed = true;
           }
         }
+        // Honores M3: then a free loadout slot (levels 3 and 5).
+        if (!placed) {
+          const now = game.domus.roster.find((c) => c.id === m.characterId)!;
+          const r = reduceGame(cat, game, { type: 'configureDeck', characterId: now.id, index: now.baseDeck.length, cardId });
+          if (r.events[0]?.type !== 'ActionRejected') {
+            game = r.state;
+            placed = true;
+          }
+        }
         if (placed) break;
       }
     }

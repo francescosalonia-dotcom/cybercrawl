@@ -1,5 +1,5 @@
 /** Adapter: Interlude state → view model (tesserae, locations, Prototypes, Kalends). Pure; no rules here. */
-import { openOpera, opusProgress, OPUS_STEP, activeThresholds, testStat, chromeLoad, imagoProblem, talentChoices, implantProblem, actionClosed, bandFor, hireProblem, householdUpkeep, kalendsToPay, livingClients, RULES, standInsDue, upgradableInCollection, type Catalog, type GameState, type Stats, type TesseraBand } from '@aes/engine';
+import { openOpera, opusProgress, OPUS_STEP, activeThresholds, testStat, chromeLoad, imagoProblem, talentChoices, implantProblem, actionClosed, bandFor, hireProblem, householdUpkeep, kalendsToPay, livingClients, RULES, standInsDue, starterTrioTerms, upgradableInCollection, type Catalog, type GameState, type Stats, type TesseraBand } from '@aes/engine';
 import { GAUGE_LABEL } from './present-event';
 
 export const BAND_LABEL: Record<TesseraBand, string> = {
@@ -162,6 +162,7 @@ export function buildInterlude(cat: Catalog, g: GameState): InterludeVM | undefi
   const toPay = kalendsToPay(g);
   const standIns = standInsDue(cat, g);
   const trio = g.domus.lustrum > 0 && !g.domus.roster.some((c) => c.status === 'active');
+  const terms = starterTrioTerms(g);
   const last = il.last;
   const lastOpus = last?.actionId.startsWith('opus.') ? cat.opera[last.actionId.slice(5)] : undefined;
   const lastAction = lastOpus
@@ -304,7 +305,7 @@ export function buildInterlude(cat: Catalog, g: GameState): InterludeVM | undefi
         }
       : {}),
     ...(trio
-      ? { standIns: `No client is left. The Publican will send a Starter Trio on credit. Debt +${(RULES.starterTrioDebt * 3).toLocaleString('en-US')}.` }
+      ? { standIns: `No client is left. The Publican will send a Starter Trio${terms.level > 1 ? ` of level ${terms.level}` : ''} on credit. Debt +${(terms.debt * 3).toLocaleString('en-US')}.` }
       : {}),
     ...(g.domus.lustrum > 0 && il.kalends === 'due' && g.domus.cursus.missedInARow >= RULES.damnatioMissed - 1 ? { lastChance: true } : {}),
     done: il.kalends !== 'due',

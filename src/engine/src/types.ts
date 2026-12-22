@@ -551,14 +551,30 @@ export interface UnitMods {
   sight?: number;
   /** Campaign L18: Clamor at the start of every fight. */
   startClamor?: number;
+  /** Honores M3 capstones: extra amount on the unit's own cards (never on items, Votives or constructs). */
+  blockBonus?: number;
+  reliefBonus?: number;
+  delayBonus?: number;
+  clamorBonus?: number;
+  /** Extra Bleed and Corrupt put on enemies. */
+  poisonBonus?: number;
+  /** Block for every standing ally when the unit installs a Program. */
+  programBlock?: number;
+  /** Extra share of max HP when the unit revives an ally. */
+  reviveBonusPct?: number;
+  /** Constructs the unit deploys: extra max HP, and ticks off their cadence. */
+  constructHp?: number;
+  constructHaste?: number;
+  /** Effects at the start of every fight, on itself or on every enemy. */
+  fightStart?: Array<{ on: 'self' | 'enemies'; effect: Effect }>;
 }
 
-/** A class talent (GDD §6.3, campaign L13): chosen at level 2 or 4 between two of the same tier. */
+/** A class talent (GDD §6.3, campaign L13): chosen at level 2, 4 or 6 (capstone, Honores M3) between two of the same tier. */
 export interface TalentDef extends UnitMods {
   id: Id;
   name: string;
   classId: ClassId;
-  level: 2 | 4;
+  level: 2 | 4 | 6;
   text: string;
   stats?: Partial<Record<'brawn' | 'craft' | 'voice' | 'streets' | 'resolve', number>>;
 }

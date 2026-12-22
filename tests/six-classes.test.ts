@@ -25,6 +25,7 @@ describe('six classes (campaign L21)', () => {
       const talents = Object.values(catalog.talents).filter((t) => t.classId === cls.id);
       expect(talents.filter((t) => t.level === 2).length).toBe(2);
       expect(talents.filter((t) => t.level === 4).length).toBe(2);
+      expect(talents.filter((t) => t.level === 6).length).toBe(2);
     }
   });
 

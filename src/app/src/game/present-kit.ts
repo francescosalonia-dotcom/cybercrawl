@@ -1,6 +1,6 @@
 import { PATRON } from './present-contracts';
 /** Adapter: run-start kit and card rewards. Pure; the rules live in engine/deck.ts. */
-import { ownerOf, type Catalog, type CardDef, type GameState } from '@aes/engine';
+import { kitBaseSize, loadoutSlots, ownerOf, type Catalog, type CardDef, type GameState } from '@aes/engine';
 import type { CardVM } from './present';
 
 export interface DeckRowVM {
@@ -10,6 +10,8 @@ export interface DeckRowVM {
   text: string;
   cost: number;
   tag: 'core' | 'advanced' | 'run';
+  /** A loadout slot (Honores M3): its card can go back to the collection. */
+  slot?: boolean;
 }
 
 export interface KitMemberVM {
@@ -19,6 +21,9 @@ export interface KitMemberVM {
   deck: DeckRowVM[];
   /** Cards from the collection this client could take (owned copies). */
   collection: Array<{ cardId: string; name: string; text: string; owned: number }>;
+  /** Index of the first free loadout slot, when the client's level has opened one (Honores M3). */
+  freeSlot?: number;
+  freeSlots: number;
   /** Lares preset swaps (first attempt). */
   preset: string[];
 }
@@ -75,6 +80,8 @@ export function buildKitView(
     preset: !!run.presetKit,
     members: run.party.map((m) => {
       const ch = g.domus.roster.find((c) => c.id === m.characterId)!;
+      const base = kitBaseSize(cat, ch);
+      const freeSlots = run.presetKit ? 0 : Math.max(0, base + loadoutSlots(ch) - ch.baseDeck.length);
       const preset = m.deck
         .map((c, i) => (c.defId !== ch.baseDeck[i] ? `${cat.cards[c.defId]?.name} for ${cat.cards[ch.baseDeck[i] ?? '']?.name}` : ''))
         .filter(Boolean);
@@ -82,7 +89,9 @@ export function buildKitView(
         id: m.characterId,
         name: ch.name,
         className: cat.classes[ch.classId]?.name ?? '',
-        deck: m.deck.map((c, i) => row(cat, c.defId, i, c.origin)),
+        deck: m.deck.map((c, i) => ({ ...row(cat, c.defId, i, c.origin), ...(i >= base ? { slot: true } : {}) })),
+        freeSlots,
+        ...(freeSlots ? { freeSlot: ch.baseDeck.length } : {}),
         collection: Object.entries(g.profile.collection)
           .filter(([id, n]) => n > 0 && cat.cards[id]?.classId === ch.classId)
           .map(([id, n]) => ({ cardId: id, name: cat.cards[id]!.name, text: cat.cards[id]!.text, owned: n })),

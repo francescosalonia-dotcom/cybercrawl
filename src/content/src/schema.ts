@@ -487,6 +487,16 @@ const unitMods = {
   itemStressMult: z.number().min(0).optional(),
   sight: z.number().int().optional(),
   startClamor: z.number().int().min(0).optional(),
+  blockBonus: z.number().int().min(1).optional(),
+  reliefBonus: z.number().int().min(1).optional(),
+  delayBonus: z.number().int().min(1).optional(),
+  clamorBonus: z.number().int().min(1).optional(),
+  poisonBonus: z.number().int().min(1).optional(),
+  programBlock: z.number().int().min(1).optional(),
+  reviveBonusPct: z.number().int().min(1).max(100).optional(),
+  constructHp: z.number().int().min(1).optional(),
+  constructHaste: z.number().int().min(1).optional(),
+  fightStart: z.array(z.object({ on: z.enum(['self', 'enemies']), effect: effectSchema })).min(1).optional(),
 };
 
 /* Talents (GDD §6.3, campaign L13) */
@@ -494,7 +504,7 @@ export const talentSchema = z.object({
   id: z.string().regex(/^[a-z]+\.[a-z0-9-]+$/),
   name: z.string().min(1).max(24),
   classId,
-  level: z.union([z.literal(2), z.literal(4)]),
+  level: z.union([z.literal(2), z.literal(4), z.literal(6)]),
   text: z.string().min(1),
   stats: z.partialRecord(z.enum(['brawn', 'craft', 'voice', 'streets', 'resolve']), z.number().int()).optional(),
   ...unitMods,

@@ -196,6 +196,12 @@ export function createCombat(cat: Catalog, enc: EncounterDef): ReduceResult {
     for (const u of Object.values(s.units).filter((x) => x.side === 'ally'))
       for (const eff of v.effects) applyEffectTo(c, u, [u], eff, { isAttack: false, furor: false });
   }
+  // Honores M3: capstones that open the fight (Taunt, or a status on every enemy).
+  for (const a of enc.allies) {
+    const u = s.units[a.unitId]!;
+    for (const fx of modsOf(cat, a).flatMap((m) => m.fightStart ?? []))
+      applyEffectTo(c, u, fx.on === 'self' ? [u] : enemiesOf(s).filter(isUp), fx.effect, {});
+  }
   // Choose first-intent targets after every unit exists.
   for (const e of enc.enemies) {
     const u = s.units[e.unitId] as Unit;
@@ -807,6 +813,7 @@ function playCardInternal(
         isAttack: def.type === 'attack',
         furor: !!u.furor,
         tags: def.tags,
+        fromCard: true,
       });
     }
   }
@@ -912,9 +919,12 @@ interface EffectMeta {
   tags?: string[];
   /** Campaign L12: a consumable is the source (Garum Filter). */
   fromItem?: boolean;
+  /** Honores M3: a card in the source's hand (capstone bonuses count only here). */
+  fromCard?: boolean;
 }
 
 function applyEffectTo(c: Ctx, src: Unit | undefined, targets: Unit[], eff: Effect, meta: EffectMeta): void {
+  const bonus = (key: NumericMod): number => (meta.fromCard && src ? modSum(c.cat, src, key) : 0);
   switch (eff.op) {
     case 'damage': {
       for (const t of targets) {
@@ -929,7 +939,7 @@ function applyEffectTo(c: Ctx, src: Unit | undefined, targets: Unit[], eff: Effe
       break;
     }
     case 'block':
-      for (const t of targets) if (isUp(t)) gainBlock(c, t, eff.amount);
+      for (const t of targets) if (isUp(t)) gainBlock(c, t, eff.amount + bonus('blockBonus'));
       break;
     case 'heal':
       for (const t of targets) {
@@ -940,7 +950,7 @@ function applyEffectTo(c: Ctx, src: Unit | undefined, targets: Unit[], eff: Effe
       }
       break;
     case 'delay':
-      for (const t of targets) if (isUp(t)) delayUnit(c, t, eff.ticks);
+      for (const t of targets) if (isUp(t)) delayUnit(c, t, eff.ticks + (t.side === 'enemy' ? bonus('delayBonus') : 0));
       break;
     case 'accelerate':
       // Shattered Knee (§6.6): the caster's Accelerate is worth 1 less.
@@ -950,7 +960,7 @@ function applyEffectTo(c: Ctx, src: Unit | undefined, targets: Unit[], eff: Effe
       for (const t of targets) if (isUp(t)) interruptUnit(c, t);
       break;
     case 'status':
-      for (const t of targets) if (isUp(t)) addStatus(c, t, eff.status, eff.stacks, eff.duration);
+      for (const t of targets) if (isUp(t)) addStatus(c, t, eff.status, eff.stacks + (t.side === 'enemy' && (eff.status === 'bleed' || eff.status === 'corrupt') ? bonus('poisonBonus') : 0), eff.duration);
       break;
     case 'removeStatuses':
       for (const t of targets) {
@@ -973,14 +983,14 @@ function applyEffectTo(c: Ctx, src: Unit | undefined, targets: Unit[], eff: Effe
         if (t.dead) continue;
         // Garum Filter (§6.5, L12): Stress from consumables is halved.
         const mult = meta.fromItem && eff.amount > 0 ? modsOf(c.cat, t).reduce((m, x) => m * (x.itemStressMult ?? 1), 1) : 1;
-        changeStress(c, t, Math.floor(eff.amount * mult), 'effect');
+        changeStress(c, t, Math.floor(eff.amount * mult) - (eff.amount < 0 ? bonus('reliefBonus') : 0), 'effect');
       }
       break;
     case 'loseHp':
       for (const t of targets) if (isUp(t)) applyRawDamage(c, src, t, eff.amount, { ignoreBlock: true, cause: 'self' });
       break;
     case 'revive':
-      for (const t of targets) if (t.flatline && !t.dead) revive(c, t, eff.hpPct);
+      for (const t of targets) if (t.flatline && !t.dead) revive(c, t, eff.hpPct + bonus('reviveBonusPct'));
       break;
     case 'summon':
       summonEnemies(c, src, eff.enemyId, eff.count, eff.hpPct);
@@ -1009,6 +1019,8 @@ function applyEffectTo(c: Ctx, src: Unit | undefined, targets: Unit[], eff: Effe
       emit(c, 'ProgramInstalled', { programId: eff.program, ownerId: owner.id, expiresAt: c.s.tick + eff.duration });
       // §6.2 Numen Slots: "every install gives Strain", in addition to the card's own Strain (A11).
       if (RULES.programInstallStrain > 0) changeStress(c, owner, RULES.programInstallStrain, 'strain');
+      const cover = bonus('programBlock');
+      if (cover) for (const a of upAllies(c)) gainBlock(c, a, cover);
       break;
     }
     case 'addGlitch':
@@ -1019,7 +1031,7 @@ function applyEffectTo(c: Ctx, src: Unit | undefined, targets: Unit[], eff: Effe
       emit(c, 'AlertRaised', { amount: eff.amount, alert: c.s.alert });
       break;
     case 'clamor':
-      changeClamor(c, eff.amount, 'card');
+      changeClamor(c, eff.amount + (eff.amount > 0 ? bonus('clamorBonus') : 0), 'card');
       break;
     case 'construct':
       deployConstruct(c, src, eff.constructId);
@@ -1382,6 +1394,8 @@ function checkEnd(c: Ctx): void {
   }
 }
 
+type NumericMod = { [K in keyof UnitMods]-?: NonNullable<UnitMods[K]> extends number ? K : never }[keyof UnitMods];
+
 /** Combat mods of a unit: its implants (L12) and talents (L13). */
 function modsOf(cat: Catalog, u: { implants?: readonly Id[]; talents?: readonly Id[] }): UnitMods[] {
   const all: Array<UnitMods | undefined> = [...(u.implants ?? []).map((id) => cat.implants[id]), ...(u.talents ?? []).map((id) => cat.talents[id])];
@@ -1389,7 +1403,7 @@ function modsOf(cat: Catalog, u: { implants?: readonly Id[]; talents?: readonly 
 }
 
 /** Sum of a numeric mod field over a unit's implants and talents. */
-function modSum(cat: Catalog, u: { implants?: readonly Id[]; talents?: readonly Id[] }, key: 'startBlock' | 'startAccelerate' | 'bladeBonus' | 'sight' | 'startClamor'): number {
+function modSum(cat: Catalog, u: { implants?: readonly Id[]; talents?: readonly Id[] }, key: NumericMod): number {
   return modsOf(cat, u).reduce((n, m) => n + (m[key] ?? 0), 0);
 }
 
@@ -1524,18 +1538,21 @@ function deployConstruct(c: Ctx, src: Unit | undefined, constructId: Id): void {
   let slot = RULES.constructSlotFrom;
   while (used.has(slot)) slot++;
   const id = `${constructId.split('.').pop()}${c.s.serial++}`;
+  // Honores M3: the Machinator capstone builds them sturdier and quicker.
+  const hp = def.hp + (src ? modSum(c.cat, src, 'constructHp') : 0);
+  const every = def.every ? Math.max(1, def.every - (src ? modSum(c.cat, src, 'constructHaste') : 0)) : undefined;
   const u: Unit = {
     id,
     side: 'ally',
     defId: constructId,
     name: def.name,
     slot,
-    hp: def.hp,
-    maxHp: def.hp,
+    hp,
+    maxHp: hp,
     block: 0,
     stress: 0,
     statuses: [],
-    nextAt: c.s.tick + (def.every ?? 0),
+    nextAt: c.s.tick + (every ?? 0),
     level: 1,
     chromeLoad: 0,
     resolveStat: 0,
@@ -1545,10 +1562,10 @@ function deployConstruct(c: Ctx, src: Unit | undefined, constructId: Id): void {
     resolveStepsCrossed: 0,
     reactionDebt: 0,
     construct: true,
-    ...(def.every ? { actsEvery: def.every } : {}),
+    ...(every ? { actsEvery: every } : {}),
   };
   c.s.units[id] = u;
-  emit(c, 'ConstructDeployed', { unitId: id, constructId, ownerId: src?.id, nextAt: def.every ? u.nextAt : undefined });
+  emit(c, 'ConstructDeployed', { unitId: id, constructId, ownerId: src?.id, nextAt: every ? u.nextAt : undefined });
   for (const eff of def.onDeploy ?? []) applyEffectTo(c, u, [u], eff, {});
 }
 
