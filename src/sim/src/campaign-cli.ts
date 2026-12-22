@@ -30,7 +30,7 @@ const median = (xs: number[]) => {
   return s.length ? s[Math.floor(s.length / 2)]! : 0;
 };
 
-console.log(`Lustrum I · ${houses} houses per bot${swaps.length ? ` · party ${swaps.map((x) => x.join('→')).join(', ')}` : ''} · D14 target: Lustrum closed without Damnatio in 55–65%`);
+console.log(`Lustrum I · ${houses} houses per bot${swaps.length ? ` · party ${swaps.map((x) => x.join('→')).join(', ')}` : ''} · target: Lustrum closed without Damnatio in 45–55% (C76)`);
 let failed = false;
 const rows: Array<Record<string, number | string>> = [];
 for (const bot of bots) {
@@ -98,7 +98,7 @@ if (rows.length === 2) {
   const mean = (k: string) => Math.round(((Number(g[k]) + Number(h[k])) / 2) * 10) / 10;
   console.log('\nD14 check');
   console.table({
-    'Lustrum closed % (mean)': { value: mean('Lustrum closed %'), band: '55–65' },
+    'Lustrum closed % (mean)': { value: mean('Lustrum closed %'), band: '45–55' },
     'houses with a missed Kalends % (mean)': { value: mean('houses with a missed Kalends %'), band: '30–40' },
     'median denars after Kalends (mean)': { value: mean('median denars after Kalends'), band: '200–1200' },
     'munus completed % (heuristic)': { value: h['munus completed %'], band: '70–80' },

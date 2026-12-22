@@ -11,7 +11,7 @@ describe('new game (Munus Zero plan S0)', () => {
   it('starts the house with the GDD §9.1 gauges and the §9.2 debt', () => {
     expect(g.domus.gauges).toEqual({ denars: 800, fides: 50, mens: 60, dignitas: 20, invidia: 20 });
     expect(totalDebt(g)).toBe(30000);
-    expect(kalendsDue(g)).toBe(600);
+    expect(kalendsDue(g)).toBe(900);
     expect(g.domus.lustrum).toBe(0);
   });
 

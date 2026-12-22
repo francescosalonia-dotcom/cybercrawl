@@ -546,6 +546,8 @@ try {
   await page.goto(`${BASE}?lustrum=1&munus=3&damnatio=1&motion=reduced`);
   await page.getByRole('heading', { name: 'The house is erased' }).waitFor();
   await page.screenshot({ path: `${OUT}/33-damnatio.png` });
+  // C76: the fallen house is told how much lower the next debt opens.
+  await page.getByText('the next debt opens 10% lower').waitFor({ timeout: 5000 });
   await page.getByRole('button', { name: 'FOUND A NEW HOUSE' }).click();
   await page.getByText('LUSTRUM I · MUNUS 1 OF 4').waitFor();
   console.log('✓ Lustrum Target alone on the board; Damnatio screen; a new house starts at Lustrum I, munus 1');

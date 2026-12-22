@@ -1,8 +1,8 @@
 {
   "gauges": { "denars": 800, "fides": 50, "mens": 60, "dignitas": 20, "invidia": 20 },
   "debt": [
-    { "creditor": "flavia", "principal": 12000, "rate": 0.02 },
-    { "creditor": "claudia", "principal": 10000, "rate": 0.02 },
-    { "creditor": "cornelia", "principal": 8000, "rate": 0.02 }
+    { "creditor": "flavia", "principal": 12000, "rate": 0.03 },
+    { "creditor": "claudia", "principal": 10000, "rate": 0.03 },
+    { "creditor": "cornelia", "principal": 8000, "rate": 0.03 }
   ]
 }

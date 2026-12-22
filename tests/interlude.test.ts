@@ -95,28 +95,28 @@ describe('Interlude (Munus Zero S8)', () => {
     const neg = (v: number) => ok(face(g, 't-domus', v), { type: 'assignTessera', tesseraId: 't-domus', actionId: 'tablinum.negotiate', characterId: 'aemilia' }).state;
     expect(neg(1).domus.gauges.invidia).toBe(24); // 1 + Voice 1 = 2
     const costly = neg(3); // 4
-    expect(costly.domus.debt.find((d) => d.creditor === 'flavia')!.rate).toBe(0.025);
+    expect(costly.domus.debt.find((d) => d.creditor === 'flavia')!.rate).toBe(0.035);
     expect(costly.domus.interlude!.deferred).toEqual(['flavia']);
     const paid = ok(costly, { type: 'payKalends' });
-    expect(paid.events[0]).toMatchObject({ payload: { amount: 200 + 160 } });
-    expect(paid.state.domus.debt.find((d) => d.creditor === 'flavia')!.principal).toBe(12000 + 300);
-    expect(neg(5).domus.debt.find((d) => d.creditor === 'flavia')!.rate).toBe(0.015); // 6
+    expect(paid.events[0]).toMatchObject({ payload: { amount: 300 + 240 } });
+    expect(paid.state.domus.debt.find((d) => d.creditor === 'flavia')!.principal).toBe(12000 + 420);
+    expect(neg(5).domus.debt.find((d) => d.creditor === 'flavia')!.rate).toBe(0.025); // 6
   });
 
-  it('Kalends: pay 600, or miss it (interest onto the principal, missed +1); then end the Interlude', () => {
+  it('Kalends: pay 900, or miss it (interest onto the principal, missed +1); then end the Interlude', () => {
     const g = inInterlude();
-    expect(kalendsDue(g)).toBe(600);
+    expect(kalendsDue(g)).toBe(900);
     expect(act(g, { type: 'endInterlude' }).events[0]?.payload.reason).toMatch(/Kalends/);
     const paid = ok(g, { type: 'payKalends' }).state;
-    expect(paid.domus.gauges.denars).toBe(800 + 400 + 160 - 600);
+    expect(paid.domus.gauges.denars).toBe(800 + 400 + 160 - 900);
     const poor = structuredClone(g);
     poor.domus.gauges.denars = 100;
-    expect(act(poor, { type: 'payKalends' }).events[0]?.payload.reason).toMatch(/600/);
+    expect(act(poor, { type: 'payKalends' }).events[0]?.payload.reason).toMatch(/900/);
     const missed = ok(poor, { type: 'missKalends' }).state;
     expect(missed.domus.debt.map((d) => [d.principal, d.missed])).toEqual([
-      [12240, 1],
-      [10200, 1],
-      [8160, 1],
+      [12360, 1],
+      [10300, 1],
+      [8240, 1],
     ]);
     expect(missed.domus.gauges.denars).toBe(100);
   });

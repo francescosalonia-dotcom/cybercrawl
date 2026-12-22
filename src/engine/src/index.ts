@@ -31,7 +31,7 @@ export { reduceDomus, startInterlude, bandFor, kalendsToPay, locationAction, sta
 export { hireProblem, householdUpkeep, livingClients, recruitClasses, rollRecruits, drawScene, settleHousehold } from './atrium';
 export { advanceClock, clockFull, CLOCK } from './clocks';
 export { generateMap } from './mapgen';
-export { chooseComitia, contractOffers, awaitingContract, lustrumTargetNext, damnatioReason, rebuildHouse, MUNERA_PER_LUSTRUM } from './cursus';
+export { chooseComitia, contractOffers, awaitingContract, lustrumTargetNext, damnatioReason, rebuildHouse, rebuildDebtCut, MUNERA_PER_LUSTRUM } from './cursus';
 export { ALERT, alertTier, alertLootMult, lockdown, startingAlert, patrolEncounter, reinforce, type AlertTier } from './alert';
 export { rarityWeights, rollRarity, prototypePool, drawOffer, offersFor } from './rewards';
 export { slotsUsed, hasRoomFor, componentRoom, gainItem, rollDrops, shardValue } from './items';

@@ -97,3 +97,16 @@ export function artStatus(key: string | undefined): Entry['status'] | 'runtime' 
   if (e && fromRuntime(e)) return 'runtime';
   return e?.status ?? 'unknown';
 }
+
+export type Pose = 'attack' | 'hit' | 'down';
+
+/**
+ * A pose of a unit sprite (art/*.runtime.json "<unit>.attack|hit|down", REQ-028 follow-up).
+ * The pose shares the idle canvas, so `source` stays the idle key: same scale and head line.
+ */
+export function poseMeta(artKey: string | undefined, pose: Pose): ArtMeta | undefined {
+  const idle = artMeta(artKey);
+  if (!idle?.source?.endsWith('.idle')) return undefined;
+  const p = runtimeMeta(idle.source.replace(/\.idle$/, `.${pose}`));
+  return p ? { ...p, source: idle.source } : undefined;
+}

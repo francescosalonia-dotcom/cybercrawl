@@ -94,6 +94,23 @@ describe('Munus Zero completion by attempt (D13, plan S9)', () => {
   }, 240000);
 });
 
+describe('Lustrum I by attempt (DECISIONS C76)', () => {
+  it('the middling player closes the first house about half the time, the second more often, and no house stalls', async () => {
+    const { loadNewGame } = await import('@aes/content');
+    const { playCareer } = await import('../src/campaign');
+    const cat = buildCatalog();
+    const houses = Array.from({ length: 120 }, (_, i) => playCareer(cat, loadNewGame(cat), 'mixed', 1 + i, 2)).flat();
+    expect(houses.filter((h) => h.end === 'stalled').flatMap((h) => h.errors)).toEqual([]);
+    const closed = (n: number) => {
+      const at = houses.filter((h) => h.house === n);
+      return (100 * at.filter((h) => h.end === 'closed').length) / at.length;
+    };
+    expect(closed(1)).toBeGreaterThanOrEqual(40);
+    expect(closed(1)).toBeLessThanOrEqual(60);
+    expect(closed(2)).toBeGreaterThan(closed(1) + 5);
+  }, 240000);
+});
+
 describe('Lustrum I encounters (campaign L9)', () => {
   it('every Lustrum I encounter sits in its §5.9 band (mean of greedy and heuristic, 50 runs, ±2 ticks, ±4% HP)', () => {
     const cat = buildCatalog();
