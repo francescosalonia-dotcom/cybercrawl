@@ -165,6 +165,14 @@ export const RULES = {
   starterTrioDebt: 1500,
   /** Honores M0 (Cursus D13): enemy HP and damage per Lustrum above the one a contract is tuned for. PROVISIONAL. */
   enemyScalePerLustrum: 0.06,
+  /** Honores M1: standing with the patron of a contract won, its rival's answer, and a job left half done. PROVISIONAL. */
+  allianceContract: 8,
+  allianceRival: -3,
+  allianceExtract: -4,
+  /** Honores M1 (H4): principal bought back in one payment at the Tablinum. */
+  payPrincipalStep: 500,
+  /** Bot policy: denars it keeps before buying principal back. */
+  botPrincipalReserve: 1200,
   /** GDD §11 Damnatio Memoriae: Kalends missed in a row (two since C76, the GDD said three); Vendetta = Invidia at this value with Fides under the next. */
   damnatioMissed: 2,
   /** C76: each fallen house opens the next one's debt this much lower, up to `rebuildDebtCutMax` falls. PROVISIONAL. */

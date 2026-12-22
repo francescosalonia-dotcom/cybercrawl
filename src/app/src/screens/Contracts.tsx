@@ -59,6 +59,7 @@ export function ContractBoard({ onBack }: { onBack: () => void }) {
                   <dd aria-label={`Risk ${o.risk} of 3`}>{'▲'.repeat(o.risk) + '△'.repeat(3 - o.risk)}</dd>
                 </div>
               </dl>
+              <p className="offer__standing">{o.standing}</p>
               <button type="button" className="aes-action" onClick={() => void act({ type: 'signContract', index: o.index })}>
                 SIGN
               </button>

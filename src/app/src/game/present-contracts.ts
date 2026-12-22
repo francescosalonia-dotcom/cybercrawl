@@ -1,5 +1,5 @@
 /** Adapter: the Tablinum board (campaign L2). Pure; offers come from the engine. */
-import { contractOffers, type Catalog, type GameState } from '@aes/engine';
+import { contractOffers, contractStanding, type Catalog, type GameState } from '@aes/engine';
 
 export const PATRON: Record<string, { name: string; seal: string }> = {
   cornelia: { name: 'Gens Cornelia', seal: 'CO' },
@@ -12,7 +12,7 @@ export const PATRON: Record<string, { name: string; seal: string }> = {
   cults: { name: 'The Cults', seal: 'CT' },
   vigiles: { name: 'The Vigiles', seal: 'VG' },
 };
-const DISTRICT: Record<string, string> = { subura: 'Subura', ostia: 'Ostia' };
+const DISTRICT: Record<string, string> = { subura: 'Subura', ostia: 'Ostia', 'campo-marzio': 'Campo Marzio', colli: 'The Hills' };
 const KIND: Record<string, string> = { raid: 'RAID', retrieval: 'RETRIEVAL', dataRun: 'DATA RUN', spectacle: 'SPECTACLE', culling: 'CULLING', boss: 'LUSTRUM TARGET' };
 
 export interface ContractVM {
@@ -28,6 +28,15 @@ export interface ContractVM {
   denars: number;
   xp: number;
   risk: number;
+  /** Honores M1: what winning it does to the house's standing. */
+  standing: string;
+}
+
+const signed = (n: number) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(n)}`;
+
+/** "Cornelia +8 · Flavia −3": how a contract moves the house's standing (board and debrief). */
+export function standingLine(changes: Array<{ faction: string; delta: number }>): string {
+  return changes.map((c) => `${(PATRON[c.faction]?.name ?? c.faction).replace(/^(The|Gens) /, '')} ${signed(c.delta)}`).join(' · ');
 }
 
 export function buildContracts(cat: Catalog, g: GameState): ContractVM[] {
@@ -46,6 +55,7 @@ export function buildContracts(cat: Catalog, g: GameState): ContractVM[] {
       denars: o.denars,
       xp: o.xp,
       risk: o.risk,
+      standing: standingLine(contractStanding(o.patron, 'success')),
     };
   });
 }

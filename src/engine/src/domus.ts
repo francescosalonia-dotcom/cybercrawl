@@ -433,6 +433,18 @@ export function reduceDomus(cat: Catalog, game: GameState, action: GameAction): 
       events.push(...registerOpera(cat, s), ...fall(s));
       return { state: s, events };
     }
+    case 'payPrincipal': {
+      if (game.domus.lustrum === 0) return reject(game, 'The creditors take interest first');
+      const line = game.domus.debt.find((l) => l.creditor === action.creditor);
+      if (!line || line.principal <= 0) return reject(game, 'Nothing owed there');
+      const amount = Math.min(RULES.payPrincipalStep, line.principal);
+      if (amount > game.domus.gauges.denars) return reject(game, `Not enough denars: ${amount}`);
+      const s = structuredClone(game);
+      const paid = s.domus.debt.find((l) => l.creditor === action.creditor)!;
+      paid.principal -= amount;
+      s.domus.gauges.denars -= amount;
+      return { state: s, events: [{ type: 'PrincipalPaid', payload: { creditor: action.creditor, amount, left: paid.principal } }] };
+    }
     case 'payKalends': {
       if (il.kalends !== 'due') return reject(game, 'The Kalends is settled');
       const due = kalendsToPay(game);

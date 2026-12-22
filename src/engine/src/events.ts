@@ -3,6 +3,7 @@
  * Callers pass a state they own (already cloned); applyEffects mutates it in place.
  */
 import { setScars } from './chrome';
+import { shiftAlliance } from './alliances';
 import { advanceClock } from './clocks';
 import { gainItem } from './items';
 import type { Character, Condition, EventCardDef, EventEffect, GameState, Gauges } from './meta';
@@ -10,8 +11,10 @@ import { nextInt } from './rng';
 import { RULES } from './rules';
 import type { Catalog, ClassId, GameEvent, Id } from './types';
 
-/** Read a dotted path in the game state; only numbers and booleans count. */
+/** Read a dotted path in the game state (or the computed `debt.total`); only numbers and booleans count. */
 export function readPath(game: GameState, path: string): number | boolean | undefined {
+  // Honores M1: the whole debt, over every creditor (requirements of the Consul).
+  if (path === 'debt.total') return game.domus.debt.reduce((n, l) => n + l.principal, 0);
   let cur: unknown = game;
   for (const k of path.split('.')) {
     if (cur === null || typeof cur !== 'object') return undefined;
@@ -131,12 +134,9 @@ export function applyEffects(cat: Catalog, game: GameState, effects: readonly Ev
         out.push({ type: 'DebtChanged', payload: { creditor: e.creditor, delta: e.delta } });
         break;
       }
-      case 'alliance': {
-        const before = game.domus.alliances[e.faction] ?? 0;
-        game.domus.alliances[e.faction] = clamp(before + e.delta, [-100, 100]);
-        out.push({ type: 'AllianceChanged', payload: { faction: e.faction, delta: game.domus.alliances[e.faction]! - before } });
+      case 'alliance':
+        out.push(shiftAlliance(game, e.faction, e.delta));
         break;
-      }
       case 'clock':
         out.push(...advanceClock(game, e.clock, e.delta));
         break;

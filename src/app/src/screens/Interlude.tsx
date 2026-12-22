@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { PathsButton } from '../components/Paths';
 import { artUrl } from '../game/assets';
 import { catalog } from '../game/engine';
 import { useGuide } from '../game/guide-store';
@@ -318,6 +319,7 @@ export function InterludeScreen() {
     switch (l.id) {
       case 'tablinum':
         return (
+          <>
           <table className="il__ledger">
             <tbody>
               {ledger.debt.map((d) => (
@@ -326,10 +328,25 @@ export function InterludeScreen() {
                   <td>{d.principal.toLocaleString('en-US')}</td>
                   <td>{d.ratePct}</td>
                   <td>{d.interest}</td>
+                  {vm.payStep ? (
+                  <td>
+                    <button
+                      type="button"
+                      className="aes-action il__paydown"
+                      title="Buy back part of the principal. Less debt, less interest."
+                      disabled={d.principal <= 0 || vm.denars < Math.min(vm.payStep, d.principal)}
+                      onClick={() => void act({ type: 'payPrincipal', creditor: d.id })}
+                    >
+                      PAY {Math.min(vm.payStep, d.principal)}
+                    </button>
+                  </td>
+                  ) : null}
                 </tr>
               ))}
             </tbody>
           </table>
+          <PathsButton />
+          </>
         );
       case 'fabrica':
         return (

@@ -1919,6 +1919,52 @@
    "notes": "Patron seal on the Tablinum contract board (campaign L2), shown at 96 px in a circle. Until delivered the board draws the patron's initials in a dashed circle."
   },
   {
+   "key": "icon.patron.curia",
+   "file": "icons/patron-curia.png",
+   "group": "Icon",
+   "subject": "The Curia, senate and law: a marble ballot urn crowned with laurel, data cable coiled around its foot, wax seal. Rome/cyber ≈ 40/60. No text, no letters.",
+   "size": [
+    256,
+    256
+   ],
+   "ratio": "1:1",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "front, centred",
+   "anchor": "centre",
+   "states": [
+    "default"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Patron seal on the Tablinum contract board (Honores M1), shown at 96 px in a circle. Until delivered the board draws the patron's initials in a dashed circle."
+  },
+  {
+   "key": "icon.patron.legio",
+   "file": "icons/patron-legio.png",
+   "group": "Icon",
+   "subject": "The Legio, soldiers without a war: a vexillum pole over a visored helmet with a cracked lens, wax seal. Rome/cyber ≈ 40/60. No text, no letters.",
+   "size": [
+    256,
+    256
+   ],
+   "ratio": "1:1",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "front, centred",
+   "anchor": "centre",
+   "states": [
+    "default"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Patron seal on the Tablinum contract board (Honores M1), shown at 96 px in a circle. Until delivered the board draws the patron's initials in a dashed circle."
+  },
+  {
    "key": "bg.damnatio",
    "file": "environments/damnatio.webp",
    "group": "Background",

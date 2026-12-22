@@ -4,6 +4,7 @@
  * The board is derived, not stored (DECISIONS C45): three offers are a pure function of the house's
  * seed, the Lustrum and the munus count, so they stay the same across reloads and need no save field.
  */
+import { bestAlly } from './alliances';
 import { checkCondition } from './events';
 import { closedPatrons, favouredPatron } from './thresholds';
 import { newGame } from './game';
@@ -58,8 +59,14 @@ export function contractOffers(cat: Catalog, game: GameState): ContractOffer[] {
   const slots = lastOne ? Math.min(templates.length, RULES.contractsOffered) : RULES.contractsOffered + extra;
   // Fewer templates than slots: the same contract may come back from another patron or district.
   while (picked.length < slots) picked.push(templates[nextInt(rng, templates.length)]!);
-  return picked.slice(0, slots).map((m) => {
-    const open = patronsOf(m);
+  const board = picked.slice(0, slots);
+  // Honores M1: the force the house stands best with always has work for it, if its door is open.
+  const ally = lastOne ? undefined : bestAlly(game);
+  const theirs = ally ? templates.filter((m) => patronsOf(m).includes(ally)) : [];
+  if (theirs.length && !board.some((m) => patronsOf(m).includes(ally!))) board[board.length - 1] = theirs[nextInt(rng, theirs.length)]!;
+  const seat = ally ? board.findIndex((m) => patronsOf(m).includes(ally)) : -1;
+  return board.map((m, i) => {
+    const open = i === seat ? [ally!] : patronsOf(m);
     const patrons: Faction[] = open.length ? open : m.patrons?.length ? m.patrons : ['collegia'];
     const districts: Id[] = m.districts?.length ? m.districts : ['subura'];
     const [lo, hi] = m.fee ?? [m.contract.denars, m.contract.denars];

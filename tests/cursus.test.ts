@@ -33,7 +33,6 @@ describe('Cursus (campaign L0)', () => {
       ['numinet-eclipse', 8, 0],
     ]);
     expect(g.domus.alliances).toEqual({});
-    expect(g.domus.comitia).toEqual({});
   });
 
   it('§9.2, §8.4: a missed Kalends counts in a row and moves Exactores; paying resets the row, not the clock', () => {

@@ -1,6 +1,7 @@
 /** Adapter: run state → map, stub and debrief view models. Pure; no rules here. */
+import { standingLine } from './present-contracts';
 import { scarTexts } from '@aes/content';
-import { RULES, alertTier, emergencyExtractor, lockdown, mapOf, munusOf, nodeOf, reachableNodes, reduceGame, runPayout, type Catalog, type GameState, type LatibulumChoice, type NodeType, refinable, upgradedId } from '@aes/engine';
+import { RULES, alertTier, emergencyExtractor, lockdown, mapOf, munusOf, nodeOf, reachableNodes, reduceGame, runPayout, runStanding, type Catalog, type GameState, type LatibulumChoice, type NodeType, refinable, upgradedId } from '@aes/engine';
 
 export const NODE_LABEL: Record<NodeType, string> = {
   combat: 'FIGHT',
@@ -275,6 +276,8 @@ export interface DebriefVM {
   feeXp: number;
   /** Campaign L15: mean Clamor of the munus, and the Spectacle bonus inside the fee. */
   clamor?: { mean: number; bonus: number };
+  /** Honores M1: standing gained and lost with the forces (empty when nothing moves). */
+  standing: string;
   loot: { denars: number; components: number };
   clients: Array<{ id: string; name: string; xp: number; levelUp?: number; dead: boolean }>;
   prototypes: Array<{ name: string; owner: string }>;
@@ -292,6 +295,7 @@ export function buildDebrief(cat: Catalog, g: GameState): DebriefVM | undefined 
     ...(pay.clamor ? { clamor: pay.clamor } : {}),
     feeXp: pay.outcome === 'success' ? (g.run!.contract?.xp ?? munusOf(cat, g.run!).contract.xp) : 0,
     loot: pay.loot,
+    standing: g.domus.lustrum > 0 ? standingLine(runStanding(g.run)) : '',
     clients: pay.clients.map((c) => ({
       id: c.characterId,
       name: first(c.characterId),

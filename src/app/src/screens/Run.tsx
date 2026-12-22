@@ -325,6 +325,12 @@ export function DebriefScreen() {
             {vm.loot.denars} denars · {vm.loot.components} Components
           </dd>
         </div>
+        {vm.standing ? (
+          <div>
+            <dt>STANDING</dt>
+            <dd>{vm.standing}</dd>
+          </div>
+        ) : null}
         <div>
           <dt>XP</dt>
           <dd>

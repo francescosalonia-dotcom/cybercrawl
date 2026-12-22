@@ -91,14 +91,12 @@ export interface DomusState {
   cursus: CursusState;
   /** World clocks (§8.4): bars of segments that tick on their own or by the house's choices. */
   clocks: Clock[];
-  /** Standing with each force, 0–10 (§10.3). Missing = 0. */
+  /** Standing with each force, −100..100 (§10.3 × 10, Honores H3). Missing = 0. */
   alliances: Partial<Record<Faction, number>>;
   /** Campaign L13: the fallen, remembered in the Lararium (§6.7). */
   manes?: Array<{ characterId: Id; name: string; classId: ClassId; level: number; lastWords: string; lustrum: number }>;
   /** Campaign L10: items found at home, packed into the next munus's backpack. */
   stash?: Id[];
-  /** Irreversible choices at the end of each Lustrum (§4, §10). */
-  comitia: { i?: Faction; ii?: 'law' | 'force' | 'faith' | 'crowd' };
   rng: RngState;
 }
 
@@ -654,9 +652,21 @@ export type GameAction =
   /** Interlude: use a tessera on a location action; `characterId` for the house tessera, `prototypeIndex` for the Fabrica. */
   | { type: 'investOpus'; tesseraId: Id; opusId: Id; characterId?: Id }
   | { type: 'assignTessera'; tesseraId: Id; actionId: Id; characterId?: Id; prototypeIndex?: number; cardId?: Id; implantId?: Id; pegged?: boolean; scarId?: Id }
+  /** Honores M1 (H4): buy back RULES.payPrincipalStep of one creditor's principal, any time in an Interlude. */
+  | { type: 'payPrincipal'; creditor: Faction }
   | { type: 'payKalends' }
   | { type: 'missKalends' }
   | { type: 'endInterlude' };
+
+/** An ending and the road to it (Honores M1–M2, GDD §10.4). */
+export interface EndingDef {
+  id: Id;
+  name: string;
+  /** One line, ≤ 14 words. */
+  text: string;
+  /** Every one must hold. `secret` ones read "?" in the Paths panel until they do (H10). */
+  requires: Array<{ label: string; when: Condition; secret?: boolean }>;
+}
 
 /* ------------------------------------------------------------------ */
 /* Content that seeds a new game                                      */

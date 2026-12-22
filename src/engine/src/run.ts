@@ -8,6 +8,7 @@ import { kitSwapProblem, ownerOf, takeProblem } from './deck';
 import { applyEffects, eventAvailable } from './events';
 import { applyInterludeEffects, drawDomusEvents, reduceDomus, startInterlude } from './domus';
 import { advanceOpus, openOpera, registerOpera } from './opera';
+import { runStanding, shiftAlliance } from './alliances';
 import { advanceClock } from './clocks';
 import { ALERT, alertLootMult, lockdown, patrolEncounter, reinforce, startingAlert } from './alert';
 import { chooseComitia, contractOffers } from './cursus';
@@ -315,6 +316,7 @@ export function reduceGame(cat: Catalog, game: GameState, action: GameAction): G
     action.type === 'assignTessera' ||
     action.type === 'investOpus' ||
     action.type === 'payKalends' ||
+    action.type === 'payPrincipal' ||
     action.type === 'missKalends' ||
     action.type === 'endInterlude' ||
     action.type === 'chooseDomusEvent' ||
@@ -821,6 +823,8 @@ function closeRun(cat: Catalog, game: GameState, outcome: 'success' | 'extracted
     d.gauges.dignitas = clampGauge(d.gauges.dignitas + RULES.extractDignitas, -100, 100);
     d.gauges.invidia = clampGauge(d.gauges.invidia + RULES.extractInvidia, 0, 100);
   }
+  // Honores M1: the patron remembers a job done (and so does its rival) or left half done.
+  if (d.lustrum > 0) for (const c of runStanding(run)) events.push(shiftAlliance(s, c.faction, c.delta));
   if (outcome === 'failed') {
     d.gauges.denars = Math.floor(d.gauges.denars * (1 - WIPE.denarsPct));
     d.gauges.fides = clampGauge(d.gauges.fides + WIPE.fides, 0, 100);
