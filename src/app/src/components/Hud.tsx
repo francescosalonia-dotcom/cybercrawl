@@ -212,6 +212,7 @@ export function CardView({
     <div
       className={`slot ${hovered ? 'slot--hover' : ''} ${c.selected ? 'slot--selected' : ''}`}
       style={style}
+      data-card={c.def.id}
       onMouseEnter={() => setHover(c.id)}
       onMouseLeave={() => setHover(undefined)}
     >
@@ -354,7 +355,7 @@ function TermRow({ id, icon, label, children }: { id: string; icon: string; labe
     </span>
   );
   return (
-    <div className="active__row">
+    <div className="active__row" data-guide={id}>
       {g ? (
         <Tip title={g.name} text={g.text} side="top">
           {inner}

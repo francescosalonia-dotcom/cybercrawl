@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 import { artMeta, type ArtMeta } from '../game/assets';
+import { canvasHeight, figureHeight } from '../game/stature';
 import { pad2, type UnitVM, type ViewModel } from '../game/present';
 import { useGame, type FxItem } from '../game/store';
 import { Backdrop } from './Backdrop';
@@ -14,9 +15,9 @@ import { Tip } from './Tip';
 const ALLY_X: Record<string, number> = { medicus: 150, augur: 420, gladiator: 720 };
 const ENEMY_X: Record<number, number[]> = {
   1: [1450],
-  2: [1230, 1560],
-  3: [1120, 1390, 1660],
-  4: [1010, 1240, 1470, 1700],
+  2: [1230, 1600],
+  3: [1120, 1410, 1700],
+  4: [1020, 1270, 1520, 1770],
 };
 
 /** Constructs (L19) stand between the crew and the enemy line, which steps back to make room. */
@@ -68,16 +69,35 @@ function Silhouette({ name, side }: { name: string; side: 'ally' | 'enemy' }) {
   );
 }
 
+/** The Spectacast Drone hovers at head height until its sprite arrives (REQ-009). */
+function DroneSilhouette({ name }: { name: string }) {
+  return (
+    <svg className="unit__fallback unit__fallback--drone" viewBox="0 0 200 130" aria-hidden>
+      <g fill="#2b3746" stroke="#141e2b" strokeWidth="3">
+        <rect x="6" y="26" width="76" height="8" fill="#697c8d" />
+        <rect x="118" y="26" width="76" height="8" fill="#697c8d" />
+        <path d="M44 34 L74 58 M156 34 L126 58" fill="none" strokeWidth="7" stroke="#2b3746" />
+        <rect x="56" y="44" width="88" height="44" rx="8" />
+        <circle cx="84" cy="66" r="13" fill="#d5eb19" />
+      </g>
+      <text x="100" y="118" textAnchor="middle" className="unit__fallback-label">
+        {name.toUpperCase()} · ART PENDING
+      </text>
+    </svg>
+  );
+}
+
 /**
  * Runtime sprites carry a normalized ground pivot: place it on the unit's ground
  * point, and mirror the sprite when its facing is not the side's (allies face right).
  */
-function pivotStyle(art: ArtMeta, side: 'ally' | 'enemy'): CSSProperties | undefined {
-  if (!art.pivot) return undefined;
+function pivotStyle(art: ArtMeta, side: 'ally' | 'enemy', artKey: string): CSSProperties {
+  if (!art.pivot) return { height: canvasHeight(artKey, art.source, 1) };
   const [px, py] = art.pivot;
   const want = side === 'ally' ? 'right' : 'left';
   const flip = art.facing && art.facing !== want ? ' scaleX(-1)' : '';
   return {
+    height: canvasHeight(artKey, art.source, py),
     transform: `translate(${(-px * 100).toFixed(2)}%, ${((1 - py) * 100).toFixed(2)}%)${flip}`,
     transformOrigin: `${(px * 100).toFixed(2)}% ${(py * 100).toFixed(2)}%`,
   };
@@ -95,42 +115,69 @@ function FxLayer({ items }: { items: FxItem[] }) {
   );
 }
 
+/**
+ * The enemy's next move, in the band under its plate: plates line up with the crew's and
+ * the moves line up with each other, never over the art (DECISIONS C73, C74).
+ */
 function IntentBadge({ u }: { u: UnitVM }) {
   const it = u.intent;
   if (!it) return null;
   const changed = it.after;
+  const heavy = changed ? changed.heavy : it.heavy;
   return (
     <div className={`intent ${it.heavy ? 'intent--heavy' : ''} ${changed ? 'intent--changed' : ''}`}>
       <div className={`intent__row ${changed?.cancelled ? 'intent__row--struck' : ''}`}>
-        <span className="intent__label">{it.label}</span>
+        <span className="intent__label" title={it.label}>
+          {it.label}
+        </span>
         <span className="intent__tick" title="Resolves at tick">
           <Icon name="delay" size={14} /> {pad2(it.tick)}
         </span>
-        {it.heavy ? (
-          <Tip title="Heavy" text={term('heavy')?.text ?? ''} side="bottom">
+      </div>
+      <div className={`intent__row intent__row--sub ${changed ? 'intent__row--after' : ''}`}>
+        {changed ? (
+          <>
+            <span className="intent__arrow">▸</span>
+            <span className="intent__label" title={changed.label}>
+              {changed.label}
+            </span>
+          </>
+        ) : (
+          <span className="intent__target">{it.targetName ? `→ ${it.targetName.toUpperCase()}` : ''}</span>
+        )}
+        {heavy ? (
+          <Tip title="Heavy" text={term('heavy')?.text ?? ''}>
             <span className="intent__heavy">
-              <Icon name="heavy" size={14} /> HEAVY
+              <Icon name="heavy" size={13} /> HEAVY
             </span>
           </Tip>
         ) : null}
-      </div>
-      {it.targetName && !changed ? <div className="intent__target">→ {it.targetName.toUpperCase()}</div> : null}
-      {it.ahead?.length ? <div className="intent__ahead">then {it.ahead.join(' · ')}</div> : null}
-      {changed ? (
-        <div className="intent__row intent__row--after">
-          <span className="intent__arrow">▸</span>
-          <span className="intent__label">{changed.label}</span>
+        {changed ? (
           <span className="intent__tick">
             <Icon name="delay" size={14} /> {pad2(changed.tick)}
           </span>
-          {changed.heavy ? <span className="intent__heavy">HEAVY</span> : null}
+        ) : null}
+      </div>
+      {it.ahead?.length ? (
+        <div className="intent__ahead" title={it.ahead.join(' · ')}>
+          then {it.ahead.join(' · ')}
         </div>
       ) : null}
     </div>
   );
 }
 
-function UnitView({ u, x, compact, stagger }: { u: UnitVM; x: number; compact: boolean; stagger?: boolean }) {
+function chipCount(u: UnitVM): number {
+  return u.statuses.length + u.conditions.length + (u.block || u.preview?.block ? 1 : 0) + (u.side === 'ally' ? 1 : 0) + (u.preview?.nextAt !== undefined ? 1 : 0);
+}
+
+/** Rows of chips the busiest enemy needs: every enemy plate reserves them, so the moves below stay level. */
+function enemyChipRows(enemies: UnitVM[]): 1 | 2 | 3 {
+  const most = Math.max(0, ...enemies.map(chipCount));
+  return most > 4 ? 3 : most > 2 ? 2 : 1;
+}
+
+function UnitView({ u, x, compact }: { u: UnitVM; x: number; compact: boolean }) {
   const setTarget = useGame((s) => s.setTarget);
   const inspect = useGame((s) => s.inspect);
   const choosing = useGame((s) => !!s.selection.cardId);
@@ -145,12 +192,14 @@ function UnitView({ u, x, compact, stagger }: { u: UnitVM; x: number; compact: b
   const down = u.dead || u.flatlineTollAt !== undefined;
   const hpPct = Math.max(0, Math.min(100, (100 * u.hp) / u.maxHp));
   const hpAfterPct = u.preview?.hp !== undefined ? Math.max(0, (100 * u.preview.hp) / u.maxHp) : undefined;
+  const chips = chipCount(u);
+  const hovers = !art && u.art === 'unit.drone';
   const cls = [
     'unit',
     `unit--${u.side}`,
     compact ? 'unit--compact' : '',
     u.construct ? 'unit--construct' : '',
-    stagger ? 'unit--stagger' : '',
+    hovers ? 'unit--hovers' : '',
     u.active ? 'unit--active' : '',
     u.targetable ? 'unit--targetable' : '',
     u.elite ? 'unit--elite' : '',
@@ -167,11 +216,11 @@ function UnitView({ u, x, compact, stagger }: { u: UnitVM; x: number; compact: b
   return (
     <div
       className={cls}
-      style={{ left: x }}
+      style={{ left: x, ['--figure-h' as string]: `${figureHeight(u.art ?? '')}px` }}
+      data-unit={u.id}
       onMouseEnter={() => setHover(u.id)}
       onMouseLeave={() => setHover(undefined)}
     >
-      {u.side === 'enemy' && !u.dead ? <IntentBadge u={u} /> : null}
       <button
         type="button"
         className="unit__hit"
@@ -182,16 +231,18 @@ function UnitView({ u, x, compact, stagger }: { u: UnitVM; x: number; compact: b
       >
         <span className="unit__shadow" />
         {art ? (
-          <img className={`unit__art ${art.pivot ? 'unit__art--pivot' : ''}`} src={art.url} alt="" draggable={false} style={pivotStyle(art, u.side)} />
+          <img className={`unit__art ${art.pivot ? 'unit__art--pivot' : ''}`} src={art.url} alt="" draggable={false} style={pivotStyle(art, u.side, u.art ?? '')} />
         ) : u.construct ? (
           <ConstructSilhouette name={u.name} />
+        ) : hovers ? (
+          <DroneSilhouette name={u.name} />
         ) : (
           <Silhouette name={u.name} side={u.side} />
         )}
         {u.targetable || u.targeted ? <span className="unit__brackets" /> : null}
       </button>
       <FxLayer items={fx} />
-      <div className="plate">
+      <div className={`plate ${chips > (u.side === 'enemy' ? 2 : 4) ? 'plate--dense' : ''}`}>
         <div className="plate__top">
           <span className="plate__name" title={u.name}>
             {u.shortName.toUpperCase()}
@@ -264,6 +315,7 @@ function UnitView({ u, x, compact, stagger }: { u: UnitVM; x: number; compact: b
           </Tip>
         ) : null}
       </div>
+      {u.side === 'enemy' ? <div className="intent-band">{u.dead ? null : <IntentBadge u={u} />}</div> : null}
     </div>
   );
 }
@@ -279,7 +331,7 @@ export function Battlefield({ vm, background }: { vm: ViewModel; background?: st
   return (
     <section className="field" aria-label="Battlefield">
       <div
-        className={`field__stage ${shake > 0 && !motion ? `field__stage--shake-${nonce % 2}` : ''}`}
+        className={`field__stage field__stage--chips-${enemyChipRows(enemies)} ${shake > 0 && !motion ? `field__stage--shake-${nonce % 2}` : ''}`}
         style={{ ['--shake' as string]: `${Math.min(14, 2 + shake * 0.6)}px` }}
       >
         <Backdrop {...(background ? { artKey: background } : {})} />
@@ -290,7 +342,7 @@ export function Battlefield({ vm, background }: { vm: ViewModel; background?: st
           <UnitView key={u.id} u={u} x={unitX(u, 0, 0, i)} compact />
         ))}
         {enemies.map((u, i) => (
-          <UnitView key={u.id} u={u} x={unitX(u, i, enemies.length, 0, constructs.length)} compact={compact || constructs.length > 0} stagger={compact && i % 2 === 1} />
+          <UnitView key={u.id} u={u} x={unitX(u, i, enemies.length, 0, constructs.length)} compact={compact || constructs.length > 0} />
         ))}
       </div>
       {vm.forecastLabel ? (

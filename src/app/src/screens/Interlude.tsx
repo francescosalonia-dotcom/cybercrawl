@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { artUrl } from '../game/assets';
 import { catalog } from '../game/engine';
+import { useGuide } from '../game/guide-store';
 import { useMeta } from '../game/meta-store';
 import { buildDomusView } from '../game/present-domus';
 import { BAND_LABEL, buildInterlude, forecastTessera, type ActionVM, type InterludeVM, type OpusVM, type TesseraVM } from '../game/present-interlude';
@@ -225,6 +226,12 @@ export function InterludeScreen() {
   const vm = useMemo(() => buildInterlude(catalog, game), [game]);
   const ledger = useMemo(() => buildDomusView(catalog, game), [game]);
   const [place, setPlace] = useState<string | undefined>();
+  // The Lares needs to know which place is on screen (tutorial lessons).
+  const setGuidePlace = useGuide((s) => s.setPlace);
+  useEffect(() => {
+    setGuidePlace(place);
+    return () => setGuidePlace(undefined);
+  }, [place, setGuidePlace]);
   const [hover, setHover] = useState<string | undefined>();
   // The clocks panel folds away so the places under it stay reachable; the choice is kept between visits.
   const [clocksOpen, setClocksOpen] = useState(() => {
