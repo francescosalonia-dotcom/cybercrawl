@@ -158,7 +158,7 @@
       }
     ],
     "view": {
-      "pin": [0.29, 0.72],
+      "pin": [0.17, 0.68],
       "tagline": "Gallus's bench, solder and old programs.",
       "host": {
         "id": "gallus",

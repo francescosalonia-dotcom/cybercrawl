@@ -157,6 +157,7 @@ const SLOTS: Record<number, Array<[number, number]>> = {
   6: [[470, 230], [950, 230], [1430, 230], [470, 640], [950, 640], [1430, 640]],
 };
 const CARD_W = 600;
+const CLOCKS_KEY = 'aes.city.clocks';
 const CARD_W_NARROW = 450;
 const cardW = (n: number) => (n >= 5 ? CARD_W_NARROW : CARD_W);
 
@@ -225,6 +226,26 @@ export function InterludeScreen() {
   const ledger = useMemo(() => buildDomusView(catalog, game), [game]);
   const [place, setPlace] = useState<string | undefined>();
   const [hover, setHover] = useState<string | undefined>();
+  // The clocks panel folds away so the places under it stay reachable; the choice is kept between visits.
+  const [clocksOpen, setClocksOpen] = useState(() => {
+    try {
+      return localStorage.getItem(CLOCKS_KEY) !== 'closed';
+    } catch {
+      return true;
+    }
+  });
+  const toggleClocks = () =>
+    setClocksOpen((open) => {
+      try {
+        localStorage.setItem(CLOCKS_KEY, open ? 'closed' : 'open');
+      } catch {
+        /* private mode: keep it for this visit only */
+      }
+      return !open;
+    });
+  const clockRows = vm
+    ? vm.opera.filter((o) => o.left !== undefined || o.rival || o.progress > 0).length + vm.clocks.filter((c) => !vm.opera.some((o) => o.id === c.id)).length
+    : 0;
   const [tid, setTid] = useState<string | undefined>();
   const [clientId, setClientId] = useState<string | undefined>();
   const [proto, setProto] = useState(0);
@@ -673,8 +694,13 @@ export function InterludeScreen() {
           ))}
       </nav>
 
-      <section className="city__clocks" aria-label="Clocks">
-        <span className="kit__label">CLOCKS</span>
+      <section className={`city__clocks${clocksOpen ? '' : ' city__clocks--closed'}`} aria-label="Clocks">
+        <button type="button" className="city__clocks-toggle" aria-expanded={clocksOpen} onClick={toggleClocks}>
+          <span className="kit__label">CLOCKS · {clockRows}</span>
+          <span aria-hidden="true">{clocksOpen ? '▾ HIDE' : '▸ SHOW'}</span>
+        </button>
+        {clocksOpen ? (
+          <>
         {vm.opera
           .filter((o) => o.left !== undefined || o.rival || o.progress > 0)
           .map((o) => (
@@ -690,6 +716,8 @@ export function InterludeScreen() {
             <Segments filled={c.filled} segments={c.segments} />
           </div>
         ))}
+          </>
+        ) : null}
         {status}
       </section>
 

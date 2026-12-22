@@ -816,7 +816,7 @@ a.link:hover, .link:hover { color: var(--aes-sulfur); }
 .city__house path:first-child { fill: #17222f; stroke: #55687b; stroke-width: 2; }
 .city__house path + path { fill: none; stroke: #3a4b5d; stroke-width: 1.5; }
 .city__rain line { stroke: rgba(105, 124, 141, .28); stroke-width: 1; }
-.city__pins { position: absolute; inset: 0; pointer-events: none; }
+.city__pins { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
 .pin { position: absolute; transform: translate(-36px, -36px); display: flex; align-items: flex-start; gap: 14px; background: none; border: 0; padding: 0; color: var(--aes-paper); cursor: pointer; pointer-events: auto; text-align: left; }
 .pin__ring { position: relative; width: 72px; height: 72px; flex: none; border-radius: 50%; border: 2px solid var(--aes-paper); background: rgba(20, 30, 43, .88); display: flex; align-items: center; justify-content: center; transition: box-shadow var(--aes-motion); }
 .pin__icon { width: 34px; height: 34px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -828,6 +828,10 @@ a.link:hover, .link:hover { color: var(--aes-sulfur); }
 .pin--shut { cursor: not-allowed; color: var(--aes-steel); }
 .pin--shut .pin__ring { border-color: var(--aes-steel); }
 .city__clocks { position: absolute; left: 40px; bottom: 110px; width: 460px; display: flex; flex-direction: column; gap: 6px; }
+.city__clocks-toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; background: rgba(20, 30, 43, .82); border: 0; border-left: 4px solid var(--aes-sulfur); padding: 6px 10px; color: var(--aes-paper); font: 500 13px var(--aes-data); letter-spacing: .12em; cursor: pointer; text-align: left; }
+.city__clocks-toggle .kit__label { margin: 0; }
+.city__clocks-toggle:hover, .city__clocks-toggle:focus-visible { background: rgba(20, 30, 43, .95); outline: 2px solid var(--aes-sulfur); }
+.city__clocks--closed { width: 260px; }
 .city__clocks .il__last, .city__clocks .il__notice { margin-top: 8px; font-size: 16px; background: rgba(20, 30, 43, .88); padding: 6px 10px; }
 .clk { display: flex; align-items: center; gap: 12px; background: rgba(20, 30, 43, .82); padding: 6px 10px; border-left: 4px solid var(--aes-steel); font: 400 16px var(--aes-body); }
 .clk > span:first-child { flex: 1; }

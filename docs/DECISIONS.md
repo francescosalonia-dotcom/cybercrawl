@@ -168,3 +168,4 @@ Proposte accettate così come scritte nel piano, salvo dove indicato.
 | Cursus D14 | Fasce punitive (media greedy + euristico): munus normale 70–80%, boss 50–60%, Lustrum I senza Damnatio nel 55–65% delle casate, almeno una Kalends saltata nel 30–40%. |
 | Cursus D15 | I testi di gioco li scrive Claude con le regole di voce; ogni PR li elenca per la revisione di Francesco. |
 | Cursus D16 | Anteprima per ogni fetta; produzione a fine di ogni tappa con il via di Francesco. |
+| C72 | (Francesco, 2026-12-22) **Pannello degli orologi richiudibile.** Nella vista della città il pannello CLOCKS si chiude e si riapre con il suo titolo (`aria-expanded`, scelta ricordata in `localStorage` `aes.city.clocks`); aperto di default. I luoghi stanno sopra il pannello, quindi restano cliccabili anche con il pannello aperto. Fabrica torna al centro del laboratorio al piano terra (0.17, 0.68). |
