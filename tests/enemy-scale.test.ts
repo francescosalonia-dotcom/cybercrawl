@@ -1,5 +1,5 @@
 import { loadEncounter, loadNewGame } from '@aes/content';
-import { enemyScale, intentLabel, newGame, type GameState } from '@aes/engine';
+import { enemyScale, RULES, intentLabel, newGame, type GameState } from '@aes/engine';
 import { describe, expect, it } from 'vitest';
 import { catalog, engine } from './support';
 
@@ -15,7 +15,7 @@ describe('Enemies of a contract replayed in a later Lustrum (Honores M0, Cursus 
     expect(enemyScale(house(1), job)).toBe(1);
     expect(enemyScale(house(2), job)).toBeCloseTo(1.06);
     expect(enemyScale(house(3), job)).toBeCloseTo(1.12);
-    expect(enemyScale(house(3), { ...job, tier: 3 })).toBe(1);
+    expect(enemyScale(house(3), { ...job, tier: 3 })).toBe(RULES.enemyScaleByTier[3]);
     expect(enemyScale(house(2), catalog.munera['munus-zero']!)).toBe(1);
   });
 
