@@ -5,13 +5,14 @@
  * Voice tests, the first Flatline of a munus). Helpers mutate the clone they are given.
  */
 import { advanceClock, CLOCK, clockFull } from './clocks';
+import { shiftAlliance } from './alliances';
 import { removeImplant } from './chrome';
 import type { GameState } from './meta';
 import { nextInt } from './rng';
 import { RULES } from './rules';
 import type { Catalog, Faction, GameEvent } from './types';
 
-export type Threshold = 'devotio' | 'mutiny' | 'unrest' | 'breakdown' | 'ataraxia' | 'invidia40' | 'sabotage' | 'vendetta' | 'tribune' | 'patrician' | 'wealth' | 'uprising';
+export type Threshold = 'devotio' | 'mutiny' | 'unrest' | 'breakdown' | 'ataraxia' | 'invidia40' | 'sabotage' | 'vendetta' | 'tribune' | 'patrician' | 'wealth' | 'uprising' | 'purge';
 
 /** The thresholds the house stands on now. */
 export function activeThresholds(game: GameState): Threshold[] {
@@ -29,6 +30,7 @@ export function activeThresholds(game: GameState): Threshold[] {
   if (g.dignitas > RULES.dignitasSide) out.push('patrician');
   if (g.denars > RULES.wealthAbove) out.push('wealth');
   if (clockFull(game, CLOCK.uprising)) out.push('uprising');
+  if (game.domus.flags.purge) out.push('purge');
   return out;
 }
 
@@ -43,6 +45,8 @@ export function testStat(game: GameState, stat: string, value: number): number {
 
 /** Patrons whose contracts the house cannot take at its Dignitas (§9.1: the other side shuts its doors). */
 export function closedPatrons(game: GameState): Faction[] {
+  // Honores M6: after a Purge nobody in the Curia or the Collegia hires for one munus.
+  if (game.domus.flags.purge) return ['curia', 'collegia'];
   if (hasThreshold(game, 'tribune')) return ['curia'];
   if (hasThreshold(game, 'patrician')) return ['collegia'];
   return [];
@@ -109,7 +113,26 @@ export function interludeThresholds(cat: Catalog, s: GameState): GameEvent[] {
     out.push(...advanceClock(s, CLOCK.uprising, 1));
     if (clockFull(s, CLOCK.uprising)) d.flags.uprising = true;
   }
+  // §8.4 (Honores M6): the Praetorian Purge, for a house close to the Legio or too loud.
+  const steps = d.lustrum < 2 ? 0 : purgeSteps(s);
+  if (steps) {
+    out.push(...advanceClock(s, CLOCK.purge, steps));
+    const clock = d.clocks.find((c) => c.id === CLOCK.purge);
+    if (clock && clockFull(s, CLOCK.purge)) {
+      clock.filled = 0;
+      d.flags.purge = true;
+      out.push({ type: 'ThresholdBites', payload: { threshold: 'purge' } });
+      out.push(shiftAlliance(s, 'curia', RULES.purgeAlliance), shiftAlliance(s, 'collegia', RULES.purgeAlliance));
+    }
+  }
   return out;
+}
+
+/** Segments the Purge moves at the next Interlude (0 while nothing feeds it). */
+export function purgeSteps(game: GameState): number {
+  const d = game.domus;
+  const fed = ((d.alliances.legio ?? 0) >= RULES.purgeLegioAt ? 1 : 0) + (d.gauges.invidia >= RULES.purgeInvidiaAt ? 1 : 0);
+  return fed && d.flags['comitia2-force'] ? fed + 1 : fed;
 }
 
 /** Wealth (§9.1): over 5,000 denars at the Kalends draws Invidia. Reads the state before paying. */

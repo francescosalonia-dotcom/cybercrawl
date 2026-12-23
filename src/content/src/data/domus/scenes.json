@@ -74,5 +74,239 @@
       { "id": "apotheosis", "label": "Dive", "effects": [{ "op": "path", "ending": "apotheosis" }] },
       { "id": "exile", "label": "Leave Rome", "effects": [{ "op": "path", "ending": "exile" }] }
     ]
+  },
+  {
+    "id": "beaten-auctoratus",
+    "after": 2,
+    "kicker": "AFTER THE SECOND MUNUS",
+    "title": "The man on the sand",
+    "speaker": "lares",
+    "speakerName": "The Lares",
+    "lines": [
+      "Your crew brought one back alive. He sold himself to Flavia at sixteen.",
+      "He asks for water first. Then he asks what you will do.",
+      "Flavia pays well for lost property."
+    ],
+    "choices": [
+      {
+        "id": "spare",
+        "label": "Let him go",
+        "note": "The clients see it. So does Flavia.",
+        "effects": [
+          {
+            "op": "gauge",
+            "gauge": "fides",
+            "delta": 6
+          },
+          {
+            "op": "alliance",
+            "faction": "flavia",
+            "delta": -5
+          }
+        ]
+      },
+      {
+        "id": "sell",
+        "label": "Sell him back",
+        "note": "Four hundred denars, and nobody eats with you tonight.",
+        "effects": [
+          {
+            "op": "denars",
+            "amount": 400
+          },
+          {
+            "op": "alliance",
+            "faction": "flavia",
+            "delta": 5
+          },
+          {
+            "op": "gauge",
+            "gauge": "fides",
+            "delta": -8
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sluices",
+    "after": 5,
+    "kicker": "BEFORE THE SIXTH MUNUS",
+    "title": "The aqueduct sluices",
+    "speaker": "sextus",
+    "speakerName": "Sextus",
+    "lines": [
+      "Your family held the keys to the aqueduct once. One gate still answers.",
+      "Open it and tomorrow's streets are clear. Your enemies will be swimming.",
+      "The cellars are full, Vettia. People sleep in the cellars."
+    ],
+    "choices": [
+      {
+        "id": "evacuate",
+        "label": "Empty the cellars",
+        "note": "It costs a night and a purse. The next munus stays as hard.",
+        "effects": [
+          {
+            "op": "denars",
+            "amount": -400
+          },
+          {
+            "op": "gauge",
+            "gauge": "fides",
+            "delta": 5
+          },
+          {
+            "op": "gauge",
+            "gauge": "dignitas",
+            "delta": -10
+          },
+          {
+            "op": "alliance",
+            "faction": "collegia",
+            "delta": 8
+          }
+        ]
+      },
+      {
+        "id": "open",
+        "label": "Open the gate",
+        "note": "Next munus: enemies 15% weaker. The Subura will count its dead.",
+        "effects": [
+          {
+            "op": "flag",
+            "key": "flooded",
+            "value": true
+          },
+          {
+            "op": "gauge",
+            "gauge": "dignitas",
+            "delta": 12
+          },
+          {
+            "op": "gauge",
+            "gauge": "mens",
+            "delta": -8
+          },
+          {
+            "op": "alliance",
+            "faction": "collegia",
+            "delta": -10
+          },
+          {
+            "op": "clock",
+            "clock": "collegia-uprising",
+            "delta": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "grandfathers-transfer",
+    "after": 6,
+    "kicker": "THE OLD LEDGER",
+    "title": "What your grandfather sent",
+    "speaker": "lares",
+    "speakerName": "The Lares",
+    "lines": [
+      "Your father sold the name to hide a page. I found the page.",
+      "Vettius Maior's hand. Forty years old. A transfer, at night, no price.",
+      "The receiver is the Augurum. The goods are listed by first name.",
+      "I was in the house that night, heir. I do not remember it."
+    ],
+    "choices": [
+      {
+        "id": "follow",
+        "label": "Follow the names",
+        "note": "Quintilla kept the other half of that list.",
+        "effects": [
+          {
+            "op": "gauge",
+            "gauge": "mens",
+            "delta": -6
+          },
+          {
+            "op": "alliance",
+            "faction": "augurum",
+            "delta": 5
+          },
+          {
+            "op": "flag",
+            "key": "transferKnown",
+            "value": true
+          }
+        ]
+      },
+      {
+        "id": "close",
+        "label": "Close the book",
+        "note": "Some nights are better kept shut.",
+        "effects": [
+          {
+            "op": "gauge",
+            "gauge": "mens",
+            "delta": 6
+          },
+          {
+            "op": "flag",
+            "key": "transferKnown",
+            "value": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ledger-page",
+    "after": 7,
+    "kicker": "BEFORE THE EIGHTH MUNUS",
+    "title": "Vell wants the page",
+    "speaker": "marcus-vell",
+    "speakerName": "Marcus Vell",
+    "lines": [
+      "One old page, heir. No figures on it. Worthless to you.",
+      "I will forget two thousand denars for it. Tonight only.",
+      "Don't ask who wants it. You would have to stop asking me things."
+    ],
+    "choices": [
+      {
+        "id": "keep",
+        "label": "Keep the page",
+        "note": "The page names other ledgers, and where they sleep.",
+        "effects": [
+          {
+            "op": "flag",
+            "key": "ledgers_found",
+            "value": true
+          },
+          {
+            "op": "gauge",
+            "gauge": "invidia",
+            "delta": 6
+          }
+        ]
+      },
+      {
+        "id": "give",
+        "label": "Give it up",
+        "note": "Two thousand off the debt. He owns the story now.",
+        "effects": [
+          {
+            "op": "debtCut",
+            "amount": 2000
+          },
+          {
+            "op": "flag",
+            "key": "vell_leverage",
+            "value": true
+          },
+          {
+            "op": "gauge",
+            "gauge": "mens",
+            "delta": -5
+          }
+        ]
+      }
+    ]
   }
 ]

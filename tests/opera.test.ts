@@ -91,7 +91,10 @@ describe('Opera (Interlude redesign I2)', () => {
     expect(twice.state.domus.flags.vellSold).toBe(true);
     expect(twice.state.domus.debt.find((l) => l.creditor === before.creditor)!.rate).toBeCloseTo(before.rate + 0.005);
     expect(twice.events.map((e) => e.type)).toContain('OpusFailed');
-    const third = closeMunus(twice.state);
+    // Honores M6: the story scene after the second munus is not what this test reads.
+    const free = structuredClone(twice.state);
+    delete free.domus.scene;
+    const third = closeMunus(free);
     expect(third.domus.interlude!.events![0]).toBe('rufus-holds-the-note');
   });
 

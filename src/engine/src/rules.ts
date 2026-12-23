@@ -248,6 +248,15 @@ export const RULES = {
   comitiaAlliance: 20,
   /** PROVISIONAL (Interlude I3): extra Components per Upgrade once Gallus has gone blind. */
   gallusBlindComponents: 1,
+  /** PROVISIONAL (Honores M6): Components saved on every Upgrade once Gallus has taught the hands. */
+  handsTaughtComponents: 1,
+  /** PROVISIONAL (Honores M6): how much weaker the next munus's enemies are with the sluices open. */
+  floodedEnemies: 0.15,
+  /** §8.4 Praetorian Purge (Honores M6, PROVISIONAL): from Lustrum II it moves one segment per Interlude for each of
+      Legio standing and Invidia at these marks, one more after a Praetorship by force; full, both sides of the forum pay. */
+  purgeLegioAt: 30,
+  purgeInvidiaAt: 60,
+  purgeAlliance: -15,
   /** PROVISIONAL (Interlude I3): extra alliance at Comitia I for the patron whose Opus the house finished. */
   comitiaOpusAlliance: 10,
   /** Redesign I4: tesserae the Interlude bot puts into the Opera each night (sim only). PROVISIONAL */

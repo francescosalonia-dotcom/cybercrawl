@@ -9,7 +9,7 @@ import { drawScene, hire, hireProblem, householdUpkeep, rollRecruits, settleHous
 import { advanceClock, CLOCK } from './clocks';
 import { advanceOpus, opusProblem, registerOpera, settleOpera, syncOpera } from './opera';
 import { damnatioReason, MUNERA_PER_LUSTRUM } from './cursus';
-import { lastRoadDue } from './scenes';
+import { lastRoadDue, storySceneDue } from './scenes';
 import { applyEffects, applyTraitStats, eventAvailable } from './events';
 import { kalendsDue } from './game';
 import type { Character, GameAction, GameState, InterludeEffect, InterludeState, LocationActionDef, Tessera, TesseraBand } from './meta';
@@ -83,6 +83,14 @@ export function drawDomusEvents(cat: Catalog, s: GameState): GameEvent[] {
   if (!picked.length) return [];
   il.events = picked;
   return [{ type: 'DomusEventsDrawn', payload: { events: picked } }];
+}
+
+/** Components an action costs now. Gallus blind: one more per Upgrade this Lustrum (I3); the hands taught: one less for good (M6). */
+export function actionComponents(game: GameState, a: LocationActionDef): number {
+  const base = a.cost?.components ?? 0;
+  if (a.id !== 'fabrica.upgrade') return base;
+  const f = game.domus.flags;
+  return Math.max(0, base + (f.gallusBlind ? RULES.gallusBlindComponents : 0) - (f.handsTaught ? RULES.handsTaughtComponents : 0));
 }
 
 export function locationAction(cat: Catalog, actionId: Id): LocationActionDef | undefined {
@@ -366,8 +374,7 @@ export function reduceDomus(cat: Catalog, game: GameState, action: GameAction): 
       if (a.target === 'scar' && !(action.scarId && ch.scars.includes(action.scarId))) return reject(game, 'Pick a Scar to treat');
       // Implants are paid up front, whatever the roll; on the Claudia's pledge they cost nothing now (§6.5).
       const denars = (a.cost?.denars ?? 0) + (a.target === 'implant' && !action.pegged ? (cat.implants[action.implantId!]?.price ?? 0) : 0);
-      // Redesign I3: with Gallus blind, every Upgrade eats one more Component until the Lustrum turns.
-      const components = (a.cost?.components ?? 0) + (a.id === 'fabrica.upgrade' && game.domus.flags.gallusBlind ? RULES.gallusBlindComponents : 0);
+      const components = actionComponents(game, a);
       if (components > game.domus.components) return reject(game, 'Not enough Components');
       if (denars > game.domus.gauges.denars) return reject(game, `Not enough denars: ${denars}`);
       const s = structuredClone(game);
@@ -525,6 +532,12 @@ export function reduceDomus(cat: Catalog, game: GameState, action: GameAction): 
           delete d.flags.sextusProtection;
           events.push({ type: 'LustrumBegins', payload: { lustrum: d.lustrum } });
         }
+      }
+      // Honores M6: the story's own scenes sit between an Interlude and the next board.
+      const scene = storySceneDue(cat, s);
+      if (scene) {
+        d.scene = scene.id;
+        events.push({ type: 'SceneDue', payload: { sceneId: scene.id } });
       }
       return { state: s, events };
     }

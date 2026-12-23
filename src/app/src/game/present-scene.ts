@@ -30,7 +30,7 @@ export function buildScene(cat: Catalog, g: GameState): SceneVM | undefined {
       const road = c.effects.find((e) => e.op === 'path');
       const ending = road?.op === 'path' ? cat.endings[road.ending] : undefined;
       const blocked = sceneChoiceProblem(cat, g, c);
-      const shown = c.effects.flatMap((e): EventEffect[] => (e.op === 'path' ? [] : e.op === 'sellDebt' ? [{ op: 'alliance', faction: e.patron, delta: RULES.comitiaAlliance }] : [e]));
+      const shown = c.effects.flatMap((e): EventEffect[] => (e.op === 'path' ? [] : e.op === 'debtCut' ? [{ op: 'debt', creditor: g.domus.debt[0]?.creditor ?? 'collegia', delta: -e.amount }] : e.op === 'sellDebt' ? [{ op: 'alliance', faction: e.patron, delta: RULES.comitiaAlliance }] : [e]));
       return {
         id: c.id,
         label: c.label,

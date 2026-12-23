@@ -34,6 +34,12 @@ function playContract(g0: GameState, outcome: 'success' | 'failed'): GameState {
   return g;
 }
 
+/** Honores M6: take the first choice of a story scene, if one waits. */
+const answer = (g: GameState): GameState => {
+  const def = g.domus.scene ? catalog.scenes[g.domus.scene] : undefined;
+  return def ? ok(g, { type: 'chooseScene', choice: def.choices[0]!.id }).state : g;
+};
+
 describe('Lustrum cycle (campaign L3)', () => {
   it('C76: two Kalends missed in a row end the house; every action is then refused', () => {
     let g = lustrumHouse();
@@ -59,6 +65,8 @@ describe('Lustrum cycle (campaign L3)', () => {
       g = ok(g, { type: 'endInterlude' }).state;
       // L16: crossing into Lustrum II the Comitia sits first.
       if (g.domus.cursus.comitiaDue) g = ok(g, { type: 'chooseScene', choice: 'flavia' }).state;
+      // Honores M6: the story scene after the second munus, and the ones of Lustrum II.
+      g = answer(g);
     }
     expect(g.domus.cursus.missedInARow).toBe(1);
   });
@@ -141,7 +149,7 @@ describe('Lustrum cycle (campaign L3)', () => {
       expect(contractOffers(catalog, g).every((o) => catalog.munera[o.munusId]!.kind !== 'boss')).toBe(true);
       g = playContract(g, 'success');
       g = ok(g, { type: 'payKalends' }).state;
-      g = ok(g, { type: 'endInterlude' }).state;
+      g = answer(ok(g, { type: 'endInterlude' }).state);
     }
     expect(lustrumTargetNext(g)).toBe(true);
     const offers = contractOffers(catalog, g);
