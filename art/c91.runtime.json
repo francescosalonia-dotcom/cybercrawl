@@ -1,0 +1,377 @@
+{
+  "card.gladiator.hold-the-sand": {
+    "src": "/assets/cards/gladiator.hold-the-sand.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.gladiator.scutum-slam": {
+    "src": "/assets/cards/gladiator.scutum-slam.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.gladiator.last-wall": {
+    "src": "/assets/cards/gladiator.last-wall.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.gladiator.tight-mesh": {
+    "src": "/assets/cards/gladiator.tight-mesh.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.gladiator.drag-under": {
+    "src": "/assets/cards/gladiator.drag-under.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.gladiator.haul-in": {
+    "src": "/assets/cards/gladiator.haul-in.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.gladiator.second-blade": {
+    "src": "/assets/cards/gladiator.second-blade.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.gladiator.twin-cuts": {
+    "src": "/assets/cards/gladiator.twin-cuts.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.gladiator.red-mist": {
+    "src": "/assets/cards/gladiator.red-mist.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.gladiator.net-and-shield": {
+    "src": "/assets/cards/gladiator.net-and-shield.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.gladiator.open-guard": {
+    "src": "/assets/cards/gladiator.open-guard.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.augur.black-liver": {
+    "src": "/assets/cards/augur.black-liver.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.augur.entrails": {
+    "src": "/assets/cards/augur.entrails.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.augur.spread-the-rot": {
+    "src": "/assets/cards/augur.spread-the-rot.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.augur.read-the-end": {
+    "src": "/assets/cards/augur.read-the-end.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.augur.open-templum": {
+    "src": "/assets/cards/augur.open-templum.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.augur.numen-choir": {
+    "src": "/assets/cards/augur.numen-choir.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.augur.storm-reading": {
+    "src": "/assets/cards/augur.storm-reading.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.augur.overvolt": {
+    "src": "/assets/cards/augur.overvolt.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.augur.rot-ward": {
+    "src": "/assets/cards/augur.rot-ward.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.augur.relay": {
+    "src": "/assets/cards/augur.relay.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.augur.arc-infection": {
+    "src": "/assets/cards/augur.arc-infection.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.medicus.open-theatre": {
+    "src": "/assets/cards/medicus.open-theatre.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.medicus.clamp-and-go": {
+    "src": "/assets/cards/medicus.clamp-and-go.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.medicus.septic-edge": {
+    "src": "/assets/cards/medicus.septic-edge.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.medicus.hemlock-drip": {
+    "src": "/assets/cards/medicus.hemlock-drip.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.medicus.open-vein": {
+    "src": "/assets/cards/medicus.open-vein.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.medicus.full-dose": {
+    "src": "/assets/cards/medicus.full-dose.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.medicus.house-blend": {
+    "src": "/assets/cards/medicus.house-blend.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.medicus.warm-up": {
+    "src": "/assets/cards/medicus.warm-up.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.medicus.leech-line": {
+    "src": "/assets/cards/medicus.leech-line.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.medicus.nightshade-rush": {
+    "src": "/assets/cards/medicus.nightshade-rush.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.medicus.smelling-salts": {
+    "src": "/assets/cards/medicus.smelling-salts.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.mimus.cold-open": {
+    "src": "/assets/cards/mimus.cold-open.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.mimus.crowd-surf": {
+    "src": "/assets/cards/mimus.crowd-surf.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.mimus.held-note": {
+    "src": "/assets/cards/mimus.held-note.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.mimus.hum": {
+    "src": "/assets/cards/mimus.hum.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.mimus.requiem": {
+    "src": "/assets/cards/mimus.requiem.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.mimus.call-and-response": {
+    "src": "/assets/cards/mimus.call-and-response.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.mimus.the-whole-city": {
+    "src": "/assets/cards/mimus.the-whole-city.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.mimus.power-ballad": {
+    "src": "/assets/cards/mimus.power-ballad.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.mimus.protest-song": {
+    "src": "/assets/cards/mimus.protest-song.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.faber.assembly-line": {
+    "src": "/assets/cards/faber.assembly-line.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.faber.strip-for-parts": {
+    "src": "/assets/cards/faber.strip-for-parts.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.faber.last-order": {
+    "src": "/assets/cards/faber.last-order.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.faber.range-table": {
+    "src": "/assets/cards/faber.range-table.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.faber.fire-order": {
+    "src": "/assets/cards/faber.fire-order.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.faber.open-workshop": {
+    "src": "/assets/cards/faber.open-workshop.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.faber.keen-edge": {
+    "src": "/assets/cards/faber.keen-edge.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.faber.crew-the-gun": {
+    "src": "/assets/cards/faber.crew-the-gun.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.faber.shared-optics": {
+    "src": "/assets/cards/faber.shared-optics.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.speculator.long-road": {
+    "src": "/assets/cards/speculator.long-road.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.speculator.from-the-dark": {
+    "src": "/assets/cards/speculator.from-the-dark.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.speculator.paper-trail": {
+    "src": "/assets/cards/speculator.paper-trail.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.speculator.open-file": {
+    "src": "/assets/cards/speculator.open-file.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.speculator.name-the-target": {
+    "src": "/assets/cards/speculator.name-the-target.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.speculator.running-tab": {
+    "src": "/assets/cards/speculator.running-tab.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.speculator.hired-knife": {
+    "src": "/assets/cards/speculator.hired-knife.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.speculator.cut-the-lights": {
+    "src": "/assets/cards/speculator.cut-the-lights.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.speculator.sell-the-file": {
+    "src": "/assets/cards/speculator.sell-the-file.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.foedus.blood-omen": {
+    "src": "/assets/cards/foedus.blood-omen.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.foedus.shield-and-suture": {
+    "src": "/assets/cards/foedus.shield-and-suture.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.foedus.main-event": {
+    "src": "/assets/cards/foedus.main-event.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.foedus.forged-for-you": {
+    "src": "/assets/cards/foedus.forged-for-you.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.foedus.net-and-lens": {
+    "src": "/assets/cards/foedus.net-and-lens.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.foedus.plague-rite": {
+    "src": "/assets/cards/foedus.plague-rite.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.foedus.dead-channel-duet": {
+    "src": "/assets/cards/foedus.dead-channel-duet.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.foedus.ghost-in-the-gun": {
+    "src": "/assets/cards/foedus.ghost-in-the-gun.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.foedus.wiretap": {
+    "src": "/assets/cards/foedus.wiretap.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.foedus.swan-song": {
+    "src": "/assets/cards/foedus.swan-song.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.foedus.living-scaffold": {
+    "src": "/assets/cards/foedus.living-scaffold.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.foedus.quiet-poison": {
+    "src": "/assets/cards/foedus.quiet-poison.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.foedus.stage-machinery": {
+    "src": "/assets/cards/foedus.stage-machinery.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.foedus.planted-rumour": {
+    "src": "/assets/cards/foedus.planted-rumour.png",
+    "width": 768,
+    "height": 768
+  },
+  "card.foedus.rigged-exit": {
+    "src": "/assets/cards/foedus.rigged-exit.png",
+    "width": 768,
+    "height": 768
+  }
+}
