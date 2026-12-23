@@ -11,7 +11,17 @@
         "label": "Debt under 15,000, or an amnesty",
         "when": { "op": "any", "conds": [{ "op": "lte", "path": "debt.total", "value": 15000 }, { "op": "flag", "key": "amnesty" }] }
       }
-    ]
+    ],
+    "finalMunus": "consul-seat",
+    "epilogue": {
+      "won": ["They read your name twice, to be sure. Nobody laughs the second time.", "The debt is still written down. You hold the pen now.", "At night the lamps ask who you will send tomorrow. You have a list."],
+      "lost": ["Ahala finished his speech. Your name was struck from the minutes.", "The house was sold before the rain stopped. Vell signed as a witness."],
+      "clients": {
+        "alive": ["{name} stands behind your chair, in a clean coat.", "{name} has a door of their own now, and a key."],
+        "scarred": ["{name} keeps the coat buttoned, so the Curia will not stare.", "{name} was offered a statue. {name} asked for a better arm."],
+        "dead": ["{name} has a line in the minutes. Someone spelled it wrong.", "{name} got a public funeral. The Curia sent an invoice."]
+      }
+    }
   },
   {
     "id": "tabulae-novae",
@@ -22,7 +32,17 @@
       { "label": "Dignitas −50", "when": { "op": "lte", "path": "domus.gauges.dignitas", "value": -50 } },
       { "label": "Fides 60", "when": { "op": "gte", "path": "domus.gauges.fides", "value": 60 } },
       { "label": "The ledgers found", "secret": true, "when": { "op": "flag", "key": "ledgers_found" } }
-    ]
+    ],
+    "finalMunus": "burning-ledgers",
+    "epilogue": {
+      "won": ["The archive burned for three days. Nobody in the Subura slept, or tried to.", "By morning no one owed anything, and no one knew who they were.", "Your own page went first. You watched it, to be sure."],
+      "lost": ["The rain came early. Wet paper does not burn.", "Ahala had copies. He always had copies."],
+      "clients": {
+        "alive": ["{name} dances on the archive steps until the ash turns cold.", "{name} owes nobody. It takes a week to believe it."],
+        "scarred": ["{name} carries the burns, and shows them for free drinks.", "{name} limps through the ash, looking for one page."],
+        "dead": ["{name} is painted on a wall in the Subura, taller than life.", "{name} died owing. The page is gone, and so is the debt."]
+      }
+    }
   },
   {
     "id": "imperator",

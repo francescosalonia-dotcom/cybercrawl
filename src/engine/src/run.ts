@@ -155,7 +155,7 @@ export function encounterFromRun(cat: Catalog, game: GameState, enc: EncounterDe
     ...enc,
     seed,
     ...(Object.keys(boons).length ? { boons } : {}),
-    ...(eclipseOn(game) ? { rules: ['eclipse'] } : {}),
+    ...(eclipseOn(game) ? { rules: [...(enc.rules ?? []), 'eclipse'] } : {}),
     ...(items.length ? { items } : {}),
     ...(run.votives?.length ? { votives: [...run.votives] } : {}),
     allies,

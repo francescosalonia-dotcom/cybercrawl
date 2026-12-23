@@ -283,6 +283,10 @@ export interface FieldRuleDef {
   curfew?: { tempo: number; exposedFor: number };
   /** Honores M7 (Silence): every new hand draws this many cards less. */
   drawLess?: number;
+  /** Honores M13 (Law of Wounds): the crew's healing is worth this share. */
+  healPct?: number;
+  /** Honores M13 (the burning archive): whoever starts a turn, on either side, takes this much. Block stops it. */
+  turnDamage?: number;
   /** Honores M11 (Eclipse): every program gives this much more Strain. */
   programStrain?: number;
 }
@@ -526,7 +530,7 @@ export interface EncounterDef {
   /** Campaign L16: the crowd votes on this enemy every N ticks. */
   crowdVote?: { unitId: Id; every: number };
   /** Honores M7: this enemy proclaims a rule (Standing Order) at tick `first`, then every `every` ticks, in rotation. */
-  standingOrders?: { unitId: Id; first: number; every: number; rules: Id[] };
+  standingOrders?: { unitId: Id; first: number; every: number; rules: Id[]; /** Honores M13 (the Senator): laws add up and never expire, until his heavy is interrupted. */ laws?: boolean };
   /** Honores M11: rules in force from the first tick to the last (the Eclipse); no enemy owns them. */
   rules?: Id[];
   /** Honores M0: enemy HP and damage multiplier (contracts replayed in a later Lustrum). Absent = 1. */
@@ -701,7 +705,7 @@ export interface CombatState {
   /** Campaign L16: the crowd votes on a boss every `every` ticks (GDD §11.4). */
   crowd?: { unitId: Id; every: number; nextAt: number };
   /** Honores M7: the Prefect's Standing Orders; `index` is the next one in the rotation. */
-  orders?: { unitId: Id; every: number; nextAt: number; rules: Id[]; index: number };
+  orders?: { unitId: Id; every: number; nextAt: number; rules: Id[]; index: number; laws?: boolean };
   scriptedScar?: Id;
   /** Honores M0: enemy HP and damage multiplier. Absent = 1. */
   enemyScale?: number;

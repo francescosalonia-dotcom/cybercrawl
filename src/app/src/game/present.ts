@@ -124,7 +124,7 @@ export interface ViewModel {
   rules: Array<{ id: string; name: string; text: string; left?: number; note?: string }>;
   /** Campaign L15: the crowd's Clamor, and what the selected action would leave it at (exact preview). */
   clamor: { value: number; max: number; after?: number };
-  timeline: Array<TimelineEntry & { name: string; changed: boolean; cue?: boolean; sync?: boolean; order?: { name: string; text: string } }>;
+  timeline: Array<TimelineEntry & { name: string; changed: boolean; cue?: boolean; sync?: boolean; order?: { name: string; text: string; law?: boolean } }>;
   forecastLabel?: string;
   units: UnitVM[];
   active?: {
@@ -379,7 +379,7 @@ export function buildView(eng: Engine, s: CombatState, sel: Selection, hoverCard
     ...combos(e),
     name: shortName(cat, s, e.unitId, e.kind === 'toll'),
     changed: !!preview?.ok && !baseKeys.has(key(e)),
-    ...(e.ruleId && cat.rules[e.ruleId] ? { order: { name: cat.rules[e.ruleId]!.name.replace('Order: ', ''), text: cat.rules[e.ruleId]!.text } } : {}),
+    ...(e.ruleId && cat.rules[e.ruleId] ? { order: { name: cat.rules[e.ruleId]!.name.replace(/^(Order: |Law of )/, ''), text: cat.rules[e.ruleId]!.text, ...(s.orders?.laws ? { law: true } : {}) } } : {}),
   }));
 
   const units: UnitVM[] = [...alliesOf(s).filter((u) => !(u.construct && u.dead)), ...enemiesOf(s)].map((u) => {
@@ -536,7 +536,7 @@ export function buildView(eng: Engine, s: CombatState, sel: Selection, hoverCard
             : next.kind === 'construct'
               ? (cat.constructs[u?.defId ?? '']?.text ?? 'Acts')
               : next.kind === 'order'
-              ? `Standing Order: ${cat.rules[next.ruleId ?? '']?.name ?? ''}`
+              ? `${s.orders?.laws ? 'New law' : 'Standing Order'}: ${cat.rules[next.ruleId ?? '']?.name ?? ''}`
               : next.kind === 'vote'
               ? `Votes on ${u?.name ?? ''}: Clamor ${s.clamor ?? 0}/${RULES.crowdThreshold}`
               : (u?.intent ? intentLabel(cat, s, u.intent.intentId, u.id) : ''),
@@ -551,7 +551,7 @@ export function buildView(eng: Engine, s: CombatState, sel: Selection, hoverCard
     tick: s.tick,
     clamor: { value: clamorNow, max: RULES.clamorMax, ...(clamorAfter !== clamorNow ? { after: clamorAfter } : {}) },
     timeline,
-    rules: (s.rules ?? []).map((r) => ({ id: r.id, name: r.name, text: r.text, ...(s.orders && r.sourceId === s.orders.unitId ? { note: 'Interrupt his heavy to end it.' } : {}), ...(r.expiresAt !== undefined ? { left: r.expiresAt - s.tick } : {}) })),
+    rules: (s.rules ?? []).map((r, i, all) => ({ id: r.id, name: r.name, text: r.text, ...(s.orders && r.sourceId === s.orders.unitId ? { note: s.orders.laws ? (all.findIndex((x) => x.sourceId === r.sourceId) === i ? 'Interrupt his heavy to end them.' : '') : 'Interrupt his heavy to end it.' } : {}), ...(r.expiresAt !== undefined ? { left: r.expiresAt - s.tick } : {}) })),
     ...(forecastName ? { forecastLabel: forecastName } : {}),
     units,
     ...(activeVM ? { active: activeVM } : {}),

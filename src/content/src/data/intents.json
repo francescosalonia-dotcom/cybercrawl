@@ -100,5 +100,9 @@
   {"id": "vivisector.operate", "name": "Operate", "label": "Operate 40 · Scar", "kind": "attack", "target": "lowestHpAlly", "delay": 6, "heavy": true, "effects": [{"op": "damage", "amount": 40, "scar": true}]},
   {"id": "hierophant.raise", "name": "Raise the Dead", "label": "Raises a fallen · 10 Block", "kind": "special", "target": "self", "delay": 4, "effects": [{"op": "raise", "hpPct": 50}, {"op": "block", "amount": 10}]},
   {"id": "hierophant.rod", "name": "Rod of Dis", "label": "Rod of Dis 23 · Stress 8", "kind": "attack", "target": "randomAlly", "delay": 4, "effects": [{"op": "damage", "amount": 23}, {"op": "stress", "amount": 8}]},
-  {"id": "hierophant.dirge", "name": "Dirge", "label": "Dirge 14 all", "kind": "attack", "target": "allAllies", "delay": 5, "heavy": true, "effects": [{"op": "damage", "amount": 14}]}
+  {"id": "hierophant.dirge", "name": "Dirge", "label": "Dirge 14 all", "kind": "attack", "target": "allAllies", "delay": 5, "heavy": true, "effects": [{"op": "damage", "amount": 14}]},
+  {"id": "senator.point", "name": "Point of Order", "label": "Point of Order 20 · Weak", "kind": "attack", "target": "randomAlly", "delay": 4, "effects": [{"op": "damage", "amount": 20}, {"op": "status", "status": "weak", "stacks": 1, "duration": 6}]},
+  {"id": "senator.filibuster", "name": "Filibuster", "label": "Filibuster 15 all · Stress 6", "kind": "attack", "target": "allAllies", "delay": 5, "heavy": true, "effects": [{"op": "damage", "amount": 15}, {"op": "stress", "amount": 6}]},
+  {"id": "senator.veto", "name": "Veto", "label": "Veto 16 · Delay 3", "kind": "attack", "target": "nextAlly", "delay": 4, "effects": [{"op": "damage", "amount": 16}, {"op": "delay", "ticks": 3}]},
+  {"id": "senator.lictors", "name": "Call the Lictors", "label": "Call the Lictors", "kind": "summon", "target": "self", "delay": 6, "effects": [{"op": "summon", "enemyId": "curia-lictor", "count": 2, "hpPct": 50}]}
 ]

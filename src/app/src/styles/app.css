@@ -19,6 +19,9 @@ button { font: inherit; color: inherit; }
 /* Honores M4: rules an enemy has imposed, under the timeline. */
 .rules { position: absolute; top: calc(100% + 8px); left: 480px; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; z-index: 3; }
 .rules li { display: flex; align-items: center; gap: 8px; white-space: nowrap; padding: 6px 12px; background: var(--aes-ink); border: 1px solid var(--aes-sulfur); color: var(--aes-paper); font: 500 16px var(--aes-body); }
+/* Honores M13: a stack of laws stays above the heads. */
+.rules--many { gap: 3px; }
+.rules--many li { padding: 2px 10px; font-size: 14px; }
 .rules b { color: var(--aes-sulfur); }
 .rules em { color: var(--aes-sulfur); font-style: normal; }
 .rules span { font: 600 14px var(--aes-data); }

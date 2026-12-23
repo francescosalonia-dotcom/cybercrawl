@@ -1,0 +1,124 @@
+{
+  "id": "burning-ledgers",
+  "name": "Final · The Burning of the Ledgers",
+  "kind": "final",
+  "patrons": [
+    "collegia"
+  ],
+  "districts": [
+    "campo-marzio"
+  ],
+  "lustra": [
+    3
+  ],
+  "tier": 3,
+  "fee": [
+    0,
+    0
+  ],
+  "risk": 3,
+  "pitch": "One archive holds every debt in Rome. The Collegia brought the oil.",
+  "party": [],
+  "contract": {
+    "denars": 0,
+    "xp": 0
+  },
+  "background": "bg.campo-marzio",
+  "generate": {
+    "acts": 3,
+    "cols": 3,
+    "lanes": [
+      2,
+      3
+    ],
+    "weights": {
+      "combat": 32,
+      "elite": 14,
+      "event": 16,
+      "curio": 8,
+      "market": 8,
+      "ferrer": 6,
+      "latibulum": 6
+    },
+    "pools": [
+      {
+        "act": 1,
+        "encounters": [
+          "c1-bone-market",
+          "c1-ferry-queue",
+          "c1-hill-clinic"
+        ],
+        "elites": []
+      },
+      {
+        "act": 2,
+        "encounters": [
+          "c2-quiet-vault",
+          "c2-last-rites",
+          "c2-night-ward"
+        ],
+        "elites": [
+          "ce-hierophant",
+          "ce-operating-theatre"
+        ]
+      },
+      {
+        "act": 3,
+        "encounters": [
+          "c3-private-temple",
+          "c3-ossuary",
+          "c3-choir-of-dis"
+        ],
+        "elites": [
+          "ce-hierophant",
+          "ce-operating-theatre"
+        ]
+      }
+    ],
+    "events": [
+      "bone-seller",
+      "wax-faces",
+      "free-clinic",
+      "name-on-niche",
+      "last-lamp",
+      "quiet-tax",
+      "wounded-courier",
+      "daemon-graffiti",
+      "chrome-dealer",
+      "aqueduct-leak",
+      "old-scar"
+    ],
+    "rewards": [
+      "mz-n2",
+      "mz-n5",
+      "mz-n6"
+    ],
+    "target": {
+      "encounter": "archive-ahala",
+      "reward": "mz-n6",
+      "label": "The Archive"
+    },
+    "loot": {
+      "combat": {
+        "denars": 25,
+        "components": 1
+      },
+      "elite": {
+        "denars": 100,
+        "components": 2
+      },
+      "target": {
+        "denars": 300,
+        "components": 4
+      }
+    },
+    "curios": [
+      "engram-drawer",
+      "ferrymans-chest",
+      "sealed-aqueduct-terminal",
+      "vigiles-lockbox",
+      "street-shrine",
+      "numinet-ghost"
+    ]
+  }
+}
