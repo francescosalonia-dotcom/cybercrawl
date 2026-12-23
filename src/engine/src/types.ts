@@ -12,7 +12,8 @@ import type { EndingDef, SceneDef, MunusDef, RewardDef, EventCardDef, LocationDe
 export type Id = string;
 export type Tick = number;
 export type ClassId = 'gladiator' | 'augur' | 'medicus' | 'faber' | 'mimus' | 'speculator';
-export type Tag = 'blade' | 'net' | 'med' | 'crowd';
+/** `forge` (Faber) and `shadow` (Speculator) joined with the class builds (BUILDS-PLAN B0). */
+export type Tag = 'blade' | 'net' | 'med' | 'crowd' | 'forge' | 'shadow';
 export type Rarity = 'common' | 'uncommon' | 'rare' | 'engram';
 /** GDD §5.4 statuses. `empowered` is an extension for Pharmakon Overdose (+50% damage). */
 export type StatusId =
@@ -49,10 +50,16 @@ export type EffectTo =
   | 'allAllies'
   | 'otherAllies'
   | 'lowestHpAlly'
-  | 'alliesExceptLowestHp';
+  | 'alliesExceptLowestHp'
+  /** Builds B1: the client who acts next (never the caster); the enemies other than the target; the crew's constructs. */
+  | 'nextAlly'
+  | 'otherEnemies'
+  | 'constructs'
+  /** Builds B10: the other client of a Foedus. */
+  | 'partner';
 
 export type Effect = (
-  | { op: 'damage'; amount: number; hits?: number; killBelowPct?: number; scar?: boolean }
+  | { op: 'damage'; amount: number; hits?: number; killBelowPct?: number; scar?: boolean; /** Builds B1: a growing amount, always capped. */ scale?: DamageScale }
   | { op: 'block'; amount: number }
   | { op: 'heal'; amount: number }
   | { op: 'delay'; ticks: number }
@@ -96,7 +103,44 @@ export type Effect = (
   | { op: 'raise'; hpPct: number }
   /** Honores M9: an Engram Shade plays the card of the dead client it wears. */
   | { op: 'echo' }
+  /** Builds B1: readies an ally's next card that fits; one Cue per client, the last one stands. */
+  | { op: 'cue'; tag?: Tag; bonus: Effect[] }
+  /** Builds B1: the caster takes a Stance (one at a time) for N ticks. */
+  | { op: 'stance'; stance: Id; duration?: Tick }
+  /** Builds B1: Bleed or Corrupt deals its damage now. `all` = everything left, `tick` = N ticks of it, `stack` = `per` damage a stack. */
+  | { op: 'burst'; statuses: Array<'bleed' | 'corrupt'>; how: 'all' | 'tick' | 'stack'; times?: number; per?: number; max: number }
+  /** Builds B1: copies this share of the target's stacks (rounded up) to the affected enemies. */
+  | { op: 'spread'; status: 'bleed' | 'corrupt'; pct: number }
+  /** Builds B1: the caster's Programs last longer and their turn-start effects run now on the whole crew. */
+  | { op: 'choir'; ticks: Tick }
+  /** Builds B1: the strongest construct (or all of them) acts now; its own schedule does not move. */
+  | { op: 'fire'; all?: boolean; times?: number }
+  /** Builds B1: takes the weakest construct (or all of them) apart; each may blast every enemy. */
+  | { op: 'scrap'; all?: boolean; blast?: number }
 ) & { to?: EffectTo };
+
+/** Builds B1: what a growing damage counts. `relieved` = Stress this card has taken off so far. */
+export interface DamageScale {
+  per: 'selfBlock' | 'relieved';
+  mult: number;
+  max: number;
+}
+
+/** Builds B1: a condition on public information, checked as the card is played. */
+export type ComboCondition =
+  | { is: 'targetStatus'; any: StatusId[] }
+  /** The target was Delayed within the last RULES.delayDiminishWindow ticks. */
+  | { is: 'targetDelayed' }
+  | { is: 'targetHurt'; pct: number }
+  | { is: 'selfHurt'; pct: number }
+  | { is: 'clamor'; min: number }
+  | { is: 'program' }
+  | { is: 'heavyIntent' };
+
+export interface ComboClause {
+  when: ComboCondition;
+  bonus: Effect[];
+}
 
 export interface SyncClause {
   tag: Tag;
@@ -104,7 +148,8 @@ export interface SyncClause {
   bonus: Effect[];
 }
 
-export type Keyword = 'retain' | 'exhaust' | 'overheat' | 'aoe';
+/** `ready` (builds B1): starts the fight in the opening hand. */
+export type Keyword = 'ready' | 'retain' | 'exhaust' | 'overheat' | 'aoe';
 
 export interface CardDef {
   id: Id;
@@ -119,6 +164,18 @@ export interface CardDef {
   rarity: Rarity;
   effects: Effect[];
   sync?: SyncClause;
+  /** Builds B1: a bonus when the condition holds. */
+  combo?: ComboClause;
+  /** Builds B1: denars pocketed in this fight that the card spends; unplayable below them. */
+  lootCost?: number;
+  /** Builds B1: what must be on the field to play the card at all. */
+  needs?: { constructs?: number; clamor?: number };
+  /** Builds B0: the builds of its class this card belongs to (none = neutral, two = a bridge). */
+  builds?: Id[];
+  /** Builds B3: the card that defines its build. */
+  anchor?: boolean;
+  /** Builds B10 (Foedus): the two classes it binds. Either may hold it; it needs the other on their feet. */
+  pact?: [ClassId, ClassId];
   strain?: number;
   keywords: Keyword[];
   duration?: Tick;
@@ -142,6 +199,8 @@ export interface CardUpgrade {
   strain?: number;
   effects?: Effect[];
   sync?: SyncClause;
+  combo?: ComboClause;
+  keywords?: Keyword[];
   duration?: Tick;
   text: string;
 }
@@ -235,7 +294,55 @@ export interface FieldRule extends FieldRuleDef {
   expiresAt?: Tick;
 }
 
-export interface ProgramDef {
+/**
+ * Builds B1: when something happens, a Stance or a Program answers. Once per ally turn unless
+ * `always`; an answer never sets off another one.
+ */
+export interface TriggerDef {
+  on: 'play' | 'delay' | 'interrupt' | 'spendClamor' | 'loot' | 'constructLost' | 'turnEnd' | 'struck' | 'heal';
+  /** Whose deed counts: the owner's (default) or any ally's. */
+  by?: 'owner' | 'crew';
+  /** `play` only: the card's tag, an attack, a card aimed at an ally. */
+  tag?: Tag;
+  attack?: boolean;
+  onAlly?: boolean;
+  minClamor?: number;
+  /** `turnEnd` only: the turn spent at most this much Tempo. */
+  maxTempo?: number;
+  always?: boolean;
+  /** `play` only: added to the card itself, before it resolves. */
+  bonus?: Effect[];
+  /** Run after the deed on whoever it touched (`self` = the owner). */
+  effects?: Effect[];
+}
+
+/** Builds B1: what a Stance or a Program does while it lasts. */
+export interface AuraDef {
+  triggers?: TriggerDef[];
+  /** The owner keeps this share of its Block when a turn starts. */
+  keepBlockPct?: number;
+  /** This status stops fading on enemies. */
+  freezes?: 'bleed' | 'corrupt';
+  /** Once per turn: Stress the owner's card takes off becomes Block, up to this much per client. */
+  reliefBlock?: number;
+  /** Once per turn: a card of the owner gives another ally this much less Stress. */
+  doseRelief?: number;
+  /** Once per ally turn: Marked used by the crew is not spent. */
+  sparesMark?: boolean;
+  /** The owner's constructs go for a Marked enemy and hit this much harder. */
+  constructAim?: number;
+}
+
+/** Builds B1: a Stance, one per client, for a few ticks. */
+export interface StanceDef extends AuraDef {
+  id: Id;
+  name: string;
+  text: string;
+  /** Applied to the owner as the Stance is taken. */
+  onTake?: Effect[];
+}
+
+export interface ProgramDef extends AuraDef {
   id: Id;
   name: string;
   /** Effects applied to each ally at the start of that ally's turn. */
@@ -283,6 +390,8 @@ export interface Catalog {
   /** Campaign L19: Faber constructs. */
   constructs: Record<Id, ConstructDef>;
   programs: Record<Id, ProgramDef>;
+  /** Builds B1: Stances by id. */
+  stances: Record<Id, StanceDef>;
   /** Honores M4: rules enemies can impose. */
   rules: Record<Id, FieldRuleDef>;
   classes: Record<string, ClassDef>;
@@ -465,6 +574,16 @@ export interface InstalledProgram {
   expiresAt: Tick;
   /** Allies already protected once (Janus Gate). */
   spentOn: Id[];
+  /** Builds B1: the turn each once-per-turn part last answered in. */
+  spent?: Record<string, number>;
+}
+
+/** Builds B1: the card an ally has been readied for. */
+export interface CueState {
+  tag?: Tag;
+  bonus: Effect[];
+  fromId: Id;
+  cardId: Id;
 }
 
 export interface EnemyIntentState {
@@ -502,6 +621,8 @@ export interface Unit {
   plays?: Record<Id, number>;
   /** Campaign L19: an allied construct; acts every `actsEvery` ticks on its own (absent = never). */
   construct?: boolean;
+  /** Builds B1: who deployed it. */
+  builtBy?: Id;
   actsEvery?: Tick;
   /** Campaign L12: implants fitted on this ally. */
   implants?: Id[];
@@ -519,6 +640,9 @@ export interface Unit {
   pattern?: Id[];
   phase?: number;
   lastDelayedAt?: Tick;
+  /** Builds B1. */
+  cue?: CueState;
+  stance?: { id: Id; expiresAt?: Tick; spent?: Record<string, number> };
   /** Honores M4: the client this duellist has challenged. */
   duel?: Id;
   /** Honores M9: the card an Engram Shade plays, and whose it was. */
@@ -631,6 +755,9 @@ export interface UnitMods {
   reliefBonus?: number;
   delayBonus?: number;
   clamorBonus?: number;
+  /** Builds B9: extra denars on the unit's loot cards, and less Stress on the Doses it gives. */
+  lootBonus?: number;
+  doseEase?: number;
   /** Extra Bleed and Corrupt put on enemies. */
   poisonBonus?: number;
   /** Block for every standing ally when the unit installs a Program. */
@@ -644,11 +771,13 @@ export interface UnitMods {
   fightStart?: Array<{ on: 'self' | 'enemies'; effect: Effect }>;
 }
 
-/** A class talent (GDD §6.3, campaign L13): chosen at level 2, 4 or 6 (capstone, Honores M3) between two of the same tier. */
+/** A class talent (GDD §6.3, campaign L13): chosen at level 2, 4 or 6 (capstone, Honores M3) among three of the same tier, one per build. */
 export interface TalentDef extends UnitMods {
   id: Id;
   name: string;
   classId: ClassId;
+  /** The build it serves (builds B9): each build has one talent per tier. */
+  build: Id;
   level: 2 | 4 | 6;
   text: string;
   stats?: Partial<Record<'brawn' | 'craft' | 'voice' | 'streets' | 'resolve', number>>;

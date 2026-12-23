@@ -612,6 +612,8 @@ export interface RunState {
   components: number;
   /** Pending card offers, first one shown. */
   offers: CardOffer[];
+  /** Builds B0: this munus has already shown the anchors (first offer). */
+  anchorsShown?: boolean;
   /** The Lares preset the kit (first Munus Zero attempt): no configuration this run. */
   presetKit?: boolean;
   combat?: CombatState;
@@ -640,6 +642,8 @@ export type GameAction =
   | { type: 'emergencyExtract' }
   /** Setup: put a card in a client's base kit at `index` (persists on the character). */
   | { type: 'configureDeck'; characterId: Id; index: number; /** null empties a loadout slot (Honores M3). */ cardId: Id | null }
+  /** Setup: a ready-made kit for one build, from the cards the house owns (builds B9). */
+  | { type: 'packKit'; characterId: Id; buildId: Id }
   /** Setup done: on to the map. */
   | { type: 'setOut' }
   /** Reward: take a card from a client's bundle in the current offer into their run deck. */

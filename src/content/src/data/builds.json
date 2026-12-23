@@ -1,0 +1,20 @@
+[
+  { "id": "secutor", "name": "Secutor", "classId": "gladiator", "text": "Stack Block, draw the blows, hand them back." },
+  { "id": "retiarius", "name": "Retiarius", "classId": "gladiator", "text": "Slow them down, then punish the slow." },
+  { "id": "dimachaerus", "name": "Dimachaerus", "classId": "gladiator", "text": "Two blades, many hits, paid in blood." },
+  { "id": "haruspex", "name": "Haruspex", "classId": "augur", "text": "Grow the Corrupt, then burst it." },
+  { "id": "auspex", "name": "Auspex", "classId": "augur", "text": "Programs always up, short turns." },
+  { "id": "fulgurator", "name": "Fulgurator", "classId": "augur", "text": "Mark, interrupt, decide who acts." },
+  { "id": "chirurgus", "name": "Chirurgus", "classId": "medicus", "text": "Step in where a client is about to drop." },
+  { "id": "venenarius", "name": "Venenarius", "classId": "medicus", "text": "Bleed and Corrupt, on the crew's blades." },
+  { "id": "aliptes", "name": "Aliptes", "classId": "medicus", "text": "Doses: more force, more Stress." },
+  { "id": "histrio", "name": "Histrio", "classId": "mimus", "text": "Spend the Clamor on big blows." },
+  { "id": "cantor", "name": "Cantor", "classId": "mimus", "text": "Turn relieved Stress into Block." },
+  { "id": "agitator", "name": "Agitator", "classId": "mimus", "text": "Keep the crowd loud and the crew hits harder." },
+  { "id": "machinator", "name": "Machinator", "classId": "faber", "text": "Build, scrap, build again." },
+  { "id": "ballistarius", "name": "Ballistarius", "classId": "faber", "text": "One big gun, fired at the right moment." },
+  { "id": "tinker", "name": "Tinker", "classId": "faber", "text": "Arm and plate the others." },
+  { "id": "nomad", "name": "Nomad", "classId": "speculator", "text": "Steal ticks from them, give them to the crew." },
+  { "id": "spy", "name": "Spy", "classId": "speculator", "text": "Mark the target for whoever strikes next." },
+  { "id": "fence", "name": "Fence", "classId": "speculator", "text": "Pocket denars, spend them in the fight." }
+]

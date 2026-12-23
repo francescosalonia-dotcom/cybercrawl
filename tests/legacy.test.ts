@@ -163,13 +163,13 @@ describe('Death and legacy (GDD §6.7, §8.6, campaign L13)', () => {
     expect(reason(g, { type: 'assignTessera', tesseraId: t.id, actionId: 'lararium.consult' })).toMatch(/Engram/);
   });
 
-  it('Talents: one of two at level 2, then again at level 4; stats applied', () => {
+  it('Talents: one of three at level 2, then again at level 4; stats applied', () => {
     const g = home();
     const c = g.domus.roster.find((x) => x.status === 'active')!;
     expect(talentChoices(catalog, c)).toEqual([]);
     c.level = 2;
     const choices = talentChoices(catalog, c);
-    expect(choices.length).toBe(2);
+    expect(choices.length).toBe(3);
     for (const id of choices) expect(catalog.talents[id]).toMatchObject({ classId: c.classId, level: 2 });
     expect(reason(g, { type: 'chooseTalent', characterId: c.id, talentId: 'nope' })).toMatch(/Not a talent/);
     const r = ok(g, { type: 'chooseTalent', characterId: c.id, talentId: choices[0]! });

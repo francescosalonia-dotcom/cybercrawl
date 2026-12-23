@@ -22,6 +22,7 @@
     "sim:career": "tsx src/sim/src/career-cli.ts",
     "sim:endings": "tsx src/sim/src/endings-cli.ts",
     "sim:parties": "tsx src/sim/src/parties-cli.ts",
+    "sim:builds": "tsx src/sim/src/builds-cli.ts",
     "bands": "tsx tools/bands.ts"
   },
   "devDependencies": {

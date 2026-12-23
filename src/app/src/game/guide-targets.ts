@@ -23,6 +23,7 @@ export const GUIDE_TARGETS: Record<string, string> = {
   party: '.party',
   // Combat
   timeline: '.timeline__list',
+  timelineCue: '.tl__combo',
   timelineToll: '.tl--toll',
   clamor: '.timeline__clamor',
   intent: '.intent',
@@ -41,6 +42,7 @@ export const GUIDE_TARGETS: Record<string, string> = {
   stabilize: '.reactions, .hand [data-card="medicus.stabilize"]',
   // Reward
   rewardCards: '.reward__pick',
+  rewardAnchors: '.reward__pick--anchor',
   rewardPicked: '.reward__pick--on',
   rewardDeck: '.reward__deck',
   rewardLeave: '.reward .map__head .link',

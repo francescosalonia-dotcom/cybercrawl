@@ -9,13 +9,17 @@
   { "id": "weak", "name": "Weak", "text": "Deals 25% less damage while it lasts." },
   { "id": "exposed", "name": "Exposed", "text": "Takes 25% more damage while it lasts." },
   { "id": "empowered", "name": "Empowered", "text": "Deals 50% more damage while it lasts." },
-  { "id": "riposte", "name": "Riposte", "text": "Each attack card played against this unit deals N damage back. Block absorbs it." },
+  { "id": "riposte", "name": "Riposte", "text": "Each attack on this unit deals N damage back. Block absorbs it." },
   { "id": "challenged", "name": "Challenged", "text": "A duellist hunts this unit and hits it for 5 more, until the duellist falls or the status is wiped." },
   { "id": "delay", "name": "Delay", "text": "Pushes an enemy's next action N ticks later. A second Delay within 8 ticks is halved." },
   { "id": "accelerate", "name": "Accelerate", "text": "An ally acts N ticks sooner, but never before the next tick." },
   { "id": "interrupt", "name": "Interrupt", "text": "Cancels a HEAVY intent. The enemy moves to its next intent, which runs after its own delay." },
   { "id": "heavy", "name": "Heavy", "text": "A big telegraphed intent. Interrupt cancels it." },
   { "id": "sync", "name": "Sync", "text": "Bonus if another ally played a card with that tag in the last 6 ticks." },
+  { "id": "combo", "name": "Combo", "text": "Bonus when the card's condition is true as it is played. The card lights up when it is." },
+  { "id": "cue", "name": "Cue", "text": "Left on an ally: their next matching card takes the bonus. One at a time." },
+  { "id": "stance", "name": "Stance", "text": "Lasts until the end of the fight, and the card leaves the deck. A new Stance replaces it, a Flatline breaks it." },
+  { "id": "ready", "name": "Ready", "text": "Always in the first hand of a fight." },
   { "id": "strain", "name": "Strain", "text": "The player gains N Stress when the card is played." },
   { "id": "stress", "name": "Stress", "text": "0–100. Past the Resolve threshold a Resolve check fires. At 100 the unit snaps into Furor." },
   { "id": "draw", "name": "Draw", "text": "Draw cards from this unit's deck right away." },
@@ -27,5 +31,6 @@
   { "id": "flatline", "name": "Flatline", "text": "At 0 HP a unit leaves the timeline and a Toll starts." },
   { "id": "toll", "name": "Toll", "text": "Death timer: if it reaches the head of the timeline, the unit dies for good. Stabilize cancels it." },
   { "id": "execute", "name": "Execute", "text": "After the damage, a target under the HP threshold dies outright." },
-  { "id": "glitch", "name": "Glitch", "text": "Junk card. Play it to purge it. Gone after combat." }
+  { "id": "glitch", "name": "Glitch", "text": "Junk card. Play it to purge it. Gone after combat." },
+  { "id": "foedus", "name": "Partner", "text": "Foedus card: it binds two clients and needs both on their feet. Partner is the other one. It ends with the munus." }
 ]

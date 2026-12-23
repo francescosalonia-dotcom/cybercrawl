@@ -141,7 +141,7 @@ export function App() {
   const background = useGame((s) => s.background);
   const inspectId = useGame((s) => s.inspectUnitId);
   const vm = useMemo(() => buildView(engine, combat, selection, hoverCardId), [combat, selection, hoverCardId]);
-  const inspectVm = useMemo(() => (inspectId ? buildInspect(engine, combat, inspectId) : undefined), [combat, inspectId]);
+  const inspectVm = useMemo(() => (inspectId ? buildInspect(engine, combat, inspectId, vm.mates[inspectId]) : undefined), [combat, inspectId, vm]);
 
   // Enemy / Toll entries resolve on their own, one by one, so each can be read.
   // A reaction window (e.g. Stabilize while an ally is down) pauses the clock.

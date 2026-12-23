@@ -6,6 +6,7 @@ import medicusCards from './data/cards/medicus.json';
 import mimusCards from './data/cards/mimus.json';
 import faberCards from './data/cards/faber.json';
 import speculatorCards from './data/cards/speculator.json';
+import foedusCards from './data/cards/foedus.json';
 import constructsData from './data/constructs.json';
 import systemCards from './data/cards/system.json';
 import implantCards from './data/cards/implant.json';
@@ -64,6 +65,8 @@ import laresData from './data/munera/lares.json';
 import tutorialData from './data/munera/tutorial.json';
 import intents from './data/intents.json';
 import programs from './data/programs.json';
+import stances from './data/stances.json';
+import buildsData from './data/builds.json';
 import glossaryData from './data/glossary.json';
 import scars from './data/scars.json';
 import scarTextsData from './data/scar-texts.json';
@@ -92,6 +95,7 @@ import {
   intentSchema,
   munusSchema,
   programSchema,
+  stanceSchema,
   fieldRuleSchema,
 } from './schema';
 
@@ -109,13 +113,14 @@ function byId<T extends { id: string }>(items: T[], kind: string): Record<string
 /** Parse + cross-reference every content file. Throws with a readable message on the first problem. */
 export function buildCatalog(): Catalog {
   const problems0: string[] = [];
-  const cards = withUpgrades(byId(z.array(cardSchema).parse([...gladiatorCards, ...augurCards, ...medicusCards, ...mimusCards, ...faberCards, ...speculatorCards, ...systemCards, ...implantCards]), 'card'));
+  const cards = withUpgrades(byId(z.array(cardSchema).parse([...gladiatorCards, ...augurCards, ...medicusCards, ...mimusCards, ...faberCards, ...speculatorCards, ...foedusCards, ...systemCards, ...implantCards]), 'card'));
   const cat: Catalog = {
     cards: cards as Catalog['cards'],
     intents: byId(z.array(intentSchema).parse(intents), 'intent') as Catalog['intents'],
     enemies: byId(z.array(enemySchema).parse(enemies), 'enemy') as Catalog['enemies'],
     constructs: byId(z.array(constructSchema).parse(constructsData), 'construct') as Catalog['constructs'],
     programs: byId(z.array(programSchema).parse(programs), 'program') as Catalog['programs'],
+    stances: byId(z.array(stanceSchema).parse(stances), 'stance') as Catalog['stances'],
     rules: byId(z.array(fieldRuleSchema).parse(fieldRules), 'rule') as Catalog['rules'],
     classes: byId(z.array(classSchema).parse(classes), 'class') as Catalog['classes'],
     conditions: byId(z.array(conditionSchema).parse(conditions), 'condition'),
@@ -201,8 +206,11 @@ export function buildCatalog(): Catalog {
   for (const c of Object.values(cat.cards))
     for (const e of c.effects) {
       if (e.op === 'install' && !cat.programs[e.program]) problems.push(`card ${c.id}: unknown program ${e.program}`);
+      if (e.op === 'stance' && !cat.stances[e.stance]) problems.push(`card ${c.id}: unknown stance ${e.stance}`);
       if (e.op === 'addGlitch' && !cat.cards[e.glitch]) problems.push(`card ${c.id}: unknown glitch ${e.glitch}`);
     }
+  for (const c of Object.values(cat.cards))
+    for (const b of c.builds ?? []) if (builds[b]?.classId !== c.classId) problems.push(`card ${c.id}: unknown build ${b}`);
   if (problems.length) throw new Error(`Content errors:\n- ${problems.join('\n- ')}`);
   for (const raw of Object.values(rawEncounters)) {
     const enc = parseEncounter(raw, cat);
@@ -281,6 +289,18 @@ export type EncounterKey = keyof typeof rawEncounters;
 export function loadEncounter(key: EncounterKey, cat: Catalog): EncounterDef {
   return parseEncounter(rawEncounters[key], cat);
 }
+
+/** The three builds of each class (docs/BUILDS-PLAN.md §3): names and one line on how each plays. */
+export interface BuildDef {
+  id: string;
+  name: string;
+  classId: string;
+  text: string;
+}
+export const builds: Record<string, BuildDef> = byId(
+  z.array(z.strictObject({ id: z.string(), name: z.string().max(16), classId: z.string(), text: z.string().max(80) })).parse(buildsData),
+  'build',
+);
 
 export interface GlossaryEntry {
   id: string;
@@ -362,6 +382,10 @@ export interface TutorialLesson {
   outcome?: string;
   place?: string;
   settled?: boolean;
+  /** Given past the Munus Zero instead of during it (builds B9). */
+  campaign?: boolean;
+  /** Reward: a build anchor is on offer. */
+  anchor?: boolean;
   steps: TutorialStep[];
 }
 
@@ -387,6 +411,8 @@ const tutorialSchema = z.array(
     outcome: z.string().optional(),
     place: z.string().optional(),
     settled: z.boolean().optional(),
+    campaign: z.boolean().optional(),
+    anchor: z.boolean().optional(),
     steps: z
       .array(z.strictObject({ text: spoken, target: z.string().optional(), until: z.string().optional(), at: z.tuple([z.number(), z.number()]).optional() }))
       .min(1),
@@ -407,4 +433,16 @@ function withUpgrades<T extends { id: string; name: string; upgrade?: Record<str
     out[`${c.id}+`] = { ...base, ...upgrade, id: `${c.id}+`, name: `${c.name}+`, baseId: c.id } as unknown as T;
   }
   return out;
+}
+
+for (const t of talentSchema.array().parse(talentsData)) if (builds[t.build]?.classId !== t.classId) throw new Error(`talent ${t.id}: unknown build ${t.build}`);
+
+/** A deck already on its build: one copy of each Core card, the anchor (Ready) and the build's own cards, bridges last. */
+export function buildDeck(cat: Catalog, buildId: string, size = 10): string[] {
+  const classId = builds[buildId]?.classId;
+  const core = [...new Set(Object.values(cat.classes).find((c) => c.id === classId)?.starterDeck ?? [])];
+  const own = Object.values(cat.cards)
+    .filter((c) => !c.baseId && c.builds?.includes(buildId))
+    .sort((a, b) => Number(!!b.anchor) - Number(!!a.anchor) || a.builds!.length - b.builds!.length);
+  return [...core, ...own.map((c) => (c.anchor ? `${c.id}+` : c.id))].slice(0, size);
 }

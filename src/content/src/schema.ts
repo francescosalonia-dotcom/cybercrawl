@@ -1,14 +1,15 @@
 import { z } from 'zod';
 
-const tag = z.enum(['blade', 'net', 'med', 'crowd']);
+const tag = z.enum(['blade', 'net', 'med', 'crowd', 'forge', 'shadow']);
 const statusId = z.enum(['marked', 'bleed', 'corrupt', 'overclocked', 'taunt', 'weak', 'exposed', 'empowered', 'riposte', 'challenged']);
 const effectTo = z
-  .enum(['target', 'self', 'allEnemies', 'allAllies', 'otherAllies', 'lowestHpAlly', 'alliesExceptLowestHp'])
+  .enum(['target', 'self', 'allEnemies', 'allAllies', 'otherAllies', 'lowestHpAlly', 'alliesExceptLowestHp', 'nextAlly', 'otherEnemies', 'constructs', 'partner'])
   .optional();
 
 const effectBase = { to: effectTo };
+const poison = z.enum(['bleed', 'corrupt']);
 export const effectSchema = z.discriminatedUnion('op', [
-  z.object({ op: z.literal('damage'), amount: z.number().int().min(0), hits: z.number().int().min(1).optional(), scar: z.boolean().optional(), killBelowPct: z.number().min(0).max(100).optional(), ...effectBase }),
+  z.object({ op: z.literal('damage'), amount: z.number().int().min(0), hits: z.number().int().min(1).optional(), scar: z.boolean().optional(), killBelowPct: z.number().min(0).max(100).optional(), scale: z.object({ per: z.enum(['selfBlock', 'relieved']), mult: z.number().positive(), max: z.number().int().min(1) }).optional(), ...effectBase }),
   z.object({ op: z.literal('block'), amount: z.number().int().min(0), ...effectBase }),
   z.object({ op: z.literal('heal'), amount: z.number().int().min(0), ...effectBase }),
   z.object({ op: z.literal('delay'), ticks: z.number().int().min(0), ...effectBase }),
@@ -38,7 +39,29 @@ export const effectSchema = z.discriminatedUnion('op', [
   z.object({ op: z.literal('flee'), ...effectBase }),
   z.object({ op: z.literal('raise'), hpPct: z.number().int().min(1).max(100), ...effectBase }),
   z.object({ op: z.literal('echo'), ...effectBase }),
+  // Builds B1. A Cue's bonus is made of effects too, hence the getter.
+  z.object({ op: z.literal('cue'), tag: tag.optional(), get bonus(): z.ZodArray<z.ZodType> { return z.array(z.lazy(() => effectSchema)).min(1); }, ...effectBase }),
+  z.object({ op: z.literal('stance'), stance: z.string(), duration: z.number().int().min(1).optional(), ...effectBase }),
+  z.object({ op: z.literal('burst'), statuses: z.array(poison).min(1), how: z.enum(['all', 'tick', 'stack']), times: z.number().int().min(1).optional(), per: z.number().int().min(1).optional(), max: z.number().int().min(1), ...effectBase }),
+  z.object({ op: z.literal('spread'), status: poison, pct: z.number().int().min(1).max(100), ...effectBase }),
+  z.object({ op: z.literal('choir'), ticks: z.number().int().min(1), ...effectBase }),
+  z.object({ op: z.literal('fire'), all: z.boolean().optional(), times: z.number().int().min(1).optional(), ...effectBase }),
+  z.object({ op: z.literal('scrap'), all: z.boolean().optional(), blast: z.number().int().min(1).optional(), ...effectBase }),
 ]);
+
+const comboSchema = z.object({
+  when: z.discriminatedUnion('is', [
+    z.object({ is: z.literal('targetStatus'), any: z.array(statusId).min(1) }),
+    z.object({ is: z.literal('targetDelayed') }),
+    z.object({ is: z.literal('targetHurt'), pct: z.number().int().min(1).max(100) }),
+    z.object({ is: z.literal('selfHurt'), pct: z.number().int().min(1).max(100) }),
+    z.object({ is: z.literal('clamor'), min: z.number().int().min(1).max(20) }),
+    z.object({ is: z.literal('program') }),
+    z.object({ is: z.literal('heavyIntent') }),
+  ]),
+  bonus: z.array(effectSchema).min(1),
+});
+const keyword = z.enum(['ready', 'retain', 'exhaust', 'overheat', 'aoe']);
 
 const classId = z.enum(['gladiator', 'augur', 'medicus', 'faber', 'mimus', 'speculator']);
 
@@ -54,8 +77,14 @@ export const cardSchema = z.object({
   rarity: z.enum(['common', 'uncommon', 'rare', 'engram']),
   effects: z.array(effectSchema),
   sync: z.object({ tag, withinTicks: z.number().int().min(1), bonus: z.array(effectSchema) }).optional(),
+  combo: comboSchema.optional(),
+  lootCost: z.number().int().min(1).optional(),
+  needs: z.object({ constructs: z.number().int().min(1).max(2).optional(), clamor: z.number().int().min(1).max(20).optional() }).optional(),
+  builds: z.array(z.string()).max(2).optional(),
+  anchor: z.boolean().optional(),
+  pact: z.tuple([classId, classId]).optional(),
   strain: z.number().int().min(0).optional(),
-  keywords: z.array(z.enum(['retain', 'exhaust', 'overheat', 'aoe'])),
+  keywords: z.array(keyword),
   duration: z.number().int().min(1).optional(),
   source: z.enum(['core', 'loadout', 'implant', 'prototype', 'engram', 'system']),
   implantId: z.string().optional(),
@@ -69,6 +98,8 @@ export const cardSchema = z.object({
       strain: z.number().int().min(0).optional(),
       effects: z.array(effectSchema).optional(),
       sync: z.object({ tag, withinTicks: z.number().int().min(1), bonus: z.array(effectSchema) }).optional(),
+      combo: comboSchema.optional(),
+      keywords: z.array(keyword).optional(),
       duration: z.number().int().min(1).optional(),
       text: z.string().min(1).max(120),
     })
@@ -128,7 +159,42 @@ export const fieldRuleSchema = z.object({
   programStrain: z.number().int().min(1).max(5).optional(),
 });
 
+const auraFields = {
+  triggers: z
+    .array(
+      z.strictObject({
+        on: z.enum(['play', 'delay', 'interrupt', 'spendClamor', 'loot', 'constructLost', 'turnEnd', 'struck', 'heal']),
+        by: z.enum(['owner', 'crew']).optional(),
+        tag: tag.optional(),
+        attack: z.boolean().optional(),
+        onAlly: z.boolean().optional(),
+        minClamor: z.number().int().min(1).optional(),
+        maxTempo: z.number().int().min(0).optional(),
+        always: z.boolean().optional(),
+        bonus: z.array(effectSchema).optional(),
+        effects: z.array(effectSchema).optional(),
+      }),
+    )
+    .optional(),
+  keepBlockPct: z.number().int().min(1).max(100).optional(),
+  freezes: poison.optional(),
+  reliefBlock: z.number().int().min(1).optional(),
+  doseRelief: z.number().int().min(1).optional(),
+  sparesMark: z.boolean().optional(),
+  constructAim: z.number().int().min(0).optional(),
+};
+
+/** Builds B1: Stances. */
+export const stanceSchema = z.strictObject({
+  id: z.string(),
+  name: z.string().min(1).max(24),
+  text: z.string().min(1).max(120),
+  onTake: z.array(effectSchema).optional(),
+  ...auraFields,
+});
+
 export const programSchema = z.object({
+  ...auraFields,
   id: z.string(),
   name: z.string(),
   onAllyTurnStart: z.array(effectSchema).optional(),
@@ -520,6 +586,8 @@ const unitMods = {
   reliefBonus: z.number().int().min(1).optional(),
   delayBonus: z.number().int().min(1).optional(),
   clamorBonus: z.number().int().min(1).optional(),
+  lootBonus: z.number().int().min(1).optional(),
+  doseEase: z.number().int().min(1).optional(),
   poisonBonus: z.number().int().min(1).optional(),
   programBlock: z.number().int().min(1).optional(),
   reviveBonusPct: z.number().int().min(1).max(100).optional(),
@@ -533,6 +601,7 @@ export const talentSchema = z.object({
   id: z.string().regex(/^[a-z]+\.[a-z0-9-]+$/),
   name: z.string().min(1).max(24),
   classId,
+  build: z.string(),
   level: z.union([z.literal(2), z.literal(4), z.literal(6)]),
   text: z.string().min(1),
   stats: z.partialRecord(z.enum(['brawn', 'craft', 'voice', 'streets', 'resolve']), z.number().int()).optional(),

@@ -2,6 +2,7 @@
  * Interlude between munera (GDD §8; plan §3.6, S8): tesserae, Tablinum and Fabrica, the Kalends.
  * Pure like the other reducers: the input state is never mutated; invalid actions are rejected.
  */
+import { clone } from './clone';
 import { fitImplant, implantProblem, removeImplant, repossessPledges, setScars } from './chrome';
 import { effectiveRate, hasImago, imagoProblem, raiseDead, raiseProblem, talentChoices } from './legacy';
 import { testStat, wealthAtKalends } from './thresholds';
@@ -293,7 +294,7 @@ export function reduceDomus(cat: Catalog, game: GameState, action: GameAction): 
       const problem = imagoProblem(cat, game, action.imagoId);
       if (problem) return reject(game, problem);
       const def = cat.imagines[action.imagoId]!;
-      const s = structuredClone(game);
+      const s = clone(game);
       s.profile.memoria -= def.cost;
       (s.profile.imagines ??= []).push(def.id);
       return { state: s, events: [{ type: 'ImagoRaised', payload: { imagoId: def.id, memoria: s.profile.memoria } }] };
@@ -302,7 +303,7 @@ export function reduceDomus(cat: Catalog, game: GameState, action: GameAction): 
       const ch = game.domus.roster.find((c) => c.id === action.characterId && c.status !== 'dead' && c.status !== 'gone');
       if (!ch) return reject(game, 'No such client');
       if (!talentChoices(cat, ch).includes(action.talentId)) return reject(game, 'Not a talent this client can take now');
-      const s = structuredClone(game);
+      const s = clone(game);
       const sc = s.domus.roster.find((c) => c.id === ch.id)!;
       (sc.talents ??= []).push(action.talentId);
       for (const [k, v] of Object.entries(cat.talents[action.talentId]!.stats ?? {})) {
@@ -314,14 +315,14 @@ export function reduceDomus(cat: Catalog, game: GameState, action: GameAction): 
     case 'hire': {
       const problem = hireProblem(game, il.recruits?.[action.index]);
       if (problem) return reject(game, problem);
-      const s = structuredClone(game);
+      const s = clone(game);
       return { state: s, events: [...hire(cat, s, action.index), ...fall(s)] };
     }
     case 'chooseDomusEvent': {
       const id = il.events?.[0];
       const def = id ? cat.events[id] : undefined;
       if (!def) return reject(game, 'No card on the table');
-      const s = structuredClone(game);
+      const s = clone(game);
       const sil = s.domus.interlude!;
       sil.events = sil.events!.slice(1);
       if (!sil.events.length) delete sil.events;
@@ -343,7 +344,7 @@ export function reduceDomus(cat: Catalog, game: GameState, action: GameAction): 
         if (action.pay === 'denars' && game.domus.gauges.denars < RULES.burnDenars) return reject(game, `Burning costs ${RULES.burnDenars} denars`);
         if (action.pay === 'mens' && game.domus.gauges.mens < RULES.burnMens) return reject(game, `Burning costs ${RULES.burnMens} Mens`);
       }
-      const s = structuredClone(game);
+      const s = clone(game);
       const st = s.domus.interlude!.tesserae.find((x) => x.id === t.id)!;
       const before = st.value;
       // A cracked die never shows more than 4 (§8.1).
@@ -392,7 +393,7 @@ export function reduceDomus(cat: Catalog, game: GameState, action: GameAction): 
       const components = actionComponents(game, a);
       if (components > game.domus.components) return reject(game, 'Not enough Components');
       if (denars > game.domus.gauges.denars) return reject(game, `Not enough denars: ${denars}`);
-      const s = structuredClone(game);
+      const s = clone(game);
       const d = s.domus;
       const sil = d.interlude!;
       sil.tesserae.find((x) => x.id === t.id)!.used = true;
@@ -441,7 +442,7 @@ export function reduceDomus(cat: Catalog, game: GameState, action: GameAction): 
       const charId = t.ownerId === 'domus' ? action.characterId : t.ownerId;
       const ch = game.domus.roster.find((c) => c.id === charId && c.status === 'active');
       if (!ch) return reject(game, t.ownerId === 'domus' ? 'Pick a client for the house tessera' : 'That client cannot act');
-      const s = structuredClone(game);
+      const s = clone(game);
       const sil = s.domus.interlude!;
       sil.tesserae.find((x) => x.id === t.id)!.used = true;
       const stat = testStat(game, def.stat, ch.stats[def.stat]);
@@ -463,7 +464,7 @@ export function reduceDomus(cat: Catalog, game: GameState, action: GameAction): 
       if (!line || line.principal <= 0) return reject(game, 'Nothing owed there');
       const amount = Math.min(RULES.payPrincipalStep, line.principal);
       if (amount > game.domus.gauges.denars) return reject(game, `Not enough denars: ${amount}`);
-      const s = structuredClone(game);
+      const s = clone(game);
       const paid = s.domus.debt.find((l) => l.creditor === action.creditor)!;
       paid.principal -= amount;
       s.domus.gauges.denars -= amount;
@@ -473,7 +474,7 @@ export function reduceDomus(cat: Catalog, game: GameState, action: GameAction): 
       if (il.kalends !== 'due') return reject(game, 'The Kalends is settled');
       const due = kalendsToPay(game);
       if (due > game.domus.gauges.denars) return reject(game, `Not enough denars: ${due} due`);
-      const s = structuredClone(game);
+      const s = clone(game);
       s.domus.gauges.denars -= due;
       rollDeferred(s);
       for (const l of s.domus.debt) if (!s.domus.interlude!.deferred.includes(l.creditor)) l.missed = 0;
@@ -483,7 +484,7 @@ export function reduceDomus(cat: Catalog, game: GameState, action: GameAction): 
     }
     case 'missKalends': {
       if (il.kalends !== 'due') return reject(game, 'The Kalends is settled');
-      const s = structuredClone(game);
+      const s = clone(game);
       // §9.2: unpaid interest goes onto the principal and the line counts a missed Kalends.
       for (const l of s.domus.debt) {
         l.principal += Math.round(l.principal * effectiveRate(game, l.rate));
@@ -506,7 +507,7 @@ export function reduceDomus(cat: Catalog, game: GameState, action: GameAction): 
     }
     case 'endInterlude': {
       if (il.kalends === 'due') return reject(game, 'Settle the Kalends first');
-      const s = structuredClone(game);
+      const s = clone(game);
       const d = s.domus;
       const lost = d.prototypes.map((p) => p.cardId);
       d.prototypes = [];

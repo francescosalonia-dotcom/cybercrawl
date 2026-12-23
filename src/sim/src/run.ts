@@ -2,12 +2,27 @@
  * Whole-run bot (plan §3.9): plays a munus through reduceGame with a combat bot and simple policies.
  */
 import { leans } from './goals';
-import { createEngine, emergencyExtractor, hasImago, hireProblem, kalendsToPay, livingClients, openOpera, opusProblem, raiseProblem, placeOpen, actionClosed, reachableNodes, reduceGame, RULES, talentChoices, type Catalog, type GameAction, type GameState, type GameEvent, type Id } from '@aes/engine';
+import { createEngine, emergencyExtractor, hasImago, hireProblem, kalendsToPay, livingClients, openOpera, opusProblem, raiseProblem, placeOpen, actionClosed, reachableNodes, reduceGame, RULES, talentChoices, type Catalog, type ClassId, type GameAction, type GameState, type GameEvent, type Id } from '@aes/engine';
 import { BOTS, type BotName } from './bots';
 import { nextFloat } from './rand';
 
+/**
+ * Builds B0: which build each class goes for ('none' = cards at random, the yardstick for `sim:builds`).
+ * A class left out picks one of its anchors on the bot's own RNG.
+ */
+export const BOT_BUILDS: { want: Partial<Record<ClassId, Id | 'none'>> } = { want: {} };
+
 /** The bots stop adding run cards at this deck size: a fatter deck loses fights (C90). */
 const BOT_DECK = 11;
+
+/** Core cards the bot gives up first: spare copies only, attacks before skills. */
+function spareCore(cat: Catalog, ids: Id[]): number[] {
+  return ids
+    .map((id, i) => ({ i, id, d: cat.cards[id] }))
+    .filter((x) => x.d?.source === 'core' && ids.filter((id) => id === x.id).length > 1)
+    .sort((x, y) => Number(y.d!.type === 'attack') - Number(x.d!.type === 'attack') || y.i - x.i)
+    .map((x) => x.i);
+}
 
 export interface RunReport {
   outcome: 'success' | 'extracted' | 'failed' | 'stalled';
@@ -64,14 +79,27 @@ export function playRun(
         break;
       case 'reward': {
         // Policy (C90): each client adds the rarest card they can, until the deck has BOT_DECK cards.
-        const rank = (id: string) => ['common', 'uncommon', 'rare'].indexOf(cat.cards[id]!.rarity);
+        // Builds B0: an anchor sets the client's build (one on the bot's own RNG among three); after that, cards of that build come first.
+        const rarity = (id: string) => ['common', 'uncommon', 'rare'].indexOf(cat.cards[id]!.rarity);
         let open = false;
         for (const b of run.offers[0]!.bundles) {
           if (b.taken) continue;
           const deck = run.party.find((m) => m.characterId === b.characterId)!.deck;
+          const build = deck.map((c) => cat.cards[c.defId]!).find((d) => d?.anchor)?.builds?.[0];
+          const cls = game.domus.roster.find((c) => c.id === b.characterId)?.classId;
+          const want = cls && BOT_BUILDS.want[cls];
+          const luck = Object.fromEntries(b.cards.map((id) => [id, rand()]));
+          const go = want ?? build;
+          const rank = (id: string) => {
+            if (want === 'none') return luck[id]!;
+            const d = cat.cards[id]!;
+            return rarity(id) + luck[id]! * 0.5 + (go && d.builds?.includes(go) ? 3 : 0);
+          };
           const took =
             deck.length < BOT_DECK &&
-            [...b.cards]
+            // A second anchor would only replace the first Stance.
+            b.cards
+              .filter((id) => !build || !cat.cards[id]!.anchor)
               .sort((x, y) => rank(y) - rank(x))
               .some((cardId) => step({ type: 'takeCard', characterId: b.characterId, cardId, mode: 'add' }).events[0]?.type !== 'ActionRejected');
           if (!took) open = true;
@@ -353,8 +381,11 @@ export function configureKits(cat: Catalog, start: GameState): GameState {
           placed = true;
           break;
         }
-        for (let i = ch.baseDeck.length - 1; i >= 0 && !placed; i--) {
-          if (cat.cards[ch.baseDeck[i]!]?.source !== 'core') continue;
+        // Builds B0: one anchor per kit, and never the last copy of a Core card: like a player, the bot
+        // gives up a spare attack before a spare skill (it used to drop the last card, the Medicus's Triage).
+        if (cat.cards[cardId]!.anchor && ch.baseDeck.some((id) => cat.cards[id]?.anchor)) continue;
+        for (const i of spareCore(cat, ch.baseDeck)) {
+          if (placed) break;
           const r = reduceGame(cat, game, { type: 'configureDeck', characterId: ch.id, index: i, cardId });
           if (r.events[0]?.type !== 'ActionRejected') {
             game = r.state;

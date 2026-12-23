@@ -8,6 +8,7 @@ export function cardKeywords(def: CardDef): GlossaryEntry[] {
   const add = (id: string) => {
     if (glossary[id] && !ids.includes(id)) ids.push(id);
   };
+  if (def.pact) add('foedus');
   if (def.type === 'reaction') add('reaction');
   if (def.type === 'program') add('program');
   if (def.type === 'glitch') add('glitch');
@@ -20,6 +21,8 @@ export function cardKeywords(def: CardDef): GlossaryEntry[] {
       case 'status': add(e.status); break;
       case 'removeStatuses': e.statuses.forEach(add); break;
       case 'draw': add('draw'); break;
+      case 'cue': add('cue'); break;
+      case 'stance': add('stance'); break;
       case 'stress': add('stress'); break;
       case 'revive': add('flatline'); add('toll'); break;
       case 'install': add('program'); break;
@@ -27,6 +30,7 @@ export function cardKeywords(def: CardDef): GlossaryEntry[] {
       default: break;
     }
   }
+  if (def.combo) add('combo');
   if (def.sync) add('sync');
   if (def.strain) { add('strain'); add('stress'); }
   for (const k of def.keywords) add(k);

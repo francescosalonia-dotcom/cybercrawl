@@ -116,7 +116,7 @@ export const useGuide = create<GuideStore>((set, get) => ({
     // The latest lesson given on this kind of screen; with none yet, lessons simply start again.
     const id = [...seen].reverse().find((s) => {
       const l = tutorial.find((x) => x.id === s);
-      return l?.scene === ctx.scene && (!l.place || l.place === ctx.place);
+      return l?.scene === ctx.scene && !!l.campaign === !!ctx.campaign && (!l.place || l.place === ctx.place);
     });
     const lesson = tutorial.find((l) => l.id === id);
     set({ off: false, ...(lesson ? { lesson, step: Math.max(0, lesson.steps.findIndex((s) => !s.until)), replaying: true } : {}) });

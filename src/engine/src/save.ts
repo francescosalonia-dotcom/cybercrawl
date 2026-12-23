@@ -2,6 +2,7 @@
  * Save format (GDD §12.7) and migration chain. Storage itself (IndexedDB) lives in the app;
  * the engine only turns a GameState into a SaveFile and back.
  */
+import { clone } from './clone';
 import type { GameState } from './meta';
 
 /** Bump when GameState changes shape, and add a migration from the previous version. */
@@ -86,7 +87,7 @@ export const MIGRATIONS: Record<number, Migration> = {
 };
 
 export function toSave(game: GameState, savedAt: string): SaveFile {
-  return { version: SAVE_VERSION, savedAt, game: structuredClone(game) };
+  return { version: SAVE_VERSION, savedAt, game: clone(game) };
 }
 
 /**
@@ -99,7 +100,7 @@ export function fromSave(raw: unknown, migrations: Record<number, Migration> = M
   if (typeof file.version !== 'number') throw new Error('Save has no version');
   if (file.version > target) throw new Error(`Save version ${file.version} is newer than this build (${target})`);
   if (!file.game || typeof file.game !== 'object') throw new Error('Save has no game');
-  let game = structuredClone(file.game) as Record<string, unknown>;
+  let game = clone(file.game) as Record<string, unknown>;
   for (let v = file.version; v < target; v++) {
     const step = migrations[v];
     if (!step) throw new Error(`No migration from save version ${v}`);

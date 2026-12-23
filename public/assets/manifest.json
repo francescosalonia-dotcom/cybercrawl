@@ -2218,6 +2218,259 @@
    "notes": "Prototype (rare) in the campaign reward pools (L5)."
   },
   {
+   "key": "card.gladiator.hold-the-sand",
+   "file": "cards/gladiator.hold-the-sand.png",
+   "group": "Card art",
+   "subject": "Hold the Sand: Gladiator planted in wet sand behind a dented chrome scutum, blades sliding off its rim. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Card of a class build (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.gladiator.scutum-slam",
+   "file": "cards/gladiator.scutum-slam.png",
+   "group": "Card art",
+   "subject": "Scutum Slam: Edge of a scutum driven into a visor, rain bursting off the metal. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Card of a class build (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.gladiator.last-wall",
+   "file": "cards/gladiator.last-wall.png",
+   "group": "Card art",
+   "subject": "Last Wall: Lone shield bearer filling a narrow alley, tracer sparks on the scutum. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Card of a class build (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.gladiator.tight-mesh",
+   "file": "cards/gladiator.tight-mesh.png",
+   "group": "Card art",
+   "subject": "Tight Mesh: Weighted steel-cable net drawn tight around a forearm, hooks glinting. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Card of a class build (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.gladiator.drag-under",
+   "file": "cards/gladiator.drag-under.png",
+   "group": "Card art",
+   "subject": "Drag Under: Trident hooked behind an ankle, a body going down in black water. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Card of a class build (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.gladiator.haul-in",
+   "file": "cards/gladiator.haul-in.png",
+   "group": "Card art",
+   "subject": "Haul In: Cable net reeled in by a chrome arm, an armoured shape dragged through puddles. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Card of a class build (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.gladiator.second-blade",
+   "file": "cards/gladiator.second-blade.png",
+   "group": "Card art",
+   "subject": "Second Blade: Off hand drawing a short second gladius from a chrome forearm sheath. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Card of a class build (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.gladiator.twin-cuts",
+   "file": "cards/gladiator.twin-cuts.png",
+   "group": "Card art",
+   "subject": "Twin Cuts: Two crossed blade trails in the rain, seen from the side. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Card of a class build (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.gladiator.red-mist",
+   "file": "cards/gladiator.red-mist.png",
+   "group": "Card art",
+   "subject": "Red Mist: Bruised fighter, one eye lit, two blades raised, breath steaming. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Card of a class build (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.gladiator.net-and-shield",
+   "file": "cards/gladiator.net-and-shield.png",
+   "group": "Card art",
+   "subject": "Net and Shield: Net thrown from behind a raised scutum. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Card of a class build (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.gladiator.open-guard",
+   "file": "cards/gladiator.open-guard.png",
+   "group": "Card art",
+   "subject": "Open Guard: Shield lowered on purpose, open stance, a cut on the ribs. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Card of a class build (docs/BUILDS-PLAN.md)."
+  },
+  {
    "key": "card.augur.packet-storm",
    "file": "cards/augur.packet-storm.png",
    "group": "Card art",
@@ -2310,6 +2563,259 @@
    "notes": "Prototype (rare) in the campaign reward pools (L5)."
   },
   {
+   "key": "card.augur.black-liver",
+   "file": "cards/augur.black-liver.png",
+   "group": "Card art",
+   "subject": "Black Liver: Sacrificial liver of black glass wired to a terminal, fibre veins still lit. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Card of a class build (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.augur.entrails",
+   "file": "cards/augur.entrails.png",
+   "group": "Card art",
+   "subject": "Entrails: Hands pulling cable entrails out of an opened server chassis. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Card of a class build (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.augur.spread-the-rot",
+   "file": "cards/augur.spread-the-rot.png",
+   "group": "Card art",
+   "subject": "Spread the Rot: Black mould running along network cables from one rack to three others. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Card of a class build (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.augur.read-the-end",
+   "file": "cards/augur.read-the-end.png",
+   "group": "Card art",
+   "subject": "Read the End: Augur reading a dead screen as every cable behind it burns out at once. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Card of a class build (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.augur.open-templum",
+   "file": "cards/augur.open-templum.png",
+   "group": "Card art",
+   "subject": "Open Templum: Augur tracing a square in the rain with a lituus of steel, thin guide lines on the ground. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Card of a class build (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.augur.numen-choir",
+   "file": "cards/augur.numen-choir.png",
+   "group": "Card art",
+   "subject": "Numen Choir: Ring of shrine speakers and candles around a kneeling Augur. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Card of a class build (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.augur.storm-reading",
+   "file": "cards/augur.storm-reading.png",
+   "group": "Card art",
+   "subject": "Storm Reading: Lightning over the Esquiline split across a cracked ocular lens. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Card of a class build (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.augur.overvolt",
+   "file": "cards/augur.overvolt.png",
+   "group": "Card art",
+   "subject": "Overvolt: Fibre staff discharging into a wet armoured chest. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Card of a class build (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.augur.rot-ward",
+   "file": "cards/augur.rot-ward.png",
+   "group": "Card art",
+   "subject": "Rot Ward: Bronze amulet of wires, a hand recoiling from it with blackened fingers. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Card of a class build (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.augur.relay",
+   "file": "cards/augur.relay.png",
+   "group": "Card art",
+   "subject": "Relay: Small signal lamp passed from hand to hand in the dark. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Card of a class build (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.augur.arc-infection",
+   "file": "cards/augur.arc-infection.png",
+   "group": "Card art",
+   "subject": "Arc Infection: Blade cut on armour with black data veins spreading from it. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Card of a class build (docs/BUILDS-PLAN.md)."
+  },
+  {
    "key": "card.medicus.field-graft",
    "file": "cards/medicus.field-graft.png",
    "group": "Card art",
@@ -2400,6 +2906,259 @@
    "status": "missing",
    "placeholder": null,
    "notes": "Prototype (rare) in the campaign reward pools (L5)."
+  },
+  {
+   "key": "card.medicus.open-theatre",
+   "file": "cards/medicus.open-theatre.png",
+   "group": "Card art",
+   "subject": "Open Theatre: Field operating table under one lamp in a rain-soaked alley. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Card of a class build (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.medicus.clamp-and-go",
+   "file": "cards/medicus.clamp-and-go.png",
+   "group": "Card art",
+   "subject": "Clamp and Go: Clamp closed on a torn sleeve, the patient already running. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Card of a class build (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.medicus.septic-edge",
+   "file": "cards/medicus.septic-edge.png",
+   "group": "Card art",
+   "subject": "Septic Edge: Blade dipped into a vial of dark serum. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Card of a class build (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.medicus.hemlock-drip",
+   "file": "cards/medicus.hemlock-drip.png",
+   "group": "Card art",
+   "subject": "Hemlock Drip: IV drip bag with hemlock leaves pressed inside. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Card of a class build (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.medicus.open-vein",
+   "file": "cards/medicus.open-vein.png",
+   "group": "Card art",
+   "subject": "Open Vein: Scalpel along a chrome-plated forearm, tubing torn loose. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Card of a class build (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.medicus.full-dose",
+   "file": "cards/medicus.full-dose.png",
+   "group": "Card art",
+   "subject": "Full Dose: Six injectors emptied at once, plungers down. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Card of a class build (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.medicus.house-blend",
+   "file": "cards/medicus.house-blend.png",
+   "group": "Card art",
+   "subject": "House Blend: Hand-labelled ampoules lined up in a leather roll, blank labels. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Card of a class build (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.medicus.warm-up",
+   "file": "cards/medicus.warm-up.png",
+   "group": "Card art",
+   "subject": "Warm-up: Injector pressed to the neck of a fighter tightening a strap. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Card of a class build (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.medicus.leech-line",
+   "file": "cards/medicus.leech-line.png",
+   "group": "Card art",
+   "subject": "Leech Line: Tube running from a fallen enemy to an ally, dark fluid in it. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Card of a class build (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.medicus.nightshade-rush",
+   "file": "cards/medicus.nightshade-rush.png",
+   "group": "Card art",
+   "subject": "Nightshade Rush: Nightshade berries crushed over a blade edge. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Card of a class build (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.medicus.smelling-salts",
+   "file": "cards/medicus.smelling-salts.png",
+   "group": "Card art",
+   "subject": "Smelling Salts: Broken ampoule under the nose of a fighter snapping awake. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Card of a class build (docs/BUILDS-PLAN.md)."
   },
   {
    "key": "item.stim-injector",
@@ -4090,6 +4849,213 @@
    "notes": "Mimus prototype card (campaign L18), request REQ-055."
   },
   {
+   "key": "card.mimus.cold-open",
+   "file": "cards/mimus.cold-open.png",
+   "group": "Card art",
+   "subject": "Cold Open: Mimus stepping into a single spotlight, crowd in shadow. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Card of a class build (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.mimus.crowd-surf",
+   "file": "cards/mimus.crowd-surf.png",
+   "group": "Card art",
+   "subject": "Crowd Surf: Mimus carried over raised hands, boot first toward an enemy. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Card of a class build (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.mimus.held-note",
+   "file": "cards/mimus.held-note.png",
+   "group": "Card art",
+   "subject": "Held Note: Mouth against a dented microphone, sound rings in the rain. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Card of a class build (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.mimus.hum",
+   "file": "cards/mimus.hum.png",
+   "group": "Card art",
+   "subject": "Hum: Mimus humming beside a shaking ally under an awning. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Card of a class build (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.mimus.requiem",
+   "file": "cards/mimus.requiem.png",
+   "group": "Card art",
+   "subject": "Requiem: Broken theatre mask on a stage of candles and speakers. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Card of a class build (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.mimus.call-and-response",
+   "file": "cards/mimus.call-and-response.png",
+   "group": "Card art",
+   "subject": "Call and Response: Fist raised on stage, a hundred fists answering. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Card of a class build (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.mimus.the-whole-city",
+   "file": "cards/mimus.the-whole-city.png",
+   "group": "Card art",
+   "subject": "The Whole City: Rooftops and balconies packed with silhouettes, all turned the same way. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Card of a class build (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.mimus.power-ballad",
+   "file": "cards/mimus.power-ballad.png",
+   "group": "Card art",
+   "subject": "Power Ballad: Microphone held out to a fighter with a blade. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Card of a class build (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.mimus.protest-song",
+   "file": "cards/mimus.protest-song.png",
+   "group": "Card art",
+   "subject": "Protest Song: Megaphone, patched banner without letters, rain. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Card of a class build (docs/BUILDS-PLAN.md)."
+  },
+  {
    "key": "unit.faber",
    "file": "characters/faber-idle.png",
    "group": "Unit",
@@ -4590,6 +5556,213 @@
    "notes": "Faber card (campaign L19), request REQ-057."
   },
   {
+   "key": "card.faber.assembly-line",
+   "file": "cards/faber.assembly-line.png",
+   "group": "Card art",
+   "subject": "Assembly Line: Row of half-built drones on a rail in a cramped workshop. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Card of a class build (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.faber.strip-for-parts",
+   "file": "cards/faber.strip-for-parts.png",
+   "group": "Card art",
+   "subject": "Strip for Parts: Hands tearing a scrap drone open for its core. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Card of a class build (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.faber.last-order",
+   "file": "cards/faber.last-order.png",
+   "group": "Card art",
+   "subject": "Last Order: Three machines glowing from inside, about to burst. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Card of a class build (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.faber.range-table",
+   "file": "cards/faber.range-table.png",
+   "group": "Card art",
+   "subject": "Range Table: Brass range dial and a turret sight in chalk-marked travertine, no figures. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Card of a class build (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.faber.fire-order",
+   "file": "cards/faber.fire-order.png",
+   "group": "Card art",
+   "subject": "Fire Order: Faber pointing, a ballista turret recoiling. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Card of a class build (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.faber.open-workshop",
+   "file": "cards/faber.open-workshop.png",
+   "group": "Card art",
+   "subject": "Open Workshop: Van with its side open, tools out, armour plates being fitted. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Card of a class build (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.faber.keen-edge",
+   "file": "cards/faber.keen-edge.png",
+   "group": "Card art",
+   "subject": "Keen Edge: Blade on a grinding wheel, long arc of sparks. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Card of a class build (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.faber.crew-the-gun",
+   "file": "cards/faber.crew-the-gun.png",
+   "group": "Card art",
+   "subject": "Crew the Gun: Drone welded as a loader onto a ballista turret. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Card of a class build (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.faber.shared-optics",
+   "file": "cards/faber.shared-optics.png",
+   "group": "Card art",
+   "subject": "Shared Optics: One lens feeding cables to two turrets. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Card of a class build (docs/BUILDS-PLAN.md)."
+  },
+  {
    "key": "unit.speculator",
    "file": "characters/speculator-idle.png",
    "group": "Unit",
@@ -4984,6 +6157,558 @@
    "status": "missing",
    "placeholder": null,
    "notes": "Speculator card (campaign L20), request REQ-060."
+  },
+  {
+   "key": "card.speculator.long-road",
+   "file": "cards/speculator.long-road.png",
+   "group": "Card art",
+   "subject": "Long Road: Hooded scout on an aqueduct at dawn, the city far behind. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Card of a class build (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.speculator.from-the-dark",
+   "file": "cards/speculator.from-the-dark.png",
+   "group": "Card art",
+   "subject": "From the Dark: Short knife coming out of a doorway shadow. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Card of a class build (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.speculator.paper-trail",
+   "file": "cards/speculator.paper-trail.png",
+   "group": "Card art",
+   "subject": "Paper Trail: Wall of photographs and red string under a bare bulb, no text. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Card of a class build (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.speculator.open-file",
+   "file": "cards/speculator.open-file.png",
+   "group": "Card art",
+   "subject": "Open File: Folder open on wet stone, a blurred portrait clipped inside. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Card of a class build (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.speculator.name-the-target",
+   "file": "cards/speculator.name-the-target.png",
+   "group": "Card art",
+   "subject": "Name the Target: Finger touching a face in a crowd through a lens. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Card of a class build (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.speculator.running-tab",
+   "file": "cards/speculator.running-tab.png",
+   "group": "Card art",
+   "subject": "Running Tab: Coins stacked beside a tavern cup, tally scratches. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Card of a class build (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.speculator.hired-knife",
+   "file": "cards/speculator.hired-knife.png",
+   "group": "Card art",
+   "subject": "Hired Knife: Denars pushed across a table to a hand with a knife. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Card of a class build (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.speculator.cut-the-lights",
+   "file": "cards/speculator.cut-the-lights.png",
+   "group": "Card art",
+   "subject": "Cut the Lights: Street of lamps dying one after another. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Card of a class build (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.speculator.sell-the-file",
+   "file": "cards/speculator.sell-the-file.png",
+   "group": "Card art",
+   "subject": "Sell the File: Envelope swapped for a pouch in a passing handshake. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Card of a class build (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.foedus.blood-omen",
+   "file": "cards/foedus.blood-omen.png",
+   "group": "Card art",
+   "subject": "Blood Omen: Bloodied gladius resting on a glowing divination bowl, two hands on the hilt. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Foedus, pair card gladiator + augur (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.foedus.shield-and-suture",
+   "file": "cards/foedus.shield-and-suture.png",
+   "group": "Card art",
+   "subject": "Shield and Suture: Two clients back to back under one scutum, one stitching the other. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Foedus, pair card gladiator + medicus (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.foedus.main-event",
+   "file": "cards/foedus.main-event.png",
+   "group": "Card art",
+   "subject": "Main Event: Spotlight on two raised arms, chrome and flesh, crowd in shadow. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Foedus, pair card gladiator + mimus (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.foedus.forged-for-you",
+   "file": "cards/foedus.forged-for-you.png",
+   "group": "Card art",
+   "subject": "Forged for You: Blade passed hilt first across a workbench, still smoking. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Foedus, pair card gladiator + faber (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.foedus.net-and-lens",
+   "file": "cards/foedus.net-and-lens.png",
+   "group": "Card art",
+   "subject": "Net and Lens: Steel net falling over a target seen through a cracked lens. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Foedus, pair card gladiator + speculator (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.foedus.plague-rite",
+   "file": "cards/foedus.plague-rite.png",
+   "group": "Card art",
+   "subject": "Plague Rite: Censer of wires leaking black vapour over a row of helmets. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Foedus, pair card augur + medicus (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.foedus.dead-channel-duet",
+   "file": "cards/foedus.dead-channel-duet.png",
+   "group": "Card art",
+   "subject": "Dead Channel Duet: Two foreheads touching over one microphone, dead screens behind. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Foedus, pair card augur + mimus (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.foedus.ghost-in-the-gun",
+   "file": "cards/foedus.ghost-in-the-gun.png",
+   "group": "Card art",
+   "subject": "Ghost in the Gun: Turret turning its head by itself, candles and fibre around its base. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Foedus, pair card augur + faber (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.foedus.wiretap",
+   "file": "cards/foedus.wiretap.png",
+   "group": "Card art",
+   "subject": "Wiretap: Two hands on the same cable, a silhouette freezing mid step. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Foedus, pair card augur + speculator (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.foedus.swan-song",
+   "file": "cards/foedus.swan-song.png",
+   "group": "Card art",
+   "subject": "Swan Song: Singer on a stretcher carried by the crew, all heads turned. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Foedus, pair card medicus + mimus (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.foedus.living-scaffold",
+   "file": "cards/foedus.living-scaffold.png",
+   "group": "Card art",
+   "subject": "Living Scaffold: Steel braces and bandages bolted around a tired crew. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Foedus, pair card medicus + faber (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.foedus.quiet-poison",
+   "file": "cards/foedus.quiet-poison.png",
+   "group": "Card art",
+   "subject": "Quiet Poison: Cup on a tavern table, a gloved hand already leaving. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Foedus, pair card medicus + speculator (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.foedus.stage-machinery",
+   "file": "cards/foedus.stage-machinery.png",
+   "group": "Card art",
+   "subject": "Stage Machinery: Theatre crane dropping a mechanical god on armoured men. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Foedus, pair card mimus + faber (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.foedus.planted-rumour",
+   "file": "cards/foedus.planted-rumour.png",
+   "group": "Card art",
+   "subject": "Planted Rumour: Whisper passed ear to ear along a wet arcade. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Foedus, pair card mimus + speculator (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.foedus.rigged-exit",
+   "file": "cards/foedus.rigged-exit.png",
+   "group": "Card art",
+   "subject": "Rigged Exit: Doorway wired with springs and tripline, two shadows running. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Foedus, pair card faber + speculator (docs/BUILDS-PLAN.md)."
   },
   {
    "key": "unit.signifer",

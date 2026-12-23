@@ -163,5 +163,25 @@
   { "id": "finale", "scene": "finale", "steps": [
     { "at": [1180, 700], "text": "That was the easy one. From here you choose the contracts, and who bleeds for them." },
     { "at": [1180, 700], "text": "Four jobs to a Lustrum. The last one bites. I will be in the walls, if you need me." }
-  ] }
+  ] },
+  {
+    "id": "build-anchor",
+    "scene": "reward",
+    "campaign": true,
+    "anchor": true,
+    "steps": [
+      { "target": "rewardAnchors", "text": "These three open a way of fighting. One each. Take the one that fits how you play." },
+      { "target": "rewardAnchors", "text": "Later cards lean on it, and on what the other two carry. Mix them if you dare." }
+    ]
+  },
+  {
+    "id": "build-cue",
+    "scene": "combat",
+    "campaign": true,
+    "on": "CueSet",
+    "steps": [
+      { "target": "timelineCue", "text": "A Cue. Somebody just set up the next client on this line." },
+      { "text": "Let that client play the card it asks for, and it hits harder. Order is a weapon." }
+    ]
+  }
 ]

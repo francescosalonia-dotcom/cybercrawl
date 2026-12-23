@@ -3,6 +3,7 @@
  * eight lines and one irreversible choice. A Comitia owed (`cursus.comitiaDue`) is the scene
  * `comitia-N`; any other scene waits in `domus.scene`. While one is open the board stays shut.
  */
+import { clone } from './clone';
 import { shiftAlliance } from './alliances';
 import { endingOpen } from './endings';
 import { applyEffects, checkCondition } from './events';
@@ -49,7 +50,7 @@ export function chooseScene(cat: Catalog, game: GameState, choiceId: Id): { stat
   if (!choice) return 'No such choice';
   const problem = sceneChoiceProblem(cat, game, choice);
   if (problem) return problem;
-  const s = structuredClone(game);
+  const s = clone(game);
   const d = s.domus;
   const events: GameEvent[] = [{ type: 'SceneChosen', payload: { sceneId: def.id, choice: choice.id } }];
   for (const e of choice.effects) {

@@ -1,6 +1,6 @@
 # Piano · Build delle classi e sinergie di squadra
 
-Stato: **approvato il 2026-12-23**, con le proposte P1, P2 e P5 (§10). Le sei classi si costruiscono di seguito: il playtest arriva alla fine, non dopo B5. Fonti: GDD §5, §6.2, §6.4, §8.7; codice su `main` (`4fd4323`); carte per cliente della PR 85 (C90).
+Stato: **costruito il 2026-12-23** (B0–B11, decisioni C91–C93). Manca il playtest di Francesco e l'arte delle 75 carte (REQ-072–078). Fonti: GDD §5, §6.2, §6.4, §8.7; codice su `main` (`4fd4323`); carte per cliente della PR 85 (C90).
 
 **In breve**
 
@@ -40,7 +40,7 @@ Totale: 21 carte avanzate per classe, 126 in tutto. Ne esistono 66, ne servono 6
 
 1. **Combo.** Il Sync diventa un caso di una regola più larga: «se la condizione è vera, bonus». Condizioni: un alleato ha giocato un certo tag; il bersaglio è Marked, Bleed, Corrupt, Exposed o Weak; il bersaglio ha subito un Delay da poco; hai Block; un alleato è sotto metà PS; il Clamor è alto; c'è un costrutto; l'intento è heavy.
 2. **Cue.** Un cliente prepara un altro: «la prossima carta Blade di quell'alleato fa +3 a colpo». Un solo Cue per cliente. È la regola che obbliga a ragionare sull'ordine dei turni.
-3. **Stance.** Un effetto che dura 8–12 tick, uno per cliente. È l'àncora della build. Per l'Augur l'àncora è un Program e usa gli slot Numen.
+3. **Stance.** Un effetto che costa 0 Tempo e dura tutto il combattimento, uno per cliente: una Stance nuova prende il posto della vecchia, una Flatline la spezza. È l'àncora della build. Per l'Augur l'àncora è un Program da 1 Tempo e 12 tick e usa gli slot Numen. (La prima stesura le faceva durare 8–12 tick a 1–2 Tempo: in combattimenti di 3–4 turni costavano più di quanto rendevano.)
 
 Limiti contro le combo infinite: un effetto automatico scatta una volta per turno e non ne attiva altri; ogni carta che scala ha un massimo scritto.
 
@@ -55,27 +55,27 @@ Limiti contro le combo infinite: un effetto automatico scatta una volta per turn
 
 ## 3. Le 18 build
 
-**T** è il costo in Tempo. *Corsivo* = carta nuova. ⚓ = àncora. Valori PROVISIONAL, calcolati su 1 Tempo ≈ 5 punti.
+**T** è il costo in Tempo. *Corsivo* = carta nuova. ⚓ = àncora. Testi e valori sono quelli **in gioco** (PROVISIONAL, C91–C93): dopo le misure diversi sono cambiati rispetto alla prima stesura.
 
 ### Gladiator · resta la prima linea
 
 | Build | Come si gioca | Carte esistenti | Carte nuove |
 |---|---|---|---|
-| **Secutor** | Accumula Block, attira i colpi, li restituisce | Arena Roar, Iron Oath | ⚓ *Hold the Sand* 2T: Stance, 12 tick, tieni metà del Block e Riposte 3 · *Scutum Slam* 2T: danno pari al tuo Block, max 14 · *Last Wall* 3T, rara: 12 Block; per 6 tick i colpi agli alleati vanno a te |
-| **Retiarius** | Rallenta e punisce chi è rallentato | Retiarius Net, Rusted Trident | ⚓ *Tight Mesh* 1T: Stance, 12 tick, il primo Delay del turno dà Exposed 4 · *Drag Under* 2T: 8 danni, +6 se Delayed · *Haul In* 3T, rara: 10 danni; se Delayed, Interrupt e Weak 6 |
-| **Dimachaerus** | Due lame: tanti colpi, pagati in PS | Blood for the Crowd, Sand and Blood | ⚓ *Second Blade* 1T: Stance, 10 tick, la prima Blade del turno colpisce ancora per 3; perdi 2 PS · *Twin Cuts* 1T: 2 danni tre volte · *Red Mist* 2T: 4 danni due volte, tre se sei sotto metà PS |
+| **Secutor** | Accumula Block, attira i colpi, li restituisce | Arena Roar, Iron Oath | ⚓ *Hold the Sand* 0T: Stance: keep half your Block between turns. Riposte 3. · *Scutum Slam* 2T: Deal 6 damage, plus your Block up to 12. · *Last Wall* 3T, rara: Gain 14 Block. Taunt and Riposte 4 for 6 ticks. |
+| **Retiarius** | Rallenta e punisce chi è rallentato | Retiarius Net, Rusted Trident | ⚓ *Tight Mesh* 0T: Stance: your first Delay each turn also leaves Exposed for 4 ticks. · *Drag Under* 2T: Deal 10 damage. Delayed target: +6. · *Haul In* 3T, rara: Deal 15 damage. Delayed target: Interrupt, Weak for 6 ticks. |
+| **Dimachaerus** | Due lame: tanti colpi, pagati in PS | Blood for the Crowd, Sand and Blood | ⚓ *Second Blade* 0T: Stance: your first Blade card each turn hits again for 4. Lose 1 HP. · *Twin Cuts* 1T: Deal 2 damage 3 times. · *Red Mist* 2T: Deal 5 damage twice. Below half HP: +3 per hit. |
 
-Ponti: *Net and Shield* 2T: 7 Block, Delay 2 (Secutor e Retiarius) · Pit Fighter (Retiarius e Dimachaerus) · *Open Guard* 1T: perdi 3 PS, 6 Block, pesca 1 (Secutor e Dimachaerus). Neutre: Chain Sweep, Crowd Pleaser, Thumbs Down.
+Ponti: Pit Fighter (Retiarius e Dimachaerus) · *Net and Shield* 2T: Gain 7 Block. Delay 2. (Secutor e Retiarius) · *Open Guard* 1T: Lose 3 HP. Gain 7 Block. Draw 1. (Secutor e Dimachaerus).
 
 ### Augur · resta il controllo dalla rete, pagato in Stress
 
 | Build | Come si gioca | Carte esistenti | Carte nuove |
 |---|---|---|---|
-| **Haruspex** | Accumula Corrupt e poi lo fa esplodere | Mirror Daemon | ⚓ *Black Liver* 2T: Program, 8 tick, il Corrupt non cala · *Entrails* 1T: Corrupt 3; se era già Corrupt, pesca 1 · *Spread the Rot* 2T: copia metà del Corrupt sugli altri nemici · *Read the End* 3T, rara: tutto il danno del Corrupt adesso, max 30. Strain 6 |
-| **Auspex** | Program sempre attivi, turni brevi e frequenti | Terminus, Janus Gate, Hush Daemon | ⚓ *Open Templum* 1T: Program, 12 tick, chi spende 3 Tempo o meno guadagna 4 Block · *Numen Choir* 2T, rara: i Program durano 6 tick in più e agiscono subito |
-| **Fulgurator** | Marked, Interrupt, Accelerate: decide chi agisce | Echo Shard, Backdoor, Oracle Burn | ⚓ *Storm Reading* 2T: Program, 10 tick, il primo Delay o Interrupt di ogni turno alleato dà Marked 1 · *Overvolt* 2T: 6 danni; se Marked, Accelerate 2 al prossimo alleato |
+| **Haruspex** | Accumula Corrupt e poi lo fa esplodere | Mirror Daemon | ⚓ *Black Liver* 1T: Program, 12 ticks: Corrupt on enemies stops fading. Strain 1. · *Entrails* 1T: Corrupt 5. Already Corrupt: draw 1. · *Spread the Rot* 2T: Corrupt 3. Copy half the target's Corrupt to the others. Strain 2. · *Read the End* 2T, rara: All the Corrupt on the target deals its damage now, up to 30. Strain 4. |
+| **Auspex** | Program sempre attivi, turni brevi e frequenti | Terminus, Janus Gate, Hush Daemon | ⚓ *Open Templum* 1T: Program, 12 ticks: allies who spend 3 Tempo or less gain 4 Block. Strain 1. · *Numen Choir* 2T, rara: Your Programs last 6 ticks more and act now on every ally. Strain 2. |
+| **Fulgurator** | Marked, Interrupt, Accelerate: decide chi agisce | Echo Shard, Backdoor, Oracle Burn | ⚓ *Storm Reading* 1T: Program, 12 ticks: the first Delay or Interrupt each ally turn leaves Marked 2. Strain 1. · *Overvolt* 2T: Deal 9 damage. Marked target: the next ally acts 2 ticks sooner. Strain 2. |
 
-Ponti: *Rot Ward* 2T: Program, 8 tick, chi colpisce un alleato prende Corrupt 2 (Haruspex e Auspex) · *Relay* 1T: Accelerate 2; con un Program attivo, −5 Stress (Auspex e Fulgurator) · *Arc Infection* 2T: Corrupt 4; Sync Blade, Marked 2 (Haruspex e Fulgurator). Neutre: Packet Storm, Lethe, Libitina.
+Ponti: *Rot Ward* 1T: Program, 8 ticks: enemies that strike an ally take Corrupt 2. Strain 2. (Haruspex e Auspex) · *Relay* 1T: Accelerate 2. With a Program up: they lose 6 Stress. (Auspex e Fulgurator) · *Arc Infection* 2T: Corrupt 6. Sync Blade: Marked 2. Strain 2. (Haruspex e Fulgurator).
 
 ### Medicus · resta chi tiene in piedi la squadra
 
@@ -83,41 +83,63 @@ Le cure restano basse, come deciso con C70: le build nuove danno Block, tempo e 
 
 | Build | Come si gioca | Carte esistenti | Carte nuove |
 |---|---|---|---|
-| **Chirurgus** | Interviene su chi sta per cadere | Field Graft, Back-alley Suture, Lazarus Rig | ⚓ *Open Theatre* 1T: Stance, 12 tick, la prima cura del turno dà anche 5 Block · *Clamp and Go* 1T: 5 Block; sotto metà PS, 10 e Accelerate 1 |
-| **Venenarius** | Bleed e Corrupt, con le lame degli altri | Bone Saw | ⚓ *Septic Edge* 2T: Stance, 10 tick, la prima Blade di ogni turno alleato aggiunge Bleed 2 · *Hemlock Drip* 1T: Bleed 2, Corrupt 2 · *Open Vein* 2T: il Bleed fa danno adesso, due volte, max 16 · *Full Dose* 3T, rara: togli Bleed e Corrupt, 3 danni per punto, max 27 |
-| **Aliptes** | Dosi agli alleati: più forza, più Stress | Stim Dart, Adrenal Spike, Pharmakon Overdose | ⚓ *House Blend* 1T: Stance, 10 tick, la prima dose del turno non dà Stress · *Warm-up* 1T: Cue, prossimo attacco +6; +3 Stress |
+| **Chirurgus** | Interviene su chi sta per cadere | Back-alley Suture, Field Graft, Lazarus Rig | ⚓ *Open Theatre* 0T: Stance: your first healing each turn also gives 4 Block. · *Clamp and Go* 1T: 6 Block to an ally. Below half HP: 5 more, Accelerate 1. |
+| **Venenarius** | Bleed e Corrupt, con le lame degli altri | Bone Saw | ⚓ *Septic Edge* 0T: Stance: the first Blade card each ally turn adds Bleed 4. · *Hemlock Drip* 1T: Bleed 4. Corrupt 2. · *Open Vein* 2T: Bleed 4. Then Bleed deals its damage twice now, up to 16. · *Full Dose* 2T, rara: Remove Bleed and Corrupt: 4 damage for each stack, up to 30. |
+| **Aliptes** | Dosi agli alleati: più forza, più Stress | Stim Dart, Pharmakon Overdose, Adrenal Spike | ⚓ *House Blend* 0T: Stance: your first dose each turn gives an ally 12 less Stress. · *Warm-up* 1T: Cue: an ally's next attack deals +8. +2 Stress to them. |
 
-Ponti: *Leech Line* 2T: 5 danni; se Bleed, cura 4 al più ferito (Chirurgus e Venenarius) · *Nightshade Rush* 1T: Cue Blade, Bleed 4; +4 Stress (Venenarius e Aliptes) · *Smelling Salts* 1T: a un alleato sotto metà PS, Accelerate 3 e 4 Block (Chirurgus e Aliptes). Neutre: Anaesthetic, Cauterize, Sedative Mist.
+Ponti: *Leech Line* 2T: Deal 9 damage. Bleeding target: heal 5 to the most hurt ally. (Chirurgus e Venenarius) · *Nightshade Rush* 1T: Cue: an ally's next Blade card adds Bleed 5. +4 Stress to them. (Venenarius e Aliptes) · *Smelling Salts* 1T: Accelerate 2. Below half HP: 1 more and 5 Block. (Chirurgus e Aliptes).
 
 ### Mimus · resta la voce della folla
 
 | Build | Come si gioca | Carte esistenti | Carte nuove |
 |---|---|---|---|
-| **Histrio** | Spende il Clamor in grandi colpi | Stage Dive, Bootleg Track, Final Bow | ⚓ *Cold Open* 1T: Stance, 10 tick, la prima spesa di Clamor del turno ne restituisce 2 · *Crowd Surf* 2T e 3 Clamor: 8 danni; Sync Blade, +6 |
-| **Cantor** | Trasforma lo Stress tolto in difesa | Lullaby, Standing Ovation | ⚓ *Held Note* 1T: Stance, 10 tick, lo Stress che togli diventa Block, max 5 a carta · *Hum* 1T: −4 Stress; Sync Net, pesca 1 · *Requiem* 2T e 5 Clamor, rara: tutti −12 Stress; 4 danni ogni 10 tolti, max 16 |
-| **Agitator** | Non spende: tiene il Clamor alto per tutti | Catcall, Mic Feedback, Boo | ⚓ *Call and Response* 2T: Stance, 10 tick, con 10 Clamor il primo attacco di ogni turno alleato fa +3 · *The Whole City* 3T, rara: con 12 Clamor, tutti i nemici Exposed e Weak 6 |
+| **Histrio** | Spende il Clamor in grandi colpi | Stage Dive, Final Bow, Bootleg Track | ⚓ *Cold Open* 0T: Stance: the first card each turn that spends Clamor gives back 2. · *Crowd Surf* 2T + 3 Clamor: Spend 3 Clamor. Deal 10 damage. Sync Blade: +6. |
+| **Cantor** | Trasforma lo Stress tolto in difesa | Standing Ovation, Lullaby | ⚓ *Held Note* 0T: Stance: once a turn, Stress you relieve becomes Block, up to 6 per ally. · *Hum* 1T: An ally loses 8 Stress. Sync Net: draw 1. · *Requiem* 2T + 5 Clamor, rara: Spend 5 Clamor. All allies lose 12 Stress. Deal 4 damage plus half of it, up to 16. |
+| **Agitator** | Non spende: tiene il Clamor alto per tutti | Catcall, Mic Feedback, Boo | ⚓ *Call and Response* 0T: Stance: at 10 Clamor, the first attack each ally turn deals +2 per hit. · *The Whole City* 3T, rara: Needs 12 Clamor. All enemies: Exposed and Weak for 6 ticks. |
 
-Ponti: Riot Anthem (Histrio e Agitator) · *Power Ballad* 1T e 3 Clamor: −6 Stress e Cue, prossimo attacco +5 (Histrio e Cantor) · *Protest Song* 1T: tutti −3 Stress; con 10 Clamor, 4 Block (Cantor e Agitator). Neutre: Spotlight, Encore, Showstopper.
+Ponti: Riot Anthem (Histrio e Agitator) · *Power Ballad* 1T + 3 Clamor: Spend 3 Clamor. An ally loses 6 Stress. Cue: their next attack deals +6. (Histrio e Cantor) · *Protest Song* 1T: All allies lose 3 Stress. At 10 Clamor: 4 Block each. (Cantor e Agitator).
 
 ### Faber · resta chi costruisce
 
 | Build | Come si gioca | Carte esistenti | Carte nuove |
 |---|---|---|---|
-| **Machinator** | Schiera, smonta, rischiera | Spare Drone, Scarecrow | ⚓ *Assembly Line* 1T: Stance, 12 tick, quando perdi un costrutto 5 Block e pesca 1 · *Strip for Parts* 0T: smonta un costrutto; Overclocked, pesca 1 · *Last Order* 2T, rara: i costrutti agiscono, poi esplodono: 8 danni a tutti ciascuno |
-| **Ballistarius** | Una torretta grande e il momento giusto per sparare | Deploy Turret, Rivet Gun, Siege Rig | ⚓ *Range Table* 1T: Stance, 12 tick, i costrutti colpiscono chi è Marked e fanno +3 · *Fire Order* 1T: un costrutto agisce adesso |
-| **Tinker** | Arma e corazza gli alleati | Scrap Shield, Tune-Up, Overdrive | ⚓ *Open Workshop* 1T: Stance, 12 tick, la prima carta su un alleato dà anche 4 Block · *Keen Edge* 1T: Cue Blade, +3 a colpo |
+| **Machinator** | Schiera, smonta, rischiera | Scarecrow, Spare Drone | ⚓ *Assembly Line* 0T: Stance: once a turn, losing a construct gives you 7 Block and a card. · *Strip for Parts* 0T: Scrap your weakest construct. Overclocked. Draw 1. · *Last Order* 2T, rara: Every construct acts now, then blows up: 9 damage each to all enemies. |
+| **Ballistarius** | Una torretta grande e il momento giusto per sparare | Deploy Turret, Rivet Gun, Siege Rig | ⚓ *Range Table* 0T: Stance: your constructs aim at the Marked and deal +3. · *Fire Order* 1T: Your best construct acts now. |
+| **Tinker** | Arma e corazza gli alleati | Overdrive, Scrap Shield, Tune-Up | ⚓ *Open Workshop* 0T: Stance: your first card on an ally each turn also gives 4 Block. · *Keen Edge* 1T: Cue: an ally's next Blade card deals +3 per hit. |
 
-Ponti: *Crew the Gun* 1T: smonta un costrutto, l'altro agisce due volte (Machinator e Ballistarius) · Mender Drone (Machinator e Tinker) · *Shared Optics* 1T: Marked 2; i costrutti agiscono 1 tick prima (Ballistarius e Tinker). Neutre: Jury Rig, Arc Welder, Shock Coil.
+Ponti: Mender Drone (Machinator e Tinker) · *Crew the Gun* 1T: Scrap your weakest construct. The other acts twice now. (Machinator e Ballistarius) · *Shared Optics* 1T: Marked 2. Your constructs act 1 tick sooner. (Ballistarius e Tinker).
 
 ### Speculator · resta chi vede prima e colpisce di lato
 
 | Build | Come si gioca | Carte esistenti | Carte nuove |
 |---|---|---|---|
-| **Nomad** | Ruba tempo ai nemici e lo dà agli alleati | Trip Wire, Vanish, Ghost Protocol | ⚓ *Long Road* 1T: Stance, 12 tick, il primo Delay del turno dà Accelerate 1 al prossimo alleato · *From the Dark* 1T: 5 danni, +4 se Delayed |
-| **Spy** | Segna il bersaglio per chi colpisce dopo | Long Lens, Snitch Wire | ⚓ *Paper Trail* 1T: Stance, 10 tick, il primo Marked usato in ogni turno alleato non si consuma · *Open File* 1T: Marked 2; con intento heavy, pesca 1 · *Name the Target* 2T, rara: Marked 3, Exposed 6. Exhaust |
-| **Fence** | Spende in battaglia ciò che intasca | Skim, Fence the Goods, Big Score | ⚓ *Running Tab* 1T: Stance, 12 tick, la prima volta che intaschi nel turno pesca 1 · *Hired Knife* 1T: paga 30 denari intascati, 12 danni |
+| **Nomad** | Ruba tempo ai nemici e lo dà agli alleati | Trip Wire, Vanish, Ghost Protocol | ⚓ *Long Road* 0T: Stance: your first Delay each turn brings the next ally 1 tick closer. · *From the Dark* 1T: Deal 6 damage. Delayed target: +4. |
+| **Spy** | Segna il bersaglio per chi colpisce dopo | Long Lens, Snitch Wire | ⚓ *Paper Trail* 0T: Stance: the first Marked used each ally turn is not spent. · *Open File* 1T: Deal 4 damage. Marked 2. Heavy intent: draw 1. · *Name the Target* 1T, rara: Marked 3. Exposed for 6 ticks. Exhaust. |
+| **Fence** | Spende in battaglia ciò che intasca | Fence the Goods, Skim, Big Score | ⚓ *Running Tab* 0T: Stance: the first time you pocket denars each turn, draw 1. · *Hired Knife* 1T: Pay 30 pocketed denars. Deal 13 damage. |
 
-Ponti: *Cut the Lights* 2T: a tutti Delay 1 e Marked 1; Sync Net, Weak 4 (Nomad e Spy) · *Sell the File* 1T: se Marked, intasca 40 e pesca 1 (Spy e Fence) · Blackmail (Nomad e Fence). Neutre: Knife in the Crowd, Shadow, Lowball.
+Ponti: Blackmail (Nomad e Fence) · *Cut the Lights* 2T: All enemies: Delay 1, Marked 1. Sync Net: Weak for 4 ticks. (Nomad e Spy) · *Sell the File* 1T: Pocket 20 denars. Marked target: 20 more, draw 1. (Spy e Fence).
+
+### Foedera · carte di coppia (B10)
+
+Una per ogni coppia di classi, tutte rare ed Exhaust. Le tiene l'uno o l'altro; si giocano solo con entrambi in piedi. *Partner* è l'altro cliente. Le offrono solo élite e pattuglie, a posto di una carta dell'ultima offerta, e non tornano in Fabrica.
+
+| Coppia | Carta | Testo |
+|---|---|---|
+| Gladiator e Augur | *Blood Omen* 2T | Deal 12 damage, Corrupt 4. Partner: Accelerate 2. |
+| Gladiator e Medicus | *Shield and Suture* 2T | You and your partner gain 10 Block. Partner: −6 Stress. |
+| Gladiator e Mimus | *Main Event* 2T | Deal 14 damage, +3 Clamor. Partner: Cue, next attack +6. |
+| Gladiator e Faber | *Forged for You* 1T | Gain 7 Block. Partner: Cue, next attack +9. |
+| Gladiator e Speculator | *Net and Lens* 2T | Deal 8 damage, Delay 2, Marked 2. Partner: Accelerate 2. |
+| Augur e Medicus | *Plague Rite* 2T | All enemies: Corrupt 3, Bleed 3. Partner: −6 Stress. |
+| Augur e Mimus | *Dead Channel Duet* 1T | You and your partner: −8 Stress. +2 Clamor. |
+| Augur e Faber | *Ghost in the Gun* 1T | A construct acts twice now. Partner: Accelerate 1. Strain 4. |
+| Augur e Speculator | *Wiretap* 2T | Interrupt, Marked 2. Partner: Accelerate 2. |
+| Medicus e Mimus | *Swan Song* 2T | All allies: −6 Stress, 5 Block. Partner: Accelerate 1. |
+| Medicus e Faber | *Living Scaffold* 2T | All allies and constructs gain 8 Block. Partner: Accelerate 2. |
+| Medicus e Speculator | *Quiet Poison* 1T | Bleed 4, Weak 6. Partner: Accelerate 1. |
+| Mimus e Faber | *Stage Machinery* 2T | Deal 9 damage to all enemies, +2 Clamor. Partner: 8 Block. |
+| Mimus e Speculator | *Planted Rumour* 1T | All enemies: Weak 4, Marked 1. Partner: −5 Stress. |
+| Faber e Speculator | *Rigged Exit* 2T | Delay 3, Exposed 6. Partner: 8 Block. |
 
 ## 4. Come le build si incastrano tra clientes
 
@@ -219,6 +241,20 @@ Ogni fetta chiude con test, typecheck, contenuti validati, smoke verdi e una PR.
 | Distanza tra la build migliore e la peggiore di una classe, a parità di compagni | Entro 10 punti |
 | Squadre di build oltre il 90% o sotto il 40% di munera | Nessuna |
 | Difficoltà del Lustrum I (`sim:career`, bot `mixed`) | Resta circa 50% alla prima casata (C76) |
+
+**Misure del 2026-12-23** (`pnpm sim:builds`, bot esperto `combo`; Gladiator, Augur e Medicus, 10 casate per terna):
+
+| Misura | Nemici del gioco | Nemici ×1,05 |
+|---|---|---|
+| Combo tra due clientes, a combattimento | 3,1 | 3,3 |
+| Combo scattate | 70% | 68% |
+| Munera completati, carte a caso → con build | 92,5 → 93,5% | 70,6 → 76,5% |
+| Distanza massima tra le build di una classe | 4 punti | 12 punti |
+
+- **Obiettivi raggiunti:** combo per combattimento, combo scattate, prima casata al 53% (`sim:career`, 300 giocatori: 53 → 78 → 74%).
+- **Non raggiunti:** il vantaggio delle build sul bot esperto è di 6 punti, non 10–20 (con i nemici del gioco il bot vince comunque quasi tutto); nelle 540 terne della tabella completa molte superano il 90%; con i nemici più duri la distanza supera i 10 punti.
+- **Senza Augur** le combo scattate scendono al 10–30%: Execute, carta base del Gladiator, aspetta un Sync Net.
+- **Lustra II e III** (`mixed`, 600 casate): il Lustrum II lo chiude il 65,5% di chi ci arriva, il III il 49% (prima delle build 62% e 51%).
 
 Le build rendono la squadra più forte. Se il Lustrum I diventa troppo facile si alzano i nemici, non si indeboliscono le combo.
 

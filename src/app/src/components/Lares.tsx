@@ -1,6 +1,7 @@
 import { tutorial } from '@aes/content';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { artUrl } from '../game/assets';
+import { catalog } from '../game/engine';
 import { sceneOf, spokenText } from '../game/guide';
 import { useGuide } from '../game/guide-store';
 import { guideSelector } from '../game/guide-targets';
@@ -100,7 +101,7 @@ export function Coach() {
   const seen = useGuide((s) => s.seen);
   const heard = useGuide((s) => s.heard);
   const { look, next, close, turnOff, replay } = useGuide.getState();
-  const ctx = useMemo(() => (mode === 'sandbox' && game?.run?.phase.kind === 'combat' ? undefined : sceneOf({ game, combat, finale, place })), [game, combat, finale, place, mode]);
+  const ctx = useMemo(() => (mode === 'sandbox' && game?.run?.phase.kind === 'combat' ? undefined : sceneOf({ game, combat, finale, place, cards: catalog.cards })), [game, combat, finale, place, mode]);
 
   useEffect(() => look(ctx), [ctx, lesson, seen, heard, off, look]);
   useEffect(() => {
@@ -166,7 +167,7 @@ export function Coach() {
 
   if (!ctx) return null;
   if (!lesson || !cur) {
-    const again = off || seen.some((id) => tutorial.some((l) => l.id === id && l.scene === ctx.scene));
+    const again = (off && !ctx.campaign) || seen.some((id) => tutorial.some((l) => l.id === id && l.scene === ctx.scene && !!l.campaign === !!ctx.campaign));
     return again ? (
       <button type="button" className="coach__tab" onClick={() => replay(ctx)} title="The Lares explains this screen again">
         ASK THE LARES

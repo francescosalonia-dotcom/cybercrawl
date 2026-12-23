@@ -12,7 +12,7 @@ import {
   type GameState,
 } from '@aes/engine';
 import { describe, expect, it } from 'vitest';
-import { catalog, engine, play } from './support';
+import { BUILD_CARDS, catalog, engine, play } from './support';
 
 /** The opening fight with a Speculator in the first ally's place (acting first), holding `hand`. */
 function withSpeculator(hand: string[]) {
@@ -46,6 +46,8 @@ function onContract(speculator = true): GameState {
   s.run!.denars = 120;
   return s;
 }
+
+const NEW = new Set(BUILD_CARDS);
 
 describe('Speculator (campaign L20, GDD §6.2)', () => {
   it('Long Eye: with the Speculator standing the crew sees one intent ahead of every enemy', () => {
@@ -97,12 +99,12 @@ describe('Speculator (campaign L20, GDD §6.2)', () => {
     expect(reason(fighting, { type: 'emergencyExtract' })).toBe('Not in the middle of a fight');
   });
 
-  it('the Speculator has 16 cards: 4 Core, 6 Loadout, 6 Prototype (3 common, 2 uncommon, 1 rare)', () => {
+  it('the Speculator has 25 cards: 4 Core, 6 Loadout, 6 Prototype (3 common, 2 uncommon, 1 rare) and 9 for its builds', () => {
     const cards = Object.values(catalog.cards).filter((c) => c.classId === 'speculator' && !c.baseId);
-    expect(cards.length).toBe(16);
+    expect(cards.length).toBe(25);
     expect(cards.filter((c) => c.source === 'core').length).toBe(4);
     expect(cards.filter((c) => c.source === 'loadout').length).toBe(6);
-    const proto = cards.filter((c) => c.source === 'prototype');
+    const proto = cards.filter((c) => c.source === 'prototype' && !NEW.has(c.id));
     expect(proto.map((c) => c.rarity).sort()).toEqual(['common', 'common', 'common', 'rare', 'uncommon', 'uncommon']);
   });
 
