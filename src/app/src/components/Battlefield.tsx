@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { artMeta, poseMeta, type ArtMeta } from '../game/assets';
+import { artMeta, artUrl, poseMeta, type ArtMeta } from '../game/assets';
 import { canvasHeight, figureHeight } from '../game/stature';
 import { pad2, type UnitVM, type ViewModel } from '../game/present';
 import { useGame, type FxItem } from '../game/store';
@@ -106,11 +106,17 @@ function pivotStyle(art: ArtMeta, side: 'ally' | 'enemy', artKey: string): CSSPr
 function FxLayer({ items }: { items: FxItem[] }) {
   return (
     <div className="fx">
-      {items.map((f, i) => (
-        <span key={f.id} className={`fx__pop fx__pop--${f.kind}`} style={{ ['--i' as string]: i }}>
-          {f.text}
-        </span>
-      ))}
+      {items
+        .filter((f) => f.kind !== 'burst')
+        .map((f, i) => (
+          <span key={f.id} className={`fx__pop fx__pop--${f.kind}`} style={{ ['--i' as string]: i }}>
+            {f.text}
+          </span>
+        ))}
+      {items.map((f) => {
+        const url = f.kind === 'burst' ? artUrl(f.sheet) : undefined;
+        return url ? <span key={f.id} className={`fx__burst fx__burst--${f.sheet?.slice(3)}`} style={{ backgroundImage: `url(${url})` }} /> : null;
+      })}
     </div>
   );
 }

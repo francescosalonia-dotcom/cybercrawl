@@ -179,6 +179,11 @@ button { font: inherit; color: inherit; }
 .fx__pop--stress { color: var(--aes-sulfur); font-size: 24px; }
 .fx__pop--status { color: var(--aes-sulfur); font-size: 26px; }
 @keyframes pop { 0% { opacity: 0; transform: translate(-50%, 10px) scale(.8); } 12% { opacity: 1; transform: translate(-50%, 0) scale(1.08); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -40px); } }
+.fx__burst { position: absolute; left: 0; top: calc(var(--figure-h, 340px) * .25); width: 300px; height: 300px; transform: translate(-50%, -50%);
+  background-repeat: no-repeat; background-size: 800% 100%; background-position: 0 0; animation: fx-sheet 480ms steps(7, jump-none) forwards; mix-blend-mode: screen; }
+.fx__burst--flatline { width: 420px; animation-duration: 720ms; }
+@keyframes fx-sheet { from { background-position: 0% 0; } to { background-position: 100% 0; opacity: .9; } }
+[data-motion='reduced'] .fx__burst { display: none; }
 [data-motion='reduced'] .fx__pop { animation: pop-static 1300ms linear forwards; }
 @keyframes pop-static { 0%, 85% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, 0); } }
 
