@@ -124,7 +124,8 @@ export interface CursusState {
   /** Choices made at each Comitia, by number. */
   comitia?: { '1'?: Faction; '2'?: 'law' | 'force' | 'faith' | 'crowd'; '3'?: Id };
   /** Honores M2: the campaign is over. `won` = the final munus was; a lost one ends in Exile (H5). */
-  finished?: { ending: Id; won: boolean };
+  /** `road` = the path taken at Comitia III, when the last munus was lost on it (Honores M16). */
+  finished?: { ending: Id; won: boolean; road?: Id };
 }
 
 /** Why a house fell: three Kalends missed in a row, or Vendetta (Invidia 100) with Fides under 40 (GDD §11). */

@@ -45,10 +45,15 @@ export function buildScene(cat: Catalog, g: GameState): SceneVM | undefined {
 }
 
 export interface EpilogueVM {
+  id: string;
   ending: string;
   won: boolean;
+  /** The road that was lost, when the house set out for something better than Exile (Honores M16). */
+  road?: string;
   lines: string[];
-  clients: Array<{ id: string; name: string; className: string; fate: 'alive' | 'scarred' | 'dead'; line: string; art?: string }>;
+  /** Every ending, and whether a house of this profile has won it. */
+  reached: Array<{ id: string; name: string; reached: boolean }>;
+  clients: Array<{ id: string; name: string; className: string; fate: 'alive' | 'scarred' | 'dead'; line: string; words?: string; art?: string }>;
 }
 
 export function buildEpilogue(cat: Catalog, g: GameState): EpilogueVM | undefined {
@@ -56,22 +61,30 @@ export function buildEpilogue(cat: Catalog, g: GameState): EpilogueVM | undefine
   const def = end && cat.endings[end.ending];
   if (!end || !def?.epilogue) return undefined;
   const ep = def.epilogue;
+  // A final munus lost is Exile (H5), but the house remembers which road it lost.
+  const road = end.road ? cat.endings[end.road] : undefined;
+  const told = { alive: 0, scarred: 0, dead: 0 };
   return {
+    id: end.road ?? def.id,
     ending: def.name,
     won: end.won,
-    lines: end.won ? ep.won : (ep.lost ?? ep.won),
+    ...(road ? { road: road.name } : {}),
+    lines: end.won ? ep.won : (road?.epilogue?.lost ?? ep.lost ?? ep.won),
+    reached: Object.values(cat.endings).map((e) => ({ id: e.id, name: e.name, reached: !!g.profile.endings?.includes(e.id) })),
     clients: g.domus.roster
       .filter((c) => c.status !== 'gone')
-      .map((c, i) => {
+      .map((c) => {
         const fate = c.status === 'dead' ? 'dead' : c.scars.length ? 'scarred' : 'alive';
         const pool = ep.clients[fate];
         const art = cat.classes[c.classId]?.art;
+        const words = fate === 'dead' ? g.domus.manes?.find((m) => m.characterId === c.id)?.lastWords : undefined;
         return {
           id: c.id,
           name: c.name,
           className: cat.classes[c.classId]?.name ?? c.classId,
           fate,
-          line: pool[i % pool.length]!.replace('{name}', c.name.split(' ')[0] ?? c.name),
+          line: pool[told[fate]++ % pool.length]!.replaceAll('{name}', c.name.split(' ')[0] ?? c.name),
+          ...(words ? { words } : {}),
           ...(art ? { art } : {}),
         };
       }),

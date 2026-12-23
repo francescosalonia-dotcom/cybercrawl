@@ -911,7 +911,7 @@ function closeRun(cat: Catalog, game: GameState, outcome: 'success' | 'extracted
   if (m.kind === 'final') {
     const won = outcome === 'success';
     const ending = won ? (d.path ?? 'exile') : 'exile';
-    d.cursus.finished = { ending, won };
+    d.cursus.finished = { ending, won, ...(!won && d.path && d.path !== 'exile' ? { road: d.path } : {}) };
     // H13: only a final munus won counts as an ending reached.
     if (won && !s.profile.endings?.includes(ending)) s.profile.endings = [...(s.profile.endings ?? []), ending];
     return {

@@ -17,9 +17,9 @@
       "won": ["They read your name twice, to be sure. Nobody laughs the second time.", "The debt is still written down. You hold the pen now.", "At night the lamps ask who you will send tomorrow. You have a list."],
       "lost": ["Ahala finished his speech. Your name was struck from the minutes.", "The house was sold before the rain stopped. Vell signed as a witness."],
       "clients": {
-        "alive": ["{name} stands behind your chair, in a clean coat.", "{name} has a door of their own now, and a key."],
-        "scarred": ["{name} keeps the coat buttoned, so the Curia will not stare.", "{name} was offered a statue. {name} asked for a better arm."],
-        "dead": ["{name} has a line in the minutes. Someone spelled it wrong.", "{name} got a public funeral. The Curia sent an invoice."]
+        "alive": ["{name} stands behind your chair, in a clean coat.", "{name} has a door of their own now, and a key.", "{name} reads the oath aloud, slowly, so the clerks can keep up."],
+        "scarred": ["{name} keeps the coat buttoned, so the Curia will not stare.", "{name} was offered a statue. {name} asked for a better arm.", "{name} sleeps badly in a good bed."],
+        "dead": ["{name} has a line in the minutes. Someone spelled it wrong.", "{name} got a public funeral. The Curia sent an invoice.", "{name} gets an empty chair in the third row. It stays empty."]
       }
     }
   },
@@ -38,9 +38,9 @@
       "won": ["The archive burned for three days. Nobody in the Subura slept, or tried to.", "By morning no one owed anything, and no one knew who they were.", "Your own page went first. You watched it, to be sure."],
       "lost": ["The rain came early. Wet paper does not burn.", "Ahala had copies. He always had copies."],
       "clients": {
-        "alive": ["{name} dances on the archive steps until the ash turns cold.", "{name} owes nobody. It takes a week to believe it."],
-        "scarred": ["{name} carries the burns, and shows them for free drinks.", "{name} limps through the ash, looking for one page."],
-        "dead": ["{name} is painted on a wall in the Subura, taller than life.", "{name} died owing. The page is gone, and so is the debt."]
+        "alive": ["{name} dances on the archive steps until the ash turns cold.", "{name} owes nobody. It takes a week to believe it.", "{name} kept one blank page, to remember the weight."],
+        "scarred": ["{name} carries the burns, and shows them for free drinks.", "{name} limps through the ash, looking for one page.", "{name} lost two fingers to the fire and calls it cheap."],
+        "dead": ["{name} is painted on a wall in the Subura, taller than life.", "{name} died owing. The page is gone, and so is the debt.", "{name} was the first name nobody owed for."]
       }
     }
   },
@@ -58,9 +58,9 @@
       "won": ["They wrapped you in wet purple. Not all of it was dye.", "The debt was cancelled by decree. You signed it with his pen.", "The legions shout your name every morning. You have started counting who is late."],
       "lost": ["Galerian fought like a man half his age. Nobody told you.", "By dawn the cohorts had always been loyal. To him."],
       "clients": {
-        "alive": ["{name} commands your guard, and sleeps across your door.", "{name} salutes now. It used to be a joke."],
-        "scarred": ["{name} wears a gold mask over the scars. You paid for it.", "{name} guards the stairs, and will not say what happened there."],
-        "dead": ["{name} has a triumphal arch. The stone is still wet.", "{name} died for an emperor. Nobody asked which one."]
+        "alive": ["{name} commands your guard, and sleeps across your door.", "{name} salutes now. It used to be a joke.", "{name} has a legion now, and still eats standing up."],
+        "scarred": ["{name} wears a gold mask over the scars. You paid for it.", "{name} guards the stairs, and will not say what happened there.", "{name} counts the exits in every room of the palace."],
+        "dead": ["{name} has a triumphal arch. The stone is still wet.", "{name} died for an emperor. Nobody asked which one.", "{name} never saw the purple. You wear it for both."]
       }
     }
   },
@@ -80,9 +80,9 @@
       "won": ["You went down with a name. The lamps are keeping it for you.", "The debt has nobody to collect from. The house has nobody to send.", "Somewhere in the wire, four generations make room at the table."],
       "lost": ["The rope came up light. Quintilla pulled it in anyway.", "Down there, your grandfather lays one more place."],
       "clients": {
-        "alive": ["{name} talks to the lamps. Some nights you answer.", "{name} keeps the door, in case you ring."],
-        "scarred": ["{name} hears you in the old implant, when it rains.", "{name} sits in the cellar at night, close to the wire."],
-        "dead": ["{name} was waiting for you down there, in better shape.", "{name} has a voice again. It is partly yours."]
+        "alive": ["{name} talks to the lamps. Some nights you answer.", "{name} keeps the door, in case you ring.", "{name} sold the house, but kept the lamps burning."],
+        "scarred": ["{name} hears you in the old implant, when it rains.", "{name} sits in the cellar at night, close to the wire.", "{name} dreams in your voice and wakes up tired."],
+        "dead": ["{name} was waiting for you down there, in better shape.", "{name} has a voice again. It is partly yours.", "{name} moved over, so you could sit beside your grandfather."]
       }
     }
   },
@@ -96,9 +96,9 @@
       "won": ["The gate closes behind you. Nobody calls your name.", "The creditors keep the house. The house keeps the rats.", "Somewhere past the wall, the rain has no owner."],
       "lost": ["The gate never opened. What was left of you walked out at dawn.", "They let you go. A debtor with nothing is not worth a guard."],
       "clients": {
-        "alive": ["{name} walks beside you, and does not look back."],
-        "scarred": ["{name} limps out last, still counting the scars."],
-        "dead": ["{name} stays in Rome, in a wall, in the wire."]
+        "alive": ["{name} walks beside you, and does not look back.", "{name} carries the lamps, wrapped in a wet blanket.", "{name} picked a new name before the first milestone."],
+        "scarred": ["{name} limps out last, still counting the scars.", "{name} had the chrome cut out. It was the toll.", "{name} walks slower every mile, and will not say why."],
+        "dead": ["{name} stays in Rome, in a wall, in the wire.", "{name} never owed that much. You say so, at the wall.", "{name} would have hated the countryside."]
       }
     }
   }

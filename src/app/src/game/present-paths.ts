@@ -7,6 +7,8 @@ export interface PathVM {
   name: string;
   text: string;
   open: boolean;
+  /** An earlier house already ended this way (Honores M16). */
+  reached: boolean;
   requires: Array<{ label: string; met: boolean; now?: string }>;
 }
 
@@ -27,6 +29,7 @@ export function buildPaths(cat: Catalog, g: GameState): PathsVM | undefined {
       name: cat.endings[p.id]!.name,
       text: cat.endings[p.id]!.text,
       open: p.open,
+      reached: !!g.profile.endings?.includes(p.id),
       requires: p.requires.map((r) => ({ label: r.hidden ? '?' : r.label, met: r.met, ...(r.now !== undefined ? { now: r.label.startsWith('Dignitas') ? signed(r.now) : String(r.now) } : {}) })),
     })),
   };
