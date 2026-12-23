@@ -1,6 +1,6 @@
 # Piano tecnico · Fase 4, Honores (Lustra II e III, finali, Endless)
 
-Stato: **approvato da Francesco il 2026-12-22** con le proposte H1–H14 (§9) e il via alla Tappa F; Tappa G avviata il 2026-12-22 senza aspettare il playtest e chiusa il 2026-12-23 (M4–M8). Il prossimo passo è il Gate 4, il playtest. Fonti: GDD §4, §8–§11, §15; `docs/CAMPAIGN-PLAN.md` (formato, sistemi su cui si costruisce); `docs/INTERLUDE-REDESIGN.md`; `docs/DECISIONS.md` fino a C75; codice su `main` dopo la PR 62; simulazioni del 2026-12-22 (§2).
+Stato: **approvato da Francesco il 2026-12-22** con le proposte H1–H14 (§9) e il via alla Tappa F; Tappa G avviata il 2026-12-22 senza aspettare il playtest e chiusa il 2026-12-23 (M4–M8). Tappa H avviata il 2026-12-23 su richiesta di Francesco, senza aspettare il Gate 4. Fonti: GDD §4, §8–§11, §15; `docs/CAMPAIGN-PLAN.md` (formato, sistemi su cui si costruisce); `docs/INTERLUDE-REDESIGN.md`; `docs/DECISIONS.md` fino a C75; codice su `main` dopo la PR 62; simulazioni del 2026-12-22 (§2).
 
 Il nome viene dal *cursus honorum*: Praetor, poi Consul.
 
@@ -238,7 +238,7 @@ La colonna **G3** dice quanto la fetta dipende dal playtest del Lustrum I: **no*
 
 | # | Fetta | Cosa si costruisce | Accettazione | G3 |
 |---|---|---|---|---|
-| **M9** | Nemici di Tevere e Catacombe | 8 nemici, 2 élite, *Execute the Fallen*, Engram Shade, 16 incontri | Come M4; senza Manes la Shade usa una carta di riserva | numeri |
+| **M9** ✓ | Nemici di Tevere e Catacombe | 8 nemici, 2 élite, *Execute the Fallen*, Engram Shade, 16 incontri | Come M4; senza Manes la Shade usa una carta di riserva | numeri |
 | **M10** | Contratti ed eventi | 5 contratti, 10 eventi, 4 Curio | Come M5 | no |
 | **M11** | Domus, Catacombe e verità | Eclipse, Catacombe con *Raise the Dead*, 5 Opere, 12 carte, scelte dei munera 10 e 11, rivelazione della Lares | Un caduto torna una volta sola; test sui flag | no |
 | **M12** | Bilanciamento dei munera 9–11 | Taratura, `sim:endings` v0 | Fasce H9 | **sì** |

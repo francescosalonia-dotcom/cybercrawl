@@ -39,10 +39,10 @@ export { contractOffers, awaitingContract, lustrumTargetNext, damnatioReason, re
 export { ALERT, alertTier, alertLootMult, lockdown, startingAlert, patrolEncounter, reinforce, type AlertTier } from './alert';
 export { rarityWeights, rollRarity, prototypePool, drawOffer, offersFor } from './rewards';
 export { slotsUsed, hasRoomFor, componentRoom, gainItem, rollDrops, shardValue } from './items';
-export { itemUsability, intentLabel, scaledDamage, upcomingIntents, crewSight, constructsUp } from './combat';
+export { itemUsability, intentLabel, scaledDamage, shadeEffects, upcomingIntents, crewSight, constructsUp } from './combat';
 export { curioTesters, resolveCurio, outcomeFor } from './curio';
 export { baseCardId, upgradedId, playedId, refinable, priceOf, rollMarket, ferrerPrice } from './nodes';
 export { chromeLoad, implantProblem, aurumUpkeep } from './chrome';
-export { memoriaFor, engramCard, echoCards, talentChoices, imagoProblem, hasImago, effectiveRate } from './legacy';
+export { memoriaFor, engramCard, echoCards, talentChoices, imagoProblem, hasImago, shadesOf, effectiveRate } from './legacy';
 export { activeThresholds, hasThreshold, testStat, closedPatrons, interludeThresholds, favouredPatron, purgeSteps, type Threshold } from './thresholds';
 export { openOpera, opusProblem, opusProgress, opusState, opusFlag, OPUS_STEP, registerOpera } from './opera';

@@ -546,6 +546,8 @@ function pickByRule(c: Ctx, rule: IntentDef['target']): Unit | undefined {
       return allies.slice().sort((a, b) => a.hp - b.hp || a.slot - b.slot)[0];
     case 'highestStressAlly':
       return allies.slice().sort((a, b) => b.stress - a.stress || a.slot - b.slot)[0];
+    case 'fallenAlly':
+      return fallenAlly(c) ?? pickByRule(c, 'lowestHpAlly');
     case 'nextAlly':
       return allies.slice().sort((a, b) => a.nextAt - b.nextAt || a.slot - b.slot)[0];
     case 'markedAlly': {
@@ -556,6 +558,17 @@ function pickByRule(c: Ctx, rule: IntentDef['target']): Unit | undefined {
     default:
       return pick(c.s.rng, allies);
   }
+}
+
+/** The Flatlined client whose Toll is closest (Honores M9). */
+function fallenAlly(c: Ctx): Unit | undefined {
+  return alliesOf(c.s).filter((a) => a.flatline && !a.dead).sort((a, b) => a.flatline!.tollAt - b.flatline!.tollAt || a.slot - b.slot)[0];
+}
+
+/** Someone went down or got up: enemies that hunt the fallen look again (Honores M9). */
+function retargetFallen(c: Ctx): void {
+  if (c.s.result) return;
+  for (const e of enemiesOf(c.s)) if (isUp(e) && e.intent && intentDef(c.cat, e.intent.intentId).target === 'fallenAlly') selectIntentTarget(c, e);
 }
 
 function isSingleAllyRule(rule: IntentDef['target']): boolean {
@@ -574,7 +587,8 @@ function selectIntentTarget(c: Ctx, u: Unit, pinned?: Id): void {
   if (isSingleAllyRule(def.target)) {
     const pinnedUnit = unit(c, pinned);
     const foe = def.target === 'duelAlly' ? duelTarget(c, u) : undefined;
-    const target = isUp(pinnedUnit) ? pinnedUnit : foe && !taunter(c) ? foe : pickByRule(c, def.target);
+    const fallen = def.target === 'fallenAlly' ? fallenAlly(c) : undefined;
+    const target = fallen ? fallen : isUp(pinnedUnit) ? pinnedUnit : foe && !taunter(c) ? foe : pickByRule(c, def.target);
     if (target) u.intent.targetId = target.id;
     else delete u.intent.targetId;
   } else {
@@ -598,6 +612,9 @@ function resolveIntentTargets(c: Ctx, u: Unit, def: IntentDef): Unit[] {
     case 'allEnemies':
       return enemiesOf(c.s).filter(isUp);
     default: {
+      // A client on the ground cannot be covered by a Taunt.
+      const fallen = def.target === 'fallenAlly' ? fallenAlly(c) : undefined;
+      if (fallen) return [fallen];
       const t = taunter(c);
       if (t) return [t];
       const chosen = unit(c, u.intent?.targetId);
@@ -1011,12 +1028,15 @@ function applyEffectTo(c: Ctx, src: Unit | undefined, targets: Unit[], eff: Effe
     case 'damage': {
       for (const t of targets) {
         const hits = eff.hits ?? 1;
+        const hpBefore = t.hp;
         for (let h = 0; h < hits && isUp(t) && !c.s.result; h++) dealHit(c, src, t, eff.amount, meta);
         if (eff.killBelowPct !== undefined && isUp(t) && t.hp < (t.maxHp * eff.killBelowPct) / 100) {
           emit(c, 'Executed', { unitId: t.id, threshold: eff.killBelowPct });
           t.hp = 0;
           onZeroHp(c, t);
         }
+        // Honores M9 (Vivisector): a blow that draws blood leaves a Scar. A Flatline gives its own.
+        if (eff.scar && isUp(t) && t.hp < hpBefore && !c.s.result) rollScar(c, t);
         // Riposte (Honores M4): once per attack effect, whatever the number of hits.
         const back = getStatus(t, 'riposte')?.stacks ?? 0;
         if (back && meta.fromCard && meta.isAttack && src && isUp(src) && isUp(t) && !c.s.result) applyRawDamage(c, t, src, scaledDamage(c.s, back), { ignoreBlock: false, cause: 'riposte' });
@@ -1140,7 +1160,94 @@ function applyEffectTo(c: Ctx, src: Unit | undefined, targets: Unit[], eff: Effe
       if (!hasStatus(t, 'challenged')) addStatus(c, t, 'challenged', 1);
       break;
     }
+    case 'collect':
+      for (const t of targets) {
+        if (t.flatline && !t.dead) {
+          // Never at once: the crew always sees it coming one tick ahead.
+          const at = Math.max(c.s.tick + 1, t.flatline.tollAt - eff.ticks);
+          emit(c, 'TollHastened', { unitId: t.id, by: src?.id, ticks: t.flatline.tollAt - at, tollAt: at });
+          t.flatline = { ...t.flatline, tollAt: at };
+        } else if (isUp(t)) dealHit(c, src, t, eff.amount, meta);
+      }
+      break;
+    case 'purify':
+      for (const t of targets) {
+        const block = t.block;
+        t.block = 0;
+        const gone = c.s.programs.filter((p) => p.ownerId === t.id);
+        c.s.programs = c.s.programs.filter((p) => p.ownerId !== t.id);
+        if (block || gone.length) emit(c, 'Purified', { unitId: t.id, block, programs: gone.map((p) => p.programId) });
+      }
+      break;
+    case 'steal':
+      if (!src) break;
+      src.stolen = (src.stolen ?? 0) + eff.denars;
+      emit(c, 'LootStolen', { unitId: src.id, denars: eff.denars, total: src.stolen });
+      break;
+    case 'flee':
+      if (!src || !isUp(src)) break;
+      c.s.loot = (c.s.loot ?? 0) - (src.stolen ?? 0);
+      emit(c, 'EnemyFled', { unitId: src.id, denars: src.stolen ?? 0 });
+      Object.assign(src, { dead: true, fled: true, block: 0, statuses: [] });
+      delete src.intent;
+      endDuel(c, src);
+      endRules(c, (r) => r.sourceId === src.id);
+      checkEnd(c);
+      break;
+    case 'raise':
+      raiseFallen(c, src, eff.hpPct);
+      break;
+    case 'echo':
+      playShade(c, src, targets, meta);
+      break;
   }
+}
+
+/** Hierophant of Dis (Honores M9): the last enemy that fell gets up, once each; elites and bosses stay down. */
+function raiseFallen(c: Ctx, src: Unit | undefined, hpPct: number): void {
+  if (enemiesOf(c.s).filter(isUp).length >= RULES.maxEnemies) return;
+  const u = Object.values(c.s.units)
+    .filter((e) => e.side === 'enemy' && e.dead && !e.fled && !e.raised && e.id !== src?.id && !c.cat.enemies[e.defId]?.elite && !c.cat.enemies[e.defId]?.boss)
+    .sort((a, b) => (b.diedAt ?? 0) - (a.diedAt ?? 0) || a.slot - b.slot)[0];
+  if (!u) return;
+  delete u.dead;
+  delete u.stolen;
+  delete u.pattern;
+  delete u.phase;
+  u.raised = true;
+  u.hp = Math.max(1, Math.floor((u.maxHp * hpPct) / 100));
+  u.nextAt = c.s.tick + RULES.summonDelay;
+  u.intent = { intentId: c.cat.enemies[u.defId]!.pattern[0]!, patternIndex: 0 };
+  emit(c, 'EnemyRaised', { unitId: u.id, by: src?.id, hp: u.hp });
+  selectIntentTarget(c, u);
+}
+
+/**
+ * What a client's card does in the hands of its Engram Shade (Honores M9): the harm goes to the target,
+ * the care stays with the Shade, damage at `RULES.shadeDamage` (cards are priced for three hits a turn).
+ */
+export function shadeEffects(cat: Catalog, cardId: Id): { harm: Effect[]; self: Effect[] } {
+  const harm: Effect[] = [];
+  const self: Effect[] = [];
+  const HURTS: StatusId[] = ['marked', 'bleed', 'corrupt', 'weak', 'exposed'];
+  for (const e of cat.cards[cardId]?.effects ?? []) {
+    if (e.op === 'damage') harm.push({ op: 'damage', amount: Math.round(e.amount * RULES.shadeDamage), ...(e.hits ? { hits: e.hits } : {}) });
+    else if (e.op === 'status' && HURTS.includes(e.status)) harm.push({ op: 'status', status: e.status, stacks: e.stacks, ...(e.duration ? { duration: e.duration } : {}) });
+    else if (e.op === 'delay') harm.push({ op: 'delay', ticks: e.ticks });
+    else if (e.op === 'interrupt') harm.push({ op: 'delay', ticks: 2 });
+    else if (e.op === 'block' || e.op === 'heal') self.push({ op: e.op, amount: e.amount });
+  }
+  // A card with no blow in it still comes with the Shade's own touch.
+  if (!harm.some((e) => e.op === 'damage')) harm.unshift({ op: 'damage', amount: RULES.shadeTouch });
+  return { harm, self };
+}
+
+function playShade(c: Ctx, src: Unit | undefined, targets: Unit[], meta: EffectMeta): void {
+  if (!src?.shade) return;
+  const { harm, self } = shadeEffects(c.cat, src.shade.cardId);
+  emit(c, 'ShadePlayed', { unitId: src.id, cardId: src.shade.cardId });
+  for (const e of harm) if (!c.s.result && isUp(src)) applyEffectTo(c, src, targets, e, meta);
+  for (const e of self) if (!c.s.result && isUp(src)) applyEffectTo(c, src, [src], e, meta);
 }
 
 /** The challenge ends when the duellist falls or picks someone else (Honores M4). */
@@ -1163,11 +1270,18 @@ export function scaledDamage(s: CombatState, amount: number): number {
 }
 
 /** An intent's label with the damage it really deals in this fight. */
-export function intentLabel(cat: Catalog, s: CombatState, intentId: Id): string {
+export function intentLabel(cat: Catalog, s: CombatState, intentId: Id, unitId?: Id): string {
   const def = cat.intents[intentId];
   if (!def) return intentId;
-  const hit = def.effects.find((e) => e.op === 'damage');
-  if (!hit || hit.op !== 'damage' || (s.enemyScale ?? 1) === 1) return def.label;
+  // Honores M9: a Shade shows the card it is about to play.
+  const shade = unitId ? s.units[unitId]?.shade : undefined;
+  if (shade && def.effects.some((e) => e.op === 'echo')) {
+    const blow = shadeEffects(cat, shade.cardId).harm.find((e) => e.op === 'damage');
+    const n = blow?.op === 'damage' ? ` ${scaledDamage(s, blow.amount)}${blow.hits && blow.hits > 1 ? `×${blow.hits}` : ''}` : '';
+    return `${cat.cards[shade.cardId]?.name ?? 'Echo'}${n}`;
+  }
+  const hit = def.effects.find((e) => e.op === 'damage' || e.op === 'collect');
+  if (!hit || (hit.op !== 'damage' && hit.op !== 'collect') || (s.enemyScale ?? 1) === 1) return def.label;
   return def.label.replace(new RegExp(`(?<!\\d)${hit.amount}(?!\\d)`), String(scaledDamage(s, hit.amount)));
 }
 
@@ -1249,7 +1363,12 @@ function onZeroHp(c: Ctx, t: Unit): void {
     t.block = 0;
     t.statuses = [];
     delete t.intent;
+    t.diedAt = c.s.tick;
     emit(c, 'EnemyKilled', { unitId: t.id });
+    if (t.stolen) {
+      emit(c, 'LootRecovered', { unitId: t.id, denars: t.stolen });
+      delete t.stolen;
+    }
     endDuel(c, t);
     endRules(c, (r) => r.sourceId === t.id);
     changeClamor(c, RULES.clamorKill, 'kill');
@@ -1280,6 +1399,12 @@ function flatline(c: Ctx, u: Unit): void {
   }
   emit(c, 'UnitFlatlined', { unitId: u.id, tollAt: u.flatline.tollAt });
   for (const a of others) changeStress(c, a, RULES.flatlineAllyStress, 'flatline');
+  // Honores M9: the Acolytes of Dis feed on it.
+  for (const e of enemiesOf(c.s)) {
+    const heal = c.cat.enemies[e.defId]?.flatlineHeal;
+    if (heal && isUp(e)) applyEffectTo(c, e, [e], { op: 'heal', amount: heal }, {});
+  }
+  retargetFallen(c);
   // Devotio (§9.1, L14): a loyal house drags its first fallen back up at once.
   if (u.side === 'ally' && c.s.boons?.devotio) {
     delete c.s.boons.devotio;
@@ -1294,6 +1419,7 @@ function revive(c: Ctx, u: Unit, pct: number): void {
   u.nextAt = c.s.tick + RULES.reviveReturn;
   emit(c, 'UnitStabilized', { unitId: u.id, hp: u.hp, nextAt: u.nextAt });
   changeStress(c, u, RULES.reviveStress, 'revive');
+  retargetFallen(c);
   rollScar(c, u);
 }
 
@@ -1552,7 +1678,7 @@ function makeEnemy(cat: Catalog, e: EncounterDef['enemies'][number], scale = 1):
       id: e.unitId,
       side: 'enemy',
       defId: def.id,
-      name: def.name,
+      name: e.shade && def.shadeCard ? `Shade of ${e.shade.name}` : def.name,
       slot: e.slot,
       hp: Math.round((e.hp ?? def.hp) * scale),
       maxHp: Math.round(def.hp * scale),
@@ -1569,6 +1695,7 @@ function makeEnemy(cat: Catalog, e: EncounterDef['enemies'][number], scale = 1):
       resolveStepsCrossed: 0,
       reactionDebt: 0,
       intent: { intentId: e.firstIntent ?? (def.pattern[patternIndex] as Id), patternIndex },
+      ...(def.shadeCard ? { shade: { ...(e.shade ? { name: e.shade.name } : {}), cardId: e.shade?.cardId ?? def.shadeCard } } : {}),
   };
 }
 

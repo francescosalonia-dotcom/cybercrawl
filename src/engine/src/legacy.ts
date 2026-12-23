@@ -33,9 +33,10 @@ export function mourn(cat: Catalog, s: GameState, ch: Character, mem: RunMember,
   const out: GameEvent[] = [];
   const words = cat.lastWords[ch.classId] ?? cat.lastWords.any ?? [''];
   const lastWords = words[nextInt(rng, words.length)] ?? '';
-  (s.domus.manes ??= []).push({ characterId: ch.id, name: ch.name, classId: ch.classId, level: ch.level, lastWords, lustrum: s.domus.lustrum });
-  out.push({ type: 'ManesJoined', payload: { characterId: ch.id, name: ch.name, lastWords } });
   const cardId = engramCard(cat, mem);
+  // Honores M9: the card is what an Engram Shade will play.
+  (s.domus.manes ??= []).push({ characterId: ch.id, name: ch.name, classId: ch.classId, level: ch.level, lastWords, lustrum: s.domus.lustrum, ...(cardId ? { cardId } : {}) });
+  out.push({ type: 'ManesJoined', payload: { characterId: ch.id, name: ch.name, lastWords } });
   if (cardId && cat.cards[`${cardId}+`]) {
     const trait = ch.traits[0];
     (s.profile.engrams ??= []).push({ characterName: ch.name, classId: ch.classId, cardId, ...(trait ? { trait } : {}) });
@@ -45,6 +46,17 @@ export function mourn(cat: Catalog, s: GameState, ch: Character, mem: RunMember,
     out.push({ type: 'EngramForged', payload: { characterId: ch.id, cardId } });
   }
   return out;
+}
+
+/** The dead the Engram Shades wear, the most recent first (Honores M9). */
+export function shadesOf(game: GameState): Array<{ name: string; cardId?: Id }> {
+  return (game.domus.manes ?? [])
+    .slice()
+    .reverse()
+    .map((m) => {
+      const cardId = m.cardId ?? (game.profile.engrams ?? []).find((e) => e.characterName === m.name)?.cardId;
+      return { name: m.name.split(' ')[0] ?? m.name, ...(cardId ? { cardId } : {}) };
+    });
 }
 
 /** Cards with the Echo flaw (§6.7): Engram cards; playing one may add a Glitch. */

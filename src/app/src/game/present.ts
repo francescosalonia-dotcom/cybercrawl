@@ -172,7 +172,7 @@ function intentVM(cat: Catalog, s: CombatState, u: Unit): IntentVM | undefined {
   if (!def) return undefined;
   const target = u.intent.targetId ? s.units[u.intent.targetId] : undefined;
   return {
-    label: intentLabel(cat, s, u.intent.intentId),
+    label: intentLabel(cat, s, u.intent.intentId, u.id),
     tick: u.nextAt,
     heavy: !!def.heavy,
     kind: def.kind,
@@ -305,7 +305,7 @@ function findLastReplaceable(head: TimelineEntry[]): number {
 
 function shortName(cat: Catalog, s: CombatState, unitId: string, toll = false): string {
   const u = s.units[unitId];
-  const n = u ? (u.side === 'enemy' ? (cat.enemies[u.defId]?.shortName ?? u.name) : u.name) : unitId;
+  const n = u ? (u.side === 'enemy' ? (u.shade?.name ? `${u.shade.name}'s Shade` : (cat.enemies[u.defId]?.shortName ?? u.name)) : u.name) : unitId;
   return n; // Toll entries are marked by icon, dashed border and title, not by a longer label.
 }
 
@@ -366,7 +366,7 @@ export function buildView(eng: Engine, s: CombatState, sel: Selection, hoverCard
       const sight = crewSight(cat, s);
       const far = Math.max(...Object.values(s.units).filter((x) => x.side === 'enemy' && isUp(x)).map((x) => x.slot));
       if (sight.hideFar && u.slot === far) intent = { label: '?', tick: intent.tick, heavy: false, kind: 'hidden', hidden: true };
-      else if (sight.ahead > 0) intent.ahead = upcomingIntents(cat, s, u.id, sight.ahead).map((id) => intentLabel(cat, s, id));
+      else if (sight.ahead > 0) intent.ahead = upcomingIntents(cat, s, u.id, sight.ahead).map((id) => intentLabel(cat, s, id, u.id));
     }
     if (intent) {
       if (after && preview?.ok) {
@@ -375,7 +375,7 @@ export function buildView(eng: Engine, s: CombatState, sel: Selection, hoverCard
         if (changed) {
           const def = ai ? cat.intents[ai.intentId] : undefined;
           intent.after = {
-            label: ai ? intentLabel(cat, preview.after, ai.intentId) : '—',
+            label: ai ? intentLabel(cat, preview.after, ai.intentId, u.id) : '—',
             tick: after.nextAt,
             heavy: !!def?.heavy,
             cancelled: !isUp(after) || ai?.intentId !== u.intent?.intentId,
@@ -488,7 +488,7 @@ export function buildView(eng: Engine, s: CombatState, sel: Selection, hoverCard
               ? `Standing Order: ${cat.rules[next.ruleId ?? '']?.name ?? ''}`
               : next.kind === 'vote'
               ? `Votes on ${u?.name ?? ''}: Clamor ${s.clamor ?? 0}/${RULES.crowdThreshold}`
-              : (u?.intent ? intentLabel(cat, s, u.intent.intentId) : ''),
+              : (u?.intent ? intentLabel(cat, s, u.intent.intentId, u.id) : ''),
       };
     }
   }
@@ -524,7 +524,7 @@ export function logLine(cat: Catalog, s: CombatState, e: GameEvent): string | nu
     case 'DamageDealt':
       return `${n(p.targetId)} takes ${p.hpLoss}${Number(p.blocked) ? ` (${p.blocked} blocked)` : ''}${p.cause !== 'hit' ? ` from ${p.cause}` : ''}.`;
     case 'IntentResolved':
-      return `${n(p.unitId)}: ${intentLabel(cat, s, String(p.intentId))}.`;
+      return `${n(p.unitId)}: ${intentLabel(cat, s, String(p.intentId), String(p.unitId))}.`;
     case 'IntentInterrupted':
       return `${n(p.unitId)} interrupted. Next: ${cat.intents[String(p.next)]?.name} at ${pad2(Number(p.resolveAt))}.`;
     case 'Delayed':
@@ -551,6 +551,18 @@ export function logLine(cat: Catalog, s: CombatState, e: GameEvent): string | nu
       return `${String(p.name)} is lifted.`;
     case 'Mustered':
       return `${n(p.unitId)} calls the step. The line moves as one.`;
+    case 'TollHastened':
+      return `${n(p.by)} collects early. ${n(p.unitId)}: Toll at ${pad2(Number(p.tollAt))}.`;
+    case 'Purified':
+      return `${n(p.unitId)} is scoured clean: no Block, no programs.`;
+    case 'LootStolen':
+      return `${n(p.unitId)} pockets ${p.denars} denars.`;
+    case 'LootRecovered':
+      return `${p.denars} stolen denars recovered.`;
+    case 'EnemyFled':
+      return `${n(p.unitId)} slips away${Number(p.denars) ? ` with ${p.denars} denars` : ''}.`;
+    case 'EnemyRaised':
+      return `${n(p.unitId)} gets up again.`;
     case 'BossPhase':
       return p.line ? String(p.line) : `${n(p.unitId)} changes tactics.`;
     case 'EnemySummoned':
