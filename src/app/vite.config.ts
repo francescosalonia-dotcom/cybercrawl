@@ -14,6 +14,7 @@ export default defineConfig(({ mode }) => {
     server: { port: 5173, host: true, fs: { allow: [fileURLToPath(new URL('../..', import.meta.url))] } },
     build: single
       ? { outDir: 'dist-single', assetsInlineLimit: Number.MAX_SAFE_INTEGER, cssCodeSplit: false }
-      : { outDir: 'dist' },
+      : // Sounds stay files: small ones would otherwise swell the script as base64.
+        { outDir: 'dist', assetsInlineLimit: (file: string) => (file.endsWith('.ogg') ? false : undefined) },
   };
 });

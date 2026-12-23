@@ -2,7 +2,11 @@ import { buildDeck, builds, type EncounterKey } from '@aes/content';
 import type { CombatAction, CombatState, GameEvent } from '@aes/engine';
 import { create } from 'zustand';
 import { encounterFor, engine } from './engine';
+import { emitCue } from '../fx/bus';
+import { buildCues, type Cue } from '../fx/cues';
+import { playCue, playUi } from '../audio/play';
 import { logLine, selectionAction, type Selection } from './present';
+import { useSettings } from './settings';
 
 export interface FxItem {
   id: number;
@@ -11,6 +15,8 @@ export interface FxItem {
   kind: 'damage' | 'heal' | 'block' | 'stress' | 'status' | 'tempo' | 'burst';
   /** For 'burst': the effect sheet (fx.impact, fx.sync, fx.interrupt, fx.flatline), 8 frames in a row. */
   sheet?: string;
+  /** For 'burst': 0–1, how large it is drawn. */
+  power?: number;
 }
 
 interface Store {
@@ -23,17 +29,28 @@ interface Store {
   combat: CombatState;
   log: Array<{ id: number; text: string; tick: number }>;
   fx: FxItem[];
+  /** 0–1. */
   shake: number;
   shakeNonce: number;
   glitchUnits: string[];
   /** Short-lived sprite poses: the enemy that just acted, the unit that just took damage. */
   poses: Record<string, 'attack' | 'hit'>;
+  /** Moves drawn on the figure: closing in, reeling, bracing. `n` restarts the animation. */
+  moves: Record<string, { kind: 'strike' | 'shoot' | 'cast' | 'reel' | 'brace'; power: number; n: number }>;
+  /** Timeline entries pushed back or pulled forward by the last action. */
+  nudges: Record<string, 'later' | 'sooner'>;
+  /** Struck this instant: the figure flashes for one frame. */
+  flash?: string;
+  lag: Record<string, Lag>;
+  /** Cues of the last action are still playing. */
+  playing: boolean;
+  /** How long they take (the enemies wait for it). */
+  cueMs: number;
   selection: Selection;
   hoverCardId?: string;
   hoverUnitId?: string;
   /** Ally whose hand/deck is shown in planning view (undefined = acting unit). */
   inspectUnitId?: string;
-  reducedMotion: boolean;
   start(key?: EncounterKey, seed?: number): void;
   /** Show a combat that the run layer started (engine reduceGame → enterNode). */
   loadRun(state: CombatState, background?: string): void;
@@ -46,8 +63,9 @@ interface Store {
   setHoverCard(id?: string): void;
   setHoverUnit(id?: string): void;
   inspect(id?: string): void;
-  setReducedMotion(v: boolean): void;
   clearFx(id: number): void;
+  /** The player moves on: what is still to come is shown at once, in silence. */
+  settle(): void;
 }
 
 const params = typeof location !== 'undefined' ? new URLSearchParams(location.search) : new URLSearchParams();
@@ -74,42 +92,68 @@ function initial(key: EncounterKey, seed?: number) {
   return { state, events, seed: enc.seed };
 }
 
-let lastPoseNonce = 0;
-
-function fxFrom(events: GameEvent[]): { fx: FxItem[]; shake: number; glitch: string[]; poses: Record<string, 'attack' | 'hit'> } {
-  const fx: FxItem[] = [];
-  const poses: Record<string, 'attack' | 'hit'> = {};
-  let shake = 0;
-  const glitch: string[] = [];
-  for (const e of events) {
-    const p = e.payload;
-    if (e.type === 'DamageDealt' && Number(p.amount) > 0) {
-      fx.push({ id: ++serial, unitId: String(p.targetId), text: `−${p.hpLoss}${Number(p.blocked) ? ` (${p.blocked} BLK)` : ''}`, kind: 'damage' });
-      shake = Math.max(shake, Number(p.hpLoss));
-    }
-    if (e.type === 'Healed' && Number(p.amount) > 0) fx.push({ id: ++serial, unitId: String(p.unitId), text: `+${p.amount}`, kind: 'heal' });
-    if (e.type === 'BlockGained') fx.push({ id: ++serial, unitId: String(p.unitId), text: `+${p.amount} BLK`, kind: 'block' });
-    if (e.type === 'StressChanged' && Number(p.delta) > 0) {
-      fx.push({ id: ++serial, unitId: String(p.unitId), text: `+${p.delta} STR`, kind: 'stress' });
-      glitch.push(String(p.unitId));
-    }
-    if (e.type === 'Delayed') fx.push({ id: ++serial, unitId: String(p.unitId), text: `DELAY ${p.ticks}`, kind: 'status' });
-    if (e.type === 'IntentInterrupted') fx.push({ id: ++serial, unitId: String(p.unitId), text: 'INTERRUPTED', kind: 'status' });
-    if (e.type === 'UnitFlatlined' || e.type === 'FurorStarted') glitch.push(String(p.unitId));
-    // Effect sheets (REQ-008): one burst per unit and kind, drawn over the figure.
-    const burst = (unitId: unknown, sheet: string) => {
-      if (!fx.some((f) => f.kind === 'burst' && f.unitId === String(unitId) && f.sheet === sheet))
-        fx.push({ id: ++serial, unitId: String(unitId), text: '', kind: 'burst', sheet });
-    };
-    if (e.type === 'DamageDealt' && Number(p.hpLoss) > 0) burst(p.targetId, 'fx.impact');
-    if (e.type === 'SyncTriggered') burst(p.unitId, 'fx.sync');
-    if (e.type === 'IntentInterrupted') burst(p.unitId, 'fx.interrupt');
-    if (e.type === 'UnitFlatlined') burst(p.unitId, 'fx.flatline');
-    if (e.type === 'IntentResolved') poses[String(p.unitId)] = 'attack';
-    if (e.type === 'DamageDealt' && Number(p.hpLoss) > 0) poses[String(p.targetId)] = 'hit';
+/** Numbers that rise over a figure, one per cue that has something to say. */
+function popOf(c: Cue): Omit<FxItem, 'id'> | undefined {
+  if (!c.unitId) return undefined;
+  const unitId = c.unitId;
+  switch (c.kind) {
+    case 'hit':
+    case 'drip':
+      return { unitId, text: c.amount ? `−${c.amount}${c.blocked ? ` (${c.blocked} BLK)` : ''}` : 'BLOCKED', kind: c.amount ? 'damage' : 'block' };
+    case 'heal':
+      return { unitId, text: `+${c.amount}`, kind: 'heal' };
+    case 'block':
+      return c.amount ? { unitId, text: `+${c.amount} BLK`, kind: 'block' } : undefined;
+    case 'stress':
+      return { unitId, text: `+${c.amount} STR`, kind: 'stress' };
+    case 'delay':
+      return { unitId, text: `DELAY ${c.amount}`, kind: 'status' };
+    case 'interrupt':
+      return { unitId, text: 'INTERRUPTED', kind: 'status' };
+    default:
+      return undefined;
   }
-  return { fx, shake, glitch, poses };
 }
+
+/** Effect sheets (REQ-008), drawn over the figure. */
+const SHEET: Partial<Record<Cue['kind'], string>> = { hit: 'fx.impact', sync: 'fx.sync', interrupt: 'fx.interrupt', flatline: 'fx.flatline' };
+
+/** How long a figure keeps moving after a cue. */
+const MOVE_MS = 420;
+const POSE_MS = 700;
+/** Never more than three flashes a second (WCAG 2.3.1). */
+const FLASH_GAP_MS = 340;
+
+let timers: Array<ReturnType<typeof setTimeout>> = [];
+let pending: Cue[] = [];
+let lastFlash = -Infinity;
+
+function stopCues() {
+  for (const t of timers) clearTimeout(t);
+  timers = [];
+  pending = [];
+}
+
+/** What the plates still show while blows are on their way. */
+export interface Lag {
+  hp: number;
+  block: number;
+  dead: boolean;
+  down: boolean;
+}
+
+function lagFrom(before: CombatState, cues: Cue[]): Record<string, Lag> {
+  const lag: Record<string, Lag> = {};
+  for (const c of cues) {
+    if (!c.unitId || lag[c.unitId] || (c.hp === undefined && c.block === undefined && !['kill', 'death', 'flatline', 'destroy'].includes(c.kind))) continue;
+    const u = before.units[c.unitId];
+    if (u) lag[c.unitId] = { hp: u.hp, block: u.block, dead: !!u.dead, down: !!u.flatline };
+  }
+  return lag;
+}
+
+/** Nothing moves. */
+const STILL = { shake: 0, poses: {}, moves: {}, nudges: {}, flash: undefined, lag: {}, playing: false, cueMs: 0 };
 
 const startKey = (params.get('encounter') as EncounterKey) || 'subura-opening';
 const startSeed = params.get('seed') ? Number(params.get('seed')) : undefined;
@@ -123,16 +167,13 @@ export const useGame = create<Store>((set, get) => ({
   combat: boot.state,
   log: boot.events.map((e) => logLine(engine.catalog, boot.state, e)).filter((t): t is string => !!t).map((text) => ({ id: ++serial, text, tick: 0 })),
   fx: [],
-  shake: 0,
   shakeNonce: 0,
   glitchUnits: [],
-  poses: {},
+  ...STILL,
   selection: {},
-  reducedMotion:
-    params.get('motion') === 'reduced' ||
-    (typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches),
 
   loadRun(state, background) {
+    stopCues();
     set({
       mode: 'run',
       background,
@@ -140,14 +181,14 @@ export const useGame = create<Store>((set, get) => ({
       selection: {},
       inspectUnitId: undefined,
       fx: [],
-      shake: 0,
       glitchUnits: [],
-      poses: {},
+      ...STILL,
       log: [],
     });
   },
 
   start(key, seed) {
+    stopCues();
     const k = key ?? get().encounterKey;
     const { state, events, seed: s } = initial(k, seed ?? get().seed);
     set({
@@ -159,9 +200,8 @@ export const useGame = create<Store>((set, get) => ({
       selection: {},
       inspectUnitId: undefined,
       fx: [],
-      shake: 0,
       glitchUnits: [],
-      poses: {},
+      ...STILL,
       log: events.map((e) => logLine(engine.catalog, state, e)).filter((t): t is string => !!t).map((text) => ({ id: ++serial, text, tick: 0 })),
     });
   },
@@ -169,42 +209,69 @@ export const useGame = create<Store>((set, get) => ({
   dispatch(action) {
     const before = get().combat;
     const { state, events } = engine.reduce(before, action);
-    if (events[0]?.type === 'ActionRejected') return false;
+    if (events[0]?.type === 'ActionRejected') {
+      playUi('deny');
+      return false;
+    }
+    get().settle();
     if (get().mode === 'run') eventSink?.(events);
     const lines = events
       .map((e) => logLine(engine.catalog, state, e))
       .filter((t): t is string => !!t)
       .map((text) => ({ id: ++serial, text, tick: state.tick }));
-    const { fx, shake, glitch, poses } = fxFrom(events);
-    // Floating numbers live 1.4 s; scheduled once per item, independent of renders.
-    for (const f of fx) setTimeout(() => get().clearFx(f.id), 1400);
-    // Attack and hit poses hold for 0.7 s, then the idle sprite returns (unless a newer pose took over).
-    const poseNonce = ++serial;
-    if (Object.keys(poses).length)
-      setTimeout(() => {
-        if (lastPoseNonce === poseNonce) set({ poses: {} });
-      }, 700);
-    if (Object.keys(poses).length) lastPoseNonce = poseNonce;
+    const sheet = buildCues(engine.catalog, before, state, events, { reduced: useSettings.getState().reducedMotion });
     const turnChanged = before.active?.unitId !== state.active?.unitId;
     set((st) => ({
       combat: state,
       ...(turnChanged ? { inspectUnitId: undefined } : {}),
       log: [...st.log, ...lines].slice(-80),
-      fx: [...st.fx, ...fx].slice(-24),
-      shake: st.reducedMotion ? 0 : shake,
-      shakeNonce: shake > 0 ? st.shakeNonce + 1 : st.shakeNonce,
-      glitchUnits: glitch,
-      ...(Object.keys(poses).length ? { poses } : {}),
+      ...STILL,
+      lag: lagFrom(before, sheet.cues),
+      playing: sheet.cues.length > 0,
+      cueMs: sheet.duration,
+      glitchUnits: [],
       selection: {},
     }));
+    // Cues of the same instant share one timer and one render.
+    pending = [...sheet.cues];
+    for (const at of new Set(sheet.cues.map((c) => c.at))) {
+      const now = sheet.cues.filter((c) => c.at === at);
+      const run = () => {
+        pending = pending.filter((c) => !now.includes(c));
+        show(now, false);
+      };
+      if (at === 0) run();
+      else timers.push(setTimeout(run, at));
+    }
+    timers.push(
+      setTimeout(() => set({ playing: false, lag: {} }), sheet.duration + 60),
+      setTimeout(() => set({ moves: {}, nudges: {} }), sheet.duration + MOVE_MS),
+      setTimeout(() => {
+        timers = [];
+        set({ poses: {} });
+      }, sheet.duration + POSE_MS),
+    );
     return true;
   },
 
+  settle() {
+    if (!timers.length) return;
+    const rest = pending;
+    stopCues();
+    if (rest.length) show(rest, true);
+    set({ playing: false, lag: {}, poses: {}, moves: {}, nudges: {} });
+  },
+
   selectCard(cardId, reactionBy) {
+    get().settle();
     const s = get().combat;
     if (get().inspectUnitId && !reactionBy) set({ inspectUnitId: undefined });
     const cur = get().selection;
-    if (cur.cardId === cardId) return set({ selection: {} });
+    if (cur.cardId === cardId) {
+      playUi('cancel');
+      return set({ selection: {} });
+    }
+    playUi('select');
     const p = engine.playability(s, cardId, reactionBy ? { asReaction: true, unitId: reactionBy } : {});
     const sel: Selection = { cardId, ...(reactionBy ? { reactionBy } : {}) };
     // Keep a sensible provisional target: the only valid one, or the hovered unit.
@@ -221,10 +288,12 @@ export const useGame = create<Store>((set, get) => ({
     const p = engine.playability(combat, selection.cardId, selection.reactionBy ? { asReaction: true, unitId: selection.reactionBy } : {});
     if (!p.needsTarget || !p.targets.includes(unitId)) return;
     if (selection.targetId === unitId) return get().confirm();
+    playUi('target');
     set({ selection: { ...selection, targetId: unitId } });
   },
 
   cancel() {
+    if (get().selection.cardId) playUi('cancel');
     set({ selection: {} });
   },
 
@@ -249,13 +318,73 @@ export const useGame = create<Store>((set, get) => ({
     const s = get().combat;
     set({ inspectUnitId: id && id !== s.active?.unitId ? id : undefined, selection: {} });
   },
-  setReducedMotion(v) {
-    set({ reducedMotion: v, shake: 0 });
-  },
   clearFx(id) {
     set((st) => ({ fx: st.fx.filter((f) => f.id !== id) }));
   },
 }));
+
+/** One instant: plates, figures and numbers here; ink through the bus; sound through the mixer. */
+function show(cues: Cue[], silent: boolean) {
+  const { reducedMotion, flashes } = useSettings.getState();
+  const still = silent || reducedMotion;
+  const fresh: FxItem[] = [];
+  const st = useGame.getState();
+  const lag = { ...st.lag };
+  const poses = { ...st.poses };
+  const moves = { ...st.moves };
+  const nudges = { ...st.nudges };
+  const glitch = new Set(st.glitchUnits);
+  let shake = 0;
+  let flash: string | undefined;
+  for (const c of cues) {
+    const id = c.unitId;
+    const pop = popOf(c);
+    if (pop) fresh.push({ id: ++serial, ...pop });
+    const sheet = SHEET[c.kind];
+    if (sheet && id && !still && (c.kind !== 'hit' || c.amount)) fresh.push({ id: ++serial, unitId: id, text: '', kind: 'burst', sheet, power: c.power ?? 1 });
+    const l = id ? lag[id] : undefined;
+    if (id && l) {
+      lag[id] = {
+        hp: c.hp ?? l.hp,
+        block: c.block ?? l.block,
+        dead: l.dead || ['kill', 'death', 'destroy'].includes(c.kind),
+        down: c.kind === 'flatline' || (l.down && c.kind !== 'stabilize'),
+      };
+    }
+    if (id && (c.kind === 'stress' || c.kind === 'flatline' || c.kind === 'furor')) glitch.add(id);
+    if (id && c.kind === 'act') poses[id] = 'attack';
+    if (id && c.kind === 'hit' && c.amount) {
+      poses[id] = 'hit';
+      shake = Math.max(shake, c.power ?? 0);
+    }
+    if (id && !still) {
+      if (c.kind === 'act') moves[id] = { kind: c.move ?? 'cast', power: c.heavy ? 1 : 0.6, n: ++serial };
+      if (c.kind === 'hit') moves[id] = { kind: c.amount ? 'reel' : 'brace', power: c.power ?? 0.5, n: ++serial };
+      if (c.kind === 'delay') nudges[id] = 'later';
+      if (c.kind === 'accelerate') nudges[id] = 'sooner';
+      if (c.kind === 'hit' && c.amount && flashes && performance.now() - lastFlash >= FLASH_GAP_MS) flash = id;
+    }
+    if (!still) emitCue(c);
+    if (!silent) playCue(c);
+  }
+  // Floating numbers live 1.4 s; scheduled once per item, independent of renders.
+  for (const f of fresh) setTimeout(() => useGame.getState().clearFx(f.id), 1400);
+  if (flash) {
+    lastFlash = performance.now();
+    setTimeout(() => useGame.setState({ flash: undefined }), 70);
+  }
+  const amount = still ? 0 : shake * useSettings.getState().shake;
+  useGame.setState({
+    fx: [...st.fx, ...fresh].slice(-24),
+    lag,
+    poses,
+    moves,
+    nudges,
+    glitchUnits: [...glitch],
+    ...(flash ? { flash } : {}),
+    ...(amount > 0 ? { shake: amount, shakeNonce: st.shakeNonce + 1 } : {}),
+  });
+}
 
 // Test/debug hook (Playwright smoke + screenshots). Read-only access to the store.
 if (typeof window !== 'undefined') (window as unknown as { __aes: typeof useGame }).__aes = useGame;
