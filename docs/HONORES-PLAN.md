@@ -1,6 +1,6 @@
 # Piano tecnico · Fase 4, Honores (Lustra II e III, finali, Endless)
 
-Stato: **approvato da Francesco il 2026-12-22** con le proposte H1–H14 (§9) e il via alla sola Tappa F; la Tappa G aspetta il playtest del Lustrum I. Fonti: GDD §4, §8–§11, §15; `docs/CAMPAIGN-PLAN.md` (formato, sistemi su cui si costruisce); `docs/INTERLUDE-REDESIGN.md`; `docs/DECISIONS.md` fino a C75; codice su `main` dopo la PR 62; simulazioni del 2026-12-22 (§2).
+Stato: **approvato da Francesco il 2026-12-22** con le proposte H1–H14 (§9) e il via alla Tappa F; Tappa G avviata il 2026-12-22 senza aspettare il playtest e chiusa il 2026-12-23 (M4–M8). Il prossimo passo è il Gate 4, il playtest. Fonti: GDD §4, §8–§11, §15; `docs/CAMPAIGN-PLAN.md` (formato, sistemi su cui si costruisce); `docs/INTERLUDE-REDESIGN.md`; `docs/DECISIONS.md` fino a C75; codice su `main` dopo la PR 62; simulazioni del 2026-12-22 (§2).
 
 Il nome viene dal *cursus honorum*: Praetor, poi Consul.
 
@@ -232,7 +232,7 @@ La colonna **G3** dice quanto la fetta dipende dal playtest del Lustrum I: **no*
 | **M5** ✓ | Contratti ed eventi | 5 contratti, 10 eventi di run, 4 Curio; i contratti del Lustrum I spariscono dalla bacheca del II | Ogni forza del Lustrum ha almeno un contratto | no |
 | **M6** ✓ | Domus e trama | Praetorian Purge, 5 Opere, 12 carte, scelte dei munera 2, 6 e 8, rivelazione | Test per orologio, flag ed esclusioni | no |
 | **M7** ✓ | Prefetto Lucan e Comitia II | Boss, Standing Orders, munus *The Prefecture*, conseguenze dei Comitia | Scenario di regressione del boss; anteprima esatta degli ordini | numeri |
-| **M8** | Bilanciamento del Lustrum II | Taratura su 500 casate, smoke del Lustrum intero | Fasce H9. **Gate 4: playtest** | **sì** |
+| **M8** ✓ | Bilanciamento del Lustrum II | Taratura su 500 casate, smoke del Lustrum intero | Fasce H9. **Gate 4: playtest** | **sì** |
 
 ### Tappa H · Lustrum III
 

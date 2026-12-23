@@ -61,6 +61,23 @@ describe('Atrium recruits (campaign L11, GDD §6.9)', () => {
     }
   });
 
+  it('Honores M8: recruits come at the level of the Lustrum, for a little more, and arrive with its XP', () => {
+    for (const lustrum of [1, 2, 3] as const) {
+      const s = home();
+      s.domus.lustrum = lustrum;
+      s.domus.rng = { seed: 7, cursor: 0 };
+      rollRecruits(catalog, s, 3);
+      const [n, a, v] = s.domus.interlude!.recruits!;
+      expect([n!.level, a!.level]).toEqual([lustrum, lustrum]);
+      expect(RULES.vetLevels.map((l) => l + lustrum - 1)).toContain(v!.level);
+      expect(n!.price).toBeGreaterThanOrEqual(RULES.recruitNexus[0] + RULES.recruitPerLevel * (lustrum - 1));
+      s.domus.gauges.denars = 5000;
+      const hired = ok(s, { type: 'hire', index: 0 }).state.domus.roster.at(-1)!;
+      expect(hired.level).toBe(lustrum);
+      expect(hired.xp).toBeGreaterThanOrEqual(RULES.levelXp[lustrum - 1]!);
+    }
+  });
+
   it('the Recruit roll fills the Atrium; the Atrium is closed before Lustrum I', () => {
     const g = home();
     const t = g.domus.interlude!.tesserae.find((x) => x.ownerId !== 'domus')!;

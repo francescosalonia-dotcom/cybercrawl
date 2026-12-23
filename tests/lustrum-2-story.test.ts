@@ -88,10 +88,10 @@ describe('Story scenes (Honores M6)', () => {
     g.domus.scene = 'sluices';
     let s = ok(g, { type: 'chooseScene', choice: 'open' });
     const m = catalog.munera['campus-raid']!;
-    expect(enemyScale(s, m)).toBeCloseTo(1 - RULES.floodedEnemies);
+    expect(enemyScale(s, m)).toBeCloseTo(RULES.enemyScaleByTier[2]! * (1 - RULES.floodedEnemies));
     s = structuredClone(ok(ok(s, { type: 'signContract', index: 0 }), { type: 'setOut' }));
     s.run!.phase = { kind: 'debrief', outcome: 'success' };
-    expect(enemyScale(ok(s, { type: 'closeRun' }), m)).toBe(1);
+    expect(enemyScale(ok(s, { type: 'closeRun' }), m)).toBe(RULES.enemyScaleByTier[2]);
   });
 
   it('the page: kept, it opens the Tabulae Novae; given to Vell, it cuts the debt and shuts that road', () => {

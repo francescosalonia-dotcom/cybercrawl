@@ -108,6 +108,8 @@ export const RULES = {
   recruitNexus: [300, 600] as const,
   recruitAuctoratus: [900, 1500] as const,
   recruitVet: 700,
+  /** Honores M8: recruits come at the level of the Lustrum; each level above 1 adds this much to the price. PROVISIONAL. */
+  recruitPerLevel: 100,
   recruitPriceStep: 50,
   auctoratusUpkeep: 60,
   auctoratusLeaveFides: 30,
@@ -169,6 +171,8 @@ export const RULES = {
   starterTrioDebtPerLevel: 500,
   /** Honores M0 (Cursus D13): enemy HP and damage per Lustrum above the one a contract is tuned for. PROVISIONAL. */
   enemyScalePerLustrum: 0.06,
+  /** Honores M8: enemy HP and damage of the contracts of a tier, for the crews that really get there. PROVISIONAL. */
+  enemyScaleByTier: { 1: 1, 2: 0.89 } as Record<number, number>,
   /** Munera in a Lustrum (GDD §4); the last one is its Target. */
   muneraPerLustrum: 4,
   /** Honores M1: standing with the patron of a contract won, its rival's answer, and a job left half done. PROVISIONAL. */

@@ -757,6 +757,52 @@ try {
     await page.evaluate(() => indexedDB.deleteDatabase('aes-alienum'));
   }
 
+  // Honores M8: Lustrum II from the board to its boss: story scene, new contracts, a fight, the Prefecture, Standing Orders, Opere.
+  {
+    const clean = async () => {
+      await page.goto(`${BASE}?motion=reduced`);
+      await page.evaluate(() => indexedDB.deleteDatabase('aes-alienum'));
+    };
+    await page.goto(`${BASE}?lustrum=2&munus=2&scene=beaten-auctoratus&level=3&motion=reduced`);
+    const scene = page.locator('main.scene');
+    await scene.waitFor();
+    await page.screenshot({ path: `${OUT}/61-lustrum-2-scene.png` });
+    await scene.locator('.aes-action:enabled').first().click();
+    await page.getByRole('button', { name: "THE PUBLICAN'S BOARD" }).click();
+    const offers = page.getByRole('list', { name: 'Contracts' }).getByRole('listitem');
+    await offers.first().waitFor();
+    if ((await offers.count()) !== 3) fail(`lustrum 2: three contracts expected, ${await offers.count()} found`);
+    const board = await page.locator('.board').innerText();
+    if (!/campus|hills|colli/i.test(board)) fail('lustrum 2: the board should offer the Campus or the Hills');
+    await page.screenshot({ path: `${OUT}/61-lustrum-2-board.png` });
+    await offers.first().getByRole('button', { name: 'SIGN' }).click();
+    await page.getByRole('button', { name: 'SET OUT' }).click();
+    await page.locator('.node--reachable button[aria-label^="FIGHT"], .node--reachable button[aria-label^="ELITE"]').first().click();
+    await page.locator('.hand .card').first().waitFor();
+    await page.screenshot({ path: `${OUT}/61-lustrum-2-fight.png` });
+    await playFight(page);
+    await page.locator('.end').waitFor();
+    await clean();
+
+    await page.goto(`${BASE}?lustrum=2&munus=3&level=5&motion=reduced`);
+    await page.getByRole('button', { name: "THE PUBLICAN'S BOARD" }).click();
+    await page.getByRole('heading', { name: 'The Prefecture' }).first().waitFor();
+    await page.getByRole('button', { name: 'SIGN' }).first().click();
+    await page.getByRole('button', { name: 'SET OUT' }).click();
+    await page.locator('.node--reachable').first().waitFor();
+    await page.screenshot({ path: `${OUT}/62-prefecture-map.png` });
+    await clean();
+
+    await page.goto(`${BASE}?encounter=prefecture-lucan&motion=reduced`);
+    await page.locator('.hand .card').first().waitFor();
+    await page.locator('.timeline__list').getByText('ORDER', { exact: true }).first().waitFor();
+    await page.screenshot({ path: `${OUT}/62-lucan.png` });
+    await playFight(page);
+    await page.locator('.end').waitFor();
+    console.log('✓ Lustrum II: scene, contracts, a fight, the Prefecture on the board, Lucan and his Standing Orders to the end');
+    await clean();
+  }
+
   // L20: a house with the Speculator: one emergency extraction from the map, two clicks, paid like Extract.
   await page.goto(`${BASE}?lustrum=1&munus=0&speculator=1&motion=reduced`);
   await page.getByRole('button', { name: "THE PUBLICAN'S BOARD" }).click();
