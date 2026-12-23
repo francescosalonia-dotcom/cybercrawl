@@ -4,6 +4,7 @@
  * The board is derived, not stored (DECISIONS C45): three offers are a pure function of the house's
  * seed, the Lustrum and the munus count, so they stay the same across reloads and need no save field.
  */
+import { clone } from './clone';
 import { bestAlly } from './alliances';
 import { checkCondition } from './events';
 import { closedPatrons, favouredPatron } from './thresholds';
@@ -117,7 +118,7 @@ export function rebuildDebtCut(game: GameState): number {
  */
 export function rebuildHouse(cat: Catalog, def: NewGameDef, fallen: GameState, seed: number): GameState {
   const g = newGame(cat, def, seed);
-  g.profile = structuredClone(fallen.profile);
+  g.profile = clone(fallen.profile);
   g.profile.lifetime.houses = (g.profile.lifetime.houses ?? 1) + 1;
   g.profile.flags.munusZeroDone = true;
   g.domus.lustrum = 1;

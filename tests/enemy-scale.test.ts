@@ -12,9 +12,11 @@ const house = (lustrum: 1 | 2 | 3): GameState => {
 describe('Enemies of a contract replayed in a later Lustrum (Honores M0, Cursus D13)', () => {
   it('+6% per Lustrum above the contract tier; the Munus Zero never scales', () => {
     const job = catalog.munera['street-job']!;
-    expect(enemyScale(house(1), job)).toBe(1);
-    expect(enemyScale(house(2), job)).toBeCloseTo(1.06);
-    expect(enemyScale(house(3), job)).toBeCloseTo(1.12);
+    // Tier 1 weighs 0.95 since the builds (C91).
+    const base = RULES.enemyScaleByTier[1]!;
+    expect(enemyScale(house(1), job)).toBe(base);
+    expect(enemyScale(house(2), job)).toBeCloseTo(1.06 * base);
+    expect(enemyScale(house(3), job)).toBeCloseTo(1.12 * base);
     expect(enemyScale(house(3), { ...job, tier: 3 })).toBe(RULES.enemyScaleByTier[3]);
     expect(enemyScale(house(2), catalog.munera['munus-zero']!)).toBe(1);
   });

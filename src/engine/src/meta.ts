@@ -612,6 +612,8 @@ export interface RunState {
   components: number;
   /** Pending card offers, first one shown. */
   offers: CardOffer[];
+  /** Builds B0: this munus has already shown the anchors (first offer). */
+  anchorsShown?: boolean;
   /** The Lares preset the kit (first Munus Zero attempt): no configuration this run. */
   presetKit?: boolean;
   combat?: CombatState;

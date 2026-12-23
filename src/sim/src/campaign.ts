@@ -4,7 +4,7 @@
  * contract = best fee per point of risk; run = the run bot (playRun); Interlude = playInterlude
  * (Fabrica, then Negotiate; Kalends paid when the denars are there).
  */
-import { contractOffers, currentScene, pathStatus, sceneChoiceProblem, newGame, rebuildHouse, reduceGame, totalDebt, type Catalog, type Faction, type GameState, type Id, type NewGameDef } from '@aes/engine';
+import { contractOffers, currentScene, pathStatus, sceneChoiceProblem, newGame, rebuildHouse, reduceGame, totalDebt, type Catalog, type Faction, type GameEvent, type GameState, type Id, type NewGameDef } from '@aes/engine';
 import type { BotName } from './bots';
 import { goalForce, leans } from './goals';
 import { configureKits, playInterlude, playRun, type RunReport } from './run';
@@ -73,7 +73,7 @@ function answerScene(cat: Catalog, start: GameState, goal?: Id): GameState {
 }
 
 /** Plays a house from its current Lustrum to the end of Lustrum `lastLustrum` (default: Lustrum I only). */
-export function playHouse(cat: Catalog, start: GameState, bot: BotName, seed: number, lastLustrum: 1 | 2 | 3 = 1, goal?: Id): HouseReport {
+export function playHouse(cat: Catalog, start: GameState, bot: BotName, seed: number, lastLustrum: 1 | 2 | 3 = 1, goal?: Id, onLog?: (log: GameEvent[]) => void): HouseReport {
   let game = start;
   const rows: MunusRow[] = [];
   const errors: string[] = [];
@@ -94,7 +94,8 @@ export function playHouse(cat: Catalog, start: GameState, bot: BotName, seed: nu
     const signed = reduceGame(cat, game, { type: 'signContract', index: best });
     if (signed.events[0]?.type === 'ActionRejected') return { end: 'stalled', munera: rows, opera: operaTally(game), ...(roads ? { roads } : {}), game, errors: [...errors, String(signed.events[0].payload.reason)] };
     game = configureKits(cat, signed.state);
-    const { game: after, report } = playRun(cat, game, bot, seed * 977 + k);
+    const { game: after, report, events: log } = playRun(cat, game, bot, seed * 977 + k);
+    onLog?.(log);
     game = after;
     if (report.outcome === 'stalled') return { end: 'stalled', munera: rows, opera: operaTally(game), ...(roads ? { roads } : {}), game, errors: [...errors, `run stalled at ${report.nodes.at(-1) ?? 'start'}`] };
     game = reduceGame(cat, game, { type: 'closeRun' }).state;

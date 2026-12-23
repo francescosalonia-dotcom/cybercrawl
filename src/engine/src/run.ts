@@ -3,6 +3,7 @@
  * reduceGame is pure, like the combat reducer: the input state is never mutated, invalid actions
  * return the same object with an ActionRejected event (DECISIONS C4).
  */
+import { clone } from './clone';
 import { createCombat, reduce as reduceCombat } from './combat';
 import { kitSwapProblem, takeProblem } from './deck';
 import { applyEffects, eventAvailable } from './events';
@@ -281,7 +282,7 @@ export function startRun(cat: Catalog, game: GameState, munusId: Id, seed: numbe
     if (pick) members.push(pick);
   }
   if (members.length === 0) return reject(game, 'No client can go');
-  const s = structuredClone(game);
+  const s = clone(game);
   const preset = m.kind === 'tutorial' && m.deckPreset && game.profile.lifetime.munusZeroAttempts === 0 ? m.deckPreset : undefined;
   s.run = {
     munusId,
@@ -348,7 +349,7 @@ export function reduceGame(cat: Catalog, game: GameState, action: GameAction): G
     case 'enterNode': {
       if (!reachableNodes(cat, run).includes(action.nodeId)) return reject(game, 'That way is closed');
       const node = nodeOf(map, action.nodeId)!;
-      const s = structuredClone(game);
+      const s = clone(game);
       const r = s.run!;
       r.position = node.id;
       r.visited.push(node.id);
@@ -401,7 +402,7 @@ export function reduceGame(cat: Catalog, game: GameState, action: GameAction): G
 
     case 'collect': {
       if (run.phase.kind !== 'combat' || !run.combat?.result) return reject(game, 'The fight is not over');
-      const s = structuredClone(game);
+      const s = clone(game);
       const r = s.run!;
       const node = nodeOf(map, (run.phase as { nodeId: Id }).nodeId)!;
       const result = run.combat.result;
@@ -439,10 +440,11 @@ export function reduceGame(cat: Catalog, game: GameState, action: GameAction): G
         // §7.6: generated munera draw by rarity (L5), the Munus Zero is authored; a bundle per living client (C90).
         const { count, rareFirst } = m.generate ? offersFor(node, r, m.kind === 'boss' || m.kind === 'final') : { count: 1, rareFirst: false };
         for (let k = 0; k < count; k++) {
-          const bundles = m.generate ? drawBundles(cat, s, r, r.rng, rareFirst && k === 0) : fixedBundles(cat, s, r, (node.reward && cat.rewards[node.reward]?.cards) || []);
+          const bundles = m.generate ? drawBundles(cat, s, r, r.rng, rareFirst && k === 0, !r.anchorsShown && !rareFirst) : fixedBundles(cat, s, r, (node.reward && cat.rewards[node.reward]?.cards) || []);
           if (!bundles.length) continue;
+          if (m.generate) r.anchorsShown = true;
           r.offers.push({ nodeId: node.id, bundles });
-          events.push({ type: 'CardOffered', payload: { nodeId: node.id, bundles: structuredClone(bundles) } });
+          events.push({ type: 'CardOffered', payload: { nodeId: node.id, bundles: clone(bundles) } });
         }
         r.phase = r.itemOffers?.length ? { kind: 'items', nodeId: node.id } : r.offers.length ? { kind: 'reward', nodeId: node.id } : afterNode(node);
       }
@@ -456,7 +458,7 @@ export function reduceGame(cat: Catalog, game: GameState, action: GameAction): G
       if (!ch || !run.party.some((p) => p.characterId === ch.id)) return reject(game, 'Not in this crew');
       const problem = kitSwapProblem(cat, game, ch, action.index, action.cardId);
       if (problem) return reject(game, problem);
-      const s = structuredClone(game);
+      const s = clone(game);
       const sch = s.domus.roster.find((c) => c.id === ch.id)!;
       if (action.cardId === null) sch.baseDeck.splice(action.index, 1);
       else sch.baseDeck[action.index] = action.cardId;
@@ -476,7 +478,7 @@ export function reduceGame(cat: Catalog, game: GameState, action: GameAction): G
       // Devout (§6.9): will not work for the Cults.
       const devout = run.contract?.patron === 'cults' ? chosen.find((c) => c!.traits.includes('devout')) : undefined;
       if (devout) return reject(game, `${devout.name} will not work for the Cults`);
-      const s = structuredClone(game);
+      const s = clone(game);
       s.run!.party = chosen.map((c) => newMember(cat, c!, undefined, game));
       return { state: s, events: [{ type: 'PartyPicked', payload: { party: ids } }] };
     }
@@ -485,7 +487,7 @@ export function reduceGame(cat: Catalog, game: GameState, action: GameAction): G
       if (run.phase.kind !== 'setup') return reject(game, 'The crew has already set out');
       // Spy Imago (§8.6, L13): one node type known in each later act.
       if (hasImago(game, 'spy') && run.map && !run.revealed) {
-        const s0 = structuredClone(game);
+        const s0 = clone(game);
         const r0 = s0.run!;
         r0.revealed = [];
         for (const { act } of r0.map!.acts) {
@@ -497,7 +499,7 @@ export function reduceGame(cat: Catalog, game: GameState, action: GameAction): G
       }
       if (!game.domus.stash?.length) return { state: { ...game, run: { ...run, phase: { kind: 'map' } } }, events: [{ type: 'SetOut', payload: {} }] };
       // Campaign L10: what the house found between munera goes in the backpack (Votives at once; no room, it stays home).
-      const s = structuredClone(game);
+      const s = clone(game);
       const r = s.run!;
       r.phase = { kind: 'map' };
       const events: GameEvent[] = [{ type: 'SetOut', payload: {} }];
@@ -515,7 +517,7 @@ export function reduceGame(cat: Catalog, game: GameState, action: GameAction): G
     case 'skipCard': {
       if (run.phase.kind !== 'reward' || !run.offers[0]) return reject(game, 'Nothing on offer');
       const offer = run.offers[0];
-      const s = structuredClone(game);
+      const s = clone(game);
       const r = s.run!;
       const events: GameEvent[] = [];
       if (action.type === 'takeCard') {
@@ -549,7 +551,7 @@ export function reduceGame(cat: Catalog, game: GameState, action: GameAction): G
       if (!def) throw new Error(`Unknown event ${run.phase.eventId}`);
       const node = nodeOf(map, run.phase.nodeId)!;
       const choice = def[action.side];
-      const s = structuredClone(game);
+      const s = clone(game);
       const applied = applyEffects(cat, s, choice.effects);
       if (!s.domus.seenEvents.includes(def.id)) s.domus.seenEvents.push(def.id);
       s.run!.phase = afterNode(node);
@@ -590,7 +592,7 @@ export function reduceGame(cat: Catalog, game: GameState, action: GameAction): G
           events: [{ type: 'RunExtracted', payload: { nodeId: node.id, denars: run.denars } }],
         };
       }
-      const s = structuredClone(game);
+      const s = clone(game);
       const r = s.run!;
       // §7.7: a night in a refuge recharges every client's Curio tessera.
       delete r.curioUsed;
@@ -629,7 +631,7 @@ export function reduceGame(cat: Catalog, game: GameState, action: GameAction): G
         return { state: { ...game, run: { ...run, phase: afterNode(node) } }, events: [{ type: 'CurioLeft', payload: { nodeId: node.id } }] };
       }
       if (!curioTesters(game).includes(action.characterId)) return reject(game, 'That client has no tessera left this act');
-      const s = structuredClone(game);
+      const s = clone(game);
       const r = s.run!;
       const { result, events } = resolveCurio(cat, s, cat.curios[run.phase.curioId]!, action.characterId);
       r.phase = { kind: 'curio', nodeId: node.id, curioId: run.phase.curioId, result };
@@ -644,7 +646,7 @@ export function reduceGame(cat: Catalog, game: GameState, action: GameAction): G
       if (offer.kind === 'item' && !hasRoomFor(cat, run, offer.itemId)) return reject(game, 'No room in the backpack');
       if (offer.kind === 'components' && componentRoom(cat, run) < offer.qty) return reject(game, 'No room in the backpack');
       if (offer.kind === 'card' && !run.party.some((x) => x.characterId === offer.ownerId && !x.dead)) return reject(game, 'Nobody to carry it');
-      const s = structuredClone(game);
+      const s = clone(game);
       const r = s.run!;
       const ph = r.phase as Extract<RunState['phase'], { kind: 'market' }>;
       ph.stock[action.index]!.sold = true;
@@ -662,7 +664,7 @@ export function reduceGame(cat: Catalog, game: GameState, action: GameAction): G
       if (run.phase.served.includes(mem.characterId)) return reject(game, 'One job per client');
       const price = ferrerPrice(game, action.service);
       if (price > run.denars) return reject(game, `Not enough denars: ${price} asked`);
-      const s = structuredClone(game);
+      const s = clone(game);
       const r = s.run!;
       const ph = r.phase as Extract<RunState['phase'], { kind: 'ferrer' }>;
       const sm = r.party.find((x) => x.characterId === mem.characterId)!;
@@ -687,7 +689,7 @@ export function reduceGame(cat: Catalog, game: GameState, action: GameAction): G
 
     case 'dropItem': {
       if (!['map', 'latibulum', 'items', 'reward', 'market'].includes(run.phase.kind)) return reject(game, 'Not now');
-      const s = structuredClone(game);
+      const s = clone(game);
       if (!dropOne(s.run!, action.itemId)) return reject(game, 'Not in the backpack');
       return { state: s, events: [{ type: 'ItemDropped', payload: { itemId: action.itemId } }] };
     }
@@ -697,7 +699,7 @@ export function reduceGame(cat: Catalog, game: GameState, action: GameAction): G
       if (run.phase.kind !== 'items' || !run.itemOffers?.length) return reject(game, 'Nothing found');
       const itemId = run.itemOffers[0]!;
       if (action.type === 'takeItem' && !hasRoomFor(cat, run, itemId)) return reject(game, 'The backpack is full: drop something first');
-      const s = structuredClone(game);
+      const s = clone(game);
       const r = s.run!;
       if (action.type === 'takeItem') addItem(r, itemId);
       r.itemOffers = r.itemOffers!.slice(1);
@@ -794,7 +796,7 @@ export function runPayout(cat: Catalog, game: GameState): RunPayout | undefined 
 
 function closeRun(cat: Catalog, game: GameState, outcome: 'success' | 'extracted' | 'failed'): GameReduceResult {
   const pay = runPayout(cat, game)!;
-  const s = structuredClone(game);
+  const s = clone(game);
   const run = s.run!;
   const m = munusOf(cat, run);
   const d = s.domus;

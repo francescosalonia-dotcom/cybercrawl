@@ -1,0 +1,221 @@
+[
+  {
+    "id": "hold-the-sand",
+    "name": "Hold the Sand",
+    "text": "Keep half your Block between turns. Riposte 3.",
+    "keepBlockPct": 50,
+    "onTake": [
+      {
+        "op": "status",
+        "status": "riposte",
+        "stacks": 3
+      }
+    ]
+  },
+  {
+    "id": "tight-mesh",
+    "name": "Tight Mesh",
+    "text": "Your first Delay each turn also leaves Exposed for 4 ticks.",
+    "triggers": [
+      {
+        "on": "delay",
+        "effects": [
+          {
+            "op": "status",
+            "status": "exposed",
+            "stacks": 1,
+            "duration": 4
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "second-blade",
+    "name": "Second Blade",
+    "text": "Your first Blade card each turn hits again for 4. Lose 1 HP.",
+    "triggers": [
+      {
+        "on": "play",
+        "tag": "blade",
+        "attack": true,
+        "effects": [
+          {
+            "op": "damage",
+            "amount": 4
+          },
+          {
+            "op": "loseHp",
+            "amount": 1,
+            "to": "self"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-theatre",
+    "name": "Open Theatre",
+    "text": "Your first healing each turn also gives 5 Block.",
+    "triggers": [
+      {
+        "on": "heal",
+        "effects": [
+          {
+            "op": "block",
+            "amount": 5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "septic-edge",
+    "name": "Septic Edge",
+    "text": "The first Blade card each ally turn adds Bleed 3.",
+    "triggers": [
+      {
+        "on": "play",
+        "by": "crew",
+        "tag": "blade",
+        "attack": true,
+        "effects": [
+          {
+            "op": "status",
+            "status": "bleed",
+            "stacks": 3
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "house-blend",
+    "name": "House Blend",
+    "text": "Your first dose each turn gives an ally 12 less Stress.",
+    "doseRelief": 12
+  },
+  {
+    "id": "cold-open",
+    "name": "Cold Open",
+    "text": "The first card each turn that spends Clamor gives back 2.",
+    "triggers": [
+      {
+        "on": "spendClamor",
+        "effects": [
+          {
+            "op": "clamor",
+            "amount": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "held-note",
+    "name": "Held Note",
+    "text": "Once a turn, Stress you relieve becomes Block, up to 6 per ally.",
+    "reliefBlock": 6
+  },
+  {
+    "id": "call-and-response",
+    "name": "Call and Response",
+    "text": "At 10 Clamor, the first attack each ally turn deals +2 per hit.",
+    "triggers": [
+      {
+        "on": "play",
+        "by": "crew",
+        "attack": true,
+        "minClamor": 10,
+        "bonus": [
+          {
+            "op": "damage",
+            "amount": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "assembly-line",
+    "name": "Assembly Line",
+    "text": "Once a turn, losing a construct gives you 7 Block and a card.",
+    "triggers": [
+      {
+        "on": "constructLost",
+        "effects": [
+          {
+            "op": "block",
+            "amount": 7
+          },
+          {
+            "op": "draw",
+            "count": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "range-table",
+    "name": "Range Table",
+    "text": "Your constructs aim at the Marked and deal +3.",
+    "constructAim": 3
+  },
+  {
+    "id": "open-workshop",
+    "name": "Open Workshop",
+    "text": "Your first card on an ally each turn also gives 4 Block.",
+    "triggers": [
+      {
+        "on": "play",
+        "onAlly": true,
+        "effects": [
+          {
+            "op": "block",
+            "amount": 4
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "long-road",
+    "name": "Long Road",
+    "text": "Your first Delay each turn brings the next ally 1 tick closer.",
+    "triggers": [
+      {
+        "on": "delay",
+        "effects": [
+          {
+            "op": "accelerate",
+            "ticks": 1,
+            "to": "nextAlly"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "paper-trail",
+    "name": "Paper Trail",
+    "text": "The first Marked used each ally turn is not spent.",
+    "sparesMark": true
+  },
+  {
+    "id": "running-tab",
+    "name": "Running Tab",
+    "text": "The first time you pocket denars each turn, draw 1.",
+    "triggers": [
+      {
+        "on": "loot",
+        "effects": [
+          {
+            "op": "draw",
+            "count": 1
+          }
+        ]
+      }
+    ]
+  }
+]

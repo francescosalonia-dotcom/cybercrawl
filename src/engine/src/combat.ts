@@ -1,7 +1,11 @@
+import { clone } from './clone';
 import { AFFLICTIONS, VIRTUES } from './conditions';
+import { auras, comboHolds, cueFits, fresh, syncHolds, triggerFits, type HeldAura } from './combo';
 import { nextFloat, pick, rollD6, shuffle } from './rng';
 import { RULES } from './rules';
 import type {
+  AuraDef,
+  TriggerDef,
   ConstructDef,
   CardDef,
   ClassId,
@@ -30,13 +34,16 @@ interface Ctx {
   s: CombatState;
   cat: Catalog;
   ev: GameEvent[];
+  /** Builds B1: an aura is answering; its own effects set off no other. */
+  quiet?: boolean;
+  /** Builds B1: Stress taken off by the card being played. */
+  relieved?: number;
 }
 
 function emit(c: Ctx, type: string, payload: Record<string, unknown> = {}): void {
   c.ev.push({ type, payload: { tick: c.s.tick, ...payload } });
 }
 
-const clone = <T>(v: T): T => structuredClone(v);
 
 export function isUp(u: Unit | undefined): u is Unit {
   return !!u && !u.dead && !u.flatline && u.hp > 0;
@@ -175,7 +182,13 @@ export function createCombat(cat: Catalog, enc: EncounterDef): ReduceResult {
     // opening hand, every ally draws its first hand at combat start.
     const deck = s.units[a.unitId]!.deck!;
     // Tremor (§6.6): the first hand of each fight is one card short.
-    if (!a.openingHand) deck.hand.push(...deck.draw.splice(0, RULES.handSize - (a.scars?.includes('tremor') ? 1 : 0)));
+    if (!a.openingHand) {
+      const size = RULES.handSize - (a.scars?.includes('tremor') ? 1 : 0);
+      // Ready (builds B1): these cards are in the first hand, whatever the shuffle says.
+      const ready = deck.draw.filter((iid) => cardDef(c, iid).keywords.includes('ready')).slice(0, size);
+      deck.draw = deck.draw.filter((iid) => !ready.includes(iid));
+      deck.hand.push(...ready, ...deck.draw.splice(0, size - ready.length));
+    }
   }
 
   // Campaign L19: Field Rig (Faber passive): the fight opens with a construct already out.
@@ -193,7 +206,7 @@ export function createCombat(cat: Catalog, enc: EncounterDef): ReduceResult {
     const { unitId, every, first, rules } = enc.standingOrders;
     s.orders = { unitId, every, nextAt: first, rules: [...rules], index: 0 };
   }
-  for (const id of enc.rules ?? []) if (cat.rules[id]) (s.rules ??= []).push(structuredClone(cat.rules[id]!));
+  for (const id of enc.rules ?? []) if (cat.rules[id]) (s.rules ??= []).push(clone(cat.rules[id]!));
   emit(c, 'CombatStarted', { encounterId: enc.id });
   // Votives (campaign L6): combatStart effects, each ally as caster and target.
   for (const vid of s.votives ?? []) {
@@ -344,7 +357,7 @@ function imposeRule(c: Ctx, src: Unit | undefined, ruleId: Id, duration: number)
   const def = c.cat.rules[ruleId];
   if (!def) return;
   const expiresAt = c.s.tick + duration;
-  c.s.rules = [...(c.s.rules ?? []).filter((r) => r.id !== def.id), { ...structuredClone(def), ...(src ? { sourceId: src.id } : {}), expiresAt }];
+  c.s.rules = [...(c.s.rules ?? []).filter((r) => r.id !== def.id), { ...clone(def), ...(src ? { sourceId: src.id } : {}), expiresAt }];
   emit(c, 'RuleImposed', { rule: def.id, name: def.name, text: def.text, unitId: src?.id, expiresAt });
 }
 
@@ -397,6 +410,11 @@ function setTick(c: Ctx, t: number): void {
     if (p.expiresAt <= t) emit(c, 'ProgramExpired', { programId: p.programId, ownerId: p.ownerId });
   }
   c.s.programs = keep;
+  for (const u of Object.values(c.s.units))
+    if (u.stance?.expiresAt !== undefined && u.stance.expiresAt <= t) {
+      emit(c, 'StanceEnded', { unitId: u.id, stance: u.stance.id });
+      delete u.stance;
+    }
   endRules(c, (r) => r.expiresAt !== undefined && r.expiresAt <= t);
   c.s.recentPlays = c.s.recentPlays.filter((p) => t - p.tick <= RULES.recentPlaysWindow);
 }
@@ -406,11 +424,13 @@ function setTick(c: Ctx, t: number): void {
 /* ================================================================== */
 
 function tickDots(c: Ctx, u: Unit): void {
+  // Black Liver (builds B4): a Program can stop a poison from fading on enemies.
+  const frozen = u.side === 'enemy' ? auras(c.cat, c.s).map((h) => h.def.freezes) : [];
   const bleed = getStatus(u, 'bleed');
   if (bleed && bleed.stacks > 0) {
     const amount = bleed.stacks;
     applyRawDamage(c, undefined, u, amount, { ignoreBlock: false, cause: 'bleed' });
-    bleed.stacks -= 1;
+    if (!frozen.includes('bleed')) bleed.stacks -= 1;
     if (bleed.stacks <= 0) u.statuses = u.statuses.filter((st) => st !== bleed);
   }
   if (!isUp(u)) return;
@@ -418,7 +438,7 @@ function tickDots(c: Ctx, u: Unit): void {
   if (corrupt && corrupt.stacks > 0) {
     const amount = corrupt.stacks;
     applyRawDamage(c, undefined, u, amount, { ignoreBlock: true, cause: 'corrupt' });
-    corrupt.stacks -= 1;
+    if (!frozen.includes('corrupt')) corrupt.stacks -= 1;
     if (corrupt.stacks <= 0) u.statuses = u.statuses.filter((st) => st !== corrupt);
   }
 }
@@ -429,8 +449,10 @@ function startAllyTurn(c: Ctx, u: Unit): void {
   tickDots(c, u);
   if (!isUp(u) || c.s.result) return;
   if (u.block > 0) {
-    emit(c, 'BlockExpired', { unitId: u.id, amount: u.block });
-    u.block = 0;
+    // Hold the Sand (builds B3): the Stance keeps a share of it.
+    const kept = Math.floor((u.block * (stanceOf(c, u)?.keepBlockPct ?? 0)) / 100);
+    if (kept < u.block) emit(c, 'BlockExpired', { unitId: u.id, amount: u.block - kept });
+    u.block = kept;
   }
   for (const p of c.s.programs) {
     const def = c.cat.programs[p.programId];
@@ -476,6 +498,7 @@ function endTurnInternal(c: Ctx): void {
   // Honores M7: the Curfew catches whoever did too much this turn.
   for (const r of c.s.rules ?? []) if (r.curfew && a.tempoSpent > r.curfew.tempo && isUp(u)) addStatus(c, u, 'exposed', 1, r.curfew.exposedFor);
   emit(c, 'TurnEnded', { unitId: u.id, tempoSpent: a.tempoSpent, nextAt: u.nextAt });
+  if (isUp(u)) answer(c, 'turnEnd', u, [u], { tempoSpent: a.tempoSpent });
   // Discard, then draw the next hand right away: it stays visible until the unit acts again.
   if (u.deck && !u.flatline && !u.dead) drawCards(c, u, handDrawCount(u, c.s.rules));
   if (u.furor) {
@@ -504,7 +527,7 @@ function enemyTurn(c: Ctx, u: Unit): void {
   const targets = resolveIntentTargets(c, u, def);
   emit(c, 'IntentResolved', { unitId: u.id, intentId: def.id, targets: targets.map((t) => t.id) });
   for (const eff of def.effects) {
-    if (c.s.result) break;
+    if (c.s.result || !isUp(u)) break;
     applyEffectTo(c, u, eff.to === 'self' ? [u] : targets, eff, { fromEnemy: true, isAttack: def.kind === 'attack' });
   }
   if (!isUp(u) || c.s.result) return;
@@ -779,6 +802,10 @@ export function cardPlayability(
   }
   if (def.effects.some((e) => e.op === 'construct') && constructsUp(s) >= RULES.maxConstructs) return no(`Constructs full (${RULES.maxConstructs} out)`, cost);
   if (def.clamorCost && (s.clamor ?? 0) < def.clamorCost) return no(`Not enough Clamor (${def.clamorCost} needed, ${s.clamor ?? 0} now)`, cost);
+  if (def.lootCost && (s.loot ?? 0) < def.lootCost) return no(`Not enough pocketed (${def.lootCost} needed, ${Math.max(0, s.loot ?? 0)} now)`, cost);
+  if (def.needs?.clamor && (s.clamor ?? 0) < def.needs.clamor) return no(`The crowd is too quiet (${def.needs.clamor} Clamor needed, ${s.clamor ?? 0} now)`, cost);
+  if (def.needs?.constructs && constructsUp(s) < def.needs.constructs) return no(def.needs.constructs > 1 ? `Needs ${def.needs.constructs} constructs out` : 'No construct out', cost);
+  if (def.effects.some((e) => e.op === 'fire') && !shooters(cat, s).length) return no('No construct can act', cost);
   if (caster.afflictions.includes('fatalist') && givesBlock(def)) return no('Fatalist: no Block cards', cost);
   const install = def.effects.find((e) => e.op === 'install');
   if (install) {
@@ -862,7 +889,15 @@ function playCardInternal(
     tempoLeft: a && !opts.asReaction ? a.tempoLeft : undefined,
   });
   // Campaign L18: a Mimus card spends the crowd's Clamor as it is played.
-  if (def.clamorCost) changeClamor(c, -def.clamorCost, 'spent');
+  if (def.clamorCost) {
+    changeClamor(c, -def.clamorCost, 'spent');
+    answer(c, 'spendClamor', u, [u], { def });
+  }
+  // Builds B8: the Fence pays with what this fight has put in the crew's pockets.
+  if (def.lootCost) {
+    c.s.loot = (c.s.loot ?? 0) - def.lootCost;
+    emit(c, 'LootSpent', { unitId, denars: def.lootCost, total: c.s.loot });
+  }
 
   // Burned Fibula (§6.6): Net cards give 1 more Strain.
   // Pythia Fibula (L12): Program Strain ×1.5, rounded up.
@@ -876,17 +911,30 @@ function playCardInternal(
 
   // Sync (§5.3): another ally played a card with the tag within the window.
   let effects: Effect[] = def.effects.map((e) => ({ ...e }));
-  if (def.sync) {
-    const sync = def.sync;
-    const hit = c.s.recentPlays.some(
-      (p) => p.unitId !== unitId && p.tags.includes(sync.tag) && c.s.tick - p.tick <= sync.withinTicks,
-    );
-    if (hit) {
-      emit(c, 'SyncTriggered', { unitId, cardId, tag: sync.tag });
-      changeClamor(c, RULES.clamorSync + (u.traits?.includes('showman') ? RULES.clamorShowman : 0), 'sync');
-      effects = mergeBonus(effects, sync.bonus);
-    }
+  // Builds B1: the combo is read before anything the card does.
+  const combo = def.combo && comboHolds(c.cat, c.s, unitId, def, targetId) ? def.combo : undefined;
+  if (def.sync && syncHolds(c.s, unitId, def)) {
+    emit(c, 'SyncTriggered', { unitId, cardId, tag: def.sync.tag });
+    changeClamor(c, RULES.clamorSync + (u.traits?.includes('showman') ? RULES.clamorShowman : 0), 'sync');
+    effects = mergeBonus(effects, def.sync.bonus);
   }
+  if (combo) {
+    emit(c, 'ComboTriggered', { unitId, cardId, targetId, when: combo.when.is });
+    effects = mergeBonus(effects, combo.bonus);
+  }
+  // Builds B1: the Cue another client left for this card.
+  if (u.cue && cueFits(u.cue, def)) {
+    emit(c, 'CueTriggered', { unitId, cardId, fromId: u.cue.fromId, by: u.cue.cardId });
+    effects = mergeBonus(effects, u.cue.bonus);
+    delete u.cue;
+  }
+  // Builds B1: Stances and Programs that add to the card itself.
+  for (const h of auras(c.cat, c.s))
+    h.def.triggers?.forEach((t, i) => {
+      if (t.on !== 'play' || !t.bonus || !triggerFits(c.s, h, t, unitId, { def }) || !(t.always || useOnce(c, h, `t${i}`))) return;
+      emit(c, 'AuraAnswered', { aura: h.id, unitId: h.owner.id, actorId: unitId, on: 'play' });
+      effects = mergeBonus(effects, t.bonus);
+    });
 
   // Votives (campaign L6): the first attack of the fight carries the firstAttack effects.
   if (def.type === 'attack' && !c.s.attacked?.length && c.s.votives?.length) {
@@ -906,7 +954,9 @@ function playCardInternal(
     emit(c, 'CardFizzled', { unitId, cardId, reason: 'paranoid' });
   }
 
+  c.relieved = 0;
   if (!fizzled) {
+    const struck = new Set<Unit>();
     for (const eff of effects) {
       if (c.s.result) break;
       const targets = resolveEffectTargets(c, u, targetId, def, eff);
@@ -915,8 +965,12 @@ function playCardInternal(
         furor: !!u.furor,
         tags: def.tags,
         fromCard: true,
+        chosenId: targetId,
+        cardId: def.id,
       });
+      if (!eff.to || eff.to === 'target') for (const t of targets) struck.add(t);
     }
+    if (!c.s.result) answer(c, 'play', u, [...struck], { def });
   }
 
   c.s.recentPlays.push({ unitId, cardId: def.id, tick: c.s.tick, tags: def.tags.slice() });
@@ -951,14 +1005,14 @@ function mergeBonus(base: Effect[], bonus: Effect[]): Effect[] {
   const out = base.map((e) => ({ ...e })) as Effect[];
   for (const b of bonus) {
     if (b.op === 'damage') {
-      const d = out.find((e) => e.op === 'damage');
+      const d = out.find((e) => e.op === 'damage' && e.to === b.to);
       if (d && d.op === 'damage') {
         d.amount += b.amount;
         continue;
       }
     }
     if (b.op === 'block') {
-      const d = out.find((e) => e.op === 'block');
+      const d = out.find((e) => e.op === 'block' && e.to === b.to);
       if (d && d.op === 'block') {
         d.amount += b.amount;
         continue;
@@ -972,7 +1026,7 @@ function mergeBonus(base: Effect[], bonus: Effect[]): Effect[] {
 function resolveEffectTargets(c: Ctx, caster: Unit, chosen: Id | undefined, def: CardDef, eff: Effect): Unit[] {
   const allies = upAllies(c);
   const to = eff.to ?? 'target';
-  if (eff.op === 'draw' || eff.op === 'install' || eff.op === 'addGlitch' || eff.op === 'alert' || eff.op === 'clamor' || eff.op === 'construct' || eff.op === 'loot') return [caster];
+  if (eff.op === 'draw' || eff.op === 'install' || eff.op === 'addGlitch' || eff.op === 'alert' || eff.op === 'clamor' || eff.op === 'construct' || eff.op === 'loot' || eff.op === 'stance' || eff.op === 'choir' || eff.op === 'fire' || eff.op === 'scrap') return [caster];
   switch (to) {
     case 'self':
       return [caster];
@@ -990,6 +1044,12 @@ function resolveEffectTargets(c: Ctx, caster: Unit, chosen: Id | undefined, def:
       const l = allies.slice().sort((a, b) => a.hp - b.hp || a.slot - b.slot)[0];
       return allies.filter((a) => a !== l);
     }
+    case 'nextAlly':
+      return nextAlly(c, caster);
+    case 'otherEnemies':
+      return enemiesOf(c.s).filter((e) => isUp(e) && e.id !== chosen);
+    case 'constructs':
+      return allies.filter((a) => a.construct);
     default:
       break;
   }
@@ -1022,16 +1082,20 @@ interface EffectMeta {
   fromItem?: boolean;
   /** Honores M3: a card in the source's hand (capstone bonuses count only here). */
   fromCard?: boolean;
+  cardId?: Id;
+  /** Builds B1: the unit the player picked (Spread the Rot copies from it). */
+  chosenId?: Id;
 }
 
 function applyEffectTo(c: Ctx, src: Unit | undefined, targets: Unit[], eff: Effect, meta: EffectMeta): void {
   const bonus = (key: NumericMod): number => (meta.fromCard && src ? modSum(c.cat, src, key) : 0);
   switch (eff.op) {
     case 'damage': {
+      const amount = eff.amount + (eff.scale ? Math.min(eff.scale.max, Math.floor(eff.scale.mult * (eff.scale.per === 'relieved' ? (c.relieved ?? 0) : (src?.block ?? 0)))) : 0);
       for (const t of targets) {
         const hits = eff.hits ?? 1;
         const hpBefore = t.hp;
-        for (let h = 0; h < hits && isUp(t) && !c.s.result; h++) dealHit(c, src, t, eff.amount, meta);
+        for (let h = 0; h < hits && isUp(t) && !c.s.result; h++) dealHit(c, src, t, amount, meta);
         if (eff.killBelowPct !== undefined && isUp(t) && t.hp < (t.maxHp * eff.killBelowPct) / 100) {
           emit(c, 'Executed', { unitId: t.id, threshold: eff.killBelowPct });
           t.hp = 0;
@@ -1042,7 +1106,10 @@ function applyEffectTo(c: Ctx, src: Unit | undefined, targets: Unit[], eff: Effe
         // Riposte (Honores M4): once per attack effect, whatever the number of hits.
         const back = getStatus(t, 'riposte')?.stacks ?? 0;
         if (back && meta.fromCard && meta.isAttack && src && isUp(src) && isUp(t) && !c.s.result) applyRawDamage(c, t, src, scaledDamage(c.s, back), { ignoreBlock: false, cause: 'riposte' });
+        // Builds B3: a client with Riposte hands an enemy's blow back, unscaled.
+        if (back && meta.fromEnemy && meta.isAttack && t.side === 'ally' && src && isUp(src) && isUp(t) && !c.s.result) applyRawDamage(c, t, src, back, { ignoreBlock: false, cause: 'riposte' });
       }
+      if (meta.fromEnemy && meta.isAttack && src && targets[0]?.side === 'ally') answer(c, 'struck', targets[0], [src]);
       break;
     }
     case 'block':
@@ -1055,16 +1122,21 @@ function applyEffectTo(c: Ctx, src: Unit | undefined, targets: Unit[], eff: Effe
         t.hp = Math.min(t.maxHp, t.hp + eff.amount);
         emit(c, 'Healed', { unitId: t.id, amount: t.hp - before, hpAfter: t.hp });
       }
+      if (meta.fromCard) answer(c, 'heal', src, targets);
       break;
     case 'delay':
       for (const t of targets) if (isUp(t)) delayUnit(c, t, eff.ticks + (t.side === 'enemy' ? bonus('delayBonus') : 0));
+      if (meta.fromCard) answer(c, 'delay', src, targets.filter((t) => t.side === 'enemy'));
       break;
     case 'accelerate':
       // Shattered Knee (§6.6): the caster's Accelerate is worth 1 less.
       for (const t of targets) if (isUp(t)) accelerateUnit(c, t, Math.max(0, eff.ticks - (src?.scars.includes('shattered-knee') ? 1 : 0)));
       break;
     case 'interrupt':
-      for (const t of targets) if (isUp(t)) interruptUnit(c, t);
+      {
+        const stopped = targets.filter((t) => isUp(t) && interruptUnit(c, t));
+        if (stopped.length && meta.fromCard) answer(c, 'interrupt', src, stopped);
+      }
       break;
     case 'status':
       for (const t of targets) if (isUp(t)) addStatus(c, t, eff.status, eff.stacks + (t.side === 'enemy' && (eff.status === 'bleed' || eff.status === 'corrupt') ? bonus('poisonBonus') : 0), eff.duration);
@@ -1085,14 +1157,28 @@ function applyEffectTo(c: Ctx, src: Unit | undefined, targets: Unit[], eff: Effe
     case 'draw':
       for (const t of targets) drawCards(c, t, eff.count);
       break;
-    case 'stress':
+    case 'stress': {
+      const held = meta.fromCard && src && !c.quiet ? auras(c.cat, c.s).filter((h) => h.owner.id === src.id) : [];
+      const dose = eff.amount > 0 && targets.some((t) => t.id !== src?.id) ? held.find((h) => h.def.doseRelief && fresh(c.s, h, 'dose')) : undefined;
+      if (dose) useOnce(c, dose, 'dose');
+      const cover = eff.amount < 0 ? held.find((h) => h.def.reliefBlock && fresh(c.s, h, 'relief')) : undefined;
       for (const t of targets) {
         if (t.dead) continue;
+        const was = t.stress;
         // Garum Filter (§6.5, L12): Stress from consumables is halved.
         const mult = meta.fromItem && eff.amount > 0 ? modsOf(c.cat, t).reduce((m, x) => m * (x.itemStressMult ?? 1), 1) : 1;
-        changeStress(c, t, Math.floor(eff.amount * mult) - (eff.amount < 0 ? bonus('reliefBonus') : 0), 'effect');
+        const eased = dose && t.id !== src?.id ? Math.max(0, eff.amount - dose.def.doseRelief!) : eff.amount;
+        changeStress(c, t, Math.floor(eased * mult) - (eff.amount < 0 ? bonus('reliefBonus') : 0), 'effect');
+        const off = Math.max(0, was - t.stress);
+        if (eff.amount < 0) c.relieved = (c.relieved ?? 0) + off;
+        // Held Note (builds B6): what the voice takes off turns into Block.
+        if (cover && off && isUp(t)) {
+          if (fresh(c.s, cover, 'relief')) useOnce(c, cover, 'relief');
+          gainBlock(c, t, Math.min(off, cover.def.reliefBlock!));
+        }
       }
       break;
+    }
     case 'loseHp':
       for (const t of targets) if (isUp(t)) applyRawDamage(c, src, t, eff.amount, { ignoreBlock: true, cause: 'self' });
       break;
@@ -1146,6 +1232,7 @@ function applyEffectTo(c: Ctx, src: Unit | undefined, targets: Unit[], eff: Effe
     case 'loot':
       c.s.loot = (c.s.loot ?? 0) + eff.denars;
       emit(c, 'LootPocketed', { unitId: src?.id, denars: eff.denars, total: c.s.loot });
+      if (meta.fromCard && src) answer(c, 'loot', src, [src]);
       break;
     case 'rule':
       imposeRule(c, src, eff.rule, eff.duration);
@@ -1202,7 +1289,133 @@ function applyEffectTo(c: Ctx, src: Unit | undefined, targets: Unit[], eff: Effe
     case 'echo':
       playShade(c, src, targets, meta);
       break;
+    case 'cue':
+      for (const t of targets) {
+        if (!isUp(t) || t.side !== 'ally' || t.construct) continue;
+        t.cue = { ...(eff.tag ? { tag: eff.tag } : {}), bonus: clone(eff.bonus), fromId: src?.id ?? t.id, cardId: meta.cardId ?? '' };
+        emit(c, 'CueSet', { unitId: t.id, fromId: src?.id, tag: eff.tag });
+      }
+      break;
+    case 'stance': {
+      const def = c.cat.stances[eff.stance];
+      if (!def || !src) break;
+      // It holds until another replaces it, a Flatline or the end of the fight, unless the card says for how long.
+      src.stance = { id: def.id, ...(eff.duration ? { expiresAt: c.s.tick + eff.duration } : {}) };
+      emit(c, 'StanceTaken', { unitId: src.id, stance: def.id, expiresAt: src.stance.expiresAt });
+      for (const e of def.onTake ?? []) applyEffectTo(c, src, [src], e, {});
+      break;
+    }
+    case 'burst':
+      for (const t of targets) burst(c, t, eff);
+      break;
+    case 'spread': {
+      const from = meta.chosenId ? c.s.units[meta.chosenId] : undefined;
+      const stacks = Math.ceil((((from && getStatus(from, eff.status)?.stacks) || 0) * eff.pct) / 100);
+      if (stacks) for (const t of targets) if (isUp(t)) addStatus(c, t, eff.status, stacks);
+      break;
+    }
+    case 'choir':
+      for (const p of c.s.programs.filter((x) => x.ownerId === src?.id)) {
+        p.expiresAt += eff.ticks;
+        emit(c, 'ProgramExtended', { programId: p.programId, ownerId: p.ownerId, expiresAt: p.expiresAt });
+        for (const a of upAllies(c).filter((x) => !x.construct)) for (const e of c.cat.programs[p.programId]?.onAllyTurnStart ?? []) applyEffectTo(c, src, [a], e, {});
+      }
+      break;
+    case 'fire': {
+      const line = shooters(c.cat, c.s);
+      for (const u of eff.all ? line : line.slice(0, 1)) for (let n = 0; n < (eff.times ?? 1) && !c.s.result; n++) constructActs(c, u);
+      break;
+    }
+    case 'scrap': {
+      const line = Object.values(c.s.units)
+        .filter((u) => u.construct && isUp(u))
+        .sort((a, b) => constructWorth(c.cat, a) - constructWorth(c.cat, b) || a.hp - b.hp);
+      for (const u of eff.all ? line : line.slice(0, 1)) {
+        loseConstruct(c, u, true);
+        if (eff.blast && !c.s.result) applyEffectTo(c, src, enemiesOf(c.s).filter(isUp), { op: 'damage', amount: eff.blast }, { isAttack: true });
+      }
+      break;
+    }
   }
+}
+
+/* ================================================================== */
+/* Builds B1: Stances, Programs that answer, bursts, constructs on call */
+/* ================================================================== */
+
+function stanceOf(c: Ctx, u: Unit): AuraDef | undefined {
+  return u.stance ? c.cat.stances[u.stance.id] : undefined;
+}
+
+/** Marks a once-per-turn part of an aura as used; false when it already was. */
+function useOnce(c: Ctx, h: HeldAura, key: string): boolean {
+  if (!fresh(c.s, h, key)) return false;
+  h.mem.spent = { ...h.mem.spent, [key]: c.s.turn };
+  return true;
+}
+
+/** Every Stance and Program with something to say about what `actor` just did to `targets`. */
+function answer(c: Ctx, on: TriggerDef['on'], actor: Unit | undefined, targets: Unit[], info: { def?: CardDef; tempoSpent?: number } = {}): void {
+  if (c.quiet || !actor || actor.side !== 'ally' || !targets.length || c.s.result) return;
+  c.quiet = true;
+  for (const h of auras(c.cat, c.s))
+    h.def.triggers?.forEach((t, i) => {
+      if (t.on !== on || !t.effects || !triggerFits(c.s, h, t, actor.id, info) || !(t.always || useOnce(c, h, `t${i}`))) return;
+      emit(c, 'AuraAnswered', { aura: h.id, unitId: h.owner.id, actorId: actor.id, on });
+      for (const eff of t.effects) {
+        if (c.s.result) break;
+        const to = eff.to === 'self' ? [h.owner] : eff.to === 'nextAlly' ? nextAlly(c, actor) : targets;
+        applyEffectTo(c, actor, to, eff, { isAttack: info.def?.type === 'attack', ...(info.def ? { tags: info.def.tags } : {}) });
+      }
+    });
+  c.quiet = false;
+}
+
+/** The client who acts next, the caster aside. */
+function nextAlly(c: Ctx, caster: Unit): Unit[] {
+  return upAllies(c)
+    .filter((a) => !a.construct && a.id !== caster.id)
+    .sort((a, b) => a.nextAt - b.nextAt || a.slot - b.slot)
+    .slice(0, 1);
+}
+
+function burst(c: Ctx, t: Unit, eff: Extract<Effect, { op: 'burst' }>): void {
+  let left = eff.max;
+  for (const id of eff.statuses) {
+    const st = getStatus(t, id);
+    if (!st || !isUp(t)) continue;
+    let dmg = 0;
+    if (eff.how === 'tick') {
+      for (let n = 0; n < (eff.times ?? 1) && st.stacks > 0; n++) dmg += st.stacks--;
+    } else {
+      dmg = eff.how === 'all' ? (st.stacks * (st.stacks + 1)) / 2 : st.stacks * (eff.per ?? 1);
+      st.stacks = 0;
+    }
+    if (st.stacks <= 0) t.statuses = t.statuses.filter((x) => x !== st);
+    dmg = Math.min(dmg, left);
+    left -= dmg;
+    if (dmg > 0) applyRawDamage(c, undefined, t, dmg, { ignoreBlock: id === 'corrupt', cause: id });
+  }
+}
+
+/** How much a construct does when it acts: orders which one fires first and which one is scrap. */
+function constructWorth(cat: Catalog, u: Unit): number {
+  return (cat.constructs[u.defId]?.effects ?? []).reduce((n, e) => n + (e.op === 'damage' ? 2 * e.amount * (e.hits ?? 1) : e.op === 'heal' ? e.amount : 0), 0);
+}
+
+/** Constructs that can act, the strongest first. */
+function shooters(cat: Catalog, s: CombatState): Unit[] {
+  return Object.values(s.units)
+    .filter((u) => u.construct && isUp(u) && !!cat.constructs[u.defId]?.effects?.length)
+    .sort((a, b) => constructWorth(cat, b) - constructWorth(cat, a) || b.hp - a.hp);
+}
+
+function loseConstruct(c: Ctx, u: Unit, scrapped = false): void {
+  // L19: a construct is scrap at 0 HP: no Flatline, no Toll, no Stress for the crew.
+  Object.assign(u, { dead: true, hp: 0, block: 0, statuses: [] });
+  emit(c, 'ConstructDestroyed', { unitId: u.id, ...(scrapped ? { scrapped } : {}) });
+  const builder = u.builtBy ? c.s.units[u.builtBy] : undefined;
+  if (isUp(builder)) answer(c, 'constructLost', builder, [builder]);
 }
 
 /** Hierophant of Dis (Honores M9): the last enemy that fell gets up, once each; elites and bosses stay down. */
@@ -1299,7 +1512,10 @@ function dealHit(c: Ctx, src: Unit | undefined, t: Unit, base: number, meta: Eff
   const marked = getStatus(t, 'marked');
   if (marked && marked.stacks > 0) {
     dmg += RULES.markedBonus;
-    marked.stacks -= 1;
+    // Paper Trail (builds B8): the first Marked of an ally turn is not spent.
+    const spare = src?.side === 'ally' && t.side === 'enemy' ? auras(c.cat, c.s).find((h) => h.def.sparesMark && fresh(c.s, h, 'mark')) : undefined;
+    if (spare) useOnce(c, spare, 'mark');
+    else marked.stacks -= 1;
     if (marked.stacks <= 0) t.statuses = t.statuses.filter((st) => st !== marked);
   }
   // A duel (Honores M4): the duellist hits its client harder.
@@ -1354,12 +1570,7 @@ function applyRawDamage(
 
 function onZeroHp(c: Ctx, t: Unit): void {
   if (t.construct) {
-    // L19: a construct is scrap at 0 HP: no Flatline, no Toll, no Stress for the crew.
-    t.dead = true;
-    t.hp = 0;
-    t.block = 0;
-    t.statuses = [];
-    emit(c, 'ConstructDestroyed', { unitId: t.id });
+    loseConstruct(c, t);
   } else if (t.side === 'enemy') {
     t.dead = true;
     t.block = 0;
@@ -1387,6 +1598,8 @@ function flatline(c: Ctx, u: Unit): void {
   u.hp = 0;
   u.block = 0;
   u.statuses = [];
+  delete u.cue;
+  delete u.stance;
   // Gladiator Imago (§8.6, L13): the first Flatline of the munus holds on longer.
   const boon = c.s.boons?.toll ?? 0;
   if (boon) delete c.s.boons!.toll;
@@ -1493,12 +1706,12 @@ function accelerateUnit(c: Ctx, t: Unit, ticks: number): void {
   emit(c, 'Accelerated', { unitId: t.id, ticks: before - t.nextAt, nextAt: t.nextAt });
 }
 
-function interruptUnit(c: Ctx, t: Unit): void {
-  if (t.side !== 'enemy' || !t.intent) return;
+function interruptUnit(c: Ctx, t: Unit): boolean {
+  if (t.side !== 'enemy' || !t.intent) return false;
   const cur = intentDef(c.cat, t.intent.intentId);
   if (!cur.heavy) {
     emit(c, 'InterruptIgnored', { unitId: t.id, intentId: cur.id });
-    return;
+    return false;
   }
   const pat = patternOf(c.cat, t);
   const len = pat.length || 1;
@@ -1513,6 +1726,7 @@ function interruptUnit(c: Ctx, t: Unit): void {
   changeClamor(c, RULES.clamorInterrupt + (actor?.traits?.includes('showman') ? RULES.clamorShowman : 0), 'interrupt');
   silenceOrders(c, t);
   selectIntentTarget(c, t);
+  return true;
 }
 
 function addGlitch(c: Ctx, u: Unit, glitch: Id, count: number): void {
@@ -1805,6 +2019,7 @@ function deployConstruct(c: Ctx, src: Unit | undefined, constructId: Id): void {
     resolveStepsCrossed: 0,
     reactionDebt: 0,
     construct: true,
+    ...(src ? { builtBy: src.id } : {}),
     ...(every ? { actsEvery: every } : {}),
   };
   c.s.units[id] = u;
@@ -1812,7 +2027,10 @@ function deployConstruct(c: Ctx, src: Unit | undefined, constructId: Id): void {
   for (const eff of def.onDeploy ?? []) applyEffectTo(c, u, [u], eff, {});
 }
 
-function constructTargets(c: Ctx, def: ConstructDef): Unit[] {
+/** Range Table (builds B7): the builder's Stance aims its constructs. */
+const aimOf = (c: Ctx, u: Unit): number | undefined => (u.builtBy && c.s.units[u.builtBy] ? stanceOf(c, c.s.units[u.builtBy]!)?.constructAim : undefined);
+
+function constructTargets(c: Ctx, u: Unit, def: ConstructDef): Unit[] {
   switch (def.target) {
     case 'allEnemies':
       return enemiesOf(c.s).filter(isUp);
@@ -1823,7 +2041,9 @@ function constructTargets(c: Ctx, def: ConstructDef): Unit[] {
     }
     case 'weakestEnemy':
     default: {
-      const e = enemiesOf(c.s).filter(isUp).sort((a, b) => a.hp - b.hp || a.slot - b.slot)[0];
+      const up = enemiesOf(c.s).filter(isUp);
+      const marked = aimOf(c, u) === undefined ? [] : up.filter((x) => hasStatus(x, 'marked'));
+      const e = (marked.length ? marked : up).sort((a, b) => a.hp - b.hp || a.slot - b.slot)[0];
       return e ? [e] : [];
     }
   }
@@ -1837,13 +2057,19 @@ function constructTurn(c: Ctx, u: Unit): void {
     emit(c, 'BlockExpired', { unitId: u.id, amount: u.block });
     u.block = 0;
   }
+  constructActs(c, u);
+  if (isUp(u)) u.nextAt = c.s.tick + (u.actsEvery ?? 1);
+}
+
+/** What the construct does when it acts, on its own tick or on call (Fire Order). */
+function constructActs(c: Ctx, u: Unit): void {
   const def = c.cat.constructs[u.defId]!;
-  const targets = constructTargets(c, def);
+  const aim = aimOf(c, u) ?? 0;
+  const targets = constructTargets(c, u, def);
   emit(c, 'ConstructActed', { unitId: u.id, targets: targets.map((t) => t.id) });
   const isAttack = (def.effects ?? []).some((e) => e.op === 'damage');
   for (const eff of def.effects ?? []) {
     if (c.s.result) break;
-    applyEffectTo(c, u, targets, eff, { isAttack });
+    applyEffectTo(c, u, targets, eff.op === 'damage' ? { ...eff, amount: eff.amount + aim } : eff, { isAttack });
   }
-  if (isUp(u)) u.nextAt = c.s.tick + (u.actsEvery ?? 1);
 }

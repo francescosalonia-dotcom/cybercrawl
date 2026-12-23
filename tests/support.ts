@@ -56,3 +56,13 @@ export function readKey(s: CombatState, key: string): unknown {
       return getStatus(u, field as never)?.stacks ?? 0;
   }
 }
+
+/** The 60 cards added for the builds (docs/BUILDS-PLAN.md §3). */
+export const BUILD_CARDS = [
+  'gladiator.hold-the-sand', 'gladiator.scutum-slam', 'gladiator.last-wall', 'gladiator.tight-mesh', 'gladiator.drag-under', 'gladiator.haul-in', 'gladiator.second-blade', 'gladiator.twin-cuts', 'gladiator.red-mist', 'gladiator.net-and-shield', 'gladiator.open-guard',
+  'augur.black-liver', 'augur.entrails', 'augur.spread-the-rot', 'augur.read-the-end', 'augur.open-templum', 'augur.numen-choir', 'augur.storm-reading', 'augur.overvolt', 'augur.rot-ward', 'augur.relay', 'augur.arc-infection',
+  'medicus.open-theatre', 'medicus.clamp-and-go', 'medicus.septic-edge', 'medicus.hemlock-drip', 'medicus.open-vein', 'medicus.full-dose', 'medicus.house-blend', 'medicus.warm-up', 'medicus.leech-line', 'medicus.nightshade-rush', 'medicus.smelling-salts',
+  'mimus.cold-open', 'mimus.crowd-surf', 'mimus.held-note', 'mimus.hum', 'mimus.requiem', 'mimus.call-and-response', 'mimus.the-whole-city', 'mimus.power-ballad', 'mimus.protest-song',
+  'faber.assembly-line', 'faber.strip-for-parts', 'faber.last-order', 'faber.range-table', 'faber.fire-order', 'faber.open-workshop', 'faber.keen-edge', 'faber.crew-the-gun', 'faber.shared-optics',
+  'speculator.long-road', 'speculator.from-the-dark', 'speculator.paper-trail', 'speculator.open-file', 'speculator.name-the-target', 'speculator.running-tab', 'speculator.hired-knife', 'speculator.cut-the-lights', 'speculator.sell-the-file',
+];

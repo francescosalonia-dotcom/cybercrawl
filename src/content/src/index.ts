@@ -64,6 +64,8 @@ import laresData from './data/munera/lares.json';
 import tutorialData from './data/munera/tutorial.json';
 import intents from './data/intents.json';
 import programs from './data/programs.json';
+import stances from './data/stances.json';
+import buildsData from './data/builds.json';
 import glossaryData from './data/glossary.json';
 import scars from './data/scars.json';
 import scarTextsData from './data/scar-texts.json';
@@ -92,6 +94,7 @@ import {
   intentSchema,
   munusSchema,
   programSchema,
+  stanceSchema,
   fieldRuleSchema,
 } from './schema';
 
@@ -116,6 +119,7 @@ export function buildCatalog(): Catalog {
     enemies: byId(z.array(enemySchema).parse(enemies), 'enemy') as Catalog['enemies'],
     constructs: byId(z.array(constructSchema).parse(constructsData), 'construct') as Catalog['constructs'],
     programs: byId(z.array(programSchema).parse(programs), 'program') as Catalog['programs'],
+    stances: byId(z.array(stanceSchema).parse(stances), 'stance') as Catalog['stances'],
     rules: byId(z.array(fieldRuleSchema).parse(fieldRules), 'rule') as Catalog['rules'],
     classes: byId(z.array(classSchema).parse(classes), 'class') as Catalog['classes'],
     conditions: byId(z.array(conditionSchema).parse(conditions), 'condition'),
@@ -201,8 +205,11 @@ export function buildCatalog(): Catalog {
   for (const c of Object.values(cat.cards))
     for (const e of c.effects) {
       if (e.op === 'install' && !cat.programs[e.program]) problems.push(`card ${c.id}: unknown program ${e.program}`);
+      if (e.op === 'stance' && !cat.stances[e.stance]) problems.push(`card ${c.id}: unknown stance ${e.stance}`);
       if (e.op === 'addGlitch' && !cat.cards[e.glitch]) problems.push(`card ${c.id}: unknown glitch ${e.glitch}`);
     }
+  for (const c of Object.values(cat.cards))
+    for (const b of c.builds ?? []) if (builds[b]?.classId !== c.classId) problems.push(`card ${c.id}: unknown build ${b}`);
   if (problems.length) throw new Error(`Content errors:\n- ${problems.join('\n- ')}`);
   for (const raw of Object.values(rawEncounters)) {
     const enc = parseEncounter(raw, cat);
@@ -281,6 +288,18 @@ export type EncounterKey = keyof typeof rawEncounters;
 export function loadEncounter(key: EncounterKey, cat: Catalog): EncounterDef {
   return parseEncounter(rawEncounters[key], cat);
 }
+
+/** The three builds of each class (docs/BUILDS-PLAN.md §3): names and one line on how each plays. */
+export interface BuildDef {
+  id: string;
+  name: string;
+  classId: string;
+  text: string;
+}
+export const builds: Record<string, BuildDef> = byId(
+  z.array(z.strictObject({ id: z.string(), name: z.string().max(16), classId: z.string(), text: z.string().max(80) })).parse(buildsData),
+  'build',
+);
 
 export interface GlossaryEntry {
   id: string;

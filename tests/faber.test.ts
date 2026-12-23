@@ -1,7 +1,7 @@
 import { loadEncounter, loadNewGame } from '@aes/content';
 import { applyEffects, constructsUp, eventAvailable, newGame, recruitClasses, RULES, type CombatState, type EncounterDef, type GameEvent } from '@aes/engine';
 import { describe, expect, it } from 'vitest';
-import { cardInHand, catalog, engine, play, step } from './support';
+import { BUILD_CARDS, cardInHand, catalog, engine, play, step } from './support';
 
 /** The opening fight with a Faber in the Augur's place, holding `hand`. */
 function withFaber(hand: string[]) {
@@ -23,6 +23,8 @@ function runUntil(s: CombatState, until: (e: GameEvent) => boolean, max = 80): {
 }
 
 const constructs = (s: CombatState) => Object.values(s.units).filter((u) => u.construct);
+
+const NEW = new Set(BUILD_CARDS);
 
 describe('Faber and constructs (campaign L19, GDD §6.2)', () => {
   it('Field Rig: the Faber opens the fight with a Scrap Drone that acts every 4 ticks', () => {
@@ -80,12 +82,12 @@ describe('Faber and constructs (campaign L19, GDD §6.2)', () => {
     if (r.state.result === 'defeat') expect(clientsUp).toBe(false);
   });
 
-  it('the Faber has 16 cards: 4 Core, 6 Loadout, 6 Prototype (3 common, 2 uncommon, 1 rare)', () => {
+  it('the Faber has 25 cards: 4 Core, 6 Loadout, 6 Prototype (3 common, 2 uncommon, 1 rare) and 9 for its builds', () => {
     const cards = Object.values(catalog.cards).filter((c) => c.classId === 'faber' && !c.baseId);
-    expect(cards.length).toBe(16);
+    expect(cards.length).toBe(25);
     expect(cards.filter((c) => c.source === 'core').length).toBe(4);
     expect(cards.filter((c) => c.source === 'loadout').length).toBe(6);
-    const proto = cards.filter((c) => c.source === 'prototype');
+    const proto = cards.filter((c) => c.source === 'prototype' && !NEW.has(c.id));
     expect(proto.map((c) => c.rarity).sort()).toEqual(['common', 'common', 'common', 'rare', 'uncommon', 'uncommon']);
   });
 

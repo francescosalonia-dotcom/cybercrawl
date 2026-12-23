@@ -1,7 +1,7 @@
 import { loadNewGame } from '@aes/content';
 import { drawBundles, drawOffer, fromSave, mapOf, newGame, offersFor, reduceGame, RULES, type GameState, type NodeDef } from '@aes/engine';
 import { describe, expect, it } from 'vitest';
-import { catalog } from './support';
+import { BUILD_CARDS, catalog } from './support';
 
 const ok = (g: GameState, a: Parameters<typeof reduceGame>[2]) => {
   const r = reduceGame(catalog, g, a);
@@ -70,7 +70,7 @@ describe('Prototype rarity (campaign L5, GDD §7.6)', () => {
     }
   });
 
-  it('a normal fight gives one offer, an elite two, all Prototypes', () => {
+  it('a normal fight gives one offer, an elite two, never a Core card', () => {
     const g = onMap();
     const normal = winAt(g, 'combat');
     expect(normal.run!.phase.kind).toBe('reward');
@@ -78,7 +78,7 @@ describe('Prototype rarity (campaign L5, GDD §7.6)', () => {
     const elite = mapOf(catalog, g.run!).nodes.some((n) => n.type === 'elite') ? winAt(g, 'elite') : undefined;
     if (elite) expect(elite.run!.offers).toHaveLength(2);
     for (const o of [...normal.run!.offers, ...(elite?.run!.offers ?? [])])
-      for (const id of o.bundles.flatMap((b) => b.cards)) expect(catalog.cards[id]!.source).toBe('prototype');
+      for (const id of o.bundles.flatMap((b) => b.cards)) expect(['prototype', 'loadout']).toContain(catalog.cards[id]!.source);
   });
 
   it('the Lustrum Target guarantees a Rare; a contract Target gives two offers', () => {
@@ -116,9 +116,9 @@ describe('Prototype rarity (campaign L5, GDD §7.6)', () => {
     expect(ok(m, { type: 'skipCard' }).state.run!.phase.kind).toBe('map');
   });
 
-  it('each class has six Prototypes: three common, two uncommon, one rare', () => {
+  it('each class of the trio has six Prototypes (three common, two uncommon, one rare) besides the 11 cards of its builds', () => {
     for (const cls of ['gladiator', 'augur', 'medicus']) {
-      const protos = Object.values(catalog.cards).filter((c) => !c.baseId && c.classId === cls && c.source === 'prototype');
+      const protos = Object.values(catalog.cards).filter((c) => !c.baseId && c.classId === cls && c.source === 'prototype' && !BUILD_CARDS.includes(c.id));
       expect(protos.map((c) => c.rarity).sort()).toEqual(['common', 'common', 'common', 'rare', 'uncommon', 'uncommon']);
     }
   });

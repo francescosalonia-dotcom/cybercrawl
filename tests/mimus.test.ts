@@ -1,7 +1,7 @@
 import { loadEncounter, loadNewGame } from '@aes/content';
 import { newGame, recruitClasses, reduceGame, RULES, type EncounterDef, type GameState } from '@aes/engine';
 import { describe, expect, it } from 'vitest';
-import { cardInHand, catalog, engine, play, step } from './support';
+import { BUILD_CARDS, cardInHand, catalog, engine, play, step } from './support';
 
 /** The opening fight with a Mimus in the Augur's place, holding `hand`. */
 function withMimus(hand: string[], talents?: string[]) {
@@ -15,6 +15,8 @@ const ok = (g: GameState, a: Parameters<typeof reduceGame>[2]) => {
   if (r.events[0]?.type === 'ActionRejected') throw new Error(String(r.events[0].payload.reason));
   return r;
 };
+
+const NEW = new Set(BUILD_CARDS);
 
 describe('Mimus (campaign L18, GDD §6.2)', () => {
   it('Stage Presence: a fight with the Mimus starts at 3 Clamor; Histrio Voice adds 2', () => {
@@ -60,12 +62,12 @@ describe('Mimus (campaign L18, GDD §6.2)', () => {
     expect(after.units.medicus!.nextAt).toBe(Math.max(after.tick + 1, before - 3));
   });
 
-  it('the Mimus has 16 cards: 4 Core, 6 Loadout, 6 Prototype (3 common, 2 uncommon, 1 rare)', () => {
+  it('the Mimus has 25 cards: 4 Core, 6 Loadout, 6 Prototype (3 common, 2 uncommon, 1 rare) and 9 for its builds', () => {
     const cards = Object.values(catalog.cards).filter((c) => c.classId === 'mimus' && !c.baseId);
-    expect(cards.length).toBe(16);
+    expect(cards.length).toBe(25);
     expect(cards.filter((c) => c.source === 'core').length).toBe(4);
     expect(cards.filter((c) => c.source === 'loadout').length).toBe(6);
-    const proto = cards.filter((c) => c.source === 'prototype');
+    const proto = cards.filter((c) => c.source === 'prototype' && !NEW.has(c.id));
     expect(proto.map((c) => c.rarity).sort()).toEqual(['common', 'common', 'common', 'rare', 'uncommon', 'uncommon']);
   });
 

@@ -26,10 +26,10 @@ export function rollRarity(rng: RngState, alert: number): Rarity {
   return 'common';
 }
 
-/** Prototype cards of a class by rarity (the pool). */
+/** Advanced cards of a class by rarity (the pool): every card that is neither Core nor from an implant (builds B0). */
 export function prototypePool(cat: Catalog, classId: ClassId, rarity: Rarity): Id[] {
   return Object.values(cat.cards)
-    .filter((c) => !c.baseId && c.source === 'prototype' && c.classId === classId && c.rarity === rarity)
+    .filter((c) => !c.baseId && (c.source === 'prototype' || c.source === 'loadout') && c.classId === classId && c.rarity === rarity)
     .map((c) => c.id);
 }
 
@@ -65,14 +65,23 @@ export function drawOffer(cat: Catalog, game: GameState, run: RunState, rng: Rng
   return drawCards(cat, shuffle(rng, [...classes]), run.alert, rng, false);
 }
 
+/** The cards that start a class's builds, one each (docs/BUILDS-PLAN.md §2.1). */
+export function anchorsOf(cat: Catalog, classId: ClassId): Id[] {
+  return Object.values(cat.cards)
+    .filter((c) => c.anchor && !c.baseId && c.classId === classId)
+    .map((c) => c.id);
+}
+
 /**
  * A won fight's offer (C90): three cards of their own class for each living client. `rareFirst` puts a
  * Rare in every bundle (the Lustrum Target). Mutates `rng`.
  */
-export function drawBundles(cat: Catalog, game: GameState, run: RunState, rng: RngState, rareFirst = false): OfferBundle[] {
+export function drawBundles(cat: Catalog, game: GameState, run: RunState, rng: RngState, rareFirst = false, anchors = false): OfferBundle[] {
   return run.party.flatMap((m) => {
     const classId = m.dead ? undefined : classOf(game, m);
-    const cards = classId ? drawCards(cat, [classId], run.alert, rng, rareFirst) : [];
+    // Builds B0: the first offer of a munus puts the class's three anchors on the table (plan P2),
+    // unless the client already brings one in the kit.
+    const cards = !classId ? [] : anchors && !m.deck.some((c) => cat.cards[c.defId]?.anchor) && anchorsOf(cat, classId).length ? anchorsOf(cat, classId) : drawCards(cat, [classId], run.alert, rng, rareFirst);
     return cards.length ? [{ characterId: m.characterId, cards }] : [];
   });
 }

@@ -10,6 +10,7 @@ import {
   type CombatState,
   type createEngine,
 } from '@aes/engine';
+import { planTurn } from './planner';
 import { nextFloat } from './rand';
 
 type Eng = ReturnType<typeof createEngine>;
@@ -70,6 +71,9 @@ function expectedDamage(cat: Catalog, defId: string): number {
   return cat.cards[defId]!.effects.reduce((sum, e) => {
     if (e.op === 'damage') return sum + e.amount * (e.hits ?? 1);
     if (e.op === 'status' && (e.status === 'bleed' || e.status === 'corrupt')) return sum + (e.stacks * (e.stacks + 1)) / 2;
+    // Builds B1: poison cashed in now, constructs on call.
+    if (e.op === 'burst') return sum + e.max * 0.4;
+    if (e.op === 'fire') return sum + 7 * (e.times ?? 1);
     // Campaign L19: a construct that shoots is worth about two of its volleys.
     if (e.op === 'construct') return sum + 2 * (cat.constructs[e.constructId]?.effects ?? []).reduce((d, x) => d + (x.op === 'damage' ? x.amount : 0), 0);
     return sum;
@@ -93,19 +97,8 @@ export const greedyBot: Bot = (s, eng) => {
   return act(best.o, weakestEnemy(s, best.o.targets));
 };
 
-/** Uses Interrupt on heavy intents, Marked before big hits, heals and blocks when threatened. */
-export const heuristicBot: Bot = (s, eng) => {
-  const r = reactionIfNeeded(s, eng);
-  if (r) return r;
-  const cat = eng.catalog;
-  const opts = options(s, eng);
-  const me = s.units[s.active!.unitId]!;
-  const enemies = enemiesOf(s).filter(isUp);
-  const heavy = enemies.find((e) => e.intent && cat.intents[e.intent.intentId]?.heavy);
-  const byDef = (id: string) => opts.find((o) => o.defId === id);
-
-  // Campaign L21: the backpack is used like a player would: a Crash Kit on a Flatlined ally,
-  // a calming item on a client close to breaking.
+/** Campaign L21: the backpack is used like a player would: a Crash Kit on a Flatlined ally, a calming item on a client close to breaking. */
+function useItems(s: CombatState, cat: Catalog): CombatAction | undefined {
   for (const it of s.items ?? []) {
     if (it.qty <= 0) continue;
     const use = cat.items[it.itemId]?.use;
@@ -118,6 +111,22 @@ export const heuristicBot: Bot = (s, eng) => {
       if (t && t.stress >= 60) return { type: 'useItem', itemId: it.itemId, targetId: t.id };
     }
   }
+  return undefined;
+}
+
+/** Uses Interrupt on heavy intents, Marked before big hits, heals and blocks when threatened. */
+export const heuristicBot: Bot = (s, eng) => {
+  const r = reactionIfNeeded(s, eng);
+  if (r) return r;
+  const cat = eng.catalog;
+  const opts = options(s, eng);
+  const me = s.units[s.active!.unitId]!;
+  const enemies = enemiesOf(s).filter(isUp);
+  const heavy = enemies.find((e) => e.intent && cat.intents[e.intent.intentId]?.heavy);
+  const byDef = (id: string) => opts.find((o) => o.defId === id);
+
+  const item = useItems(s, cat);
+  if (item) return item;
 
   // Interrupt a heavy intent with any card that can (Somnus; Drown Out, L18).
   const stop = opts.find((o) => cat.cards[o.defId]!.effects.some((e) => e.op === 'interrupt') && heavy && o.targets.includes(heavy.id));
@@ -146,6 +155,16 @@ export const heuristicBot: Bot = (s, eng) => {
   // Campaign L19 (Faber): keep the construct line full.
   const build = opts.find((o) => cat.cards[o.defId]!.effects.some((e) => e.op === 'construct'));
   if (build && constructsUp(s) < RULES.maxConstructs) return act(build);
+
+  // Builds B1: a Stance or a lasting Program goes up early in the turn, a Cue goes to whoever acts next.
+  const setup = opts.find((o) => {
+    const def = cat.cards[o.defId]!;
+    return def.anchor && def.effects.every((e) => (e.op === 'stance' ? !me.stance : e.op === 'install' ? s.programs.length < 2 && !s.programs.some((p) => p.programId === e.program) : true));
+  });
+  if (setup && s.active!.tempoLeft >= setup.cost + 2) return act(setup);
+  const cue = opts.find((o) => cat.cards[o.defId]!.effects.some((e) => e.op === 'cue'));
+  const mate = cue && cue.targets.map((id) => s.units[id]!).filter((u) => u.id !== me.id && !u.construct && !u.cue && u.stress < 70).sort((a, b) => a.nextAt - b.nextAt)[0];
+  if (cue && mate) return act(cue, mate.id);
 
   const ping = byDef('augur.ping');
   const focus = weakestEnemy(s, enemies.map((e) => e.id));
@@ -180,6 +199,9 @@ export const heuristicBot: Bot = (s, eng) => {
  */
 export const mixedBot: Bot = (s, eng, rand) => (rand() < 0.5 ? heuristicBot : greedyBot)(s, eng, rand);
 
-export const BOTS = { random: randomBot, greedy: greedyBot, mixed: mixedBot, heuristic: heuristicBot } as const;
+/** Builds B0: plans the whole turn and sees combos, Cues and Stances (planner.ts). */
+export const comboBot: Bot = (s, eng) => reactionIfNeeded(s, eng) ?? useItems(s, eng.catalog) ?? planTurn(s, eng);
+
+export const BOTS = { random: randomBot, greedy: greedyBot, mixed: mixedBot, heuristic: heuristicBot, combo: comboBot } as const;
 export type BotName = keyof typeof BOTS;
 export { nextFloat };
