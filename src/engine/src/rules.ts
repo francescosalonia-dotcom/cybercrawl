@@ -264,6 +264,15 @@ export const RULES = {
   purgeLegioAt: 30,
   purgeInvidiaAt: 60,
   purgeAlliance: -15,
+  /** §8.4 Numinet Eclipse (Honores M11, PROVISIONAL): segments per Data Run completed, extra after a Praetorship by faith,
+      per Interlude of Lustrum III; full, programs give +2 Strain (rules.json) and digital Curio tests lose this much. */
+  eclipsePerDataRun: 2,
+  eclipseFaith: 1,
+  eclipsePerInterlude: 1,
+  eclipseCurio: 2,
+  /** Raise the Dead (H11): what the Catacombs ask for a fallen client, once per client. */
+  raiseDebt: 1000,
+  raiseMens: 10,
   /** PROVISIONAL (Interlude I3): extra alliance at Comitia I for the patron whose Opus the house finished. */
   comitiaOpusAlliance: 10,
   /** Redesign I4: tesserae the Interlude bot puts into the Opera each night (sim only). PROVISIONAL */

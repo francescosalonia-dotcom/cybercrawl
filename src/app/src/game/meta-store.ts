@@ -131,6 +131,12 @@ export const useMeta = create<MetaStore>((set, get) => ({
           const varro = g.domus.roster.find((c) => c.classId === 'gladiator');
           if (varro) Object.assign(varro, { classId: 'speculator', stats: { ...cls.stats }, baseDeck: [...cls.starterDeck] });
         }
+        // ?fallen=1: two of the crew are dead, for the Catacombs (Honores M11, screen tests only).
+        if (q.has('fallen'))
+          for (const c of g.domus.roster.slice(1, 3)) {
+            c.status = 'dead';
+            (g.domus.manes ??= []).push({ characterId: c.id, name: c.name, classId: c.classId, level: 3, lastWords: 'Tell the house I was on time.', lustrum: 2 });
+          }
         // ?scene=<id>: that story scene waits (Honores M6, screen tests only).
         const story = q.get('scene');
         if (story && catalog.scenes[story]) g.domus.scene = story;
@@ -207,6 +213,8 @@ function devHouse(lustrum: number, munus: number): GameState {
   g.profile.lifetime.munusZeroAttempts = 1;
   g.domus.lustrum = Math.max(1, Math.min(3, lustrum)) as 1 | 2 | 3;
   g.domus.cursus.munus = Math.max(0, Math.min(3, munus));
+  // Honores M11: what the house has learned by Lustrum III (the Lares's own Opus).
+  if (lustrum >= 3) g.domus.flags.transferKnown = true;
   // Honores M2: the last munus of Lustrum III waits for its road.
   if (lustrum >= 3 && g.domus.cursus.munus === 3) {
     g.domus.cursus.comitia = { '1': 'collegia', '2': 'crowd' };

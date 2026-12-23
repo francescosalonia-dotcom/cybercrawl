@@ -240,7 +240,7 @@ La colonna **G3** dice quanto la fetta dipende dal playtest del Lustrum I: **no*
 |---|---|---|---|---|
 | **M9** ✓ | Nemici di Tevere e Catacombe | 8 nemici, 2 élite, *Execute the Fallen*, Engram Shade, 16 incontri | Come M4; senza Manes la Shade usa una carta di riserva | numeri |
 | **M10** ✓ | Contratti ed eventi | 5 contratti, 10 eventi, 4 Curio | Come M5 | no |
-| **M11** | Domus, Catacombe e verità | Eclipse, Catacombe con *Raise the Dead*, 5 Opere, 12 carte, scelte dei munera 10 e 11, rivelazione della Lares | Un caduto torna una volta sola; test sui flag | no |
+| **M11** ✓ | Domus, Catacombe e verità | Eclipse, Catacombe con *Raise the Dead*, 5 Opere, 12 carte, scelte dei munera 10 e 11, rivelazione della Lares | Un caduto torna una volta sola; test sui flag | no |
 | **M12** | Bilanciamento dei munera 9–11 | Taratura, `sim:endings` v0 | Fasce H9 | **sì** |
 
 ### Tappa I · I finali (Gate 5)

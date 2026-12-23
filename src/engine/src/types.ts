@@ -224,6 +224,8 @@ export interface FieldRuleDef {
   curfew?: { tempo: number; exposedFor: number };
   /** Honores M7 (Silence): every new hand draws this many cards less. */
   drawLess?: number;
+  /** Honores M11 (Eclipse): every program gives this much more Strain. */
+  programStrain?: number;
 }
 
 /** A rule in force now: its def copied in, so the state stays self-contained. */
@@ -416,6 +418,8 @@ export interface EncounterDef {
   crowdVote?: { unitId: Id; every: number };
   /** Honores M7: this enemy proclaims a rule (Standing Order) at tick `first`, then every `every` ticks, in rotation. */
   standingOrders?: { unitId: Id; first: number; every: number; rules: Id[] };
+  /** Honores M11: rules in force from the first tick to the last (the Eclipse); no enemy owns them. */
+  rules?: Id[];
   /** Honores M0: enemy HP and damage multiplier (contracts replayed in a later Lustrum). Absent = 1. */
   enemyScale?: number;
 }

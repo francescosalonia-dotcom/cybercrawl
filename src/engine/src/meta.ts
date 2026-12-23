@@ -52,6 +52,8 @@ export interface Character {
   hook?: string;
   /** Campaign L13: talents chosen at levels 2, 4 and 6 (§6.3). */
   talents?: Id[];
+  /** Honores M11 (H11): already brought back once from the Catacombs. */
+  raised?: boolean;
   /** Campaign L12: implants fitted (§6.5); `pegged` = on the Claudia's pledge, taken back at a missed Kalends. */
   implants?: Array<{ id: Id; kind: 'ferro' | 'aurum'; pegged?: boolean }>;
 }
@@ -254,6 +256,8 @@ export type TesseraBand = 'complication' | 'costly' | 'success' | 'exceptional';
 export interface LocationDef {
   id: Id;
   name: string;
+  /** Honores M11: the place opens with this Lustrum and is not on the map before. */
+  lustrum?: number;
   /** Presentation only (Interlude redesign I1): pin on the city panorama (normalized), place art, host. */
   view?: {
     pin: [number, number];
@@ -273,7 +277,7 @@ export interface LocationActionDef {
   stat?: keyof Stats;
   cost?: { components?: number; denars?: number };
   /** Needs a pending Prototype (Stabilize) or a collection card (Upgrade) as target (Fabrica). */
-  target?: 'prototype' | 'card' | 'implant' | 'fitted' | 'scar';
+  target?: 'prototype' | 'card' | 'implant' | 'fitted' | 'scar' | 'fallen';
   /** Shown but closed in this build, with the reason. */
   closed?: string;
   /** One line per band for the screen. */
@@ -313,7 +317,9 @@ export type InterludeEffect =
   /** Redesign I3: the acting client's class rare Prototype joins the collection. */
   | { op: 'collectRare' }
   /** Redesign I3: every implant on the Claudia's pledge is the house's for good. */
-  | { op: 'unpeg' };
+  | { op: 'unpeg' }
+  /** Catacombs (Honores M11): the chosen fallen client comes back, once. */
+  | { op: 'raiseDead' };
 
 export interface GameState {
   /** Shape version of GameState itself (save migrations are keyed on SaveFile.version). */
@@ -659,7 +665,7 @@ export type GameAction =
   | { type: 'burnTessera'; tesseraId: Id; pay: 'denars' | 'mens'; dir: 1 | -1 }
   /** Interlude: use a tessera on a location action; `characterId` for the house tessera, `prototypeIndex` for the Fabrica. */
   | { type: 'investOpus'; tesseraId: Id; opusId: Id; characterId?: Id }
-  | { type: 'assignTessera'; tesseraId: Id; actionId: Id; characterId?: Id; prototypeIndex?: number; cardId?: Id; implantId?: Id; pegged?: boolean; scarId?: Id }
+  | { type: 'assignTessera'; tesseraId: Id; actionId: Id; characterId?: Id; prototypeIndex?: number; cardId?: Id; implantId?: Id; pegged?: boolean; scarId?: Id; fallenId?: Id }
   /** Honores M1 (H4): buy back RULES.payPrincipalStep of one creditor's principal, any time in an Interlude. */
   | { type: 'payPrincipal'; creditor: Faction }
   | { type: 'payKalends' }
@@ -751,6 +757,8 @@ export interface CurioDef {
   /** One or two short sentences shown before the choice. */
   text: string;
   stat: keyof Stats;
+  /** Honores M11: runs on the Numinet; harder while the Eclipse lasts. */
+  digital?: boolean;
   art?: string;
   complication: CurioOutcome;
   costly: CurioOutcome;

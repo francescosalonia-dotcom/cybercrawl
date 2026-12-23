@@ -4,7 +4,7 @@
  * Most bite at the start of an Interlude; the rest are read where they apply (Kalends, contracts,
  * Voice tests, the first Flatline of a munus). Helpers mutate the clone they are given.
  */
-import { advanceClock, CLOCK, clockFull } from './clocks';
+import { advanceClock, CLOCK, clockFull, eclipseOn } from './clocks';
 import { shiftAlliance } from './alliances';
 import { removeImplant } from './chrome';
 import type { GameState } from './meta';
@@ -12,7 +12,7 @@ import { nextInt } from './rng';
 import { RULES } from './rules';
 import type { Catalog, Faction, GameEvent } from './types';
 
-export type Threshold = 'devotio' | 'mutiny' | 'unrest' | 'breakdown' | 'ataraxia' | 'invidia40' | 'sabotage' | 'vendetta' | 'tribune' | 'patrician' | 'wealth' | 'uprising' | 'purge';
+export type Threshold = 'devotio' | 'mutiny' | 'unrest' | 'breakdown' | 'ataraxia' | 'invidia40' | 'sabotage' | 'vendetta' | 'tribune' | 'patrician' | 'wealth' | 'uprising' | 'purge' | 'eclipse';
 
 /** The thresholds the house stands on now. */
 export function activeThresholds(game: GameState): Threshold[] {
@@ -31,6 +31,7 @@ export function activeThresholds(game: GameState): Threshold[] {
   if (g.denars > RULES.wealthAbove) out.push('wealth');
   if (clockFull(game, CLOCK.uprising)) out.push('uprising');
   if (game.domus.flags.purge) out.push('purge');
+  if (eclipseOn(game)) out.push('eclipse');
   return out;
 }
 
@@ -113,6 +114,8 @@ export function interludeThresholds(cat: Catalog, s: GameState): GameEvent[] {
     out.push(...advanceClock(s, CLOCK.uprising, 1));
     if (clockFull(s, CLOCK.uprising)) d.flags.uprising = true;
   }
+  // §8.4 (Honores M11): in Lustrum III the Numinet dims on its own.
+  if (d.lustrum === 3) out.push(...advanceClock(s, CLOCK.eclipse, RULES.eclipsePerInterlude));
   // §8.4 (Honores M6): the Praetorian Purge, for a house close to the Legio or too loud.
   const steps = d.lustrum < 2 ? 0 : purgeSteps(s);
   if (steps) {

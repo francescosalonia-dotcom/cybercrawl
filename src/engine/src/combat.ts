@@ -193,6 +193,7 @@ export function createCombat(cat: Catalog, enc: EncounterDef): ReduceResult {
     const { unitId, every, first, rules } = enc.standingOrders;
     s.orders = { unitId, every, nextAt: first, rules: [...rules], index: 0 };
   }
+  for (const id of enc.rules ?? []) if (cat.rules[id]) (s.rules ??= []).push(structuredClone(cat.rules[id]!));
   emit(c, 'CombatStarted', { encounterId: enc.id });
   // Votives (campaign L6): combatStart effects, each ally as caster and target.
   for (const vid of s.votives ?? []) {
@@ -869,7 +870,8 @@ function playCardInternal(
   const strain =
     Math.ceil((def.strain ?? 0) * progMult) +
     (def.tags.includes('net') && u.scars.includes('burned-fibula') ? 1 : 0) +
-    (u.flawed?.includes(def.baseId ?? def.id) ? 1 : 0);
+    (u.flawed?.includes(def.baseId ?? def.id) ? 1 : 0) +
+    (def.type === 'program' ? (c.s.rules ?? []).reduce((n, r) => n + (r.programStrain ?? 0), 0) : 0);
   if (strain) changeStress(c, u, strain, 'strain');
 
   // Sync (§5.3): another ally played a card with the tag within the window.

@@ -1,5 +1,5 @@
 /** Adapter: Interlude state → view model (tesserae, locations, Prototypes, Kalends). Pure; no rules here. */
-import { openOpera, opusProgress, OPUS_STEP, activeThresholds, testStat, chromeLoad, imagoProblem, talentChoices, implantProblem, actionClosed, actionComponents, bandFor, hireProblem, householdUpkeep, kalendsToPay, livingClients, RULES, standInsDue, starterTrioTerms, upgradableInCollection, type Catalog, type GameState, type Stats, type TesseraBand } from '@aes/engine';
+import { openOpera, opusProgress, OPUS_STEP, activeThresholds, testStat, chromeLoad, imagoProblem, talentChoices, implantProblem, raiseProblem, placeOpen, actionClosed, actionComponents, bandFor, hireProblem, householdUpkeep, kalendsToPay, livingClients, RULES, standInsDue, starterTrioTerms, upgradableInCollection, type Catalog, type GameState, type Stats, type TesseraBand } from '@aes/engine';
 import { GAUGE_LABEL } from './present-event';
 
 export const BAND_LABEL: Record<TesseraBand, string> = {
@@ -56,7 +56,7 @@ export interface ActionVM {
   needsPrototype: boolean;
   needsCard: boolean;
   /** Campaign L12: needs an implant from the catalogue, one fitted on the client, or one of their Scars. */
-  needs?: 'implant' | 'fitted' | 'scar';
+  needs?: 'implant' | 'fitted' | 'scar' | 'fallen';
   free: boolean;
   bands?: Array<{ band: TesseraBand; range: string; text: string }>;
   times: number;
@@ -112,6 +112,8 @@ export interface InterludeVM {
     engrams: Array<{ name: string; card: string }>;
     imagines: Array<{ id: string; name: string; branch: string; cost: number; text: string; owned: boolean; blocked?: string }>;
   };
+  /** Catacombs (Honores M11): the fallen, and why one cannot come back. */
+  fallen: Array<{ id: string; name: string; className: string; level: number; blocked?: string }>;
   /** Gauge thresholds in force (campaign L14, §9.1). */
   thresholds: Array<{ id: string; label: string; text: string; bad: boolean }>;
   /** Campaign L18 (D6): a class unlocked by the last munus. */
@@ -143,6 +145,7 @@ const THRESHOLD: Record<string, { label: string; text: string; bad: boolean }> =
   wealth: { label: 'RICH', text: 'Over 5,000 denars: Invidia +2 at each Kalends.', bad: true },
   uprising: { label: 'UPRISING', text: 'The Subura is in revolt and closed.', bad: true },
   purge: { label: 'PURGE', text: 'The Curia and the Collegia hire nobody until the next munus is over.', bad: true },
+  eclipse: { label: 'ECLIPSE', text: 'The Numinet is dark: programs +2 Strain, digital Curios −2.', bad: true },
 };
 
 const ORIGIN = { nexus: 'NEXUS', auctoratus: 'AUCTORATUS', vet: 'VET' } as const;
@@ -190,12 +193,13 @@ export function buildInterlude(cat: Catalog, g: GameState): InterludeVM | undefi
         fit: Object.fromEntries(Object.keys(cat.implants).map((id) => [id, implantProblem(cat, c, id)])),
       })),
     implants: Object.values(cat.implants).map((i) => ({ id: i.id, name: i.name, slot: i.slot.toUpperCase(), kind: i.kind, load: i.load, price: i.price, text: i.text })),
-    locations: Object.values(cat.locations).map((l) => ({
+    locations: Object.values(cat.locations).filter((l) => placeOpen(g, l)).map((l) => ({
       id: l.id,
       name: l.name,
       ...(l.view ? { view: l.view } : {}),
       ...(l.actions.length && l.actions.every((a) => actionClosed(g, a)) ? { shut: actionClosed(g, l.actions[0]!)! } : {}),
       waiting:
+        (l.id === 'catacombe' && g.domus.roster.some((c) => !raiseProblem(g, c.id))) ||
         (l.id === 'fabrica' && g.domus.prototypes.length > 0) ||
         (l.id === 'atrium' && ((il.recruits?.length ?? 0) > 0 || livingClients(g).some((c) => talentChoices(cat, c).length > 0))),
       actions: l.actions.map((a) => ({
@@ -207,7 +211,7 @@ export function buildInterlude(cat: Catalog, g: GameState): InterludeVM | undefi
         ...(actionClosed(g, a) ? { closed: actionClosed(g, a)! } : {}),
         needsPrototype: a.target === 'prototype',
         needsCard: a.target === 'card',
-        ...(a.target === 'implant' || a.target === 'fitted' || a.target === 'scar' ? { needs: a.target } : {}),
+        ...(a.target === 'implant' || a.target === 'fitted' || a.target === 'scar' || a.target === 'fallen' ? { needs: a.target } : {}),
         free: !a.stat && !actionClosed(g, a),
         ...(a.bandText ? { bands: (['complication', 'costly', 'success', 'exceptional'] as const).map((b) => ({ band: b, range: RANGES[b], text: a.bandText![b] })) } : {}),
         times: il.done.filter((d) => d === a.id).length,
@@ -271,6 +275,9 @@ export function buildInterlude(cat: Catalog, g: GameState): InterludeVM | undefi
         return { id: i.id, name: i.name, branch: i.branch.toUpperCase(), cost: i.cost, text: i.text, owned, ...(blocked ? { blocked } : {}) };
       }),
     },
+    fallen: g.domus.roster
+      .filter((c) => c.status === 'dead')
+      .map((c) => ({ id: c.id, name: c.name, className: cat.classes[c.classId]?.name ?? c.classId, level: g.domus.manes?.find((m) => m.characterId === c.id)?.level ?? c.level, ...(raiseProblem(g, c.id) ? { blocked: raiseProblem(g, c.id)! } : {}) })),
     thresholds: activeThresholds(g).map((id) => ({ id, ...THRESHOLD[id]! })),
     ...(il.unlocked ? { unlocked: cat.classes[il.unlocked]?.name ?? il.unlocked } : {}),
     talents: livingClients(g)

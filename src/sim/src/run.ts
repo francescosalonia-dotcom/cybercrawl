@@ -1,7 +1,7 @@
 /**
  * Whole-run bot (plan §3.9): plays a munus through reduceGame with a combat bot and simple policies.
  */
-import { createEngine, emergencyExtractor, hasImago, hireProblem, kalendsToPay, livingClients, openOpera, opusProblem, reachableNodes, reduceGame, RULES, talentChoices, type Catalog, type GameAction, type GameState, type GameEvent } from '@aes/engine';
+import { createEngine, emergencyExtractor, hasImago, hireProblem, kalendsToPay, livingClients, openOpera, opusProblem, raiseProblem, reachableNodes, reduceGame, RULES, talentChoices, type Catalog, type GameAction, type GameState, type GameEvent } from '@aes/engine';
 import { BOTS, type BotName } from './bots';
 import { nextFloat } from './rand';
 
@@ -238,6 +238,13 @@ export function playInterlude(cat: Catalog, start: GameState): { game: GameState
       const pick = offers.find((o) => o.r.price <= spare() && !hireProblem(game, o.r));
       if (pick) step({ type: 'hire', index: pick.i });
     }
+  }
+  // Honores M11 policy: a house short of hands that hired nobody brings one of its fallen back.
+  const back = livingClients(game).length < 3 ? game.domus.roster.find((c) => !raiseProblem(game, c.id)) : undefined;
+  if (back && game.domus.lustrum === 3 && active().length) {
+    const t = game.domus.interlude?.tesserae.filter((x) => !x.used && x.quality !== 'burned').sort((x, y) => y.value - x.value)[0];
+    const who = t && (t.ownerId === 'domus' ? active()[0]?.id : t.ownerId);
+    if (t && who) step({ type: 'assignTessera', tesseraId: t.id, actionId: 'catacombe.raise', characterId: who, fallenId: back.id });
   }
   // Redesign I4 policy: up to RULES.botOperaPerInterlude tesserae into the Opera, only on a roll that
   // moves it (4+, a costly success at worst). It finishes what it started before opening anything new, skips an Opus it can no

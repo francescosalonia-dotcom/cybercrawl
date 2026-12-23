@@ -7,7 +7,7 @@
 import type { GameState } from './meta';
 import type { GameEvent, Id } from './types';
 
-export const CLOCK = { exactores: 'exactores-arrive', uprising: 'collegia-uprising', ledger: 'fathers-ledger', purge: 'praetorian-purge' } as const;
+export const CLOCK = { exactores: 'exactores-arrive', uprising: 'collegia-uprising', ledger: 'fathers-ledger', purge: 'praetorian-purge', eclipse: 'numinet-eclipse' } as const;
 
 /** Move a clock by `delta` segments (clamped to 0..segments). Unknown clocks are ignored. */
 export function advanceClock(s: GameState, clockId: Id, delta: number): GameEvent[] {
@@ -19,6 +19,11 @@ export function advanceClock(s: GameState, clockId: Id, delta: number): GameEven
   const events: GameEvent[] = [{ type: 'ClockAdvanced', payload: { clockId, from: before, to: c.filled, segments: c.segments } }];
   if (c.filled === c.segments && before < c.segments) events.push({ type: 'ClockFilled', payload: { clockId } });
   return events;
+}
+
+/** Numinet Eclipse (§8.4, Honores M11): while its clock is full the net is dark, in every fight and every digital Curio. */
+export function eclipseOn(s: GameState): boolean {
+  return s.domus.lustrum > 0 && clockFull(s, CLOCK.eclipse);
 }
 
 export function clockFull(s: GameState, clockId: Id): boolean {

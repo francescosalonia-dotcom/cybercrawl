@@ -9,7 +9,7 @@ import { applyEffects, eventAvailable } from './events';
 import { applyInterludeEffects, drawDomusEvents, reduceDomus, startInterlude } from './domus';
 import { advanceOpus, openOpera, registerOpera } from './opera';
 import { runStanding, shiftAlliance } from './alliances';
-import { advanceClock } from './clocks';
+import { advanceClock, CLOCK, eclipseOn } from './clocks';
 import { ALERT, alertLootMult, lockdown, patrolEncounter, reinforce, startingAlert } from './alert';
 import { contractOffers } from './cursus';
 import { chooseScene } from './scenes';
@@ -154,6 +154,7 @@ export function encounterFromRun(cat: Catalog, game: GameState, enc: EncounterDe
     ...enc,
     seed,
     ...(Object.keys(boons).length ? { boons } : {}),
+    ...(eclipseOn(game) ? { rules: ['eclipse'] } : {}),
     ...(items.length ? { items } : {}),
     ...(run.votives?.length ? { votives: [...run.votives] } : {}),
     allies,
@@ -874,6 +875,9 @@ function closeRun(cat: Catalog, game: GameState, outcome: 'success' | 'extracted
     // Every munus of a Lustrum counts, won, extracted or lost (§7.9, §6.8).
     d.cursus.munus += 1;
   }
+  // §8.4 (Honores M11): every Data Run completed from Lustrum II dims the Numinet, more for a house raised by faith.
+  if (outcome === 'success' && m.kind === 'dataRun' && d.lustrum >= 2)
+    events.push(...advanceClock(s, CLOCK.eclipse, RULES.eclipsePerDataRun + (d.flags['comitia2-faith'] ? RULES.eclipseFaith : 0)));
   // L15: the footage of the munus can be sold at the Forum until the next one.
   if (run.clamor?.fights) d.flags.footage = Math.round(meanClamor(run));
   else delete d.flags.footage;
