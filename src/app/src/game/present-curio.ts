@@ -1,11 +1,13 @@
 /** Curio adapter (campaign L7): who can try it, the odds in plain words, and the result. */
-import { curioTesters, type Catalog, type GameState } from '@aes/engine';
+import { curioStat, curioTesters, eclipseOn, RULES, type Catalog, type GameState } from '@aes/engine';
 
 export interface CurioVM {
   name: string;
   text: string;
   stat: string;
   artKey: string;
+  /** Honores M11: why this digital Curio is harder now. */
+  eclipse?: string;
   testers: Array<{ id: string; name: string; stat: number; spent: boolean; odds: string }>;
   result?: { who: string; line: string; band: string; text: string };
 }
@@ -33,11 +35,12 @@ export function buildCurio(cat: Catalog, g: GameState): CurioVM | undefined {
     text: def.text,
     stat: def.stat.toUpperCase(),
     artKey: def.art ?? 'bg.curio.room',
+    ...(def.digital && eclipseOn(g) ? { eclipse: `Eclipse: the net is dark, ${RULES.eclipseCurio} less for everyone.` } : {}),
     testers: run.party
       .filter((m) => !m.dead)
       .map((m) => {
         const ch = g.domus.roster.find((c) => c.id === m.characterId)!;
-        return { id: ch.id, name: name(ch.id), stat: ch.stats[def.stat], spent: !free.has(ch.id), odds: odds(ch.stats[def.stat]) };
+        return { id: ch.id, name: name(ch.id), stat: curioStat(g, def, ch.id), spent: !free.has(ch.id), odds: odds(curioStat(g, def, ch.id)) };
       }),
     ...(res ? { result: { who: name(res.characterId), line: `${res.roll} + ${res.stat} = ${res.total}`, band: BAND[res.band] ?? res.band, text: res.text } } : {}),
   };

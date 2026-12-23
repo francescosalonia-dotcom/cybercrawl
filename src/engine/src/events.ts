@@ -15,6 +15,8 @@ import type { Catalog, ClassId, GameEvent, Id } from './types';
 export function readPath(game: GameState, path: string): number | boolean | undefined {
   // Honores M1: the whole debt, over every creditor (requirements of the Consul).
   if (path === 'debt.total') return game.domus.debt.reduce((n, l) => n + l.principal, 0);
+  // Honores M11: how far a world clock has gone (`clock.numinet-eclipse`).
+  if (path.startsWith('clock.')) return game.domus.clocks.find((c) => c.id === path.slice(6))?.filled;
   let cur: unknown = game;
   for (const k of path.split('.')) {
     if (cur === null || typeof cur !== 'object') return undefined;

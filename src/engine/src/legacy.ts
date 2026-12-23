@@ -48,6 +48,31 @@ export function mourn(cat: Catalog, s: GameState, ch: Character, mem: RunMember,
   return out;
 }
 
+/** Why a fallen client cannot be raised now (Honores M11, H11), or undefined. */
+export function raiseProblem(game: GameState, id: Id | undefined): string | undefined {
+  const ch = game.domus.roster.find((c) => c.id === id);
+  if (!ch || ch.status !== 'dead') return 'Pick one of the fallen';
+  if (ch.raised) return 'Nobody comes back twice';
+  if (game.domus.roster.filter((c) => c.status !== 'dead' && c.status !== 'gone').length >= RULES.rosterMax) return 'The house is full';
+  return undefined;
+}
+
+/** Raise the Dead (H11): the client as they first came, level 1 and Core cards; the Engram stays. Mutates the clone. */
+export function raiseDead(cat: Catalog, s: GameState, id: Id): GameEvent[] {
+  if (raiseProblem(s, id)) return [];
+  const d = s.domus;
+  const ch = d.roster.find((c) => c.id === id)!;
+  const cls = cat.classes[ch.classId]!;
+  Object.assign(ch, { level: 1, xp: 0, stats: { ...cls.stats }, traits: [], scars: [], afflictions: [], stressCarry: 0, baseDeck: [...cls.starterDeck], status: 'active', raised: true });
+  delete ch.talents;
+  delete ch.implants;
+  d.manes = (d.manes ?? []).filter((m) => m.characterId !== id);
+  const line = [...d.debt].sort((a, b) => b.principal - a.principal)[0];
+  if (line) line.principal += RULES.raiseDebt;
+  d.gauges.mens = Math.max(0, d.gauges.mens - RULES.raiseMens);
+  return [{ type: 'DeadRaised', payload: { characterId: id, debt: RULES.raiseDebt, mens: RULES.raiseMens } }];
+}
+
 /** The dead the Engram Shades wear, the most recent first (Honores M9). */
 export function shadesOf(game: GameState): Array<{ name: string; cardId?: Id }> {
   return (game.domus.manes ?? [])
