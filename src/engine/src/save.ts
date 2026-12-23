@@ -5,7 +5,7 @@
 import type { GameState } from './meta';
 
 /** Bump when GameState changes shape, and add a migration from the previous version. */
-export const SAVE_VERSION = 5;
+export const SAVE_VERSION = 6;
 
 export interface SaveFile {
   version: number;
@@ -64,6 +64,23 @@ export const MIGRATIONS: Record<number, Migration> = {
       cursus.comitiaDue = 2;
       if (!g.run && !d.interlude) cursus.munus = Math.min(3, cursus.munus);
     }
+    return g;
+  },
+  /** 5 → 6 (C90): a pending offer becomes a bundle per client; card ids start with their class. */
+  5: (g) => {
+    const run = g.run as { party: Array<{ characterId: string; dead?: boolean }>; offers: unknown[] } | undefined;
+    if (!run) return g;
+    const roster = (g.domus as { roster: Array<{ id: string; classId: string }> }).roster;
+    run.offers = (run.offers as Array<{ nodeId: string; cards: string[] }>).map(({ nodeId, cards }) => ({
+      nodeId,
+      bundles: run.party
+        .filter((m) => !m.dead)
+        .map((m) => {
+          const classId = roster.find((c) => c.id === m.characterId)?.classId;
+          return { characterId: m.characterId, cards: cards.filter((id) => id.startsWith(`${classId}.`)) };
+        })
+        .filter((b) => b.cards.length),
+    }));
     return g;
   },
 };

@@ -25,7 +25,8 @@ function withOffer(g: GameState, cards: string[]): GameState {
   s.run!.phase = { kind: 'reward', nodeId: 'n2' };
   s.run!.position = 'n2';
   s.run!.visited = ['n1', 'n2'];
-  s.run!.offers = [{ nodeId: 'n2', cards }];
+  const owner = { gladiator: 'varro', augur: 'iunia', medicus: 'aemilia' } as Record<string, string>;
+  s.run!.offers = [{ nodeId: 'n2', bundles: cards.map((id) => ({ characterId: owner[id.split('.')[0]!]!, cards: [id] })) }];
   return s;
 }
 
@@ -75,21 +76,38 @@ describe('card gains in the run (DECISIONS E, D2, D3)', () => {
 
   it('add: the card joins its owner run deck as a run card; the base kit is untouched', () => {
     const g = base();
-    const s = act(g, { type: 'takeCard', cardId: 'augur.echo-shard', mode: 'add' }).state;
+    const s = act(g, { type: 'takeCard', characterId: 'iunia', cardId: 'augur.echo-shard', mode: 'add' }).state;
     const iunia = s.run!.party.find((p) => p.characterId === 'iunia')!;
     expect(iunia.deck).toHaveLength(9);
     expect(iunia.deck[8]).toEqual({ defId: 'augur.echo-shard', origin: 'run', gainedAt: 'n2' });
     expect(s.domus.roster.find((c) => c.id === 'iunia')!.baseDeck).toHaveLength(8);
-    expect(s.run!.offers).toHaveLength(0);
-    expect(s.run!.phase.kind).toBe('map');
+    // The other two still have a card to choose; leaving the rest closes the offer.
+    expect(s.run!.phase.kind).toBe('reward');
+    expect(s.run!.offers[0]!.bundles.map((b) => b.taken)).toEqual([undefined, 'augur.echo-shard', undefined]);
+    expect(rejected(s, { type: 'takeCard', characterId: 'iunia', cardId: 'augur.echo-shard', mode: 'add' })).toMatch(/One card each/);
+    const left = act(s, { type: 'skipCard' });
+    expect(left.events[0]?.payload.cards).toEqual(['gladiator.rusted-trident', 'medicus.back-alley-suture']);
+    expect(left.state.run!.offers).toHaveLength(0);
+    expect(left.state.run!.phase.kind).toBe('map');
+  });
+
+  it('one card each: the offer closes when every client has taken theirs (C90)', () => {
+    let g = base();
+    expect(rejected(g, { type: 'takeCard', characterId: 'varro', cardId: 'augur.echo-shard', mode: 'add' })).toMatch(/offer/);
+    g = act(g, { type: 'takeCard', characterId: 'varro', cardId: 'gladiator.rusted-trident', mode: 'add' }).state;
+    g = act(g, { type: 'takeCard', characterId: 'iunia', cardId: 'augur.echo-shard', mode: 'replace', replaceIndex: 0 }).state;
+    expect(g.run!.phase.kind).toBe('reward');
+    g = act(g, { type: 'takeCard', characterId: 'aemilia', cardId: 'medicus.back-alley-suture', mode: 'add' }).state;
+    expect(g.run!.phase.kind).toBe('map');
+    expect(g.run!.party.map((p) => p.deck.length)).toEqual([9, 8, 9]);
   });
 
   it('replace: any card can go, Cores included, even the last copy', () => {
     let g = base();
-    const s1 = act(g, { type: 'takeCard', cardId: 'gladiator.rusted-trident', mode: 'replace', replaceIndex: 0 }).state;
+    const s1 = act(g, { type: 'takeCard', characterId: 'varro', cardId: 'gladiator.rusted-trident', mode: 'replace', replaceIndex: 0 }).state;
     expect(s1.run!.party[0]!.deck[0]!.defId).toBe('gladiator.rusted-trident');
     g = withOffer(s1, ['gladiator.rusted-trident']);
-    const s2 = act(g, { type: 'takeCard', cardId: 'gladiator.rusted-trident', mode: 'replace', replaceIndex: 1 }).state;
+    const s2 = act(g, { type: 'takeCard', characterId: 'varro', cardId: 'gladiator.rusted-trident', mode: 'replace', replaceIndex: 1 }).state;
     expect(s2.run!.party[0]!.deck.filter((c) => c.defId === 'gladiator.gladius-thrust')).toHaveLength(0);
     expect(s2.run!.party[0]!.deck).toHaveLength(8);
   });
@@ -97,20 +115,21 @@ describe('card gains in the run (DECISIONS E, D2, D3)', () => {
   it('leave it, and the limits: not on offer, third copy, full deck, missing replace target', () => {
     const g = base();
     expect(act(g, { type: 'skipCard' }).state.run!.phase.kind).toBe('map');
-    expect(rejected(g, { type: 'takeCard', cardId: 'gladiator.thumbs-down', mode: 'add' })).toMatch(/offer/);
-    expect(rejected(g, { type: 'takeCard', cardId: 'augur.echo-shard', mode: 'replace' })).toMatch(/Pick/);
+    expect(rejected(g, { type: 'takeCard', characterId: 'varro', cardId: 'gladiator.thumbs-down', mode: 'add' })).toMatch(/offer/);
+    expect(rejected(g, { type: 'takeCard', characterId: 'iunia', cardId: 'augur.echo-shard', mode: 'replace' })).toMatch(/Pick/);
     const two = structuredClone(g);
     two.run!.party[1]!.deck.push({ defId: 'augur.echo-shard', origin: 'run' }, { defId: 'augur.echo-shard', origin: 'run' });
-    expect(rejected(two, { type: 'takeCard', cardId: 'augur.echo-shard', mode: 'add' })).toMatch(/2 copies/);
+    expect(rejected(two, { type: 'takeCard', characterId: 'iunia', cardId: 'augur.echo-shard', mode: 'add' })).toMatch(/2 copies/);
     const full = structuredClone(g);
     while (full.run!.party[2]!.deck.length < RULES.deckMax) full.run!.party[2]!.deck.push({ defId: 'medicus.patch', origin: 'base' });
-    expect(rejected(full, { type: 'takeCard', cardId: 'medicus.back-alley-suture', mode: 'add' })).toMatch(/full/);
-    expect(act(full, { type: 'takeCard', cardId: 'medicus.back-alley-suture', mode: 'replace', replaceIndex: 19 }).events[0]?.type).toBe('CardGained');
+    expect(rejected(full, { type: 'takeCard', characterId: 'aemilia', cardId: 'medicus.back-alley-suture', mode: 'add' })).toMatch(/full/);
+    expect(act(full, { type: 'takeCard', characterId: 'aemilia', cardId: 'medicus.back-alley-suture', mode: 'replace', replaceIndex: 19 }).events[0]?.type).toBe('CardGained');
   });
 
   it('a gained card shows up in the next fight', () => {
     let g = base();
-    g = act(g, { type: 'takeCard', cardId: 'gladiator.rusted-trident', mode: 'add' }).state;
+    g = act(g, { type: 'takeCard', characterId: 'varro', cardId: 'gladiator.rusted-trident', mode: 'add' }).state;
+    g = act(g, { type: 'skipCard' }).state;
     g = act(g, { type: 'enterNode', nodeId: 'n3' }).state; // refuge
     g = act(g, { type: 'latibulum', choice: 'rest' }).state;
     g = act(g, { type: 'enterNode', nodeId: 'n4' }).state; // The Quiet Tax
@@ -122,10 +141,14 @@ describe('card gains in the run (DECISIONS E, D2, D3)', () => {
     expect(varroCards).toHaveLength(9);
   });
 
-  it('winning node 2 opens the card offer, one card per class', () => {
+  it('winning node 2 opens the card offer, three cards for each client', () => {
     let g = act(setup(), { type: 'setOut' }).state;
     for (let i = 0; i < 20000 && g.run!.phase.kind !== 'reward'; i++) g = playRun(catalog, g, 'heuristic', 4, 1).game;
     expect(g.run!.phase).toEqual({ kind: 'reward', nodeId: 'n2' });
-    expect(g.run!.offers[0]!.cards).toEqual(['gladiator.rusted-trident', 'augur.echo-shard', 'medicus.back-alley-suture']);
+    expect(g.run!.offers[0]!.bundles).toEqual([
+      { characterId: 'varro', cards: ['gladiator.rusted-trident', 'gladiator.crowd-pleaser', 'gladiator.chain-sweep'] },
+      { characterId: 'iunia', cards: ['augur.echo-shard', 'augur.backdoor', 'augur.packet-storm'] },
+      { characterId: 'aemilia', cards: ['medicus.back-alley-suture', 'medicus.field-graft', 'medicus.bone-saw'] },
+    ]);
   });
 });

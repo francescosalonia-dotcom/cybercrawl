@@ -83,10 +83,10 @@ describe('Target and debrief (Munus Zero S7)', () => {
     expect(home.domus.roster.every((c) => c.status === 'dead')).toBe(true);
   });
 
-  it('the target offers one Prototype out of three, then the debrief', () => {
+  it('the target offers three Prototypes to each client, then the debrief', () => {
     const { game } = playRun(catalog, act(act(newGame(catalog, loadNewGame(catalog), 9), { type: 'startRun', munusId: 'munus-zero', seed: 4 }).state, { type: 'setOut' }).state, 'heuristic', 2);
     if (game.run!.phase.kind !== 'debrief' || game.run!.phase.outcome !== 'success') return; // bot lost: covered elsewhere
-    expect(catalog.rewards['mz-n6']!.cards).toHaveLength(3);
+    expect(catalog.rewards['mz-n6']!.cards).toHaveLength(9);
     expect(runPayout(catalog, game)!.prototypes.length).toBeGreaterThan(0);
   });
 

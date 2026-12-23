@@ -1,6 +1,6 @@
 import { PATRON } from './present-contracts';
 /** Adapter: run-start kit and card rewards. Pure; the rules live in engine/deck.ts. */
-import { kitBaseSize, loadoutSlots, ownerOf, type Catalog, type CardDef, type GameState } from '@aes/engine';
+import { kitBaseSize, loadoutSlots, type Catalog, type CardDef, type GameState } from '@aes/engine';
 import type { CardVM } from './present';
 
 export interface DeckRowVM {
@@ -102,8 +102,15 @@ export function buildKitView(
 }
 
 export interface RewardVM {
-  cards: Array<{ card: CardVM; ownerId: string; ownerName: string; rarity: string }>;
-  owners: Record<string, { name: string; deck: DeckRowVM[] }>;
+  /** One bundle per living client (C90): one card each. */
+  bundles: Array<{
+    characterId: string;
+    name: string;
+    deck: DeckRowVM[];
+    cards: Array<{ cardId: string; card: CardVM; rarity: string }>;
+    /** The card already taken from this bundle. */
+    taken?: string;
+  }>;
   /** Offers still waiting after this one (elites give two, §7.6). */
   more: number;
 }
@@ -112,13 +119,21 @@ export function buildRewardView(cat: Catalog, g: GameState): RewardVM | undefine
   const run = g.run!;
   const offer = run.offers[0];
   if (!offer) return undefined;
-  const owners: RewardVM['owners'] = {};
-  const cards = offer.cards.map((id) => {
-    const owner = ownerOf(cat, g, id)!;
-    const ch = g.domus.roster.find((c) => c.id === owner.characterId)!;
-    owners[owner.characterId] = { name: ch.name, deck: owner.deck.map((c, i) => row(cat, c.defId, i, c.origin)) };
-    const rarity = cat.cards[id]!.rarity;
-    return { card: cardVM(cat.cards[id]!, ch.name.split(' ')[0] ?? ch.name), ownerId: owner.characterId, ownerName: ch.name, rarity: rarity.toUpperCase() };
+  const bundles = offer.bundles.map((b) => {
+    const ch = g.domus.roster.find((c) => c.id === b.characterId)!;
+    const deck = run.party.find((m) => m.characterId === b.characterId)!.deck;
+    return {
+      characterId: b.characterId,
+      name: ch.name,
+      deck: deck.map((c, i) => row(cat, c.defId, i, c.origin)),
+      // Two clients of one class can be offered the same card: the hover id must tell them apart.
+      cards: b.cards.map((id) => ({
+        cardId: id,
+        card: { ...cardVM(cat.cards[id]!, ch.name.split(' ')[0] ?? ch.name), id: `${b.characterId}:${id}` },
+        rarity: cat.cards[id]!.rarity.toUpperCase(),
+      })),
+      ...(b.taken ? { taken: b.taken } : {}),
+    };
   });
-  return { cards, owners, more: run.offers.length - 1 };
+  return { bundles, more: run.offers.length - 1 };
 }

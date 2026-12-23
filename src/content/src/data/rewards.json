@@ -1,5 +1,5 @@
 [
-  { "id": "mz-n2", "cards": ["gladiator.rusted-trident", "augur.echo-shard", "medicus.back-alley-suture"] },
-  { "id": "mz-n6", "cards": ["gladiator.crowd-pleaser", "augur.echo-shard", "medicus.back-alley-suture"] },
-  { "id": "mz-n5", "cards": ["gladiator.crowd-pleaser", "augur.hush-daemon", "medicus.sedative-mist"] }
+  { "id": "mz-n2", "cards": ["gladiator.rusted-trident", "gladiator.crowd-pleaser", "gladiator.chain-sweep", "augur.echo-shard", "augur.backdoor", "augur.packet-storm", "medicus.back-alley-suture", "medicus.field-graft", "medicus.bone-saw"] },
+  { "id": "mz-n6", "cards": ["gladiator.crowd-pleaser", "gladiator.rusted-trident", "gladiator.iron-oath", "augur.echo-shard", "augur.backdoor", "augur.mirror-daemon", "medicus.back-alley-suture", "medicus.field-graft", "medicus.adrenal-spike"] },
+  { "id": "mz-n5", "cards": ["gladiator.crowd-pleaser", "gladiator.chain-sweep", "gladiator.pit-fighter", "augur.hush-daemon", "augur.echo-shard", "augur.packet-storm", "medicus.sedative-mist", "medicus.field-graft", "medicus.bone-saw"] }
 ]

@@ -5,7 +5,7 @@
   "seed": 6101,
   "background": "bg.ludus-arena",
   "crowdVote": {
-   "unitId": "brutus",
+   "unitId": "brutus-kael",
    "every": 12
   },
   "allies": [
@@ -30,7 +30,7 @@
   ],
   "enemies": [
    {
-    "unitId": "brutus",
+    "unitId": "brutus-kael",
     "enemyId": "brutus-kael",
     "slot": 1,
     "nextAt": 3
