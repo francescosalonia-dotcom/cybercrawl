@@ -22,6 +22,7 @@ import vigilesOptio from './data/encounters/vigiles-optio.json';
 import mzCutter from './data/encounters/mz-cutter.json';
 import mzFlatline from './data/encounters/mz-flatline.json';
 import lustrum2Encounters from './data/encounters/lustrum-2.json';
+import lustrum3Encounters from './data/encounters/lustrum-3.json';
 import fieldRules from './data/rules.json';
 import mzTarget from './data/encounters/mz-target.json';
 import lustrum1Encounters from './data/encounters/lustrum-1.json';
@@ -187,6 +188,8 @@ export function buildCatalog(): Catalog {
     }
   const problems: string[] = [...problems0];
   for (const e of Object.values(cat.enemies))
+    if (e.shadeCard && !cat.cards[e.shadeCard]) problems.push(`enemy ${e.id}: unknown shade card ${e.shadeCard}`);
+  for (const e of Object.values(cat.enemies))
     for (const p of e.pattern) if (!cat.intents[p]) problems.push(`enemy ${e.id}: unknown intent ${p}`);
   for (const c of Object.values(cat.classes))
     for (const d of c.starterDeck) if (!cat.cards[d]) problems.push(`class ${c.id}: unknown card ${d}`);
@@ -265,6 +268,7 @@ export const rawEncounters = {
   // Lustrum I pools (campaign L9): one file, keyed by id.
   ...(Object.fromEntries(lustrum1Encounters.map((e) => [e.id, e])) as Record<string, unknown>),
   ...(Object.fromEntries(lustrum2Encounters.map((e) => [e.id, e])) as Record<string, unknown>),
+  ...(Object.fromEntries(lustrum3Encounters.map((e) => [e.id, e])) as Record<string, unknown>),
   ...(Object.fromEntries(bossEncounters.map((e) => [e.id, e])) as Record<string, unknown>),
 } as const;
 export type EncounterKey = keyof typeof rawEncounters;

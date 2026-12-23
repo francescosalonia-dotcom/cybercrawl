@@ -8,7 +8,7 @@ const effectTo = z
 
 const effectBase = { to: effectTo };
 export const effectSchema = z.discriminatedUnion('op', [
-  z.object({ op: z.literal('damage'), amount: z.number().int().min(0), hits: z.number().int().min(1).optional(), killBelowPct: z.number().min(0).max(100).optional(), ...effectBase }),
+  z.object({ op: z.literal('damage'), amount: z.number().int().min(0), hits: z.number().int().min(1).optional(), scar: z.boolean().optional(), killBelowPct: z.number().min(0).max(100).optional(), ...effectBase }),
   z.object({ op: z.literal('block'), amount: z.number().int().min(0), ...effectBase }),
   z.object({ op: z.literal('heal'), amount: z.number().int().min(0), ...effectBase }),
   z.object({ op: z.literal('delay'), ticks: z.number().int().min(0), ...effectBase }),
@@ -32,6 +32,12 @@ export const effectSchema = z.discriminatedUnion('op', [
   z.object({ op: z.literal('rule'), rule: z.string(), duration: z.number().int().min(1), ...effectBase }),
   z.object({ op: z.literal('muster'), ...effectBase }),
   z.object({ op: z.literal('duel'), ...effectBase }),
+  z.object({ op: z.literal('collect'), ticks: z.number().int().min(1), amount: z.number().int().min(0), ...effectBase }),
+  z.object({ op: z.literal('purify'), ...effectBase }),
+  z.object({ op: z.literal('steal'), denars: z.number().int().positive(), ...effectBase }),
+  z.object({ op: z.literal('flee'), ...effectBase }),
+  z.object({ op: z.literal('raise'), hpPct: z.number().int().min(1).max(100), ...effectBase }),
+  z.object({ op: z.literal('echo'), ...effectBase }),
 ]);
 
 const classId = z.enum(['gladiator', 'augur', 'medicus', 'faber', 'mimus', 'speculator']);
@@ -74,7 +80,7 @@ export const intentSchema = z.object({
   name: z.string(),
   label: z.string().max(28),
   kind: z.enum(['attack', 'defend', 'debuff', 'summon', 'special']),
-  target: z.enum(['randomAlly', 'lowestHpAlly', 'highestStressAlly', 'nextAlly', 'markedAlly', 'duelAlly', 'allAllies', 'self', 'allEnemies']),
+  target: z.enum(['randomAlly', 'lowestHpAlly', 'highestStressAlly', 'nextAlly', 'markedAlly', 'duelAlly', 'fallenAlly', 'allAllies', 'self', 'allEnemies']),
   effects: z.array(effectSchema),
   delay: z.number().int().min(1),
   heavy: z.boolean().optional(),
@@ -107,6 +113,8 @@ export const enemySchema = z.object({
   art: z.string().optional(),
   boss: z.boolean().optional(),
   phases: z.array(z.object({ belowPct: z.number().int().min(1).max(99), pattern: z.array(z.string()).min(1), line: z.string().optional() })).optional(),
+  flatlineHeal: z.number().int().min(1).optional(),
+  shadeCard: z.string().optional(),
 });
 
 /** Honores M4: rules an enemy imposes on the crew. */

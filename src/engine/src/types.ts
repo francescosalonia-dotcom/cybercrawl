@@ -52,7 +52,7 @@ export type EffectTo =
   | 'alliesExceptLowestHp';
 
 export type Effect = (
-  | { op: 'damage'; amount: number; hits?: number; killBelowPct?: number }
+  | { op: 'damage'; amount: number; hits?: number; killBelowPct?: number; scar?: boolean }
   | { op: 'block'; amount: number }
   | { op: 'heal'; amount: number }
   | { op: 'delay'; ticks: number }
@@ -84,6 +84,18 @@ export type Effect = (
   | { op: 'muster' }
   /** Honores M4: the enemy challenges its target to a duel. */
   | { op: 'duel' }
+  /** Honores M9: on a Flatlined client the Toll comes N ticks sooner; on anyone still up, plain damage. */
+  | { op: 'collect'; ticks: Tick; amount: number }
+  /** Honores M9: strips Block and shuts down the programs of the targets. */
+  | { op: 'purify' }
+  /** Honores M9: the enemy pockets denars of the run; they come back if it falls before it flees. */
+  | { op: 'steal'; denars: number }
+  /** Honores M9: the enemy leaves the fight with what it stole. */
+  | { op: 'flee' }
+  /** Honores M9: the last fallen enemy gets up again, once per enemy. */
+  | { op: 'raise'; hpPct: number }
+  /** Honores M9: an Engram Shade plays the card of the dead client it wears. */
+  | { op: 'echo' }
 ) & { to?: EffectTo };
 
 export interface SyncClause {
@@ -142,6 +154,8 @@ export type IntentTargetRule =
   | 'nextAlly'
   | 'markedAlly'
   | 'duelAlly'
+  /** Honores M9: the Flatlined client whose Toll is closest; with nobody down, the one with the lowest HP. */
+  | 'fallenAlly'
   | 'allAllies'
   | 'self'
   | 'allEnemies';
@@ -193,6 +207,10 @@ export interface EnemyDef {
   boss?: boolean;
   /** Campaign L16: below this share of max HP the enemy switches to a new pattern, starting from its first intent. */
   phases?: Array<{ belowPct: number; pattern: Id[]; line?: string }>;
+  /** Honores M9: heals this much whenever a client Flatlines (Acolyte of Dis). */
+  flatlineHeal?: number;
+  /** Honores M9: wears one of the house's dead; this card is played when the house has none. */
+  shadeCard?: Id;
 }
 
 /** Honores M4: a rule an enemy imposes on the crew (Writ Server, Lucan's Standing Orders, Edicts). */
@@ -374,6 +392,8 @@ export interface EncounterEnemy {
   patternStart?: number;
   /** Pin the first intent's target (scenario replays). */
   firstTarget?: Id;
+  /** Honores M9: the dead client an Engram Shade wears (set by the run layer from the Manes). */
+  shade?: { name: string; cardId?: Id };
   /** Scripted first intent, outside the pattern; the pattern then starts at patternStart (Munus Zero node 5). */
   firstIntent?: Id;
 }
@@ -497,6 +517,13 @@ export interface Unit {
   lastDelayedAt?: Tick;
   /** Honores M4: the client this duellist has challenged. */
   duel?: Id;
+  /** Honores M9: the card an Engram Shade plays, and whose it was. */
+  shade?: { name?: string; cardId: Id };
+  /** Honores M9: denars in this enemy's pocket; it left the fight with them; it already got up once. */
+  stolen?: number;
+  fled?: boolean;
+  raised?: boolean;
+  diedAt?: Tick;
   /** Scripted opening hand already in place: skip the next turn-start draw. */
   openingHandPending?: boolean;
 }
@@ -541,7 +568,7 @@ export interface CombatState {
   boons?: CombatBoons;
   /** Clamor (campaign L15, D7): the crowd's favour this fight, 0–20. */
   clamor?: number;
-  /** Campaign L20: denars pocketed during this fight (op loot), added to the run at collect. */
+  /** Campaign L20: denars pocketed during this fight (op loot), added to the run at collect. Below 0: a Bone Broker got away (Honores M9). */
   loot?: number;
   /** Campaign L16: the crowd votes on a boss every `every` ticks (GDD §11.4). */
   crowd?: { unitId: Id; every: number; nextAt: number };

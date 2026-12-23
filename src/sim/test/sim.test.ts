@@ -144,6 +144,23 @@ describe('Lustrum I encounters (campaign L9)', () => {
     expect(off).toEqual([]);
   }, 300000);
 
+  it('every Lustrum III encounter sits in its §5.9 band with its level 5 sample crew (Honores M9)', () => {
+    const cat = buildCatalog();
+    const off: string[] = [];
+    const ids = Object.keys(cat.encounters).filter((k) => /^(c[123]|ce)-/.test(k));
+    expect(ids).toHaveLength(16);
+    for (const id of ids) {
+      const enc = loadEncounter(id as never, cat);
+      const r = (['greedy', 'heuristic'] as const).map((b) => simulate(cat, enc, b, 50));
+      expect(r.every((x) => x.stalled === 0), id).toBe(true);
+      const ticks = (r[0]!.avgTicks + r[1]!.avgTicks) / 2;
+      const hp = (r[0]!.avgHpLossPct + r[1]!.avgHpLossPct) / 2;
+      const [t0, t1, h0, h1] = id.startsWith('ce-') ? [24, 30, 45, 60] : [14, 20, 25, 35];
+      if (ticks < t0 - 2 || ticks > t1 + 2 || hp < h0 - 4 || hp > h1 + 4) off.push(`${id}: ${ticks.toFixed(1)}t ${hp.toFixed(1)}%`);
+    }
+    expect(off).toEqual([]);
+  }, 300000);
+
   it('every campaign template has at least three encounters per act pool', () => {
     const cat = buildCatalog();
     for (const m of Object.values(cat.munera)) {

@@ -5292,6 +5292,332 @@
    "status": "missing",
    "placeholder": null,
    "notes": "Boss backdrop (Honores M7, REQ-067). Until delivered the fight uses plain dark paper."
+  },
+  {
+   "key": "unit.warden",
+   "file": "characters/warden-idle.png",
+   "group": "Unit",
+   "subject": "Janus Warden: Augurum temple guard with two faces on one swivelling head: a shut bronze mask and an open cable-lined war face, now half turned; heavy travertine-plated coat, one shield arm, one hooked blade. Rome/cyber ≈ 35/65.",
+   "size": [
+    960,
+    1280
+   ],
+   "ratio": "3:4 canvas",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "faces left (toward party)",
+   "anchor": "bottom-centre at the feet (x 50%, y 100%); feet touch the bottom edge; same scale for all units (adult human ≈ 1150 px tall)",
+   "states": [
+    "idle (P1)",
+    "attack (P2)",
+    "hit (P2)",
+    "flatline/down (P2)"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Request REQ-068 in art/REQUESTS.md (Honores M9). Ship art/*.runtime.json entry \"warden.idle\"; the game switches automatically.",
+   "runtime": "warden.idle",
+   "standIn": "janus.idle"
+  },
+  {
+   "key": "unit.daemon",
+   "file": "characters/daemon-idle.png",
+   "group": "Unit",
+   "subject": "Drowned Daemon: a rogue numen wearing a drowned worker's body, river water and fibre strands running from mouth and sleeves, cracked server tiles grown into the ribs, dead eyes with one sulfur pixel. Rome/cyber ≈ 25/75.",
+   "size": [
+    960,
+    1280
+   ],
+   "ratio": "3:4 canvas",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "faces left (toward party)",
+   "anchor": "bottom-centre at the feet (x 50%, y 100%); feet touch the bottom edge; same scale for all units (adult human ≈ 1150 px tall)",
+   "states": [
+    "idle (P1)",
+    "attack (P2)",
+    "hit (P2)",
+    "flatline/down (P2)"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Request REQ-068 in art/REQUESTS.md (Honores M9). Ship art/*.runtime.json entry \"daemon.idle\"; the game switches automatically.",
+   "runtime": "daemon.idle",
+   "standIn": "leech.idle"
+  },
+  {
+   "key": "unit.ferryman",
+   "file": "characters/ferryman-idle.png",
+   "group": "Unit",
+   "subject": "Tiber Ferryman: tall hooded cultist of Dis in a patched oilcloth cloak, long bronze barge pole with a sensor hook, coins sewn over the eyes, a small lamp at the belt. Rome/cyber ≈ 45/55.",
+   "size": [
+    960,
+    1280
+   ],
+   "ratio": "3:4 canvas",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "faces left (toward party)",
+   "anchor": "bottom-centre at the feet (x 50%, y 100%); feet touch the bottom edge; same scale for all units (adult human ≈ 1150 px tall)",
+   "states": [
+    "idle (P1)",
+    "attack (P2)",
+    "hit (P2)",
+    "flatline/down (P2)"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Request REQ-068 in art/REQUESTS.md (Honores M9). Ship art/*.runtime.json entry \"ferryman.idle\"; the game switches automatically.",
+   "runtime": "ferryman.idle",
+   "standIn": "dockhand.idle"
+  },
+  {
+   "key": "unit.shade",
+   "file": "characters/shade-idle.png",
+   "group": "Unit",
+   "subject": "Engram Shade: the echo of a dead client, a thin figure of torn cloth and exposed memory cabling, face blurred under a wax death mask, no readable class or weapon so it can carry any name. Not a hologram: ink, cloth and wire. Rome/cyber ≈ 35/65.",
+   "size": [
+    960,
+    1280
+   ],
+   "ratio": "3:4 canvas",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "faces left (toward party)",
+   "anchor": "bottom-centre at the feet (x 50%, y 100%); feet touch the bottom edge; same scale for all units (adult human ≈ 1150 px tall)",
+   "states": [
+    "idle (P1)",
+    "attack (P2)",
+    "hit (P2)",
+    "flatline/down (P2)"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Request REQ-068 in art/REQUESTS.md (Honores M9). Ship art/*.runtime.json entry \"shade.idle\"; the game switches automatically.",
+   "runtime": "shade.idle",
+   "standIn": "junkie.idle"
+  },
+  {
+   "key": "unit.acolyte",
+   "file": "characters/acolyte-idle.png",
+   "group": "Unit",
+   "subject": "Acolyte of Dis: young cultist, shaved head, ash on the skin, sickle in one hand, intravenous lines from the wrist to a clay votive flask, patched grey tunic. Rome/cyber ≈ 45/55.",
+   "size": [
+    960,
+    1280
+   ],
+   "ratio": "3:4 canvas",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "faces left (toward party)",
+   "anchor": "bottom-centre at the feet (x 50%, y 100%); feet touch the bottom edge; same scale for all units (adult human ≈ 1150 px tall)",
+   "states": [
+    "idle (P1)",
+    "attack (P2)",
+    "hit (P2)",
+    "flatline/down (P2)"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Request REQ-068 in art/REQUESTS.md (Honores M9). Ship art/*.runtime.json entry \"acolyte.idle\"; the game switches automatically.",
+   "runtime": "acolyte.idle",
+   "standIn": "lookout.idle"
+  },
+  {
+   "key": "unit.purifier",
+   "file": "characters/purifier-idle.png",
+   "group": "Unit",
+   "subject": "Claudia Purifier: Gens Claudia bio-hazard officer in white rubberised toga and sealed bronze respirator, sterile lance fed by a back tank, serpent seal on the chest. Rome/cyber ≈ 30/70.",
+   "size": [
+    960,
+    1280
+   ],
+   "ratio": "3:4 canvas",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "faces left (toward party)",
+   "anchor": "bottom-centre at the feet (x 50%, y 100%); feet touch the bottom edge; same scale for all units (adult human ≈ 1150 px tall)",
+   "states": [
+    "idle (P1)",
+    "attack (P2)",
+    "hit (P2)",
+    "flatline/down (P2)"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Request REQ-068 in art/REQUESTS.md (Honores M9). Ship art/*.runtime.json entry \"purifier.idle\"; the game switches automatically.",
+   "runtime": "purifier.idle",
+   "standIn": "enforcer.idle"
+  },
+  {
+   "key": "unit.thrall",
+   "file": "characters/thrall-idle.png",
+   "group": "Unit",
+   "subject": "Grafted Thrall: huge patient with mismatched grafted arms, stitched muscle over steel braces, hospital wraps, Claudia tag riveted to the collarbone, head lowered. Crude but not gory. Rome/cyber ≈ 35/65.",
+   "size": [
+    960,
+    1280
+   ],
+   "ratio": "3:4 canvas",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "faces left (toward party)",
+   "anchor": "bottom-centre at the feet (x 50%, y 100%); feet touch the bottom edge; same scale for all units (adult human ≈ 1150 px tall)",
+   "states": [
+    "idle (P1)",
+    "attack (P2)",
+    "hit (P2)",
+    "flatline/down (P2)"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Request REQ-068 in art/REQUESTS.md (Honores M9). Ship art/*.runtime.json entry \"thrall.idle\"; the game switches automatically.",
+   "runtime": "thrall.idle",
+   "standIn": "bestiarius.idle"
+  },
+  {
+   "key": "unit.broker",
+   "file": "characters/broker-idle.png",
+   "group": "Unit",
+   "subject": "Bone Broker: wiry catacomb dealer in a long coat hung with labelled bones, implants and coin pouches, bronze loupe over one eye, short hooked knife, ready to run. Rome/cyber ≈ 45/55.",
+   "size": [
+    960,
+    1280
+   ],
+   "ratio": "3:4 canvas",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "faces left (toward party)",
+   "anchor": "bottom-centre at the feet (x 50%, y 100%); feet touch the bottom edge; same scale for all units (adult human ≈ 1150 px tall)",
+   "states": [
+    "idle (P1)",
+    "attack (P2)",
+    "hit (P2)",
+    "flatline/down (P2)"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Request REQ-068 in art/REQUESTS.md (Honores M9). Ship art/*.runtime.json entry \"broker.idle\"; the game switches automatically.",
+   "runtime": "broker.idle",
+   "standIn": "smuggler.idle"
+  },
+  {
+   "key": "unit.vivisector",
+   "file": "characters/vivisector-idle.png",
+   "group": "Unit",
+   "subject": "Claudia Vivisector, elite: tall surgeon in a blood-dark leather apron over a white toga, four slender surgical arms folding from a spinal rig, face behind a bronze anatomical mask, one long scalpel raised. Rome/cyber ≈ 30/70.",
+   "size": [
+    960,
+    1280
+   ],
+   "ratio": "3:4 canvas",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "faces left (toward party)",
+   "anchor": "bottom-centre at the feet (x 50%, y 100%); feet touch the bottom edge; same scale for all units (adult human ≈ 1150 px tall)",
+   "states": [
+    "idle (P1)",
+    "attack (P2)",
+    "hit (P2)",
+    "flatline/down (P2)"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Request REQ-068 in art/REQUESTS.md (Honores M9). Ship art/*.runtime.json entry \"vivisector.idle\"; the game switches automatically.",
+   "runtime": "vivisector.idle",
+   "standIn": "lanista.idle"
+  },
+  {
+   "key": "unit.hierophant",
+   "file": "characters/hierophant-idle.png",
+   "group": "Unit",
+   "subject": "Hierophant of Dis, elite: towering high priest in layered black funeral cloth, wax ancestor masks wired across the chest, iron rod crowned with a dead antenna, bare feet on wet stone. Rome/cyber ≈ 45/55.",
+   "size": [
+    960,
+    1280
+   ],
+   "ratio": "3:4 canvas",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "faces left (toward party)",
+   "anchor": "bottom-centre at the feet (x 50%, y 100%); feet touch the bottom edge; same scale for all units (adult human ≈ 1150 px tall)",
+   "states": [
+    "idle (P1)",
+    "attack (P2)",
+    "hit (P2)",
+    "flatline/down (P2)"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Request REQ-068 in art/REQUESTS.md (Honores M9). Ship art/*.runtime.json entry \"hierophant.idle\"; the game switches automatically.",
+   "runtime": "hierophant.idle",
+   "standIn": "optio.idle"
+  },
+  {
+   "key": "bg.tevere",
+   "file": "environments/tevere.webp",
+   "group": "Background",
+   "subject": "The Tiber embankment at night in the rain: black data-river in stone channels, fibre cables as thick as columns running under a broken travertine bridge, server barges moored, one sulfur beacon. Empty, no figures. Rome/cyber ≈ 40/60.",
+   "size": [
+    3840,
+    1600
+   ],
+   "ratio": "2.4:1",
+   "format": "WebP or PNG, opaque",
+   "alpha": false,
+   "orientation": "Panoramic combat backdrop, same horizon and floor line as bg.subura-causeway",
+   "anchor": "centre",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Combat backdrop for a district (Honores M9, REQ-069). Until delivered the fight uses plain dark paper."
+  },
+  {
+   "key": "bg.catacombe",
+   "file": "environments/catacombe.webp",
+   "group": "Background",
+   "subject": "Catacombs under Rome: long tufa gallery of burial niches turned into engram racks, wax masks, dripping cables, clay lamps and dim sulfur status lights, wet stone floor. Empty, no figures, no readable text. Rome/cyber ≈ 50/50.",
+   "size": [
+    3840,
+    1600
+   ],
+   "ratio": "2.4:1",
+   "format": "WebP or PNG, opaque",
+   "alpha": false,
+   "orientation": "Panoramic combat backdrop, same horizon and floor line as bg.subura-causeway",
+   "anchor": "centre",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Combat backdrop for a district (Honores M9, REQ-069). Until delivered the fight uses plain dark paper."
   }
  ]
 }
