@@ -603,9 +603,9 @@ Lo zaino pieno obbliga a scegliere cosa lasciare.
 
 | Fonte | Ricompensa |
 | --- | --- |
-| Normale | 1 Prototype tra 3 offerti (distribuiti sulle classi del party), XP, bottino |
-| Élite | 2 scelte di Prototype, 1 Votive, XP maggiori |
-| Boss | 1 Prototype raro garantito, 1 Votive, Memoria extra |
+| Normale | Per ogni cliente vivo, 1 Prototype tra 3 della sua classe (C90), XP, bottino |
+| Élite | 2 scelte di Prototype per cliente, 1 Votive, XP maggiori |
+| Boss | 1 Prototype raro garantito nell'offerta di ogni cliente, 1 Votive, Memoria extra |
 
 Rarità dei Prototype: Common 60%, Uncommon 32%, Rare 8%, spostata verso l’alto dall’allerta.
 

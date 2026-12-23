@@ -78,7 +78,7 @@ export const RULES = {
   maxEnemies: 4,
   /** §7.6 Prototype rarity common/uncommon/rare by Alert tier (campaign L5). PROVISIONAL above 0. */
   rarityByAlert: { 0: [60, 32, 8], 30: [55, 35, 10], 60: [50, 36, 14], 90: [40, 38, 22], 100: [40, 38, 22] } as Record<0 | 30 | 60 | 90 | 100, [number, number, number]>,
-  /** Cards in one offer (§7.6). */
+  /** Cards in one client's bundle, and in a Black Market draw (§7.6, C90). */
   offerSize: 3,
   /** §7.5 backpack (campaign L6). Drops are PROVISIONAL: consumable chance after a normal / big
    *  (elite, patrol, Target) fight, shard chance, and the share of shards that are Dataurum. */

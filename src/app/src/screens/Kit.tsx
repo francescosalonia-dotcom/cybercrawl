@@ -148,57 +148,65 @@ export function RewardScreen() {
   const act = useMeta((s) => s.act);
   const notice = useMeta((s) => s.notice);
   const vm = useMemo(() => buildRewardView(catalog, game), [game]);
-  const [pick, setPick] = useState<string | undefined>();
+  /** Card looked at in each client's bundle, by character id. */
+  const [picks, setPicks] = useState<Record<string, string | undefined>>({});
   if (!vm) return null;
-  const chosen = vm.cards.find((c) => c.card.id === pick);
-  const owner = chosen ? vm.owners[chosen.ownerId] : undefined;
+  const take = (characterId: string, cardId: string, replaceIndex?: number) =>
+    void act({ type: 'takeCard', characterId, cardId, ...(replaceIndex === undefined ? { mode: 'add' } : { mode: 'replace', replaceIndex }) }).then(
+      (ok) => ok && setPicks((p) => ({ ...p, [characterId]: undefined })),
+    );
   return (
     <main className="kit reward">
       <header className="map__head kit__head">
         <div>
           <span className="domus__kicker">SPOILS{vm.more ? ` · ${vm.more} MORE AFTER THIS` : ''}</span>
-          <h1>Take one card</h1>
+          <h1>Take one card each</h1>
         </div>
-        <button type="button" className="link" onClick={() => void act({ type: 'skipCard' })}>
-          LEAVE IT
+        <button type="button" className="link" onClick={() => void act({ type: 'skipCard' }).then((ok) => ok && setPicks({}))}>
+          {vm.bundles.some((b) => b.taken) ? 'LEAVE THE REST' : 'LEAVE THEM'}
         </button>
       </header>
-      <p className="kit__intro">It stays in the deck until the munus ends. Add it, or let it take a card's place.</p>
+      <p className="kit__intro">They stay in the deck until the munus ends. Add a card, or let it take another's place.</p>
       {notice ? <p className="kit__notice" role="alert">{notice}</p> : null}
-      <section className="reward__cards">
-        {vm.cards.map((c, i) => (
-          <div
-            key={c.card.id}
-            className={`reward__pick ${pick === c.card.id ? 'reward__pick--on' : ''}`}
-            onClickCapture={() => setPick(c.card.id)}
-          >
-            <CardView c={{ ...c.card, selected: pick === c.card.id }} index={i} readOnly />
-            <span className="reward__owner">
-              FOR {c.ownerName.toUpperCase()} · <b className={`rarity rarity--${c.rarity.toLowerCase()}`}>{c.rarity}</b>
-            </span>
-          </div>
-        ))}
+      <section className="reward__bundles">
+        {vm.bundles.map((b) => {
+          const pick = b.taken ? undefined : b.cards.find((c) => c.cardId === picks[b.characterId]);
+          const lit = b.taken ?? pick?.cardId;
+          return (
+            <article key={b.characterId} className={`reward__bundle ${b.taken ? 'reward__bundle--done' : ''}`} aria-label={`Cards for ${b.name}`}>
+              <h2>{b.name}</h2>
+              <div className="reward__cards">
+                {b.cards.map((c, i) => (
+                  <div
+                    key={c.cardId}
+                    className={`reward__pick ${lit === c.cardId ? 'reward__pick--on' : ''}`}
+                    onClickCapture={() => !b.taken && setPicks((p) => ({ ...p, [b.characterId]: c.cardId }))}
+                  >
+                    <CardView c={{ ...c.card, selected: lit === c.cardId }} index={i} readOnly />
+                    <span className="reward__rarity">
+                      <b className={`rarity rarity--${c.rarity.toLowerCase()}`}>{b.taken === c.cardId ? 'TAKEN' : c.rarity}</b>
+                    </span>
+                  </div>
+                ))}
+              </div>
+              <div className="reward__deck">
+                <div className="reward__deckhead">
+                  <span className="kit__label">DECK · {b.deck.length} CARDS</span>
+                  {pick ? (
+                    <>
+                      <button type="button" className="aes-action" onClick={() => take(b.characterId, pick.cardId)}>
+                        ADD {pick.card.def.name.toUpperCase()}
+                      </button>
+                      <span className="kit__label">or replace:</span>
+                    </>
+                  ) : null}
+                </div>
+                <DeckList rows={b.deck} pickLabel="REPLACE" {...(pick ? { onPick: (index: number) => take(b.characterId, pick.cardId, index) } : {})} />
+              </div>
+            </article>
+          );
+        })}
       </section>
-      {chosen && owner ? (
-        <section className="reward__deck" aria-label={`${owner.name}'s deck`}>
-          <div className="reward__deckhead">
-            <h2>
-              {owner.name} · {owner.deck.length} cards
-            </h2>
-            <button type="button" className="aes-action" onClick={() => void act({ type: 'takeCard', cardId: chosen.card.id, mode: 'add' }).then((ok) => ok && setPick(undefined))}>
-              ADD {chosen.card.def.name.toUpperCase()}
-            </button>
-            <span className="kit__label">or replace:</span>
-          </div>
-          <DeckList
-            rows={owner.deck}
-            pickLabel="REPLACE"
-            onPick={(index) =>
-              void act({ type: 'takeCard', cardId: chosen.card.id, mode: 'replace', replaceIndex: index }).then((ok) => ok && setPick(undefined))
-            }
-          />
-        </section>
-      ) : null}
     </main>
   );
 }

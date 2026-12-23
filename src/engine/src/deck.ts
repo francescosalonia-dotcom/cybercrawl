@@ -16,7 +16,7 @@ export function coreCards(cat: Catalog, classId: string): Id[] {
 }
 
 /** Which classes may hold a card ('neutral' = anyone). */
-function fitsClass(cat: Catalog, cardId: Id, classId: string): boolean {
+export function fitsClass(cat: Catalog, cardId: Id, classId: string): boolean {
   const def = cat.cards[cardId];
   return !!def && (def.classId === classId || def.classId === 'neutral') && def.type !== 'glitch' && def.source !== 'system';
 }
@@ -75,15 +75,4 @@ export function takeProblem(
   if (copies(next, cardId) > RULES.maxCopies) return `At most ${RULES.maxCopies} copies`;
   if (next.length < RULES.deckMin) return `At least ${RULES.deckMin} cards`;
   return undefined;
-}
-
-/** Living party member who would own a card (class match). */
-export function ownerOf(cat: Catalog, game: GameState, cardId: Id): RunMember | undefined {
-  const run = game.run;
-  if (!run) return undefined;
-  return run.party.find((m) => {
-    if (m.dead) return false;
-    const ch = game.domus.roster.find((c) => c.id === m.characterId);
-    return !!ch && fitsClass(cat, cardId, ch.classId);
-  });
 }

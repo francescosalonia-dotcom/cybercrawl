@@ -122,7 +122,7 @@ export function buildCatalog(): Catalog {
     scars: z.array(z.string()).parse(scars),
     encounters: {},
     munera: {},
-    rewards: byId(z.array(z.object({ id: z.string(), cards: z.array(z.string()).min(1).max(4) })).parse(rewards), 'reward'),
+    rewards: byId(z.array(z.object({ id: z.string(), cards: z.array(z.string()).min(1).max(9) })).parse(rewards), 'reward'),
     events: byId(
       z.array(eventCardSchema).parse([
         ...runEvents,

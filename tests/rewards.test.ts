@@ -1,5 +1,5 @@
 import { loadNewGame } from '@aes/content';
-import { drawOffer, mapOf, newGame, offersFor, reduceGame, RULES, type GameState, type NodeDef } from '@aes/engine';
+import { drawBundles, drawOffer, fromSave, mapOf, newGame, offersFor, reduceGame, RULES, type GameState, type NodeDef } from '@aes/engine';
 import { describe, expect, it } from 'vitest';
 import { catalog } from './support';
 
@@ -78,7 +78,7 @@ describe('Prototype rarity (campaign L5, GDD §7.6)', () => {
     const elite = mapOf(catalog, g.run!).nodes.some((n) => n.type === 'elite') ? winAt(g, 'elite') : undefined;
     if (elite) expect(elite.run!.offers).toHaveLength(2);
     for (const o of [...normal.run!.offers, ...(elite?.run!.offers ?? [])])
-      for (const id of o.cards) expect(catalog.cards[id]!.source).toBe('prototype');
+      for (const id of o.bundles.flatMap((b) => b.cards)) expect(catalog.cards[id]!.source).toBe('prototype');
   });
 
   it('the Lustrum Target guarantees a Rare; a contract Target gives two offers', () => {
@@ -88,7 +88,32 @@ describe('Prototype rarity (campaign L5, GDD §7.6)', () => {
     expect(offersFor(node, run, false)).toEqual({ count: 2, rareFirst: false });
     const g = onMap();
     const rng = { seed: 3, cursor: 0 };
-    for (let i = 0; i < 100; i++) expect(catalog.cards[drawOffer(catalog, g, g.run!, rng, true)[0]!]!.rarity).toBe('rare');
+    for (let i = 0; i < 100; i++)
+      for (const b of drawBundles(catalog, g, g.run!, rng, true)) expect(catalog.cards[b.cards[0]!]!.rarity).toBe('rare');
+  });
+
+  it('each living client gets three different cards of their class; the dead get none (C90)', () => {
+    const g = onMap();
+    const run = structuredClone(g.run!);
+    const classOf = (id: string) => g.domus.roster.find((c) => c.id === id)!.classId;
+    const rng = { seed: 8, cursor: 0 };
+    for (let i = 0; i < 200; i++) {
+      if (i === 100) run.party[1]!.dead = true;
+      const bundles = drawBundles(catalog, g, run, rng);
+      expect(bundles.map((b) => b.characterId)).toEqual(run.party.filter((m) => !m.dead).map((m) => m.characterId));
+      for (const b of bundles) {
+        expect(new Set(b.cards).size).toBe(RULES.offerSize);
+        for (const id of b.cards) expect(catalog.cards[id]!.classId).toBe(classOf(b.characterId));
+      }
+    }
+  });
+
+  it('a version 5 save with an offer pending opens as bundles', () => {
+    const g = structuredClone(winAt(onMap(), 'combat')) as any;
+    g.run.offers = [{ nodeId: 'x', cards: ['gladiator.rusted-trident', 'gladiator.iron-oath', 'augur.backdoor'] }];
+    const m = fromSave({ version: 5, savedAt: 'x', game: g });
+    expect(m.run!.offers[0]!.bundles.map((b) => b.cards)).toEqual([['gladiator.rusted-trident', 'gladiator.iron-oath'], ['augur.backdoor']]);
+    expect(ok(m, { type: 'skipCard' }).state.run!.phase.kind).toBe('map');
   });
 
   it('each class has six Prototypes: three common, two uncommon, one rare', () => {

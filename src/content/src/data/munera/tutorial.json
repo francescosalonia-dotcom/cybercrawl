@@ -98,10 +98,10 @@
   ] },
 
   { "id": "reward", "scene": "reward", "steps": [
-    { "target": "rewardCards", "text": "Spoils. Street cards, called Prototypes. The name below says who can use each. Take one, or none." },
-    { "target": "rewardCards", "until": "see:rewardPicked", "at": [1060, 420], "text": "Click one. You will see the deck it joins." },
+    { "target": "rewardCards", "text": "Spoils. Street cards, called Prototypes. Three for each of yours. One each, or none." },
+    { "target": "rewardCards", "until": "see:rewardPicked", "at": [1060, 420], "text": "Click one. Their deck is listed below it." },
     { "target": "rewardDeck", "text": "Add it, or let it take another card's seat. A thin deck finds its best cards sooner." },
-    { "target": "rewardLeave", "text": "Or leave them all. What you take lasts until the contract ends. After that, we shall see." }
+    { "target": "rewardLeave", "text": "Or leave the rest. What you take lasts until the contract ends. After that, we shall see." }
   ] },
 
   { "id": "refuge", "scene": "refuge", "steps": [
