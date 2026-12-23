@@ -811,6 +811,18 @@ try {
     await page.screenshot({ path: `${OUT}/62-lucan.png` });
     await playFight(page);
     await page.locator('.end').waitFor();
+    // Honores M13: the Senator reads his laws and the archive burns.
+    await clean();
+    await page.goto(`${BASE}?encounter=senate-ahala&motion=reduced`);
+    await page.locator('.timeline__list').getByText('LAW', { exact: true }).first().waitFor();
+    await playFight(page);
+    await page.locator('.end').waitFor();
+    await clean();
+    await page.goto(`${BASE}?encounter=archive-ahala&motion=reduced`);
+    await page.locator('.rules').getByText('Burning Archive').waitFor();
+    await page.screenshot({ path: `${OUT}/64-archive.png` });
+    await playFight(page);
+    await page.locator('.end').waitFor();
     console.log('✓ Lustrum II: scene, contracts, a fight, the Prefecture on the board, Lucan and his Standing Orders to the end');
 
     // Honores M12: Lustrum III: the truth, its board, a fight against its enemies, then the Catacombs give one back.

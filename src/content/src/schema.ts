@@ -156,6 +156,8 @@ export const fieldRuleSchema = z.object({
   tagCost: z.object({ tag, amount: z.number().int().min(1) }).optional(),
   curfew: z.object({ tempo: z.number().int().min(1), exposedFor: z.number().int().min(1) }).optional(),
   drawLess: z.number().int().min(1).max(3).optional(),
+  healPct: z.number().int().min(1).max(99).optional(),
+  turnDamage: z.number().int().min(1).max(10).optional(),
   programStrain: z.number().int().min(1).max(5).optional(),
 });
 
@@ -233,7 +235,8 @@ export const encounterSchema = z.object({
   background: z.string().optional(),
   scriptedScar: z.string().optional(),
   crowdVote: z.object({ unitId: z.string(), every: z.number().int().min(4) }).optional(),
-  standingOrders: z.object({ unitId: z.string(), first: z.number().int().min(1), every: z.number().int().min(4), rules: z.array(z.string()).min(1) }).optional(),
+  rules: z.array(z.string()).optional(),
+  standingOrders: z.object({ unitId: z.string(), first: z.number().int().min(1), every: z.number().int().min(4), rules: z.array(z.string()).min(1), laws: z.boolean().optional() }).optional(),
   allies: z
     .array(
       z.object({

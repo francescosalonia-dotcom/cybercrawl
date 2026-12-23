@@ -57,6 +57,8 @@ export const STATURE: Record<string, number> = {
   'unit.broker': 1.64,
   'unit.vivisector': 2.08,
   'unit.hierophant': 2.15,
+  // The endings (Honores M13–M15)
+  'unit.senator': 2.14,
   // Machines (height of the object itself)
   'unit.drone': 0.75,
   'unit.construct.drone': 0.75,

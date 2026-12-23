@@ -109,7 +109,7 @@ export function Timeline({ vm }: { vm: ViewModel }) {
                 e.changed ? 'tl--changed' : '',
                 hover === e.unitId ? 'tl--hover' : '',
               ].join(' ')}
-              title={`${e.kind === 'toll' ? 'Toll: death if it reaches the head. ' : e.kind === 'vote' ? 'The crowd votes: Clamor 10+ holds the boss back, less heals it. ' : e.kind === 'order' ? `Standing Order: ${e.order?.text ?? ''} Interrupt his heavy to cancel it. ` : ''}${CERTAINTY_TITLE[e.certainty]}${e.intentId ? ` · ${e.intentId}` : ''}`}
+              title={`${e.kind === 'toll' ? 'Toll: death if it reaches the head. ' : e.kind === 'vote' ? 'The crowd votes: Clamor 10+ holds the boss back, less heals it. ' : e.kind === 'order' ? `${e.order?.law ? 'New law' : 'Standing Order'}: ${e.order?.text ?? ''} ${e.order?.law ? 'It stays until his heavy is interrupted. ' : 'Interrupt his heavy to cancel it. '}` : ''}${CERTAINTY_TITLE[e.certainty]}${e.intentId ? ` · ${e.intentId}` : ''}`}
               onMouseEnter={() => setHover(e.unitId)}
               onMouseLeave={() => setHover(undefined)}
             >
@@ -118,7 +118,7 @@ export function Timeline({ vm }: { vm: ViewModel }) {
                 {pad2(e.tick)}
               </span>
               {e.kind === 'vote' ? <b className="tl__vote">VOTE</b> : null}
-              {e.kind === 'order' ? <b className="tl__vote">ORDER</b> : null}
+              {e.kind === 'order' ? <b className="tl__vote">{e.order?.law ? 'LAW' : 'ORDER'}</b> : null}
               {portrait && e.kind !== 'toll' && e.kind !== 'vote' && e.kind !== 'order' ? sprite?.pivot ? (
                   <SpriteChip url={sprite.url} />
                 ) : (
@@ -132,7 +132,7 @@ export function Timeline({ vm }: { vm: ViewModel }) {
         })}
       </ol>
       {vm.rules.length ? (
-        <ul className="rules" aria-label="Rules in force">
+        <ul className={`rules${vm.rules.length > 2 ? ' rules--many' : ''}`} aria-label="Rules in force">
           {vm.rules.map((r) => (
             <li key={r.id}>
               <Icon name="rule" size={16} /> <b>{r.name}</b> {r.text}

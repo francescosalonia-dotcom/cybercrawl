@@ -46,5 +46,50 @@
     "name": "Numinet Eclipse",
     "text": "The net is dark: every program gives 2 more Strain.",
     "programStrain": 2
+  },
+  {
+    "id": "law-blades",
+    "name": "Law of Blades",
+    "text": "Blade cards cost 1 more Tempo.",
+    "tagCost": {
+      "tag": "blade",
+      "amount": 1
+    }
+  },
+  {
+    "id": "law-quiet",
+    "name": "Law of Quiet",
+    "text": "New hands draw one card less.",
+    "drawLess": 1
+  },
+  {
+    "id": "law-wounds",
+    "name": "Law of Wounds",
+    "text": "The crew heals half as much.",
+    "healPct": 50
+  },
+  {
+    "id": "law-wires",
+    "name": "Law of Wires",
+    "text": "Net cards cost 1 more Tempo.",
+    "tagCost": {
+      "tag": "net",
+      "amount": 1
+    }
+  },
+  {
+    "id": "law-hours",
+    "name": "Law of Hours",
+    "text": "Over 4 Tempo in one turn: Exposed.",
+    "curfew": {
+      "tempo": 4,
+      "exposedFor": 6
+    }
+  },
+  {
+    "id": "archive-fire",
+    "name": "Burning Archive",
+    "text": "Whoever starts a turn takes 3 damage, enemies too.",
+    "turnDamage": 3
   }
 ]

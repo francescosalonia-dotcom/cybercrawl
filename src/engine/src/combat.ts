@@ -203,8 +203,8 @@ export function createCombat(cat: Catalog, enc: EncounterDef): ReduceResult {
   // Campaign L16: the crowd votes on the boss every N ticks.
   if (enc.crowdVote) s.crowd = { unitId: enc.crowdVote.unitId, every: enc.crowdVote.every, nextAt: enc.crowdVote.every };
   if (enc.standingOrders) {
-    const { unitId, every, first, rules } = enc.standingOrders;
-    s.orders = { unitId, every, nextAt: first, rules: [...rules], index: 0 };
+    const { unitId, every, first, rules, laws } = enc.standingOrders;
+    s.orders = { unitId, every, nextAt: first, rules: [...rules], index: 0, ...(laws ? { laws } : {}) };
   }
   for (const id of enc.rules ?? []) if (cat.rules[id]) (s.rules ??= []).push(clone(cat.rules[id]!));
   emit(c, 'CombatStarted', { encounterId: enc.id });
@@ -353,12 +353,13 @@ function endRules(c: Ctx, over: (r: FieldRule) => boolean): void {
   for (const r of gone) emit(c, 'RuleEnded', { rule: r.id, name: r.name });
 }
 
-function imposeRule(c: Ctx, src: Unit | undefined, ruleId: Id, duration: number): void {
+/** No duration: the rule holds until its enemy falls (or, for a law, is interrupted). */
+function imposeRule(c: Ctx, src: Unit | undefined, ruleId: Id, duration?: number): void {
   const def = c.cat.rules[ruleId];
   if (!def) return;
-  const expiresAt = c.s.tick + duration;
-  c.s.rules = [...(c.s.rules ?? []).filter((r) => r.id !== def.id), { ...clone(def), ...(src ? { sourceId: src.id } : {}), expiresAt }];
-  emit(c, 'RuleImposed', { rule: def.id, name: def.name, text: def.text, unitId: src?.id, expiresAt });
+  const until = duration === undefined ? {} : { expiresAt: c.s.tick + duration };
+  c.s.rules = [...(c.s.rules ?? []).filter((r) => r.id !== def.id), { ...clone(def), ...(src ? { sourceId: src.id } : {}), ...until }];
+  emit(c, 'RuleImposed', { rule: def.id, name: def.name, text: def.text, unitId: src?.id, ...until });
 }
 
 /** The Standing Order an enemy proclaims next, if it still stands. */
@@ -367,7 +368,7 @@ export function nextOrder(cat: Catalog, s: CombatState): FieldRuleDef | undefine
   return o && s.units[o.unitId] && isUp(s.units[o.unitId]!) ? cat.rules[o.rules[o.index % o.rules.length]!] : undefined;
 }
 
-/** Honores M7: the Prefect proclaims a Standing Order; it holds until the next one. */
+/** Honores M7: the Prefect proclaims a Standing Order; it holds until the next one. The Senator's laws (M13) stay and add up. */
 function proclaim(c: Ctx): void {
   const o = c.s.orders!;
   setTick(c, o.nextAt);
@@ -376,12 +377,12 @@ function proclaim(c: Ctx): void {
     delete c.s.orders;
     return;
   }
-  imposeRule(c, src, o.rules[o.index % o.rules.length]!, o.every);
+  imposeRule(c, src, o.rules[o.index % o.rules.length]!, o.laws ? undefined : o.every);
   o.index += 1;
   o.nextAt += o.every;
 }
 
-/** Interrupting his heavy gesture: the order in force falls; with none in force, the next one is never read. */
+/** Interrupting his heavy gesture: the order in force (or every law) falls; with none in force, the next one is never read. */
 function silenceOrders(c: Ctx, t: Unit): void {
   const o = c.s.orders;
   if (!o || o.unitId !== t.id) return;
@@ -424,6 +425,9 @@ function setTick(c: Ctx, t: number): void {
 /* ================================================================== */
 
 function tickDots(c: Ctx, u: Unit): void {
+  // Honores M13: the archive burns for both sides.
+  for (const r of c.s.rules ?? []) if (r.turnDamage && isUp(u)) applyRawDamage(c, undefined, u, r.turnDamage, { ignoreBlock: false, cause: 'fire' });
+  if (!isUp(u) || c.s.result) return;
   // Black Liver (builds B4): a Program can stop a poison from fading on enemies.
   const frozen = u.side === 'enemy' ? auras(c.cat, c.s).map((h) => h.def.freezes) : [];
   const bleed = getStatus(u, 'bleed');
@@ -1132,7 +1136,8 @@ function applyEffectTo(c: Ctx, src: Unit | undefined, targets: Unit[], eff: Effe
       for (const t of targets) {
         if (!isUp(t)) continue;
         const before = t.hp;
-        t.hp = Math.min(t.maxHp, t.hp + eff.amount);
+        const share = t.side === 'ally' ? (c.s.rules ?? []).reduce((n, r) => (n * (r.healPct ?? 100)) / 100, 1) : 1;
+        t.hp = Math.min(t.maxHp, t.hp + Math.floor(eff.amount * share));
         emit(c, 'Healed', { unitId: t.id, amount: t.hp - before, hpAfter: t.hp });
       }
       if (meta.fromCard) answer(c, 'heal', src, targets);
