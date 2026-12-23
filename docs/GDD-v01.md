@@ -879,7 +879,7 @@ Cinque esempi di scelte dirimenti:
 | Finale | Fantasia | Requisiti | Munus finale |
 | --- | --- | --- | --- |
 | **Consul** | L’erede diventa il sistema: casata restaurata, ora creditrice | Alleanza Curia ≥ 6; Dignitas ≥ +50; Comitia II = Law; almeno metà del capitale pagato o un’amnistia | *The Consul’s Seat* |
-| **Tabulae Novae** | I registri bruciano e tutti i debiti sono cancellati, ma al prezzo di una città in fiamme | Alleanza Collegia ≥ 6; Dignitas ≤ −50; Fides ≥ 60; flag `ledgers_found` | *The Burning of the Ledgers* |
+| **Tabulae Novae** | I registri bruciano e tutti i debiti sono cancellati, ma al prezzo di una città in fiamme | Alleanza Collegia ≥ 6; Dignitas ≤ −30 (C99); Fides ≥ 60; flag `ledgers_found` | *The Burning of the Ledgers* |
 | **Imperator** | Colpo di Stato con le legioni: l’erede diventa tiranno | Alleanza Legio ≥ 6; Invidia ≥ 50; Comitia II = Force | *The Purple Night* |
 | **Apotheosis** | L’erede si carica nel Numinet e diventa un dio, e con lei i Manes | Alleanza Augurum ≥ 6; `numen_pact` e `lares_truth`; Comitia II = Faith; Mens ≤ 40 | *The Dive* |
 | **Damnatio Memoriae** | Il nome della casata viene cancellato dai registri | Due Kalends saltate di fila (C76), oppure Vendetta (Invidia 100) con Fides < 40 | Nessuno (finale di sconfitta) |
