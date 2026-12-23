@@ -159,6 +159,8 @@ export function buildCatalog(): Catalog {
     for (const x of [...(o.excludes ?? []), ...(o.requires ? [o.requires.opus] : [])]) if (!cat.opera[x]) problems0.push(`opus ${o.id}: unknown opus ${x}`);
     for (const c of [o.thenCard?.success, o.thenCard?.failure]) if (c && !cat.events[c]) problems0.push(`opus ${o.id}: unknown card ${c}`);
   }
+  // Honores M6: a story scene never lands on a Comitia (munera 4 and 8).
+  for (const sc of Object.values(cat.scenes)) if (sc.after !== undefined && sc.after % 4 === 0) problems0.push(`scene ${sc.id}: munus ${sc.after} belongs to a Comitia`);
   // Campaign L10: every event effect names things that exist.
   for (const ev of Object.values(cat.events))
     for (const e of [...ev.left.effects, ...ev.right.effects]) {

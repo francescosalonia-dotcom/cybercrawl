@@ -689,6 +689,9 @@ export interface SceneDef {
   speakerName: string;
   lines: string[];
   choices: SceneChoice[];
+  /** Honores M6: shows once this many munera of the campaign are behind the house (1–11). Absent: opened by a rule (Comitia). */
+  after?: number;
+  conditions?: Condition[];
 }
 
 export interface SceneChoice {
@@ -705,6 +708,8 @@ export type SceneEffect =
   | EventEffect
   /** Comitia I: this patron buys every debt line. */
   | { op: 'sellDebt'; patron: Faction }
+  /** Honores M6: this much off the largest debt line. */
+  | { op: 'debtCut'; amount: number }
   /** Comitia III: the road to this ending. */
   | { op: 'path'; ending: Id };
 

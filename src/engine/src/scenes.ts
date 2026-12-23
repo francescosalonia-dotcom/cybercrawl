@@ -28,6 +28,20 @@ export function sceneChoiceProblem(cat: Catalog, game: GameState, c: SceneChoice
   return (c.conditions ?? []).every((x) => checkCondition(game, x)) ? undefined : 'Not open to this house';
 }
 
+/** Munera closed since Lustrum I began. */
+const muneraDone = (game: GameState) => (game.domus.lustrum - 1) * RULES.muneraPerLustrum + game.domus.cursus.munus;
+
+/** Honores M6: the scene the story owes the house now, oldest first; each one sits once, in its own Lustrum. */
+export function storySceneDue(cat: Catalog, game: GameState): SceneDef | undefined {
+  const d = game.domus;
+  if (d.lustrum < 1 || d.scene || d.cursus.ended || d.cursus.finished) return undefined;
+  return Object.values(cat.scenes)
+    .filter((x) => x.after !== undefined && !d.flags[`scene-${x.id}`])
+    .filter((x) => x.after! <= muneraDone(game) && Math.floor(x.after! / RULES.muneraPerLustrum) + 1 === d.lustrum)
+    .filter((x) => (x.conditions ?? []).every((c) => checkCondition(game, c)))
+    .sort((a, b) => a.after! - b.after!)[0];
+}
+
 export function chooseScene(cat: Catalog, game: GameState, choiceId: Id): { state: GameState; events: GameEvent[] } | string {
   const def = currentScene(cat, game);
   if (!def) return 'No scene is waiting';
@@ -41,6 +55,10 @@ export function chooseScene(cat: Catalog, game: GameState, choiceId: Id): { stat
   for (const e of choice.effects) {
     if (e.op === 'sellDebt') events.push(...sellDebt(s, e.patron));
     else if (e.op === 'path') d.path = e.ending;
+    else if (e.op === 'debtCut') {
+      const line = [...d.debt].sort((a, b) => b.principal - a.principal)[0];
+      if (line) events.push(...applyEffects(cat, s, [{ op: 'debt', creditor: line.creditor, delta: -Math.min(e.amount, line.principal) }]));
+    }
     else events.push(...applyEffects(cat, s, [e]));
   }
   const n = d.cursus.comitiaDue;
@@ -51,7 +69,11 @@ export function chooseScene(cat: Catalog, game: GameState, choiceId: Id): { stat
     // A house from an older save can owe Comitia II with the last munus already next: III follows at once.
     if (lastRoadDue(s)) d.cursus.comitiaDue = 3;
     events.push({ type: 'ComitiaChosen', payload: { comitia: n, choice: choice.id } });
-  } else delete d.scene;
+  } else {
+    delete d.scene;
+    d.flags[`scene-${def.id}`] = true;
+    d.flags[`${def.id}-${choice.id}`] = true;
+  }
   return { state: s, events };
 }
 

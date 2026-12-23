@@ -44,8 +44,8 @@ function invest(g: GameState, opusId: string, value: number) {
 }
 
 describe('Opera of Lustrum I (Interlude redesign I3)', () => {
-  it('all eight Opera load; the Lustrum I set is on the table after the first munus', () => {
-    expect(Object.keys(catalog.opera)).toHaveLength(8);
+  it('all thirteen Opera load; the Lustrum I set is on the table after the first munus', () => {
+    expect(Object.keys(catalog.opera)).toHaveLength(13);
     const open = openOpera(catalog, closeMunus(lustrum())).map((o) => o.id);
     expect(open).toEqual(expect.arrayContaining(['gallus-last-work', 'sextus-protection', 'aurelia-votes']));
     expect(open).not.toContain('voice-in-the-net');
@@ -131,6 +131,8 @@ describe('Opera of Lustrum I (Interlude redesign I3)', () => {
     const s = invest(h, 'prisca-bargain', 6).r.state;
     expect(s.domus.flags.pignus).toBe(true);
     const next = structuredClone(ok(ok(s, { type: 'payKalends' }).state, { type: 'endInterlude' }).state);
+    // Honores M6: the story scene after the second munus is not what this test reads.
+    delete next.domus.scene;
     const run = ok(ok(next, { type: 'signContract', index: 0 }).state, { type: 'setOut' }).state;
     expect(encounterFromRun(catalog, run, catalog.encounters['subura-opening']!, 1).boons?.devotio).toBe(true);
   });

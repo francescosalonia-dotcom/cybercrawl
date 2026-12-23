@@ -163,7 +163,9 @@ export function encounterFromRun(cat: Catalog, game: GameState, enc: EncounterDe
 /** Enemy HP and damage multiplier of a munus now (Honores M0): +6% per Lustrum above its tier. */
 export function enemyScale(game: GameState, m: MunusDef): number {
   if (m.kind === 'tutorial') return 1;
-  return 1 + RULES.enemyScalePerLustrum * Math.max(0, game.domus.lustrum - (m.tier ?? 1));
+  // Honores M6: with the sluices open the next munus meets half-drowned enemies.
+  const flood = game.domus.flags.flooded ? 1 - RULES.floodedEnemies : 1;
+  return (1 + RULES.enemyScalePerLustrum * Math.max(0, game.domus.lustrum - (m.tier ?? 1))) * flood;
 }
 
 /** Fold a finished combat back into the run (HP, Stress, scars, afflictions, deaths, Alert, XP). */
@@ -871,6 +873,9 @@ function closeRun(cat: Catalog, game: GameState, outcome: 'success' | 'extracted
     s.profile.flags[unlock.flag] = true;
     events.push({ type: 'ClassUnlocked', payload: { classId: unlock.classId } });
   }
+  // Honores M6: the flood drains, and the purged patrons open their doors again, after one munus.
+  delete d.flags.flooded;
+  delete d.flags.purge;
   delete s.run;
   // Honores M2: the final munus closes the campaign, no Interlude after it. Lost, whatever the road, it is Exile (H5).
   if (m.kind === 'final') {

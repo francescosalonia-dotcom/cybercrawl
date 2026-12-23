@@ -230,7 +230,7 @@ La colonna **G3** dice quanto la fetta dipende dal playtest del Lustrum I: **no*
 |---|---|---|---|---|
 | **M4** ✓ | Nemici di Campo Marzio e Colli | 8 nemici, 2 élite, `CombatState.rules`, 18 incontri | Incontri nelle fasce §5.9 con le squadre campione | numeri |
 | **M5** ✓ | Contratti ed eventi | 5 contratti, 10 eventi di run, 4 Curio; i contratti del Lustrum I spariscono dalla bacheca del II | Ogni forza del Lustrum ha almeno un contratto | no |
-| **M6** | Domus e trama | Praetorian Purge, 5 Opere, 12 carte, scelte dei munera 2, 6 e 8, rivelazione | Test per orologio, flag ed esclusioni | no |
+| **M6** ✓ | Domus e trama | Praetorian Purge, 5 Opere, 12 carte, scelte dei munera 2, 6 e 8, rivelazione | Test per orologio, flag ed esclusioni | no |
 | **M7** | Prefetto Lucan e Comitia II | Boss, Standing Orders, munus *The Prefecture*, conseguenze dei Comitia | Scenario di regressione del boss; anteprima esatta degli ordini | numeri |
 | **M8** | Bilanciamento del Lustrum II | Taratura su 500 casate, smoke del Lustrum intero | Fasce H9. **Gate 4: playtest** | **sì** |
 

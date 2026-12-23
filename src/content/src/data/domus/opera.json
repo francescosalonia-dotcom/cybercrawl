@@ -180,7 +180,7 @@
     "text": "Livia knows where pledged chrome ends up. Help her trace it, quietly.",
     "lapses": true, "segments": 5,
     "deadline": 3,
-    "conditions": [{"op": "gte", "path": "domus.lustrum", "value": 1}, {"op": "gte", "path": "domus.cursus.munus", "value": 2}],
+    "conditions": [{"op": "lte", "path": "domus.lustrum", "value": 1}, {"op": "gte", "path": "domus.lustrum", "value": 1}, {"op": "gte", "path": "domus.cursus.munus", "value": 2}],
     "excludes": [
       "prisca-bargain"
     ],
@@ -241,7 +241,7 @@
     "text": "Dr. Prisca sells the Pignus Vitae at half price, to a house that sounds reliable.",
     "lapses": true, "segments": 3,
     "deadline": 2,
-    "conditions": [{"op": "gte", "path": "domus.lustrum", "value": 1}, {"op": "gte", "path": "domus.cursus.munus", "value": 2}],
+    "conditions": [{"op": "lte", "path": "domus.lustrum", "value": 1}, {"op": "gte", "path": "domus.lustrum", "value": 1}, {"op": "gte", "path": "domus.cursus.munus", "value": 2}],
     "excludes": [
       "pegs"
     ],
@@ -296,7 +296,7 @@
     "text": "The Collegia keep the street quiet, for a share and a favour later.",
     "lapses": true, "segments": 5,
     "deadline": 3,
-    "conditions": [
+    "conditions": [{"op": "lte", "path": "domus.lustrum", "value": 1}, 
       {
         "op": "gte",
         "path": "domus.lustrum",
@@ -366,7 +366,7 @@
     "text": "Aurelia Nerva trades immunity for votes. Win her over before the Curia sits.",
     "lapses": true, "segments": 6,
     "deadline": 3,
-    "conditions": [
+    "conditions": [{"op": "lte", "path": "domus.lustrum", "value": 1}, 
       {
         "op": "gte",
         "path": "domus.lustrum",
@@ -473,5 +473,332 @@
       "exceptional": "A whole sentence."
     },
     "successText": "The dead speak once: Memoria +3, Mens +10."
+  },
+  {
+    "id": "teach-the-hands",
+    "name": "Teach the Hands",
+    "place": "fabrica",
+    "stat": "craft",
+    "text": "Gallus is losing his eyes, not his trade. Let him teach your clients to feel a weld.",
+    "segments": 4,
+    "deadline": 3,
+    "lapses": true,
+    "conditions": [
+      {
+        "op": "gte",
+        "path": "domus.lustrum",
+        "value": 2
+      }
+    ],
+    "cost": {
+      "complication": [
+        {
+          "op": "components",
+          "delta": -1
+        }
+      ],
+      "costly": [
+        {
+          "op": "clientStress",
+          "delta": 5
+        }
+      ]
+    },
+    "success": [
+      {
+        "op": "flag",
+        "key": "handsTaught",
+        "value": true
+      },
+      {
+        "op": "memoria",
+        "delta": 1
+      }
+    ],
+    "failure": [
+      {
+        "op": "gauge",
+        "gauge": "fides",
+        "delta": -4
+      }
+    ],
+    "thenCard": {
+      "success": "hands-first-blade"
+    },
+    "bandText": {
+      "complication": "A burned board: one Component lost.",
+      "costly": "It holds; the hands ache: +5 Stress.",
+      "success": "A clean seam.",
+      "exceptional": "Two seams, eyes shut."
+    },
+    "successText": "Every Upgrade costs one Component less, for good.",
+    "failureText": "Gallus gives up on you: Fides −4."
+  },
+  {
+    "id": "rufus-muster",
+    "name": "Rufus's Muster",
+    "place": "forum",
+    "stat": "brawn",
+    "text": "Tribune Rufus drills a private cohort behind the Forum. He wants your clients in the front rank.",
+    "segments": 4,
+    "deadline": 3,
+    "lapses": true,
+    "conditions": [
+      {
+        "op": "gte",
+        "path": "domus.lustrum",
+        "value": 2
+      }
+    ],
+    "excludes": [
+      "safe-houses"
+    ],
+    "munusPatron": "legio",
+    "cost": {
+      "complication": [
+        {
+          "op": "gauge",
+          "gauge": "invidia",
+          "delta": 3
+        }
+      ],
+      "costly": [
+        {
+          "op": "clientStress",
+          "delta": 6
+        }
+      ]
+    },
+    "success": [
+      {
+        "op": "alliance",
+        "faction": "legio",
+        "delta": 10
+      },
+      {
+        "op": "recruits",
+        "count": 1,
+        "discount": 0.5
+      }
+    ],
+    "failure": [
+      {
+        "op": "alliance",
+        "faction": "legio",
+        "delta": -6
+      }
+    ],
+    "thenCard": {
+      "success": "muster-parade"
+    },
+    "bandText": {
+      "complication": "The drill was seen: Invidia +3.",
+      "costly": "A long march: +6 Stress.",
+      "success": "He counts you in.",
+      "exceptional": "He gives you the standard."
+    },
+    "successText": "Legio +10, and a soldier at half price in the Atrium.",
+    "failureText": "Rufus strikes your name off: Legio −6."
+  },
+  {
+    "id": "the-amnesty",
+    "name": "The Amnesty",
+    "place": "thermae",
+    "stat": "voice",
+    "text": "Aurelia can move an amnesty through the Curia. It needs votes, and votes like to be asked.",
+    "segments": 5,
+    "deadline": 4,
+    "lapses": true,
+    "conditions": [
+      {
+        "op": "gte",
+        "path": "domus.lustrum",
+        "value": 2
+      },
+      {
+        "op": "flag",
+        "key": "aureliaHostile",
+        "value": false
+      }
+    ],
+    "munusPatron": "curia",
+    "cost": {
+      "complication": [
+        {
+          "op": "gauge",
+          "gauge": "invidia",
+          "delta": 3
+        }
+      ],
+      "costly": [
+        {
+          "op": "denars",
+          "amount": -200
+        }
+      ]
+    },
+    "success": [
+      {
+        "op": "flag",
+        "key": "amnesty",
+        "value": true
+      },
+      {
+        "op": "alliance",
+        "faction": "curia",
+        "delta": 10
+      }
+    ],
+    "failure": [
+      {
+        "op": "gauge",
+        "gauge": "dignitas",
+        "delta": -8
+      }
+    ],
+    "thenCard": {
+      "success": "amnesty-granted"
+    },
+    "bandText": {
+      "complication": "Someone leaks your name: Invidia +3.",
+      "costly": "A vote has a price: −200 denars.",
+      "success": "One more toga says yes.",
+      "exceptional": "A whole bench says yes."
+    },
+    "successText": "The debt no longer bars the Consul's road. Curia +10.",
+    "failureText": "The motion dies on the floor: Dignitas −8."
+  },
+  {
+    "id": "safe-houses",
+    "name": "Safe Houses",
+    "place": "subura",
+    "stat": "streets",
+    "text": "Sextus needs cellars, false walls and people who forget faces. The Legio is making lists.",
+    "segments": 4,
+    "deadline": 3,
+    "lapses": true,
+    "conditions": [
+      {
+        "op": "gte",
+        "path": "domus.lustrum",
+        "value": 2
+      }
+    ],
+    "excludes": [
+      "rufus-muster"
+    ],
+    "munusPatron": "collegia",
+    "cost": {
+      "complication": [
+        {
+          "op": "gauge",
+          "gauge": "invidia",
+          "delta": 4
+        }
+      ],
+      "costly": [
+        {
+          "op": "denars",
+          "amount": -120
+        }
+      ]
+    },
+    "success": [
+      {
+        "op": "alliance",
+        "faction": "collegia",
+        "delta": 10
+      },
+      {
+        "op": "clock",
+        "clock": "praetorian-purge",
+        "delta": -2
+      },
+      {
+        "op": "gauge",
+        "gauge": "fides",
+        "delta": 4
+      }
+    ],
+    "failure": [
+      {
+        "op": "clock",
+        "clock": "praetorian-purge",
+        "delta": 1
+      }
+    ],
+    "thenCard": {
+      "success": "knock-on-the-wall"
+    },
+    "bandText": {
+      "complication": "A neighbour talks: Invidia +4.",
+      "costly": "Bricks and silence: −120 denars.",
+      "success": "One more door that isn't there.",
+      "exceptional": "A whole street that isn't there."
+    },
+    "successText": "Collegia +10, Fides +4, the Purge falls back 2.",
+    "failureText": "The cellars are found: Purge +1."
+  },
+  {
+    "id": "quintillas-thread",
+    "name": "Quintilla's Thread",
+    "place": "lararium",
+    "stat": "resolve",
+    "text": "Quintilla has the other half of your grandfather's list. She reads one name a night.",
+    "segments": 5,
+    "conditions": [
+      {
+        "op": "gte",
+        "path": "domus.lustrum",
+        "value": 2
+      },
+      {
+        "op": "flag",
+        "key": "transferKnown"
+      }
+    ],
+    "munusPatron": "augurum",
+    "cost": {
+      "complication": [
+        {
+          "op": "clientStress",
+          "delta": 8
+        }
+      ],
+      "costly": [
+        {
+          "op": "gauge",
+          "gauge": "mens",
+          "delta": -2
+        }
+      ]
+    },
+    "success": [
+      {
+        "op": "alliance",
+        "faction": "augurum",
+        "delta": 10
+      },
+      {
+        "op": "memoria",
+        "delta": 2
+      },
+      {
+        "op": "flag",
+        "key": "quintillaThread",
+        "value": true
+      }
+    ],
+    "failure": [],
+    "thenCard": {
+      "success": "the-whole-list"
+    },
+    "bandText": {
+      "complication": "The name reads back: +8 Stress.",
+      "costly": "You dream the name: Mens −2.",
+      "success": "One name, one face.",
+      "exceptional": "Two names. They were sisters."
+    },
+    "successText": "Augurum +10, Memoria +2. The list is whole."
   }
 ]

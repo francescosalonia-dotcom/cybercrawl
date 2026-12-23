@@ -369,13 +369,15 @@ export const sceneSchema = z.object({
   speaker: z.string(),
   speakerName: z.string(),
   lines: z.array(spokenLine).min(1).max(8),
+  after: z.number().int().min(1).max(11).optional(),
+  conditions: z.array(eventConditionSchema).optional(),
   choices: z
     .array(
       z.object({
         id: z.string(),
         label: z.string().refine(wordsMax(4), 'choice label: at most 4 words'),
         note: spokenLine.optional(),
-        effects: z.array(z.union([eventEffectSchema, z.object({ op: z.literal('sellDebt'), patron: faction }), z.object({ op: z.literal('path'), ending: z.string() })])),
+        effects: z.array(z.union([eventEffectSchema, z.object({ op: z.literal('sellDebt'), patron: faction }), z.object({ op: z.literal('debtCut'), amount: z.number().int().positive() }), z.object({ op: z.literal('path'), ending: z.string() })])),
         conditions: z.array(eventConditionSchema).optional(),
       }),
     )

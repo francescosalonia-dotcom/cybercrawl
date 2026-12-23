@@ -131,6 +131,9 @@ export const useMeta = create<MetaStore>((set, get) => ({
           const varro = g.domus.roster.find((c) => c.classId === 'gladiator');
           if (varro) Object.assign(varro, { classId: 'speculator', stats: { ...cls.stats }, baseDeck: [...cls.starterDeck] });
         }
+        // ?scene=<id>: that story scene waits (Honores M6, screen tests only).
+        const story = q.get('scene');
+        if (story && catalog.scenes[story]) g.domus.scene = story;
         // ?homeevent=<id> opens an Interlude with that Domus card pending (screen tests only).
         const home = q.get('homeevent');
         if (home) g.domus.interlude = { ...startInterlude(g, []).interlude, events: [home] };
