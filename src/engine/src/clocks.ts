@@ -7,7 +7,7 @@
 import type { GameState } from './meta';
 import type { GameEvent, Id } from './types';
 
-export const CLOCK = { exactores: 'exactores-arrive', uprising: 'collegia-uprising', ledger: 'fathers-ledger' } as const;
+export const CLOCK = { exactores: 'exactores-arrive', uprising: 'collegia-uprising', ledger: 'fathers-ledger', purge: 'praetorian-purge' } as const;
 
 /** Move a clock by `delta` segments (clamped to 0..segments). Unknown clocks are ignored. */
 export function advanceClock(s: GameState, clockId: Id, delta: number): GameEvent[] {

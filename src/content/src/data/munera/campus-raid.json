@@ -3,7 +3,8 @@
   "name": "Raid · The Armoury Road",
   "kind": "raid",
   "patrons": [
-    "legio"
+    "legio",
+    "cornelia"
   ],
   "districts": [
     "campo-marzio"
@@ -12,18 +13,19 @@
     2,
     3
   ],
+  "tier": 2,
   "fee": [
     900,
     1250
   ],
   "risk": 3,
-  "pitch": "The Legio lost a convoy to its own officers. Take it back.",
+  "pitch": "A Legio convoy went missing on its own parade ground. Take it back.",
   "party": [],
   "contract": {
     "denars": 1200,
     "xp": 40
   },
-  "background": "bg.subura-causeway",
+  "background": "bg.campo-marzio",
   "generate": {
     "acts": 3,
     "cols": 3,
@@ -44,46 +46,45 @@
       {
         "act": 1,
         "encounters": [
-          "l1-alley-knives",
-          "l1-garum-den",
-          "l1-market-crowd"
+          "p1-parade-ground",
+          "p1-armoury-gate",
+          "p1-toll-of-statues"
         ],
         "elites": []
       },
       {
         "act": 2,
         "encounters": [
-          "l2-cohort-patrol",
-          "l2-broadcast-ambush",
-          "l2-daemon-nest"
+          "p2-siege-drill",
+          "p2-saepta-crossfire",
+          "p2-eagle-guard"
         ],
         "elites": [
-          "e-cohort-optio",
-          "vigiles-optio"
+          "pe-tribune",
+          "pe-siege-tribune"
         ]
       },
       {
         "act": 3,
         "encounters": [
-          "l3-ludus-scouts",
-          "l3-cohort-line",
-          "l3-numinet-breach"
+          "p3-shield-line",
+          "p3-battery",
+          "p3-rostra"
         ],
         "elites": [
-          "e-cohort-optio",
-          "vigiles-optio"
+          "pe-tribune",
+          "pe-siege-tribune"
         ]
       }
     ],
     "events": [
+      "drill-square",
+      "ballot-seller",
+      "deserter",
+      "parade-crowd",
+      "triumph-arch",
       "quiet-tax",
       "wounded-courier",
-      "vigiles-checkpoint",
-      "street-preacher",
-      "collapsed-stair",
-      "spectacast-crew",
-      "garum-stall",
-      "rival-crew",
       "daemon-graffiti",
       "chrome-dealer",
       "aqueduct-leak",
@@ -95,7 +96,7 @@
       "mz-n6"
     ],
     "target": {
-      "encounter": "e-cohort-optio",
+      "encounter": "pe-siege-tribune",
       "reward": "mz-n6",
       "label": "The Convoy Guard"
     },
@@ -114,14 +115,13 @@
       }
     },
     "curios": [
+      "legion-field-chest",
+      "ballot-machine",
       "sealed-aqueduct-terminal",
       "vigiles-lockbox",
-      "collapsed-insula",
       "street-shrine",
       "fence-in-the-arch",
-      "abandoned-ferry-crate",
-      "numinet-ghost",
-      "gang-toll-gate"
+      "numinet-ghost"
     ]
   }
 }

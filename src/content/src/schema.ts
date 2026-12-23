@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 const tag = z.enum(['blade', 'net', 'med', 'crowd']);
-const statusId = z.enum(['marked', 'bleed', 'corrupt', 'overclocked', 'taunt', 'weak', 'exposed', 'empowered']);
+const statusId = z.enum(['marked', 'bleed', 'corrupt', 'overclocked', 'taunt', 'weak', 'exposed', 'empowered', 'riposte', 'challenged']);
 const effectTo = z
   .enum(['target', 'self', 'allEnemies', 'allAllies', 'otherAllies', 'lowestHpAlly', 'alliesExceptLowestHp'])
   .optional();
@@ -29,6 +29,9 @@ export const effectSchema = z.discriminatedUnion('op', [
   z.object({ op: z.literal('clamor'), amount: z.number().int(), ...effectBase }),
   z.object({ op: z.literal('construct'), constructId: z.string(), ...effectBase }),
   z.object({ op: z.literal('loot'), denars: z.number().int().positive(), ...effectBase }),
+  z.object({ op: z.literal('rule'), rule: z.string(), duration: z.number().int().min(1), ...effectBase }),
+  z.object({ op: z.literal('muster'), ...effectBase }),
+  z.object({ op: z.literal('duel'), ...effectBase }),
 ]);
 
 const classId = z.enum(['gladiator', 'augur', 'medicus', 'faber', 'mimus', 'speculator']);
@@ -71,7 +74,7 @@ export const intentSchema = z.object({
   name: z.string(),
   label: z.string().max(28),
   kind: z.enum(['attack', 'defend', 'debuff', 'summon', 'special']),
-  target: z.enum(['randomAlly', 'lowestHpAlly', 'highestStressAlly', 'allAllies', 'self', 'allEnemies']),
+  target: z.enum(['randomAlly', 'lowestHpAlly', 'highestStressAlly', 'nextAlly', 'markedAlly', 'duelAlly', 'allAllies', 'self', 'allEnemies']),
   effects: z.array(effectSchema),
   delay: z.number().int().min(1),
   heavy: z.boolean().optional(),
@@ -104,6 +107,16 @@ export const enemySchema = z.object({
   art: z.string().optional(),
   boss: z.boolean().optional(),
   phases: z.array(z.object({ belowPct: z.number().int().min(1).max(99), pattern: z.array(z.string()).min(1), line: z.string().optional() })).optional(),
+});
+
+/** Honores M4: rules an enemy imposes on the crew. */
+export const fieldRuleSchema = z.object({
+  id: z.string().regex(/^[a-z][a-z0-9-]*$/),
+  name: z.string().min(1).max(24),
+  text: z.string().min(1).max(80),
+  tagCost: z.object({ tag, amount: z.number().int().min(1) }).optional(),
+  curfew: z.object({ tempo: z.number().int().min(1), exposedFor: z.number().int().min(1) }).optional(),
+  drawLess: z.number().int().min(1).max(3).optional(),
 });
 
 export const programSchema = z.object({
@@ -145,6 +158,7 @@ export const encounterSchema = z.object({
   background: z.string().optional(),
   scriptedScar: z.string().optional(),
   crowdVote: z.object({ unitId: z.string(), every: z.number().int().min(4) }).optional(),
+  standingOrders: z.object({ unitId: z.string(), first: z.number().int().min(1), every: z.number().int().min(4), rules: z.array(z.string()).min(1) }).optional(),
   allies: z
     .array(
       z.object({
@@ -162,6 +176,7 @@ export const encounterSchema = z.object({
         name: z.string().optional(),
         maxHp: z.number().int().min(1).optional(),
         scars: z.array(z.string()).optional(),
+        talents: z.array(z.string()).optional(),
         afflictions: z.array(z.string()).optional(),
         hpPct: z.number().int().min(1).max(100).optional(),
       }),
@@ -220,7 +235,7 @@ export const munusSchema = z.object({
   kind: z.enum(['raid', 'retrieval', 'dataRun', 'spectacle', 'culling', 'tutorial', 'boss', 'final']),
   patrons: z.array(faction).min(1).optional(),
   districts: z.array(z.string().regex(/^[a-z][a-z0-9-]*$/)).min(1).optional(),
-  lustra: z.array(z.union([z.literal(1), z.literal(2), z.literal(3)])).min(1).optional(),
+  lustra: z.array(z.union([z.literal(1), z.literal(2), z.literal(3)])).optional(),
   tier: z.union([z.literal(1), z.literal(2), z.literal(3)]).optional(),
   conditions: z.array(eventConditionSchemaRef()).optional(),
   fee: z.tuple([z.number().int().min(0), z.number().int().min(0)]).refine(([a, b]) => a <= b, 'fee: min ≤ max').optional(),
@@ -357,13 +372,15 @@ export const sceneSchema = z.object({
   speaker: z.string(),
   speakerName: z.string(),
   lines: z.array(spokenLine).min(1).max(8),
+  after: z.number().int().min(1).max(11).optional(),
+  conditions: z.array(eventConditionSchema).optional(),
   choices: z
     .array(
       z.object({
         id: z.string(),
         label: z.string().refine(wordsMax(4), 'choice label: at most 4 words'),
         note: spokenLine.optional(),
-        effects: z.array(z.union([eventEffectSchema, z.object({ op: z.literal('sellDebt'), patron: faction }), z.object({ op: z.literal('path'), ending: z.string() })])),
+        effects: z.array(z.union([eventEffectSchema, z.object({ op: z.literal('sellDebt'), patron: faction }), z.object({ op: z.literal('debtCut'), amount: z.number().int().positive() }), z.object({ op: z.literal('path'), ending: z.string() })])),
         conditions: z.array(eventConditionSchema).optional(),
       }),
     )

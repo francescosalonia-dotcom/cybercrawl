@@ -112,9 +112,11 @@ export interface ReactionOfferVM {
 
 export interface ViewModel {
   tick: number;
+  /** Honores M4: rules an enemy has imposed on the crew. */
+  rules: Array<{ id: string; name: string; text: string; left?: number; note?: string }>;
   /** Campaign L15: the crowd's Clamor, and what the selected action would leave it at (exact preview). */
   clamor: { value: number; max: number; after?: number };
-  timeline: Array<TimelineEntry & { name: string; changed: boolean }>;
+  timeline: Array<TimelineEntry & { name: string; changed: boolean; order?: { name: string; text: string } }>;
   forecastLabel?: string;
   units: UnitVM[];
   active?: {
@@ -134,7 +136,7 @@ export interface ViewModel {
   confirm?: ConfirmVM;
   reactions: ReactionOfferVM[];
   result?: 'victory' | 'defeat';
-  waitingOn?: { name: string; label: string; kind: 'enemy' | 'toll' | 'vote' | 'construct' };
+  waitingOn?: { name: string; label: string; kind: 'enemy' | 'toll' | 'vote' | 'order' | 'construct' };
 }
 
 const STATUS_LABEL: Record<StatusId, string> = {
@@ -146,12 +148,15 @@ const STATUS_LABEL: Record<StatusId, string> = {
   weak: 'Weak',
   exposed: 'Exposed',
   empowered: 'Empowered',
+  riposte: 'Riposte',
+  challenged: 'Challenged',
 };
 
 function statusVMs(s: CombatState, u: Unit): StatusVM[] {
   return u.statuses.map((st) => {
     const timed = st.expiresAt !== undefined;
-    const value = timed ? `${pad2((st.expiresAt ?? 0) - s.tick)}t` : String(st.stacks);
+    // Riposte says how hard it bites and for how long; a challenge has no number.
+    const value = st.id === 'challenged' ? '' : st.id === 'riposte' && timed ? `${st.stacks} · ${pad2((st.expiresAt ?? 0) - s.tick)}t` : timed ? `${pad2((st.expiresAt ?? 0) - s.tick)}t` : String(st.stacks);
     return {
       id: st.id,
       label: STATUS_LABEL[st.id],
@@ -326,6 +331,7 @@ export function buildView(eng: Engine, s: CombatState, sel: Selection, hoverCard
     ...e,
     name: shortName(cat, s, e.unitId, e.kind === 'toll'),
     changed: !!preview?.ok && !baseKeys.has(key(e)),
+    ...(e.ruleId && cat.rules[e.ruleId] ? { order: { name: cat.rules[e.ruleId]!.name.replace('Order: ', ''), text: cat.rules[e.ruleId]!.text } } : {}),
   }));
 
   const units: UnitVM[] = [...alliesOf(s).filter((u) => !(u.construct && u.dead)), ...enemiesOf(s)].map((u) => {
@@ -471,13 +477,15 @@ export function buildView(eng: Engine, s: CombatState, sel: Selection, hoverCard
     if (next) {
       const u = s.units[next.unitId];
       waitingOn = {
-        kind: next.kind === 'toll' ? 'toll' : next.kind === 'vote' ? 'vote' : next.kind === 'construct' ? 'construct' : 'enemy',
+        kind: next.kind === 'toll' ? 'toll' : next.kind === 'vote' ? 'vote' : next.kind === 'order' ? 'order' : next.kind === 'construct' ? 'construct' : 'enemy',
         name: next.kind === 'vote' ? 'The crowd' : (u?.name ?? ''),
         label:
           next.kind === 'toll'
             ? 'Toll comes due'
             : next.kind === 'construct'
               ? (cat.constructs[u?.defId ?? '']?.text ?? 'Acts')
+              : next.kind === 'order'
+              ? `Standing Order: ${cat.rules[next.ruleId ?? '']?.name ?? ''}`
               : next.kind === 'vote'
               ? `Votes on ${u?.name ?? ''}: Clamor ${s.clamor ?? 0}/${RULES.crowdThreshold}`
               : (u?.intent ? intentLabel(cat, s, u.intent.intentId) : ''),
@@ -492,6 +500,7 @@ export function buildView(eng: Engine, s: CombatState, sel: Selection, hoverCard
     tick: s.tick,
     clamor: { value: clamorNow, max: RULES.clamorMax, ...(clamorAfter !== clamorNow ? { after: clamorAfter } : {}) },
     timeline,
+    rules: (s.rules ?? []).map((r) => ({ id: r.id, name: r.name, text: r.text, ...(s.orders && r.sourceId === s.orders.unitId ? { note: 'Interrupt his heavy to end it.' } : {}), ...(r.expiresAt !== undefined ? { left: r.expiresAt - s.tick } : {}) })),
     ...(forecastName ? { forecastLabel: forecastName } : {}),
     units,
     ...(activeVM ? { active: activeVM } : {}),
@@ -534,6 +543,14 @@ export function logLine(cat: Catalog, s: CombatState, e: GameEvent): string | nu
       return `${n(p.unitId)} is down.`;
     case 'CrowdVoted':
       return p.vote === 'down' ? `Thumbs down! ${n(p.unitId)} is held back ${p.delay} ticks.` : `Thumbs up. ${n(p.unitId)} heals ${p.heal} and is Overclocked.`;
+    case 'OrderCancelled':
+      return `${p.name} is never read. The Prefect loses his place.`;
+    case 'RuleImposed':
+      return `${String(p.name)}: ${String(p.text)}`;
+    case 'RuleEnded':
+      return `${String(p.name)} is lifted.`;
+    case 'Mustered':
+      return `${n(p.unitId)} calls the step. The line moves as one.`;
     case 'BossPhase':
       return p.line ? String(p.line) : `${n(p.unitId)} changes tactics.`;
     case 'EnemySummoned':

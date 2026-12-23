@@ -34,6 +34,18 @@ export const STATURE: Record<string, number> = {
   'unit.optio': 2.1,
   'unit.foreman': 2.2,
   'unit.brutus': 2.25,
+  // Lustrum II (Honores M4)
+  'unit.signifer': 1.78,
+  'unit.ballista': 1.6,
+  'unit.praetorian': 1.98,
+  'unit.marksman': 1.76,
+  'unit.lictor': 1.86,
+  'unit.writ-server': 1.7,
+  'unit.duellist': 1.8,
+  'unit.hound': 0.95,
+  'unit.tribune': 2.05,
+  'unit.steward': 2.05,
+  'unit.lucan': 2.12,
   // Machines (height of the object itself)
   'unit.drone': 0.75,
   'unit.construct.drone': 0.75,

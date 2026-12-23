@@ -160,6 +160,8 @@ const SLOTS: Record<number, Array<[number, number]>> = {
 };
 const CARD_W = 600;
 const CLOCKS_KEY = 'aes.city.clocks';
+/** Rows the clocks panel holds before it hides the untouched world clocks. */
+const CLOCK_ROWS = 7;
 const CARD_W_NARROW = 450;
 const cardW = (n: number) => (n >= 5 ? CARD_W_NARROW : CARD_W);
 
@@ -251,9 +253,10 @@ export function InterludeScreen() {
       }
       return !open;
     });
-  const clockRows = vm
-    ? vm.opera.filter((o) => o.left !== undefined || o.rival || o.progress > 0).length + vm.clocks.filter((c) => !vm.opera.some((o) => o.id === c.id)).length
-    : 0;
+  const opusRows = vm ? vm.opera.filter((o) => o.left !== undefined || o.rival || o.progress > 0) : [];
+  // Honores M6: with many Opera open, a world clock nobody has moved yet leaves its row (it still shows in its place).
+  const worldRows = vm ? vm.clocks.filter((c) => !vm.opera.some((o) => o.id === c.id)).filter((c, _i, all) => c.filled > 0 || opusRows.length + all.length <= CLOCK_ROWS) : [];
+  const clockRows = opusRows.length + worldRows.length;
   const [tid, setTid] = useState<string | undefined>();
   const [clientId, setClientId] = useState<string | undefined>();
   const [proto, setProto] = useState(0);
@@ -610,7 +613,7 @@ export function InterludeScreen() {
     const focal = actions.length + operaHere.length >= 4 ? { x: FOCAL.x, y: 560 } : FOCAL;
     const bg = artUrl(here.view?.art) ?? artUrl(here.view?.fallback);
     const portrait = artUrl(here.view?.host?.portrait);
-    const clocksHere = vm.clocks.filter((c) => (here.id === 'tablinum' && c.id === 'exactores-arrive') || (here.id === 'subura' && c.id === 'collegia-uprising'));
+    const clocksHere = vm.clocks.filter((c) => (here.id === 'tablinum' && c.id === 'exactores-arrive') || (here.id === 'subura' && c.id === 'collegia-uprising') || (here.id === 'forum' && c.id === 'praetorian-purge'));
     return (
       <main className={`il il--place place place--${here.id}`} data-art-key={here.view?.art}>
         <div className="place__bg" style={bg ? { backgroundImage: `url(${bg})` } : undefined} />
@@ -725,16 +728,14 @@ export function InterludeScreen() {
         </button>
         {clocksOpen ? (
           <>
-        {vm.opera
-          .filter((o) => o.left !== undefined || o.rival || o.progress > 0)
-          .map((o) => (
+        {opusRows.map((o) => (
             <div key={`opus-${o.id}`} className="clk clk--opus" title={o.text}>
               <span>{o.name}</span>
               <Segments filled={o.progress} segments={o.segments} />
               <em>{o.left !== undefined ? `${o.left} left` : o.rival ? `${o.rival.name} ${o.rival.filled}/${o.rival.segments}` : ''}</em>
             </div>
           ))}
-        {vm.clocks.filter((c) => !vm.opera.some((o) => o.id === c.id)).map((c) => (
+        {worldRows.map((c) => (
           <div key={c.id} className={`clk clk--${c.kind}`} title={c.text}>
             <span>{c.name}</span>
             <Segments filled={c.filled} segments={c.segments} />

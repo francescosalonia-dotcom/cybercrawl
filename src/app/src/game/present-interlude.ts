@@ -1,5 +1,5 @@
 /** Adapter: Interlude state → view model (tesserae, locations, Prototypes, Kalends). Pure; no rules here. */
-import { openOpera, opusProgress, OPUS_STEP, activeThresholds, testStat, chromeLoad, imagoProblem, talentChoices, implantProblem, actionClosed, bandFor, hireProblem, householdUpkeep, kalendsToPay, livingClients, RULES, standInsDue, starterTrioTerms, upgradableInCollection, type Catalog, type GameState, type Stats, type TesseraBand } from '@aes/engine';
+import { openOpera, opusProgress, OPUS_STEP, activeThresholds, testStat, chromeLoad, imagoProblem, talentChoices, implantProblem, actionClosed, actionComponents, bandFor, hireProblem, householdUpkeep, kalendsToPay, livingClients, RULES, standInsDue, starterTrioTerms, upgradableInCollection, type Catalog, type GameState, type Stats, type TesseraBand } from '@aes/engine';
 import { GAUGE_LABEL } from './present-event';
 
 export const BAND_LABEL: Record<TesseraBand, string> = {
@@ -142,6 +142,7 @@ const THRESHOLD: Record<string, { label: string; text: string; bad: boolean }> =
   patrician: { label: 'PATRICIAN', text: 'Dignitas over 60: the Curia pays more, the Collegia shut theirs.', bad: false },
   wealth: { label: 'RICH', text: 'Over 5,000 denars: Invidia +2 at each Kalends.', bad: true },
   uprising: { label: 'UPRISING', text: 'The Subura is in revolt and closed.', bad: true },
+  purge: { label: 'PURGE', text: 'The Curia and the Collegia hire nobody until the next munus is over.', bad: true },
 };
 
 const ORIGIN = { nexus: 'NEXUS', auctoratus: 'AUCTORATUS', vet: 'VET' } as const;
@@ -202,7 +203,7 @@ export function buildInterlude(cat: Catalog, g: GameState): InterludeVM | undefi
         name: a.name,
         text: a.text,
         ...(a.stat ? { stat: a.stat, statLabel: statName(a.stat)! } : {}),
-        ...(a.cost?.components ? { cost: `${a.cost.components} Component${a.cost.components > 1 ? 's' : ''}` } : {}),
+        ...(actionComponents(g, a) ? { cost: `${actionComponents(g, a)} Component${actionComponents(g, a) > 1 ? 's' : ''}` } : {}),
         ...(actionClosed(g, a) ? { closed: actionClosed(g, a)! } : {}),
         needsPrototype: a.target === 'prototype',
         needsCard: a.target === 'card',

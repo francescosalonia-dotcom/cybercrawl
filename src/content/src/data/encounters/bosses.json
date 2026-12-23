@@ -85,5 +85,100 @@
     "hp": 40
    }
   ]
+ },
+ {
+  "id": "prefecture-lucan",
+  "name": "Prefect Lucan",
+  "seed": 6301,
+  "background": "bg.prefecture",
+  "standingOrders": {
+   "unitId": "lucan",
+   "first": 6,
+   "every": 12,
+   "rules": [
+    "order-no-nets",
+    "order-curfew",
+    "order-silence"
+   ]
+  },
+  "allies": [
+   {
+    "unitId": "augur",
+    "classId": "augur",
+    "slot": 1,
+    "nextAt": 0,
+    "level": 4,
+    "maxHp": 46,
+    "talents": [
+     "augur.auspex-reach",
+     "augur.auspex-array"
+    ],
+    "deck": [
+     "augur.ping",
+     "augur.ping",
+     "augur.somnus",
+     "augur.somnus",
+     "augur.mercurius",
+     "augur.vulcanus",
+     "augur.vulcanus",
+     "augur.janus-gate",
+     "augur.terminus"
+    ]
+   },
+   {
+    "unitId": "gladiator",
+    "classId": "gladiator",
+    "slot": 2,
+    "nextAt": 1,
+    "level": 4,
+    "maxHp": 68,
+    "talents": [
+     "gladiator.secutor-guard",
+     "gladiator.secutor-wall"
+    ],
+    "deck": [
+     "gladiator.gladius-thrust",
+     "gladiator.gladius-thrust",
+     "gladiator.scutum-up",
+     "gladiator.execute",
+     "gladiator.execute",
+     "gladiator.shield-bash",
+     "gladiator.thumbs-down",
+     "gladiator.retiarius-net",
+     "gladiator.chain-sweep"
+    ]
+   },
+   {
+    "unitId": "medicus",
+    "classId": "medicus",
+    "slot": 3,
+    "nextAt": 3,
+    "level": 4,
+    "maxHp": 58,
+    "talents": [
+     "medicus.field-hands",
+     "medicus.iron-stomach"
+    ],
+    "deck": [
+     "medicus.patch",
+     "medicus.patch",
+     "medicus.scalpel",
+     "medicus.scalpel",
+     "medicus.stabilize",
+     "medicus.triage",
+     "medicus.triage",
+     "medicus.bone-saw",
+     "medicus.field-graft"
+    ]
+   }
+  ],
+  "enemies": [
+   {
+    "unitId": "lucan",
+    "enemyId": "prefect-lucan",
+    "slot": 1,
+    "nextAt": 3
+   }
+  ]
  }
 ]

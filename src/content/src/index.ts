@@ -21,6 +21,8 @@ import suburaOpening from './data/encounters/subura-opening.json';
 import vigilesOptio from './data/encounters/vigiles-optio.json';
 import mzCutter from './data/encounters/mz-cutter.json';
 import mzFlatline from './data/encounters/mz-flatline.json';
+import lustrum2Encounters from './data/encounters/lustrum-2.json';
+import fieldRules from './data/rules.json';
 import mzTarget from './data/encounters/mz-target.json';
 import lustrum1Encounters from './data/encounters/lustrum-1.json';
 import munusZero from './data/munera/munus-zero.json';
@@ -31,6 +33,7 @@ import ostiaDataRun from './data/munera/ostia-data-run.json';
 import suburaSpectacle from './data/munera/subura-spectacle.json';
 import ludusGate from './data/munera/ludus-gate.json';
 import theLudus from './data/munera/the-ludus.json';
+import thePrefecture from './data/munera/the-prefecture.json';
 import bossEncounters from './data/encounters/bosses.json';
 import itemsData from './data/items.json';
 import curiosData from './data/curios.json';
@@ -47,7 +50,10 @@ import longScenes from './data/domus/scenes.json';
 import lastGate from './data/munera/last-gate.json';
 import endingsData from './data/endings.json';
 import campusRaid from './data/munera/campus-raid.json';
+import campusSpectacle from './data/munera/campus-spectacle.json';
 import hillsRetrieval from './data/munera/hills-retrieval.json';
+import hillsDataRun from './data/munera/hills-data-run.json';
+import hillsCulling from './data/munera/hills-culling.json';
 import laresData from './data/munera/lares.json';
 import tutorialData from './data/munera/tutorial.json';
 import intents from './data/intents.json';
@@ -80,6 +86,7 @@ import {
   intentSchema,
   munusSchema,
   programSchema,
+  fieldRuleSchema,
 } from './schema';
 
 export * from './schema';
@@ -103,6 +110,7 @@ export function buildCatalog(): Catalog {
     enemies: byId(z.array(enemySchema).parse(enemies), 'enemy') as Catalog['enemies'],
     constructs: byId(z.array(constructSchema).parse(constructsData), 'construct') as Catalog['constructs'],
     programs: byId(z.array(programSchema).parse(programs), 'program') as Catalog['programs'],
+    rules: byId(z.array(fieldRuleSchema).parse(fieldRules), 'rule') as Catalog['rules'],
     classes: byId(z.array(classSchema).parse(classes), 'class') as Catalog['classes'],
     conditions: byId(z.array(conditionSchema).parse(conditions), 'condition'),
     scars: z.array(z.string()).parse(scars),
@@ -152,6 +160,8 @@ export function buildCatalog(): Catalog {
     for (const x of [...(o.excludes ?? []), ...(o.requires ? [o.requires.opus] : [])]) if (!cat.opera[x]) problems0.push(`opus ${o.id}: unknown opus ${x}`);
     for (const c of [o.thenCard?.success, o.thenCard?.failure]) if (c && !cat.events[c]) problems0.push(`opus ${o.id}: unknown card ${c}`);
   }
+  // Honores M6: a story scene never lands on a Comitia (munera 4 and 8).
+  for (const sc of Object.values(cat.scenes)) if (sc.after !== undefined && sc.after % 4 === 0) problems0.push(`scene ${sc.id}: munus ${sc.after} belongs to a Comitia`);
   // Campaign L10: every event effect names things that exist.
   for (const ev of Object.values(cat.events))
     for (const e of [...ev.left.effects, ...ev.right.effects]) {
@@ -170,6 +180,11 @@ export function buildCatalog(): Catalog {
     for (const o of [c.complication, c.costly, c.success]) for (const it of o.items ?? []) if (!cat.items[it]) problems0.push(`curio ${c.id}: unknown item ${it}`);
   for (const r of Object.values(cat.rewards))
     for (const id of r.cards) if (!cat.cards[id]) problems0.push(`reward ${r.id}: unknown card ${id}`);
+  for (const it of Object.values(cat.intents))
+    for (const e of it.effects) {
+      if (e.op === 'rule' && !cat.rules[e.rule]) problems0.push(`intent ${it.id}: unknown rule ${e.rule}`);
+      if (e.op === 'summon' && !cat.enemies[e.enemyId]) problems0.push(`intent ${it.id}: unknown enemy ${e.enemyId}`);
+    }
   const problems: string[] = [...problems0];
   for (const e of Object.values(cat.enemies))
     for (const p of e.pattern) if (!cat.intents[p]) problems.push(`enemy ${e.id}: unknown intent ${p}`);
@@ -186,7 +201,7 @@ export function buildCatalog(): Catalog {
     if (cat.encounters[enc.id]) throw new Error(`Duplicate encounter id: ${enc.id}`);
     cat.encounters[enc.id] = enc;
   }
-  for (const raw of [munusZero, streetJob, ostiaRetrieval, suburaCulling, ostiaDataRun, suburaSpectacle, campusRaid, hillsRetrieval, ludusGate, theLudus, lastGate]) {
+  for (const raw of [munusZero, streetJob, ostiaRetrieval, suburaCulling, ostiaDataRun, suburaSpectacle, campusRaid, campusSpectacle, hillsRetrieval, hillsDataRun, hillsCulling, ludusGate, theLudus, thePrefecture, lastGate]) {
     const m = munusSchema.parse(raw) as MunusDef;
     if (cat.munera[m.id]) throw new Error(`Duplicate munus id: ${m.id}`);
     if (m.generate) {
@@ -235,6 +250,7 @@ export function parseEncounter(raw: unknown, cat: Catalog): EncounterDef {
     if (!cat.enemies[e.enemyId]) throw new Error(`encounter ${enc.id}: unknown enemy ${e.enemyId}`);
     if (e.firstIntent && !cat.intents[e.firstIntent]) throw new Error(`encounter ${enc.id}: unknown intent ${e.firstIntent}`);
   }
+  for (const r of enc.standingOrders?.rules ?? []) if (!cat.rules[r]) throw new Error(`encounter ${enc.id}: unknown rule ${r}`);
   if (enc.scriptedScar && !cat.scars.includes(enc.scriptedScar)) throw new Error(`encounter ${enc.id}: unknown scar ${enc.scriptedScar}`);
   return enc;
 }
@@ -248,6 +264,7 @@ export const rawEncounters = {
   'mz-target': mzTarget,
   // Lustrum I pools (campaign L9): one file, keyed by id.
   ...(Object.fromEntries(lustrum1Encounters.map((e) => [e.id, e])) as Record<string, unknown>),
+  ...(Object.fromEntries(lustrum2Encounters.map((e) => [e.id, e])) as Record<string, unknown>),
   ...(Object.fromEntries(bossEncounters.map((e) => [e.id, e])) as Record<string, unknown>),
 } as const;
 export type EncounterKey = keyof typeof rawEncounters;

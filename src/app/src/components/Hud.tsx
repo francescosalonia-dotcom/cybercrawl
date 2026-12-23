@@ -109,7 +109,7 @@ export function Timeline({ vm }: { vm: ViewModel }) {
                 e.changed ? 'tl--changed' : '',
                 hover === e.unitId ? 'tl--hover' : '',
               ].join(' ')}
-              title={`${e.kind === 'toll' ? 'Toll: death if it reaches the head. ' : e.kind === 'vote' ? 'The crowd votes: Clamor 10+ holds the boss back, less heals it. ' : ''}${CERTAINTY_TITLE[e.certainty]}${e.intentId ? ` · ${e.intentId}` : ''}`}
+              title={`${e.kind === 'toll' ? 'Toll: death if it reaches the head. ' : e.kind === 'vote' ? 'The crowd votes: Clamor 10+ holds the boss back, less heals it. ' : e.kind === 'order' ? `Standing Order: ${e.order?.text ?? ''} Interrupt his heavy to cancel it. ` : ''}${CERTAINTY_TITLE[e.certainty]}${e.intentId ? ` · ${e.intentId}` : ''}`}
               onMouseEnter={() => setHover(e.unitId)}
               onMouseLeave={() => setHover(undefined)}
             >
@@ -118,17 +118,29 @@ export function Timeline({ vm }: { vm: ViewModel }) {
                 {pad2(e.tick)}
               </span>
               {e.kind === 'vote' ? <b className="tl__vote">VOTE</b> : null}
-              {portrait && e.kind !== 'toll' && e.kind !== 'vote' ? sprite?.pivot ? (
+              {e.kind === 'order' ? <b className="tl__vote">ORDER</b> : null}
+              {portrait && e.kind !== 'toll' && e.kind !== 'vote' && e.kind !== 'order' ? sprite?.pivot ? (
                   <SpriteChip url={sprite.url} />
                 ) : (
                   <img className="tl__portrait" src={portrait} alt="" />
                 ) : null}
               {e.kind === 'toll' ? <Icon name="toll" size={18} /> : null}
-              <span className="tl__name">{e.name.toUpperCase()}</span>
+              <span className="tl__name">{(e.order?.name ?? e.name).toUpperCase()}</span>
             </li>
           );
         })}
       </ol>
+      {vm.rules.length ? (
+        <ul className="rules" aria-label="Rules in force">
+          {vm.rules.map((r) => (
+            <li key={r.id}>
+              <Icon name="rule" size={16} /> <b>{r.name}</b> {r.text}
+              {r.note ? <em>{r.note}</em> : null}
+              {r.left !== undefined ? <span>{pad2(r.left)}t</span> : null}
+            </li>
+          ))}
+        </ul>
+      ) : null}
     </header>
   );
 }

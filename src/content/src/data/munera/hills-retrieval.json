@@ -3,7 +3,8 @@
   "name": "Retrieval · The Sealed Will",
   "kind": "retrieval",
   "patrons": [
-    "curia"
+    "curia",
+    "collegia"
   ],
   "districts": [
     "colli"
@@ -12,18 +13,19 @@
     2,
     3
   ],
+  "tier": 2,
   "fee": [
     850,
     1200
   ],
   "risk": 2,
-  "pitch": "A dead senator left a will. The Curia wants it unread.",
+  "pitch": "A dead senator left a will. Two parties want it unread.",
   "party": [],
   "contract": {
     "denars": 1300,
     "xp": 45
   },
-  "background": "bg.subura-causeway",
+  "background": "bg.colli",
   "generate": {
     "acts": 3,
     "cols": 3,
@@ -44,46 +46,45 @@
       {
         "act": 1,
         "encounters": [
-          "l1-quay-toll",
-          "l1-salt-runners",
-          "l1-alley-knives"
+          "p1-garden-wall",
+          "p1-notice-of-debt",
+          "p1-toll-of-statues"
         ],
         "elites": []
       },
       {
         "act": 2,
         "encounters": [
-          "l2-warehouse",
-          "l2-customs",
-          "l2-daemon-nest"
+          "p2-duel-at-dawn",
+          "p2-court-in-session",
+          "p2-eagle-guard"
         ],
         "elites": [
-          "e-dock-foreman",
-          "e-cohort-optio"
+          "pe-steward",
+          "pe-tribune"
         ]
       },
       {
         "act": 3,
         "encounters": [
-          "l3-guild-muscle",
-          "l3-night-dock",
-          "l3-numinet-breach"
+          "p3-summer-villa",
+          "p3-senators-walk",
+          "p3-rostra"
         ],
         "elites": [
-          "e-dock-foreman",
-          "e-cohort-optio"
+          "pe-steward",
+          "pe-tribune"
         ]
       }
     ],
     "events": [
+      "servants-door",
+      "dry-nymphaeum",
+      "notary-cart",
+      "hunting-party",
+      "funeral-masks",
       "quiet-tax",
       "wounded-courier",
-      "vigiles-checkpoint",
-      "street-preacher",
-      "collapsed-stair",
-      "spectacast-crew",
-      "garum-stall",
-      "rival-crew",
       "daemon-graffiti",
       "chrome-dealer",
       "aqueduct-leak",
@@ -95,7 +96,7 @@
       "mz-n6"
     ],
     "target": {
-      "encounter": "e-dock-foreman",
+      "encounter": "pe-steward",
       "reward": "mz-n6",
       "label": "The Notary Guard"
     },
@@ -114,14 +115,13 @@
       }
     },
     "curios": [
+      "ancestor-gallery",
+      "sunken-cellar",
       "sealed-aqueduct-terminal",
       "vigiles-lockbox",
-      "collapsed-insula",
       "street-shrine",
       "fence-in-the-arch",
-      "abandoned-ferry-crate",
-      "numinet-ghost",
-      "gang-toll-gate"
+      "numinet-ghost"
     ]
   }
 }

@@ -23,7 +23,11 @@ export type StatusId =
   | 'taunt'
   | 'weak'
   | 'exposed'
-  | 'empowered';
+  | 'empowered'
+  /** Honores M4: attack cards against this unit deal N back. */
+  | 'riposte'
+  /** Honores M4: a duellist fights only this client, and hits it harder. */
+  | 'challenged';
 export type Faction = 'cornelia' | 'claudia' | 'flavia' | 'curia' | 'legio' | 'collegia' | 'augurum' | 'cults' | 'vigiles';
 
 export interface RngState {
@@ -74,6 +78,12 @@ export type Effect = (
   | { op: 'construct'; constructId: Id }
   /** Campaign L20 (Speculator): denars pocketed in the fight, carried into the run's loot. */
   | { op: 'loot'; denars: number }
+  /** Honores M4: an enemy imposes a rule on the crew for N ticks (rules.json). */
+  | { op: 'rule'; rule: Id; duration: Tick }
+  /** Honores M4: every other enemy acts on the next tick. */
+  | { op: 'muster' }
+  /** Honores M4: the enemy challenges its target to a duel. */
+  | { op: 'duel' }
 ) & { to?: EffectTo };
 
 export interface SyncClause {
@@ -128,6 +138,10 @@ export type IntentTargetRule =
   | 'randomAlly'
   | 'lowestHpAlly'
   | 'highestStressAlly'
+  /** Honores M4: the client who acts next; the most Marked one; the one in a duel with this enemy. */
+  | 'nextAlly'
+  | 'markedAlly'
+  | 'duelAlly'
   | 'allAllies'
   | 'self'
   | 'allEnemies';
@@ -181,6 +195,26 @@ export interface EnemyDef {
   phases?: Array<{ belowPct: number; pattern: Id[]; line?: string }>;
 }
 
+/** Honores M4: a rule an enemy imposes on the crew (Writ Server, Lucan's Standing Orders, Edicts). */
+export interface FieldRuleDef {
+  id: Id;
+  name: string;
+  text: string;
+  /** Cards with this tag cost this much more Tempo. */
+  tagCost?: { tag: Tag; amount: number };
+  /** Honores M7 (Curfew): a client who ends a turn having spent more Tempo than this is Exposed. */
+  curfew?: { tempo: number; exposedFor: number };
+  /** Honores M7 (Silence): every new hand draws this many cards less. */
+  drawLess?: number;
+}
+
+/** A rule in force now: its def copied in, so the state stays self-contained. */
+export interface FieldRule extends FieldRuleDef {
+  /** The enemy that imposed it: the rule falls with it. */
+  sourceId?: Id;
+  expiresAt?: Tick;
+}
+
 export interface ProgramDef {
   id: Id;
   name: string;
@@ -229,6 +263,8 @@ export interface Catalog {
   /** Campaign L19: Faber constructs. */
   constructs: Record<Id, ConstructDef>;
   programs: Record<Id, ProgramDef>;
+  /** Honores M4: rules enemies can impose. */
+  rules: Record<Id, FieldRuleDef>;
   classes: Record<string, ClassDef>;
   conditions: Record<Id, AfflictionDef>;
   scars: Id[];
@@ -358,6 +394,8 @@ export interface EncounterDef {
   boons?: CombatBoons;
   /** Campaign L16: the crowd votes on this enemy every N ticks. */
   crowdVote?: { unitId: Id; every: number };
+  /** Honores M7: this enemy proclaims a rule (Standing Order) at tick `first`, then every `every` ticks, in rotation. */
+  standingOrders?: { unitId: Id; first: number; every: number; rules: Id[] };
   /** Honores M0: enemy HP and damage multiplier (contracts replayed in a later Lustrum). Absent = 1. */
   enemyScale?: number;
 }
@@ -457,6 +495,8 @@ export interface Unit {
   pattern?: Id[];
   phase?: number;
   lastDelayedAt?: Tick;
+  /** Honores M4: the client this duellist has challenged. */
+  duel?: Id;
   /** Scripted opening hand already in place: skip the next turn-start draw. */
   openingHandPending?: boolean;
 }
@@ -485,6 +525,8 @@ export interface CombatState {
   units: Record<Id, Unit>;
   cards: Record<Id, CardInstance>;
   programs: InstalledProgram[];
+  /** Honores M4: rules in force on the crew. Absent = none. */
+  rules?: FieldRule[];
   active?: ActiveTurn;
   recentPlays: PlayRecord[];
   rng: RngState;
@@ -503,6 +545,8 @@ export interface CombatState {
   loot?: number;
   /** Campaign L16: the crowd votes on a boss every `every` ticks (GDD §11.4). */
   crowd?: { unitId: Id; every: number; nextAt: number };
+  /** Honores M7: the Prefect's Standing Orders; `index` is the next one in the rotation. */
+  orders?: { unitId: Id; every: number; nextAt: number; rules: Id[]; index: number };
   scriptedScar?: Id;
   /** Honores M0: enemy HP and damage multiplier. Absent = 1. */
   enemyScale?: number;

@@ -12,18 +12,20 @@ import type { Catalog, CombatAction, CombatState, GameEvent, Id } from './types'
 export type Certainty = 'now' | 'scheduled' | 'projected' | 'estimate';
 
 export interface TimelineEntry {
-  kind: 'ally' | 'construct' | 'enemy' | 'toll' | 'vote';
+  kind: 'ally' | 'construct' | 'enemy' | 'toll' | 'vote' | 'order';
   unitId: Id;
   tick: number;
   certainty: Certainty;
   /** Enemy intent expected at that entry. */
   intentId?: Id;
+  /** Honores M7: the Standing Order read at that entry. */
+  ruleId?: Id;
 }
 
 interface QItem extends TimelineEntry {
   slot: number;
   patternIndex?: number;
-  follow: 'activeReturn' | 'allyEstimate' | 'enemy' | 'vote' | 'construct' | 'none';
+  follow: 'activeReturn' | 'allyEstimate' | 'enemy' | 'vote' | 'order' | 'construct' | 'none';
 }
 
 /** Ticks at which the active unit returns if it ends the turn now. */
@@ -66,12 +68,17 @@ export function forecastTimeline(cat: Catalog, s: CombatState, length: number = 
   // L16: the crowd votes every `every` ticks while its boss stands.
   if (s.crowd && s.units[s.crowd.unitId] && isUp(s.units[s.crowd.unitId]!))
     q.push({ kind: 'vote', unitId: s.crowd.unitId, tick: s.crowd.nextAt, certainty: 'scheduled', slot: 99, follow: 'vote' });
+  // Honores M7: the Prefect's next Standing Orders, each with its name.
+  const o = s.orders;
+  if (o && s.units[o.unitId] && isUp(s.units[o.unitId]!))
+    q.push({ kind: 'order', unitId: o.unitId, tick: o.nextAt, certainty: 'scheduled', slot: 99, ruleId: o.rules[o.index % o.rules.length]!, patternIndex: o.index, follow: 'order' });
   const out: TimelineEntry[] = [];
   while (out.length < length && q.length) {
     q.sort(compareEntries);
     const it = q.shift() as QItem;
     const entry: TimelineEntry = { kind: it.kind, unitId: it.unitId, tick: it.tick, certainty: it.certainty };
     if (it.intentId) entry.intentId = it.intentId;
+    if (it.ruleId) entry.ruleId = it.ruleId;
     out.push(entry);
     const u = s.units[it.unitId];
     if (!u) continue;
@@ -97,6 +104,9 @@ export function forecastTimeline(cat: Catalog, s: CombatState, length: number = 
       q.push({ kind: 'construct', unitId: u.id, tick: it.tick + u.actsEvery, certainty: 'projected', slot: u.slot, follow: 'construct' });
     } else if (it.follow === 'vote' && s.crowd) {
       q.push({ kind: 'vote', unitId: u.id, tick: it.tick + s.crowd.every, certainty: 'scheduled', slot: 99, follow: 'vote' });
+    } else if (it.follow === 'order' && o) {
+      const k = (it.patternIndex ?? 0) + 1;
+      q.push({ kind: 'order', unitId: u.id, tick: it.tick + o.every, certainty: 'scheduled', slot: 99, ruleId: o.rules[k % o.rules.length]!, patternIndex: k, follow: 'order' });
     } else if (it.follow === 'enemy' && it.intentId !== undefined && it.patternIndex !== undefined) {
       const def = cat.intents[it.intentId];
       const pat = patternOf(cat, u);

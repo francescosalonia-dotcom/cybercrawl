@@ -229,6 +229,8 @@ export const RULES = {
   footagePerClamor: 15,
   /** Brutus Kael's crowd vote (GDD §11.4, D7): threshold, Thumbs Down delay, Thumbs Up heal. Summons act this many ticks later. PROVISIONAL. */
   crowdThreshold: 10,
+  /** Honores M4: extra damage a duellist deals to the client it challenged. PROVISIONAL. */
+  duelBonus: 5,
   crowdDelay: 5,
   crowdHeal: 20,
   summonDelay: 2,
@@ -238,14 +240,23 @@ export const RULES = {
   /** Campaign L18 (D6): a class unlocked by the first munus of a kind won (its ClassDef.unlockFlag). */
   classUnlocks: [
     { classId: 'mimus', flag: 'classMimus', munusKind: 'spectacle' },
-    // L20 (D6): the Speculator comes out of the first Ostia contract won.
-    { classId: 'speculator', flag: 'classSpeculator', district: 'ostia' },
-  ] as Array<{ classId: ClassId; flag: string; munusKind?: string; district?: string }>,
+    // L20 (D6): the Speculator comes out of the first Ostia contract won; M5: from the Hills too, once Ostia is off the board.
+    { classId: 'speculator', flag: 'classSpeculator', districts: ['ostia', 'colli'] },
+  ] as Array<{ classId: ClassId; flag: string; munusKind?: string; districts?: string[] }>,
   /** Comitia I (GDD §9.2): the patron who buys the debt charges this rate, and the alliance it brings. */
   comitiaRate: 0.015,
   comitiaAlliance: 20,
   /** PROVISIONAL (Interlude I3): extra Components per Upgrade once Gallus has gone blind. */
   gallusBlindComponents: 1,
+  /** PROVISIONAL (Honores M6): Components saved on every Upgrade once Gallus has taught the hands. */
+  handsTaughtComponents: 1,
+  /** PROVISIONAL (Honores M6): how much weaker the next munus's enemies are with the sluices open. */
+  floodedEnemies: 0.15,
+  /** §8.4 Praetorian Purge (Honores M6, PROVISIONAL): from Lustrum II it moves one segment per Interlude for each of
+      Legio standing and Invidia at these marks, one more after a Praetorship by force; full, both sides of the forum pay. */
+  purgeLegioAt: 30,
+  purgeInvidiaAt: 60,
+  purgeAlliance: -15,
   /** PROVISIONAL (Interlude I3): extra alliance at Comitia I for the patron whose Opus the house finished. */
   comitiaOpusAlliance: 10,
   /** Redesign I4: tesserae the Interlude bot puts into the Opera each night (sim only). PROVISIONAL */
