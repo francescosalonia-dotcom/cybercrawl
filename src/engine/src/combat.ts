@@ -697,7 +697,9 @@ export function effectiveCost(s: CombatState, caster: Unit, def: CardDef): numbe
   let cost = def.cost;
   if (hasStatus(caster, 'overclocked')) cost -= 1;
   if (caster.afflictions.includes('reckless')) cost -= 1;
-  return Math.max(0, cost) + ruleSurcharge(s, def);
+  const base = Math.max(0, cost);
+  // A rule that makes cards cheaper never brings them under 1 (Honores M15).
+  return Math.max(Math.min(base, 1), base + ruleSurcharge(s, def));
 }
 
 /** Extra Tempo a card costs under the rules in force (Honores M4). */
@@ -1483,9 +1485,14 @@ export function shadeEffects(cat: Catalog, cardId: Id): { harm: Effect[]; self: 
 function playShade(c: Ctx, src: Unit | undefined, targets: Unit[], meta: EffectMeta): void {
   if (!src?.shade) return;
   const { harm, self } = shadeEffects(c.cat, src.shade.cardId);
-  emit(c, 'ShadePlayed', { unitId: src.id, cardId: src.shade.cardId });
+  emit(c, 'ShadePlayed', { unitId: src.id, cardId: src.shade.cardId, ...(src.shade.name ? { name: src.shade.name } : {}) });
   for (const e of harm) if (!c.s.result && isUp(src)) applyEffectTo(c, src, targets, e, meta);
   for (const e of self) if (!c.s.result && isUp(src)) applyEffectTo(c, src, [src], e, meta);
+  // Honores M15: the next of the dead speaks at the next Echo.
+  if (src.voices?.length) {
+    src.voice = ((src.voice ?? 0) + 1) % src.voices.length;
+    src.shade = { ...src.voices[src.voice]! };
+  }
 }
 
 /** The challenge ends when the duellist falls or picks someone else (Honores M4). */
@@ -1508,11 +1515,12 @@ export function scaledDamage(s: CombatState, amount: number): number {
 }
 
 /** An intent's label with the damage it really deals in this fight. */
-export function intentLabel(cat: Catalog, s: CombatState, intentId: Id, unitId?: Id): string {
+export function intentLabel(cat: Catalog, s: CombatState, intentId: Id, unitId?: Id, /** Echoes this enemy plays before that one (Honores M15). */ echoes = 0): string {
   const def = cat.intents[intentId];
   if (!def) return intentId;
   // Honores M9: a Shade shows the card it is about to play.
-  const shade = unitId ? s.units[unitId]?.shade : undefined;
+  const who = unitId ? s.units[unitId] : undefined;
+  const shade = who?.voices?.length ? who.voices[((who.voice ?? 0) + echoes) % who.voices.length] : who?.shade;
   if (shade && def.effects.some((e) => e.op === 'echo')) {
     const blow = shadeEffects(cat, shade.cardId).harm.find((e) => e.op === 'damage');
     const n = blow?.op === 'damage' ? ` ${scaledDamage(s, blow.amount)}${blow.hits && blow.hits > 1 ? `×${blow.hits}` : ''}` : '';
@@ -1914,6 +1922,15 @@ export function crewSight(cat: Catalog, s: CombatState): { ahead: number; hideFa
   };
 }
 
+/** Honores M15: the Numen's voices: the latest of the dead, then the oldest Vettii until there are enough. */
+function voicesOf(def: { voiceCards?: Id[] }, dead: EncounterDef['enemies'][number]['voices'] = []): Array<{ name?: string; cardId: Id }> {
+  const old = def.voiceCards ?? [];
+  if (!old.length) return [];
+  const out: Array<{ name?: string; cardId: Id }> = dead.slice(0, RULES.voicesMax).map((v, i) => ({ name: v.name, cardId: v.cardId ?? old[i % old.length]! }));
+  for (let i = 0; out.length < RULES.voicesMin; i++) out.push({ cardId: old[i % old.length]! });
+  return out;
+}
+
 /** An enemy unit from its encounter entry (also used by `summon`, L16). */
 function makeEnemy(cat: Catalog, e: EncounterDef['enemies'][number], scale = 1): Unit {
   const def = cat.enemies[e.enemyId];
@@ -1921,6 +1938,7 @@ function makeEnemy(cat: Catalog, e: EncounterDef['enemies'][number], scale = 1):
   const start = (e.patternStart ?? 0) % def.pattern.length;
   // A scripted first intent sits before the pattern: the next one is pattern[start].
   const patternIndex = e.firstIntent ? (start - 1 + def.pattern.length) % def.pattern.length : start;
+  const voices = voicesOf(def, e.voices);
   return {
       id: e.unitId,
       side: 'enemy',
@@ -1943,6 +1961,7 @@ function makeEnemy(cat: Catalog, e: EncounterDef['enemies'][number], scale = 1):
       reactionDebt: 0,
       intent: { intentId: e.firstIntent ?? (def.pattern[patternIndex] as Id), patternIndex },
       ...(def.shadeCard ? { shade: { ...(e.shade ? { name: e.shade.name } : {}), cardId: e.shade?.cardId ?? def.shadeCard } } : {}),
+      ...(voices.length ? { voices, voice: 0, shade: { ...voices[0]! } } : {}),
   };
 }
 
@@ -1993,7 +2012,10 @@ function summonEnemies(c: Ctx, src: Unit | undefined, enemyId: Id, count: number
     if (enemiesOf(c.s).filter(isUp).length >= RULES.maxEnemies) break;
     const slot = Math.max(0, ...Object.values(c.s.units).filter((x) => x.side === 'enemy').map((x) => x.slot)) + 1;
     const id = `${src?.id ?? 'summon'}-s${slot}`;
-    const u = makeEnemy(c.cat, { unitId: id, enemyId, slot, nextAt: c.s.tick + RULES.summonDelay + k }, c.s.enemyScale);
+    // Honores M15: the Shades the Numen calls are the dead it speaks with, the next in turn first.
+    const heard = def.shadeCard ? src?.voices : undefined;
+    const v = heard?.[((src?.voice ?? 0) + 1 + k) % heard.length];
+    const u = makeEnemy(c.cat, { unitId: id, enemyId, slot, nextAt: c.s.tick + RULES.summonDelay + k, ...(v?.name ? { shade: { name: v.name, cardId: v.cardId } } : {}) }, c.s.enemyScale);
     if (hpPct !== undefined) u.hp = Math.max(1, Math.floor((u.maxHp * hpPct) / 100));
     c.s.units[id] = u;
     emit(c, 'EnemySummoned', { unitId: id, enemyId, by: src?.id });

@@ -274,6 +274,8 @@ export interface EnemyDef {
   flatlineHeal?: number;
   /** Honores M9: wears one of the house's dead; this card is played when the house has none. */
   shadeCard?: Id;
+  /** Honores M15: speaks with the house's dead, one card each, in turn; these fill in for the dead it does not have. */
+  voiceCards?: Id[];
 }
 
 /** Honores M4: a rule an enemy imposes on the crew (Writ Server, Lucan's Standing Orders, Edicts). */
@@ -281,7 +283,7 @@ export interface FieldRuleDef {
   id: Id;
   name: string;
   text: string;
-  /** Cards with this tag cost this much more Tempo. */
+  /** Cards with this tag cost this much more Tempo. Below 0 they cost less, never under 1 (Honores M15). */
   tagCost?: { tag: Tag; amount: number };
   /** Honores M7 (Curfew): a client who ends a turn having spent more Tempo than this is Exposed. */
   curfew?: { tempo: number; exposedFor: number };
@@ -513,6 +515,8 @@ export interface EncounterEnemy {
   firstTarget?: Id;
   /** Honores M9: the dead client an Engram Shade wears (set by the run layer from the Manes). */
   shade?: { name: string; cardId?: Id };
+  /** Honores M15: the dead the Numen speaks with (set by the run layer from the Manes). */
+  voices?: Array<{ name: string; cardId?: Id }>;
   /** Scripted first intent, outside the pattern; the pattern then starts at patternStart (Munus Zero node 5). */
   firstIntent?: Id;
 }
@@ -657,6 +661,9 @@ export interface Unit {
   duel?: Id;
   /** Honores M9: the card an Engram Shade plays, and whose it was. */
   shade?: { name?: string; cardId: Id };
+  /** Honores M15: every voice of the Numen and which one speaks now (`shade` holds it). */
+  voices?: Array<{ name?: string; cardId: Id }>;
+  voice?: number;
   /** Honores M9: denars in this enemy's pocket; it left the fight with them; it already got up once. */
   stolen?: number;
   fled?: boolean;

@@ -111,5 +111,9 @@
   {"id": "emperor.challenge", "name": "Single Combat", "label": "Duel · Block 12", "kind": "special", "target": "randomAlly", "delay": 3, "effects": [{"op": "duel"}, {"op": "block", "amount": 12, "to": "self"}]},
   {"id": "emperor.sword", "name": "Old Sword", "label": "Old Sword 24", "kind": "attack", "target": "duelAlly", "delay": 3, "effects": [{"op": "damage", "amount": 24}]},
   {"id": "emperor.guard-up", "name": "Old Drill", "label": "Old Drill 12 · Riposte 7", "kind": "defend", "target": "self", "delay": 3, "effects": [{"op": "block", "amount": 12}, {"op": "status", "status": "riposte", "stacks": 7, "duration": 4}]},
-  {"id": "emperor.last-word", "name": "Last Word", "label": "Last Word 40", "kind": "attack", "target": "duelAlly", "delay": 5, "heavy": true, "effects": [{"op": "damage", "amount": 40}]}
+  {"id": "emperor.last-word", "name": "Last Word", "label": "Last Word 40", "kind": "attack", "target": "duelAlly", "delay": 5, "heavy": true, "effects": [{"op": "damage", "amount": 40}]},
+  {"id": "numen.voice", "name": "A Voice", "label": "A voice of the dead", "kind": "attack", "target": "randomAlly", "delay": 3, "effects": [{"op": "echo"}]},
+  {"id": "numen.names", "name": "Forty Names", "label": "Names 16 all · Stress 10", "kind": "attack", "target": "allAllies", "delay": 5, "heavy": true, "effects": [{"op": "damage", "amount": 16}, {"op": "stress", "amount": 10}]},
+  {"id": "numen.come-home", "name": "Come Home", "label": "Come Home 20 · 2 Glitches", "kind": "attack", "target": "nextAlly", "delay": 4, "effects": [{"op": "damage", "amount": 20}, {"op": "addGlitch", "glitch": "glitch.static", "count": 2}]},
+  {"id": "numen.family", "name": "Call the Family", "label": "Call the Family", "kind": "summon", "target": "self", "delay": 6, "effects": [{"op": "summon", "enemyId": "engram-shade", "count": 2, "hpPct": 80}]}
 ]

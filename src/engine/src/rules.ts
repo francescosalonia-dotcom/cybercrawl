@@ -176,6 +176,9 @@ export const RULES = {
   /** Honores M9: a Shade plays a client's card with this much more damage; a card with no blow in it deals the touch. PROVISIONAL. */
   shadeDamage: 1.6,
   shadeTouch: 9,
+  /** Honores M15 (PROVISIONAL): how many of the dead the Numen speaks with, and how many voices it always has. */
+  voicesMax: 6,
+  voicesMin: 3,
   /** Munera in a Lustrum (GDD §4); the last one is its Target. */
   muneraPerLustrum: 4,
   /** Honores M1: standing with the patron of a contract won, its rival's answer, and a job left half done. PROVISIONAL. */

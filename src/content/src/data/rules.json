@@ -91,5 +91,14 @@
     "name": "Burning Archive",
     "text": "Whoever starts a turn takes 3 damage, enemies too.",
     "turnDamage": 3
+  },
+  {
+    "id": "deep-net",
+    "name": "The Deep Net",
+    "text": "Net cards cost 1 less, never under 1.",
+    "tagCost": {
+      "tag": "net",
+      "amount": -1
+    }
   }
 ]

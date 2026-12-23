@@ -60,6 +60,7 @@ export const STATURE: Record<string, number> = {
   // The endings (Honores M13–M15)
   'unit.senator': 2.14,
   'unit.emperor': 2.2,
+  'unit.numen': 2.25,
   // Machines (height of the object itself)
   'unit.drone': 0.75,
   'unit.construct.drone': 0.75,

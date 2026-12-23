@@ -32,7 +32,7 @@ export interface Selection {
 
 export interface StatusVM {
   /** A status, or what the builds hang on a client (B2): their Stance, the Cue waiting for them. */
-  id: StatusId | 'stance' | 'cue' | 'ward';
+  id: StatusId | 'stance' | 'cue' | 'ward' | 'voice';
   label: string;
   value: string;
   title: string;
@@ -183,6 +183,7 @@ function statusVMs(cat: Catalog, s: CombatState, u: Unit): StatusVM[] {
   const stance = u.stance ? cat.stances[u.stance.id] : undefined;
   if (stance) extra.push({ id: 'stance', label: stance.name, value: '', title: `Stance: ${stance.name}`, text: stance.text });
   if (u.cue) extra.push({ id: 'cue', label: 'Cue', value: '', title: `Cue from ${s.units[u.cue.fromId]?.name ?? ''}`, text: cueText(u) });
+  if (u.voices?.length && u.hp > 0) extra.push({ id: 'voice', label: u.shade?.name ? `Voice: ${u.shade.name}` : 'Voice: a Vettius', value: '', title: 'Whose voice', text: `He speaks with the dead, one card each. Next: ${cat.cards[u.shade?.cardId ?? '']?.name ?? ''}.` });
   const ward = wardOf(cat, s, u);
   if (ward) extra.push({ id: 'ward', label: 'Guarded', value: '', title: 'Guarded', text: `While a guard stands, hits on this enemy deal ${ward}% less. Bleed and Corrupt go through.` });
   return [...extra, ...u.statuses.map((st) => {
@@ -344,7 +345,7 @@ function findLastReplaceable(head: TimelineEntry[]): number {
 
 function shortName(cat: Catalog, s: CombatState, unitId: string, toll = false): string {
   const u = s.units[unitId];
-  const n = u ? (u.side === 'enemy' ? (u.shade?.name ? `${u.shade.name}'s Shade` : (cat.enemies[u.defId]?.shortName ?? u.name)) : u.name) : unitId;
+  const n = u ? (u.side === 'enemy' ? (u.shade?.name && !u.voices ? `${u.shade.name}'s Shade` : (cat.enemies[u.defId]?.shortName ?? u.name)) : u.name) : unitId;
   return n; // Toll entries are marked by icon, dashed border and title, not by a longer label.
 }
 
@@ -416,7 +417,7 @@ export function buildView(eng: Engine, s: CombatState, sel: Selection, hoverCard
       const sight = crewSight(cat, s);
       const far = Math.max(...Object.values(s.units).filter((x) => x.side === 'enemy' && isUp(x)).map((x) => x.slot));
       if (sight.hideFar && u.slot === far) intent = { label: '?', tick: intent.tick, heavy: false, kind: 'hidden', hidden: true };
-      else if (sight.ahead > 0) intent.ahead = upcomingIntents(cat, s, u.id, sight.ahead).map((id) => intentLabel(cat, s, id, u.id));
+      else if (sight.ahead > 0) intent.ahead = upcomingIntents(cat, s, u.id, sight.ahead).map((id, i, all) => intentLabel(cat, s, id, u.id, [u.intent!.intentId, ...all.slice(0, i)].filter((x) => cat.intents[x]?.effects.some((e) => e.op === 'echo')).length));
     }
     if (intent) {
       if (after && preview?.ok) {
@@ -619,6 +620,8 @@ export function logLine(cat: Catalog, s: CombatState, e: GameEvent): string | nu
       return `${n(p.unitId)} gets up again.`;
     case 'Warded':
       return `The guards take ${p.amount} for ${n(p.unitId)}.`;
+    case 'ShadePlayed':
+      return s.units[String(p.unitId)]?.voices && p.name ? `He says it in ${p.name}'s voice.` : null;
     case 'BossPhase':
       return p.line ? String(p.line) : `${n(p.unitId)} changes tactics.`;
     case 'EnemySummoned':
