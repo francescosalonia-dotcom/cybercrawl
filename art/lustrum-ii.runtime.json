@@ -1,0 +1,127 @@
+{
+  "ballista.idle": {
+    "src": "/assets/characters/ballista-idle.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.52865,
+      0.97969
+    ],
+    "facing": "left"
+  },
+  "bg.campo-marzio": {
+    "src": "/assets/environments/campo-marzio.webp",
+    "width": 3840,
+    "height": 1600
+  },
+  "bg.colli": {
+    "src": "/assets/environments/colli.webp",
+    "width": 3840,
+    "height": 1600
+  },
+  "bg.prefecture": {
+    "src": "/assets/environments/prefecture.webp",
+    "width": 3840,
+    "height": 1600
+  },
+  "duellist.idle": {
+    "src": "/assets/characters/duellist-idle.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.4776,
+      0.97969
+    ],
+    "facing": "left"
+  },
+  "hound.idle": {
+    "src": "/assets/characters/hound-idle.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.38229,
+      0.97969
+    ],
+    "facing": "left"
+  },
+  "lictor.idle": {
+    "src": "/assets/characters/lictor-idle.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.52917,
+      0.97969
+    ],
+    "facing": "left"
+  },
+  "lucan.idle": {
+    "src": "/assets/characters/lucan-idle.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.46823,
+      0.97969
+    ],
+    "facing": "left"
+  },
+  "marksman.idle": {
+    "src": "/assets/characters/marksman-idle.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.52917,
+      0.97969
+    ],
+    "facing": "left"
+  },
+  "praetorian.idle": {
+    "src": "/assets/characters/praetorian-idle.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.53281,
+      0.97969
+    ],
+    "facing": "left"
+  },
+  "signifer.idle": {
+    "src": "/assets/characters/signifer-idle.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.53594,
+      0.97969
+    ],
+    "facing": "left"
+  },
+  "steward.idle": {
+    "src": "/assets/characters/steward-idle.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.47031,
+      0.97969
+    ],
+    "facing": "left"
+  },
+  "tribune.idle": {
+    "src": "/assets/characters/tribune-idle.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.48385,
+      0.97969
+    ],
+    "facing": "left"
+  },
+  "writ-server.idle": {
+    "src": "/assets/characters/writ-server-idle.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.47031,
+      0.97969
+    ],
+    "facing": "left"
+  }
+}

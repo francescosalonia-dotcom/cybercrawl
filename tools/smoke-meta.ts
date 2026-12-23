@@ -183,13 +183,17 @@ try {
   await playFight(page);
   if (await page.locator('.end__title--defeat').count()) fail('lost node 2 in the smoke run');
   await page.getByRole('button', { name: 'CONTINUE' }).click();
-  await page.getByRole('heading', { name: 'Take one card' }).waitFor();
+  await page.getByRole('heading', { name: 'Take one card each' }).waitFor();
   await talk(page);
-  await page.locator('.reward__pick').nth(1).click();
+  if ((await page.locator('.reward__bundle').count()) !== 3 || (await page.locator('.reward__pick').count()) !== 9) fail('the offer should be three cards for each of the three clients');
+  await page.locator('.reward__bundle').nth(1).locator('.reward__pick').first().click();
   await talk(page);
   await page.waitForLoadState('networkidle');
   await page.screenshot({ path: `${OUT}/24-reward.png` });
   await page.getByRole('button', { name: /^ADD ECHO SHARD/ }).click();
+  await page.locator('.reward__bundle--done').waitFor();
+  await page.screenshot({ path: `${OUT}/24-reward-taken.png` });
+  await page.getByRole('button', { name: 'LEAVE THE REST' }).click();
   await page.getByRole('button', { name: /^REFUGE: Cellar Refuge/ }).waitFor();
   const deck = await page.evaluate(async () => {
     const req = indexedDB.open('aes-alienum');
@@ -269,7 +273,7 @@ try {
   console.log(`✓ node 5: Varro flatlined, came back with Cold Lungs (max HP ${varro.maxHp}), fight won`);
 
   // S7: the Target and the debrief.
-  await page.getByRole('button', { name: 'LEAVE IT' }).click();
+  await page.getByRole('button', { name: 'LEAVE THEM' }).click();
   await page.getByRole('button', { name: /^TARGET: The Optio/ }).click();
   await talk(page);
   await page.locator('.hand .card').first().waitFor();
@@ -277,9 +281,12 @@ try {
   const won = !(await page.locator('.end__title--defeat').count());
   await page.getByRole('button', { name: 'CONTINUE' }).click();
   if (won) {
-    await page.getByRole('heading', { name: 'Take one card' }).waitFor();
-    await page.locator('.reward__pick').first().click();
-    await page.getByRole('button', { name: /^ADD / }).first().click();
+    await page.getByRole('heading', { name: 'Take one card each' }).waitFor();
+    for (let left = await page.locator('.reward__bundle').count(); left > 0; left--) {
+      await page.locator('.reward__bundle:not(.reward__bundle--done) .reward__pick').first().click();
+      await page.getByRole('button', { name: /^ADD / }).first().click();
+      if (left > 1) await page.waitForFunction((n) => document.querySelectorAll('.reward__bundle:not(.reward__bundle--done)').length === n, left - 1);
+    }
   }
   await page.getByRole('heading', { name: won ? 'CONTRACT CLOSED' : 'ALL FLATLINED' }).waitFor();
   await page.reload();

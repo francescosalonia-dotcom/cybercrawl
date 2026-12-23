@@ -24,14 +24,14 @@ describe('Brutus Kael (GDD §11.4, campaign L16)', () => {
 
   it('Thumbs Up with a quiet crowd: Brutus heals 20 and is Overclocked, at tick 12', () => {
     const s = structuredClone(start());
-    s.units.brutus!.hp = 150;
-    s.units.brutus!.maxHp = 240;
+    s.units['brutus-kael']!.hp = 150;
+    s.units['brutus-kael']!.maxHp = 240;
     const r = until(s, 'CrowdVoted');
     expect(r.event!.payload.tick).toBe(12);
     expect(r.event!.payload.vote).toBe(r.event!.payload.clamor as number >= RULES.crowdThreshold ? 'down' : 'up');
     if (r.event!.payload.vote === 'up') {
       expect(r.event!.payload.heal).toBe(RULES.crowdHeal);
-      expect(r.state.units.brutus!.statuses.some((x) => x.id === 'overclocked')).toBe(true);
+      expect(r.state.units['brutus-kael']!.statuses.some((x) => x.id === 'overclocked')).toBe(true);
     }
     expect(r.state.crowd!.nextAt).toBe(24);
   });
@@ -47,16 +47,16 @@ describe('Brutus Kael (GDD §11.4, campaign L16)', () => {
 
   it('below half HP he changes phase and Calls Gladiators: two Cutters join', () => {
     const s = structuredClone(start());
-    s.units.brutus!.hp = 121;
-    const hit = play(s, 'augur', 'Ping', 'brutus');
-    expect(hit.units.brutus!.phase).toBe(1);
-    expect(hit.units.brutus!.intent!.intentId).toBe('brutus.call');
+    s.units['brutus-kael']!.hp = 121;
+    const hit = play(s, 'augur', 'Ping', 'brutus-kael');
+    expect(hit.units['brutus-kael']!.phase).toBe(1);
+    expect(hit.units['brutus-kael']!.intent!.intentId).toBe('brutus.call');
     const r = until(hit, 'EnemySummoned');
     expect(r.event).toBeDefined();
     const cutters = Object.values(r.state.units).filter((u) => u.side === 'enemy' && u.defId === 'subura-cutter');
     expect(cutters).toHaveLength(2);
     // After the call, the phase pattern goes on.
-    expect(r.state.units.brutus!.intent!.intentId).toBe('brutus.net-trident');
+    expect(r.state.units['brutus-kael']!.intent!.intentId).toBe('brutus.net-trident');
   });
 });
 
@@ -106,4 +106,9 @@ describe('The Ludus and Comitia I (campaign L16)', () => {
     expect(c.domus.cursus.comitiaDue).toBeUndefined();
     expect(awaitingContract(c)).toBe(true);
   });
+});
+
+it('no enemy shares a unit id with a client the game can send: Brutus Lien against Brutus Kael (C90)', () => {
+  const clients = new Set(['varro', 'iunia', 'aemilia', ...catalog.munera['munus-zero']!.standIns!.map((c) => c.id)]);
+  for (const e of Object.values(catalog.encounters)) for (const u of e.enemies) expect(clients.has(u.unitId), `${e.id}: ${u.unitId}`).toBe(false);
 });

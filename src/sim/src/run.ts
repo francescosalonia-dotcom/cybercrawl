@@ -6,6 +6,9 @@ import { createEngine, emergencyExtractor, hasImago, hireProblem, kalendsToPay, 
 import { BOTS, type BotName } from './bots';
 import { nextFloat } from './rand';
 
+/** The bots stop adding run cards at this deck size: a fatter deck loses fights (C90). */
+const BOT_DECK = 11;
+
 export interface RunReport {
   outcome: 'success' | 'extracted' | 'failed' | 'stalled';
   nodes: string[];
@@ -60,10 +63,20 @@ export function playRun(
         step({ type: 'setOut' });
         break;
       case 'reward': {
-        // Policy: take the first card someone can add; otherwise leave the offer.
-        const offer = run.offers[0]!;
-        const took = offer.cards.some((cardId) => step({ type: 'takeCard', cardId, mode: 'add' }).events[0]?.type !== 'ActionRejected');
-        if (!took) step({ type: 'skipCard' });
+        // Policy (C90): each client adds the rarest card they can, until the deck has BOT_DECK cards.
+        const rank = (id: string) => ['common', 'uncommon', 'rare'].indexOf(cat.cards[id]!.rarity);
+        let open = false;
+        for (const b of run.offers[0]!.bundles) {
+          if (b.taken) continue;
+          const deck = run.party.find((m) => m.characterId === b.characterId)!.deck;
+          const took =
+            deck.length < BOT_DECK &&
+            [...b.cards]
+              .sort((x, y) => rank(y) - rank(x))
+              .some((cardId) => step({ type: 'takeCard', characterId: b.characterId, cardId, mode: 'add' }).events[0]?.type !== 'ActionRejected');
+          if (!took) open = true;
+        }
+        if (open) step({ type: 'skipCard' });
         break;
       }
       case 'stub':

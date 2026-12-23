@@ -8,7 +8,9 @@ export interface FxItem {
   id: number;
   unitId: string;
   text: string;
-  kind: 'damage' | 'heal' | 'block' | 'stress' | 'status' | 'tempo';
+  kind: 'damage' | 'heal' | 'block' | 'stress' | 'status' | 'tempo' | 'burst';
+  /** For 'burst': the effect sheet (fx.impact, fx.sync, fx.interrupt, fx.flatline), 8 frames in a row. */
+  sheet?: string;
 }
 
 interface Store {
@@ -84,6 +86,15 @@ function fxFrom(events: GameEvent[]): { fx: FxItem[]; shake: number; glitch: str
     if (e.type === 'Delayed') fx.push({ id: ++serial, unitId: String(p.unitId), text: `DELAY ${p.ticks}`, kind: 'status' });
     if (e.type === 'IntentInterrupted') fx.push({ id: ++serial, unitId: String(p.unitId), text: 'INTERRUPTED', kind: 'status' });
     if (e.type === 'UnitFlatlined' || e.type === 'FurorStarted') glitch.push(String(p.unitId));
+    // Effect sheets (REQ-008): one burst per unit and kind, drawn over the figure.
+    const burst = (unitId: unknown, sheet: string) => {
+      if (!fx.some((f) => f.kind === 'burst' && f.unitId === String(unitId) && f.sheet === sheet))
+        fx.push({ id: ++serial, unitId: String(unitId), text: '', kind: 'burst', sheet });
+    };
+    if (e.type === 'DamageDealt' && Number(p.hpLoss) > 0) burst(p.targetId, 'fx.impact');
+    if (e.type === 'SyncTriggered') burst(p.unitId, 'fx.sync');
+    if (e.type === 'IntentInterrupted') burst(p.unitId, 'fx.interrupt');
+    if (e.type === 'UnitFlatlined') burst(p.unitId, 'fx.flatline');
     if (e.type === 'IntentResolved') poses[String(p.unitId)] = 'attack';
     if (e.type === 'DamageDealt' && Number(p.hpLoss) > 0) poses[String(p.targetId)] = 'hit';
   }

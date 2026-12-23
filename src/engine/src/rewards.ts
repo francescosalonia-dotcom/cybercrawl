@@ -3,7 +3,8 @@
  * offers here, on the run's own rng; the Munus Zero keeps its authored offers (rewards.json).
  */
 import { alertTier } from './alert';
-import type { GameState, NodeDef, RunState } from './meta';
+import { fitsClass } from './deck';
+import type { GameState, NodeDef, OfferBundle, RunMember, RunState } from './meta';
 import { nextInt, shuffle } from './rng';
 import { RULES } from './rules';
 import type { Catalog, ClassId, Id, Rarity, RngState } from './types';
@@ -33,20 +34,16 @@ export function prototypePool(cat: Catalog, classId: ClassId, rarity: Rarity): I
 }
 
 /**
- * Three cards spread over the living crew's classes, each of a rolled rarity; when a class has no
+ * `offerSize` different cards, cycling through `classes`, each of a rolled rarity; when a class has no
  * card left of that rarity the nearest rarity stands in (rarer first). `rareFirst` forces the first
- * slot to Rare (the Lustrum Target's guaranteed Rare). Mutates `rng`.
+ * slot to Rare. Mutates `rng`.
  */
-export function drawOffer(cat: Catalog, game: GameState, run: RunState, rng: RngState, rareFirst = false): Id[] {
-  const classes = shuffle(
-    rng,
-    [...new Set(run.party.filter((m) => !m.dead).map((m) => game.domus.roster.find((c) => c.id === m.characterId)?.classId).filter((c): c is ClassId => !!c))],
-  );
+function drawCards(cat: Catalog, classes: ClassId[], alert: number, rng: RngState, rareFirst: boolean): Id[] {
   if (!classes.length) return [];
   const out: Id[] = [];
   for (let slot = 0; slot < RULES.offerSize; slot++) {
     const classId = classes[slot % classes.length]!;
-    const want = rareFirst && slot === 0 ? 'rare' : rollRarity(rng, run.alert);
+    const want = rareFirst && slot === 0 ? 'rare' : rollRarity(rng, alert);
     const i = ORDER.indexOf(want);
     const tries = [i, i + 1, i - 1, i + 2, i - 2].filter((k) => k >= 0 && k < 3).map((k) => ORDER[k]!);
     for (const r of tries) {
@@ -60,7 +57,36 @@ export function drawOffer(cat: Catalog, game: GameState, run: RunState, rng: Rng
   return out;
 }
 
-/** §7.6: how many offers a won fight gives: normal 1, elite (and patrols, contract Targets) 2, a boss Target 1 with a Rare. */
+const classOf = (game: GameState, m: RunMember): ClassId | undefined => game.domus.roster.find((c) => c.id === m.characterId)?.classId;
+
+/** Three cards spread over the living crew's classes (Black Market stock). Mutates `rng`. */
+export function drawOffer(cat: Catalog, game: GameState, run: RunState, rng: RngState): Id[] {
+  const classes = new Set(run.party.filter((m) => !m.dead).map((m) => classOf(game, m)).filter((c): c is ClassId => !!c));
+  return drawCards(cat, shuffle(rng, [...classes]), run.alert, rng, false);
+}
+
+/**
+ * A won fight's offer (C90): three cards of their own class for each living client. `rareFirst` puts a
+ * Rare in every bundle (the Lustrum Target). Mutates `rng`.
+ */
+export function drawBundles(cat: Catalog, game: GameState, run: RunState, rng: RngState, rareFirst = false): OfferBundle[] {
+  return run.party.flatMap((m) => {
+    const classId = m.dead ? undefined : classOf(game, m);
+    const cards = classId ? drawCards(cat, [classId], run.alert, rng, rareFirst) : [];
+    return cards.length ? [{ characterId: m.characterId, cards }] : [];
+  });
+}
+
+/** An authored offer (Munus Zero) split into bundles: each living client gets the cards of their class. */
+export function fixedBundles(cat: Catalog, game: GameState, run: RunState, cards: Id[]): OfferBundle[] {
+  return run.party.flatMap((m) => {
+    const classId = m.dead ? undefined : classOf(game, m);
+    const own = classId ? cards.filter((id) => fitsClass(cat, id, classId)) : [];
+    return own.length ? [{ characterId: m.characterId, cards: own }] : [];
+  });
+}
+
+/** §7.6: how many offers a won fight gives: normal 1, elite (and patrols, contract Targets) 2, a boss Target 1 with a Rare per bundle. */
 export function offersFor(node: NodeDef, run: RunState, boss: boolean): { count: number; rareFirst: boolean } {
   if (node.type === 'target') return boss ? { count: 1, rareFirst: true } : { count: 2, rareFirst: false };
   if (node.type === 'elite' || run.patrols?.includes(node.id)) return { count: 2, rareFirst: false };
