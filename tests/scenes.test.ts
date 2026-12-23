@@ -50,7 +50,7 @@ describe('Scenes, Comitia and endings (Honores M2)', () => {
       g = closeContract(g, 'success');
       if (g.domus.interlude) g = interlude(g);
     }
-    expect(seen).toEqual(['sluices', 'grandfathers-transfer', 'ledger-page', 'comitia-2', 'comitia-3']);
+    expect(seen).toEqual(['sluices', 'grandfathers-transfer', 'ledger-page', 'comitia-2', 'quintillas-engram', 'lares-truth', 'comitia-3']);
     expect(g.domus.cursus.finished).toEqual({ ending: 'exile', won: true });
     expect(g.profile.endings).toEqual(['exile']);
     expect(g.domus.interlude).toBeUndefined();

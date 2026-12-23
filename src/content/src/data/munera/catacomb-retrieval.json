@@ -1,0 +1,125 @@
+{
+  "id": "catacomb-retrieval",
+  "name": "Retrieval · The Borrowed Dead",
+  "kind": "retrieval",
+  "patrons": [
+    "cults",
+    "collegia"
+  ],
+  "districts": [
+    "catacombe"
+  ],
+  "lustra": [
+    3
+  ],
+  "tier": 3,
+  "fee": [
+    1050,
+    1450
+  ],
+  "risk": 2,
+  "pitch": "Someone stole forty names from their niches. Bring the names home.",
+  "party": [],
+  "contract": {
+    "denars": 1500,
+    "xp": 55
+  },
+  "background": "bg.catacombe",
+  "generate": {
+    "acts": 3,
+    "cols": 3,
+    "lanes": [
+      2,
+      3
+    ],
+    "weights": {
+      "combat": 32,
+      "elite": 14,
+      "event": 16,
+      "curio": 8,
+      "market": 8,
+      "ferrer": 6,
+      "latibulum": 6
+    },
+    "pools": [
+      {
+        "act": 1,
+        "encounters": [
+          "c1-ferry-queue",
+          "c1-bone-market",
+          "c1-wet-servers"
+        ],
+        "elites": []
+      },
+      {
+        "act": 2,
+        "encounters": [
+          "c2-last-rites",
+          "c2-night-ward",
+          "c2-quiet-vault"
+        ],
+        "elites": [
+          "ce-hierophant",
+          "ce-operating-theatre"
+        ]
+      },
+      {
+        "act": 3,
+        "encounters": [
+          "c3-choir-of-dis",
+          "c3-ossuary",
+          "c3-drowned-forum"
+        ],
+        "elites": [
+          "ce-hierophant",
+          "ce-operating-theatre"
+        ]
+      }
+    ],
+    "events": [
+      "bone-seller",
+      "wax-faces",
+      "free-clinic",
+      "name-on-niche",
+      "last-lamp",
+      "quiet-tax",
+      "wounded-courier",
+      "daemon-graffiti",
+      "chrome-dealer",
+      "aqueduct-leak",
+      "old-scar"
+    ],
+    "rewards": [
+      "mz-n2",
+      "mz-n5",
+      "mz-n6"
+    ],
+    "target": {
+      "encounter": "ce-hierophant",
+      "reward": "mz-n6",
+      "label": "The Keeper of Names"
+    },
+    "loot": {
+      "combat": {
+        "denars": 25,
+        "components": 1
+      },
+      "elite": {
+        "denars": 100,
+        "components": 2
+      },
+      "target": {
+        "denars": 190,
+        "components": 3
+      }
+    },
+    "curios": [
+      "engram-drawer",
+      "ferrymans-chest",
+      "sealed-aqueduct-terminal",
+      "vigiles-lockbox",
+      "street-shrine",
+      "numinet-ghost"
+    ]
+  }
+}

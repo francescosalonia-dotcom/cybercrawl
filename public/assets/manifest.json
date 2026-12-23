@@ -1965,6 +1965,29 @@
    "notes": "Patron seal on the Tablinum contract board (Honores M1), shown at 96 px in a circle. Until delivered the board draws the patron's initials in a dashed circle."
   },
   {
+   "key": "icon.patron.cults",
+   "file": "icons/patron-cults.png",
+   "group": "Icon",
+   "subject": "The Mystery Cults, brokers of the dead: a poppy head grown from a wax ancestor mask with one cable in the mouth, wax seal. Rome/cyber ≈ 45/55. No text, no letters.",
+   "size": [
+    256,
+    256
+   ],
+   "ratio": "1:1",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "front, centred",
+   "anchor": "centre",
+   "states": [
+    "default"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Patron seal on the Tablinum contract board (Honores M10, REQ-070), shown at 96 px in a circle. Until delivered the board draws the patron's initials in a dashed circle."
+  },
+  {
    "key": "bg.damnatio",
    "file": "environments/damnatio.webp",
    "group": "Background",
@@ -3441,6 +3464,29 @@
    "notes": "Interlude place view (REQ-051). Until delivered the place is dark paper with grain."
   },
   {
+   "key": "bg.place.catacombe",
+   "file": "environments/place-catacombe.webp",
+   "group": "Background",
+   "subject": "A catacomb gallery under Rome: rows of niches in tufa, oil lamps, engram drives wired into the wall like votive plaques, black water on the floor, one acid-yellow status light. 45/55. Empty, no figures, no text.",
+   "size": [
+    3840,
+    2160
+   ],
+   "ratio": "16:9",
+   "format": "WebP or PNG, opaque",
+   "alpha": false,
+   "orientation": "Focal point at 50%/35%; darker quiet side and bottom bands for the action cards",
+   "anchor": "centre",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Interlude place view, ninth place, Lustrum III (Honores M11, REQ-071). Until delivered the place is dark paper with grain."
+  },
+  {
    "key": "portrait.lares",
    "file": "characters/portrait-lares.png",
    "group": "Portrait",
@@ -3485,6 +3531,29 @@
    "status": "missing",
    "placeholder": null,
    "notes": "Domus character in the Interlude place view (REQ-052). Until delivered: an empty frame with the name."
+  },
+  {
+   "key": "portrait.brother-dis",
+   "file": "characters/portrait-brother-dis.png",
+   "group": "Portrait",
+   "subject": "Brother Dis, priest of the mystery cults: shaved head, wax death mask pushed up on the brow, patched black wool, a rosary of engram drives. Calm, almost kind. Half-length, facing right, no text. Rome/cyber ≈ 45/55.",
+   "size": [
+    768,
+    1024
+   ],
+   "ratio": "3:4",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "Half-length bust, facing right (towards screen centre)",
+   "anchor": "bottom-centre",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P3",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Host of the Catacombs in the Interlude place view (Honores M11, REQ-071). Until delivered: an empty frame with the name."
   },
   {
    "key": "portrait.livia",

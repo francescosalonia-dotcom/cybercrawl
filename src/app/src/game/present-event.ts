@@ -92,6 +92,7 @@ const CLOCK_LABEL: Record<string, string> = {
   'collegia-uprising': 'Uprising',
   'fathers-ledger': "Father's Ledger",
   'praetorian-purge': 'Purge',
+  'numinet-eclipse': 'Eclipse',
 };
 
 export function buildEvent(cat: Catalog, g: GameState): EventVM | undefined {

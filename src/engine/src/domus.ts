@@ -3,7 +3,7 @@
  * Pure like the other reducers: the input state is never mutated; invalid actions are rejected.
  */
 import { fitImplant, implantProblem, removeImplant, repossessPledges, setScars } from './chrome';
-import { effectiveRate, hasImago, imagoProblem, talentChoices } from './legacy';
+import { effectiveRate, hasImago, imagoProblem, raiseDead, raiseProblem, talentChoices } from './legacy';
 import { testStat, wealthAtKalends } from './thresholds';
 import { drawScene, hire, hireProblem, householdUpkeep, rollRecruits, settleHousehold } from './atrium';
 import { advanceClock, CLOCK } from './clocks';
@@ -122,6 +122,11 @@ function larariumExtras(s: GameState, before: GameState, characterId: Id, effect
   return out;
 }
 
+/** A place is on the map from its own Lustrum on (Honores M11: the Catacombs in III). */
+export function placeOpen(game: GameState, l: { lustrum?: number }): boolean {
+  return game.domus.lustrum >= (l.lustrum ?? 0);
+}
+
 /** Why a location action cannot be used now (data `closed`, or the Atrium before Lustrum I), or undefined. */
 export function actionClosed(game: GameState, a: LocationActionDef): string | undefined {
   if (a.closed) return a.closed;
@@ -151,6 +156,7 @@ interface ActionTarget {
   implantId?: Id;
   pegged?: boolean;
   scarId?: Id;
+  fallenId?: Id;
 }
 
 export function applyInterludeEffects(cat: Catalog, s: GameState, effects: readonly InterludeEffect[], target: ActionTarget): GameEvent[] {
@@ -261,6 +267,10 @@ export function applyInterludeEffects(cat: Catalog, s: GameState, effects: reado
               out.push({ type: 'PledgeCleared', payload: { characterId: c.id, implantId: f.id } });
             }
         break;
+      // Honores M11 (H11): the fallen client comes back as they first came.
+      case 'raiseDead':
+        if (target.fallenId) out.push(...raiseDead(cat, s, target.fallenId));
+        break;
       default:
         out.push(...applyEffects(cat, s, [e]));
     }
@@ -359,6 +369,7 @@ export function reduceDomus(cat: Catalog, game: GameState, action: GameAction): 
       if (!a) return reject(game, 'Unknown action');
       const closed = actionClosed(game, a);
       if (closed) return reject(game, closed);
+      if (!Object.values(cat.locations).some((l) => placeOpen(game, l) && l.actions.includes(a))) return reject(game, 'Nobody has shown you that door yet');
       if (!a.stat || !a.outcomes) return reject(game, 'No tessera needed');
       const charId = t.ownerId === 'domus' ? action.characterId : t.ownerId;
       const ch = game.domus.roster.find((c) => c.id === charId && c.status === 'active');
@@ -372,6 +383,10 @@ export function reduceDomus(cat: Catalog, game: GameState, action: GameAction): 
       }
       if (a.target === 'fitted' && !ch.implants?.some((f) => f.id === action.implantId)) return reject(game, 'Pick an implant to remove');
       if (a.target === 'scar' && !(action.scarId && ch.scars.includes(action.scarId))) return reject(game, 'Pick a Scar to treat');
+      if (a.target === 'fallen') {
+        const problem = raiseProblem(game, action.fallenId);
+        if (problem) return reject(game, problem);
+      }
       // Implants are paid up front, whatever the roll; on the Claudia's pledge they cost nothing now (§6.5).
       const denars = (a.cost?.denars ?? 0) + (a.target === 'implant' && !action.pegged ? (cat.implants[action.implantId!]?.price ?? 0) : 0);
       const components = actionComponents(game, a);
@@ -400,6 +415,7 @@ export function reduceDomus(cat: Catalog, game: GameState, action: GameAction): 
           implantId: action.implantId,
           pegged: action.pegged,
           scarId: action.scarId,
+          fallenId: action.fallenId,
         }),
       );
       if (a.id === 'lararium.offer') events.push(...larariumExtras(s, game, ch.id, a.outcomes[band]));

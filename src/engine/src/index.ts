@@ -28,9 +28,9 @@ export { reduceGame, startRun, enemyScale, encounterFromRun, reachableNodes, mun
 export type { GameReduceResult, RunPayout } from './run';
 export { kitSwapProblem, kitBaseSize, loadoutSlots, takeProblem, ownerOf, coreCards } from './deck';
 export { checkCondition, eventAvailable, applyEffects, readPath } from './events';
-export { reduceDomus, startInterlude, bandFor, kalendsToPay, locationAction, standInsDue, starterTrioTerms, upgradableInCollection, drawDomusEvents, actionClosed, actionComponents } from './domus';
+export { reduceDomus, startInterlude, bandFor, kalendsToPay, locationAction, standInsDue, starterTrioTerms, upgradableInCollection, drawDomusEvents, actionClosed, actionComponents, placeOpen } from './domus';
 export { hireProblem, householdUpkeep, livingClients, recruitClasses, rollRecruits, drawScene, settleHousehold } from './atrium';
-export { advanceClock, clockFull, CLOCK } from './clocks';
+export { advanceClock, clockFull, CLOCK, eclipseOn } from './clocks';
 export { FORCES, rivalOf, contractStanding, runStanding, bestAlly } from './alliances';
 export { pathStatus, endingOpen, type PathStatus } from './endings';
 export { generateMap } from './mapgen';
@@ -40,9 +40,9 @@ export { ALERT, alertTier, alertLootMult, lockdown, startingAlert, patrolEncount
 export { rarityWeights, rollRarity, prototypePool, drawOffer, offersFor } from './rewards';
 export { slotsUsed, hasRoomFor, componentRoom, gainItem, rollDrops, shardValue } from './items';
 export { itemUsability, intentLabel, scaledDamage, shadeEffects, upcomingIntents, crewSight, constructsUp } from './combat';
-export { curioTesters, resolveCurio, outcomeFor } from './curio';
+export { curioTesters, resolveCurio, outcomeFor, curioStat } from './curio';
 export { baseCardId, upgradedId, playedId, refinable, priceOf, rollMarket, ferrerPrice } from './nodes';
 export { chromeLoad, implantProblem, aurumUpkeep } from './chrome';
-export { memoriaFor, engramCard, echoCards, talentChoices, imagoProblem, hasImago, shadesOf, effectiveRate } from './legacy';
+export { memoriaFor, engramCard, echoCards, talentChoices, imagoProblem, hasImago, shadesOf, effectiveRate, raiseProblem } from './legacy';
 export { activeThresholds, hasThreshold, testStat, closedPatrons, interludeThresholds, favouredPatron, purgeSteps, type Threshold } from './thresholds';
 export { openOpera, opusProblem, opusProgress, opusState, opusFlag, OPUS_STEP, registerOpera } from './opera';

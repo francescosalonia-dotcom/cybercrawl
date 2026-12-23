@@ -12,7 +12,7 @@ export const PATRON: Record<string, { name: string; seal: string }> = {
   cults: { name: 'The Cults', seal: 'CT' },
   vigiles: { name: 'The Vigiles', seal: 'VG' },
 };
-const DISTRICT: Record<string, string> = { subura: 'Subura', ostia: 'Ostia', 'campo-marzio': 'Campo Marzio', colli: 'The Hills' };
+const DISTRICT: Record<string, string> = { subura: 'Subura', ostia: 'Ostia', 'campo-marzio': 'Campo Marzio', colli: 'The Hills', tevere: 'The Tiber', catacombe: 'The Catacombs' };
 const KIND: Record<string, string> = { raid: 'RAID', retrieval: 'RETRIEVAL', dataRun: 'DATA RUN', spectacle: 'SPECTACLE', culling: 'CULLING', boss: 'LUSTRUM TARGET', final: 'THE LAST MUNUS' };
 
 export interface ContractVM {

@@ -800,5 +800,324 @@
       "exceptional": "Two names. They were sisters."
     },
     "successText": "Augurum +10, Memoria +2. The list is whole."
+  },
+  {
+    "id": "count-the-votes",
+    "name": "Count the Votes",
+    "place": "thermae",
+    "stat": "voice",
+    "text": "Aurelia has the lists. Every senator has a price, a grudge or a cousin. Learn which.",
+    "segments": 4,
+    "deadline": 3,
+    "lapses": true,
+    "conditions": [
+      {
+        "op": "gte",
+        "path": "domus.lustrum",
+        "value": 3
+      }
+    ],
+    "excludes": [
+      "name-the-emperor"
+    ],
+    "munusPatron": "curia",
+    "cost": {
+      "complication": [
+        {
+          "op": "gauge",
+          "gauge": "invidia",
+          "delta": 3
+        }
+      ],
+      "costly": [
+        {
+          "op": "denars",
+          "amount": -250
+        }
+      ]
+    },
+    "success": [
+      {
+        "op": "alliance",
+        "faction": "curia",
+        "delta": 15
+      },
+      {
+        "op": "gauge",
+        "gauge": "dignitas",
+        "delta": 12
+      }
+    ],
+    "failure": [
+      {
+        "op": "alliance",
+        "faction": "curia",
+        "delta": -6
+      }
+    ],
+    "thenCard": {
+      "success": "the-last-vote"
+    },
+    "bandText": {
+      "complication": "A senator repeats your offer: Invidia +3.",
+      "costly": "He had a cousin and a price: −250 denars.",
+      "success": "One more name on the list.",
+      "exceptional": "A name, and the cousin's too."
+    },
+    "successText": "Curia +15, Dignitas +12. The Curia can count to you.",
+    "failureText": "The list was old: Curia −6."
+  },
+  {
+    "id": "name-the-emperor",
+    "name": "Name the Emperor",
+    "place": "forum",
+    "stat": "brawn",
+    "text": "Tribune Rufus needs a name the legions can shout. He needs to see it does not flinch.",
+    "segments": 4,
+    "deadline": 3,
+    "lapses": true,
+    "conditions": [
+      {
+        "op": "gte",
+        "path": "domus.lustrum",
+        "value": 3
+      }
+    ],
+    "excludes": [
+      "count-the-votes"
+    ],
+    "munusPatron": "legio",
+    "cost": {
+      "complication": [
+        {
+          "op": "clientStress",
+          "delta": 8
+        }
+      ],
+      "costly": [
+        {
+          "op": "gauge",
+          "gauge": "fides",
+          "delta": -3
+        }
+      ]
+    },
+    "success": [
+      {
+        "op": "alliance",
+        "faction": "legio",
+        "delta": 15
+      },
+      {
+        "op": "gauge",
+        "gauge": "invidia",
+        "delta": 10
+      }
+    ],
+    "failure": [
+      {
+        "op": "alliance",
+        "faction": "legio",
+        "delta": -6
+      }
+    ],
+    "thenCard": {
+      "success": "purple-cloth"
+    },
+    "bandText": {
+      "complication": "A night in the barracks: +8 Stress.",
+      "costly": "Your clients salute, badly: Fides −3.",
+      "success": "One more cohort learns the name.",
+      "exceptional": "They shout it without being asked."
+    },
+    "successText": "Legio +15, Invidia +10. The legions have a name.",
+    "failureText": "They shout another name: Legio −6."
+  },
+  {
+    "id": "open-the-grid",
+    "name": "Open the Grid",
+    "place": "fabrica",
+    "stat": "craft",
+    "text": "The Augurum's masts are failing. Gallus knows one old relay that still takes a hand crank.",
+    "segments": 4,
+    "deadline": 3,
+    "lapses": true,
+    "conditions": [
+      {
+        "op": "gte",
+        "path": "domus.lustrum",
+        "value": 3
+      }
+    ],
+    "munusPatron": "augurum",
+    "cost": {
+      "complication": [
+        {
+          "op": "components",
+          "delta": -1
+        }
+      ],
+      "costly": [
+        {
+          "op": "gauge",
+          "gauge": "mens",
+          "delta": -3
+        }
+      ]
+    },
+    "success": [
+      {
+        "op": "alliance",
+        "faction": "augurum",
+        "delta": 15
+      },
+      {
+        "op": "clock",
+        "clock": "numinet-eclipse",
+        "delta": -4
+      }
+    ],
+    "failure": [
+      {
+        "op": "clock",
+        "clock": "numinet-eclipse",
+        "delta": 2
+      }
+    ],
+    "thenCard": {
+      "success": "voice-in-the-relay"
+    },
+    "bandText": {
+      "complication": "The relay bites: one Component lost.",
+      "costly": "It hums in your teeth: Mens −3.",
+      "success": "A block of the city lights up.",
+      "exceptional": "Two blocks, and a voice says thanks."
+    },
+    "successText": "Augurum +15. The Eclipse falls back 4.",
+    "failureText": "The relay dies: Eclipse +2."
+  },
+  {
+    "id": "torches",
+    "name": "Torches",
+    "place": "subura",
+    "stat": "streets",
+    "text": "Sextus stores oil in forty cellars. Someone must decide which archives burn, and who sleeps next door.",
+    "segments": 4,
+    "deadline": 3,
+    "lapses": true,
+    "conditions": [
+      {
+        "op": "gte",
+        "path": "domus.lustrum",
+        "value": 3
+      }
+    ],
+    "munusPatron": "collegia",
+    "cost": {
+      "complication": [
+        {
+          "op": "gauge",
+          "gauge": "invidia",
+          "delta": 4
+        }
+      ],
+      "costly": [
+        {
+          "op": "denars",
+          "amount": -150
+        }
+      ]
+    },
+    "success": [
+      {
+        "op": "alliance",
+        "faction": "collegia",
+        "delta": 15
+      },
+      {
+        "op": "gauge",
+        "gauge": "dignitas",
+        "delta": -12
+      },
+      {
+        "op": "gauge",
+        "gauge": "fides",
+        "delta": 5
+      }
+    ],
+    "failure": [
+      {
+        "op": "clock",
+        "clock": "collegia-uprising",
+        "delta": 2
+      }
+    ],
+    "thenCard": {
+      "success": "smell-of-oil"
+    },
+    "bandText": {
+      "complication": "The Vigs smell oil: Invidia +4.",
+      "costly": "Silence costs: −150 denars.",
+      "success": "One more cellar, one more street warned.",
+      "exceptional": "A whole hill, and nobody sleeps there."
+    },
+    "successText": "Collegia +15, Dignitas −12, Fides +5.",
+    "failureText": "Someone lit one early: Uprising +2."
+  },
+  {
+    "id": "what-the-lares-knows",
+    "name": "What the Lares Knows",
+    "place": "lararium",
+    "stat": "resolve",
+    "text": "She skips a beat when you say Maior. Read her the forty names, one by one, and listen.",
+    "segments": 4,
+    "conditions": [
+      {
+        "op": "gte",
+        "path": "domus.lustrum",
+        "value": 3
+      },
+      {
+        "op": "flag",
+        "key": "transferKnown"
+      }
+    ],
+    "cost": {
+      "complication": [
+        {
+          "op": "clientStress",
+          "delta": 8
+        }
+      ],
+      "costly": [
+        {
+          "op": "gauge",
+          "gauge": "mens",
+          "delta": -3
+        }
+      ]
+    },
+    "success": [
+      {
+        "op": "memoria",
+        "delta": 3
+      },
+      {
+        "op": "gauge",
+        "gauge": "fides",
+        "delta": 4
+      }
+    ],
+    "failure": [],
+    "thenCard": {
+      "success": "the-garden"
+    },
+    "bandText": {
+      "complication": "A name screams back: +8 Stress.",
+      "costly": "You hear your own voice: Mens −3.",
+      "success": "She remembers a garden.",
+      "exceptional": "She remembers a garden, and who dug it."
+    },
+    "successText": "Memoria +3, Fides +4. She knows what she is."
   }
 ]

@@ -308,5 +308,193 @@
         ]
       }
     ]
+  },
+  {
+    "id": "quintillas-engram",
+    "after": 9,
+    "kicker": "BEFORE THE TENTH MUNUS",
+    "title": "A voice for the Numinet",
+    "speaker": "quintilla",
+    "speakerName": "Quintilla",
+    "lines": [
+      "They cut an engram of me this morning. While I still know my name.",
+      "Someone in the deep net has been asking for it. He asks politely.",
+      "He signs with your grandfather's seal. He says he only wants company.",
+      "Send me down, and he will owe your house a door."
+    ],
+    "choices": [
+      {
+        "id": "upload",
+        "label": "Send her down",
+        "note": "A pact with whatever answers. The Numinet dims to pay for it.",
+        "effects": [
+          {
+            "op": "flag",
+            "key": "numen_pact",
+            "value": true
+          },
+          {
+            "op": "alliance",
+            "faction": "augurum",
+            "delta": 8
+          },
+          {
+            "op": "gauge",
+            "gauge": "mens",
+            "delta": -8
+          },
+          {
+            "op": "clock",
+            "clock": "numinet-eclipse",
+            "delta": 2
+          }
+        ]
+      },
+      {
+        "id": "burn",
+        "label": "Burn the engram",
+        "note": "One Quintilla is enough. The house breathes out.",
+        "effects": [
+          {
+            "op": "gauge",
+            "gauge": "mens",
+            "delta": 6
+          },
+          {
+            "op": "gauge",
+            "gauge": "fides",
+            "delta": 5
+          },
+          {
+            "op": "alliance",
+            "faction": "augurum",
+            "delta": -6
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "lares-truth",
+    "after": 10,
+    "kicker": "BEFORE THE ELEVENTH MUNUS",
+    "title": "What the lamps are for",
+    "speaker": "lares",
+    "speakerName": "The Lares",
+    "conditions": [
+      {
+        "op": "flag",
+        "key": "opus-what-the-lares-knows-done",
+        "value": false
+      },
+      {
+        "op": "flag",
+        "key": "scene-lares-truth-whole",
+        "value": false
+      }
+    ],
+    "lines": [
+      "Your grandfather sent forty names to the Augurum. I know what they built.",
+      "They built me. Four generations of Vettii, sewn into one voice.",
+      "Your father sold the name so that nobody would read that page.",
+      "Your clients light lamps to me. Nobody told them who is burning."
+    ],
+    "choices": [
+      {
+        "id": "tell",
+        "label": "Tell the clients",
+        "note": "They hear it cold, with no names. Fides −8, and no more lies.",
+        "effects": [
+          {
+            "op": "flag",
+            "key": "lares_truth",
+            "value": true
+          },
+          {
+            "op": "gauge",
+            "gauge": "fides",
+            "delta": -8
+          },
+          {
+            "op": "gauge",
+            "gauge": "mens",
+            "delta": 4
+          }
+        ]
+      },
+      {
+        "id": "hide",
+        "label": "Say nothing",
+        "note": "The house stays quiet. You will know, every night.",
+        "effects": [
+          {
+            "op": "gauge",
+            "gauge": "mens",
+            "delta": -8
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "lares-truth-whole",
+    "after": 10,
+    "kicker": "BEFORE THE ELEVENTH MUNUS",
+    "title": "Every name in the house",
+    "speaker": "lares",
+    "speakerName": "The Lares",
+    "conditions": [
+      {
+        "op": "flag",
+        "key": "opus-what-the-lares-knows-done"
+      },
+      {
+        "op": "flag",
+        "key": "scene-lares-truth",
+        "value": false
+      }
+    ],
+    "lines": [
+      "You read me all forty names. I remember them now, heir.",
+      "I was never a program. I am four generations of Vettii, sewn together.",
+      "One voice is missing. Your grandfather sent the others down and stayed out.",
+      "Tell your clients with the names. People forgive a name."
+    ],
+    "choices": [
+      {
+        "id": "tell",
+        "label": "Read the names aloud",
+        "note": "All forty, by lamplight. Fides +10, and no more lies.",
+        "effects": [
+          {
+            "op": "flag",
+            "key": "lares_truth",
+            "value": true
+          },
+          {
+            "op": "gauge",
+            "gauge": "fides",
+            "delta": 10
+          },
+          {
+            "op": "gauge",
+            "gauge": "mens",
+            "delta": 4
+          }
+        ]
+      },
+      {
+        "id": "hide",
+        "label": "Keep the names",
+        "note": "The house stays quiet. She asked you, and you said no.",
+        "effects": [
+          {
+            "op": "gauge",
+            "gauge": "mens",
+            "delta": -8
+          }
+        ]
+      }
+    ]
   }
 ]

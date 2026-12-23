@@ -69,7 +69,7 @@ describe('Praetorian Purge (GDD §8.4)', () => {
 describe('Story scenes (Honores M6)', () => {
   it('each sits once, after its munus, in its own Lustrum, never over a Comitia', () => {
     const due = (l: 1 | 2 | 3, m: number) => storySceneDue(catalog, house(l, m))?.id;
-    expect([due(1, 1), due(1, 2), due(2, 0), due(2, 1), due(3, 1)]).toEqual([undefined, 'beaten-auctoratus', undefined, 'sluices', undefined]);
+    expect([due(1, 1), due(1, 2), due(2, 0), due(2, 1), due(3, 0)]).toEqual([undefined, 'beaten-auctoratus', undefined, 'sluices', undefined]);
     let g = ok(interlude(house(2, 1)), { type: 'endInterlude' });
     expect(currentScene(catalog, g)?.id).toBe('sluices');
     expect(contractOffers(catalog, g)).toEqual([]);

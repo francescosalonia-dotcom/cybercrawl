@@ -4,6 +4,7 @@
  * raises the Alert (+10, §7.4).
  */
 import { bandFor } from './domus';
+import { eclipseOn } from './clocks';
 import { componentRoom, gainItem } from './items';
 import type { CurioDef, CurioOutcome, CurioResult, GameState, RunState } from './meta';
 import { rollD6 } from './rng';
@@ -17,6 +18,12 @@ export function curioTesters(game: GameState): Id[] {
   return run.party.filter((m) => !m.dead && !run.curioUsed?.includes(m.characterId)).map((m) => m.characterId);
 }
 
+/** What a client brings to a Curio: their stat, less in a digital one during the Eclipse (Honores M11). */
+export function curioStat(game: GameState, def: CurioDef, characterId: Id): number {
+  const stat = game.domus.roster.find((c) => c.id === characterId)?.stats[def.stat] ?? 0;
+  return def.digital && eclipseOn(game) ? stat - RULES.eclipseCurio : stat;
+}
+
 export function outcomeFor(def: CurioDef, band: CurioResult['band']): CurioOutcome {
   return band === 'complication' ? def.complication : band === 'costly' ? def.costly : def.success;
 }
@@ -24,11 +31,10 @@ export function outcomeFor(def: CurioDef, band: CurioResult['band']): CurioOutco
 /** Resolve a Curio for one client. Mutates the clone `s` (its run). */
 export function resolveCurio(cat: Catalog, s: GameState, def: CurioDef, characterId: Id): { result: CurioResult; events: GameEvent[] } {
   const run = s.run as RunState;
-  const ch = s.domus.roster.find((c) => c.id === characterId)!;
   const mem = run.party.find((m) => m.characterId === characterId)!;
   run.curioUsed = [...(run.curioUsed ?? []), characterId];
   const roll = rollD6(run.rng);
-  const stat = ch.stats[def.stat];
+  const stat = curioStat(s, def, characterId);
   // Sabotage at Invidia 70 (§9.1, L14): the first Curio after it is trapped.
   const trapped = !!s.domus.flags.trappedCurio;
   if (trapped) delete s.domus.flags.trappedCurio;

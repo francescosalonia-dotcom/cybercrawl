@@ -39,6 +39,7 @@ export function CurioScreen() {
       ) : (
         <>
           <p className="curio__rule">One tessera per client each act. A night in a refuge gives it back.</p>
+          {vm.eclipse ? <p className="curio__rule">{vm.eclipse}</p> : null}
           <ul className="curio__testers" aria-label="Who tries it">
             {vm.testers.map((t) => (
               <li key={t.id}>

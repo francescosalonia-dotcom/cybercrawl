@@ -23,6 +23,8 @@ interface Picks {
   prototype?: number;
   card?: string;
   /** Campaign L12: what the Valetudinarium form has picked for the acting client. */
+  /** Honores M11: the fallen client the Catacombs would bring back. */
+  fallen?: string;
   med?: { implant?: string; fitted?: string; scar?: string; pegged: boolean };
 }
 
@@ -32,6 +34,7 @@ function Action({ a, vm, picks, onUse, style }: { a: ActionVM; vm: InterludeVM; 
   const fc = tessera && who && a.stat ? forecastTessera(tessera, who.stats[a.stat]) : undefined;
   const medBlock = (): string | undefined => {
     if (!a.needs || !who) return undefined;
+    if (a.needs === 'fallen') return picks.fallen ? undefined : 'Nobody to raise.';
     if (a.needs === 'implant') {
       if (!med?.implant) return 'Pick an implant.';
       const price = vm.implants.find((i) => i.id === med.implant)?.price ?? 0;
@@ -253,7 +256,13 @@ export function InterludeScreen() {
       }
       return !open;
     });
-  const opusRows = vm ? vm.opera.filter((o) => o.left !== undefined || o.rival || o.progress > 0) : [];
+  const allOpusRows = vm ? vm.opera.filter((o) => o.left !== undefined || o.rival || o.progress > 0) : [];
+  // Honores M11: when they outgrow the panel, the Opera under way stay, then the ones about to close; the rest show in their places.
+  const movedClocks = vm ? vm.clocks.filter((c) => c.filled > 0 && !vm.opera.some((o) => o.id === c.id)).length : 0;
+  const opusRows =
+    allOpusRows.length + movedClocks <= CLOCK_ROWS
+      ? allOpusRows
+      : [...allOpusRows].sort((a, b) => Number(b.progress > 0) - Number(a.progress > 0) || (a.left ?? 9) - (b.left ?? 9)).slice(0, Math.max(3, CLOCK_ROWS - movedClocks));
   // Honores M6: with many Opera open, a world clock nobody has moved yet leaves its row (it still shows in its place).
   const worldRows = vm ? vm.clocks.filter((c) => !vm.opera.some((o) => o.id === c.id)).filter((c, _i, all) => c.filled > 0 || opusRows.length + all.length <= CLOCK_ROWS) : [];
   const clockRows = opusRows.length + worldRows.length;
@@ -265,6 +274,7 @@ export function InterludeScreen() {
   const [pegged, setPegged] = useState(false);
   const [fittedPick, setFitted] = useState<string | undefined>();
   const [scarPick, setScar] = useState<string | undefined>();
+  const [fallenPick, setFallen] = useState<string | undefined>();
 
   // Keyboard: digits pick a tessera, Escape leaves a place.
   useEffect(() => {
@@ -293,8 +303,10 @@ export function InterludeScreen() {
   const implantDef = vm.implants.find((i) => i.id === implant);
   const fitted = patient?.implants.find((f) => f.id === fittedPick)?.id ?? patient?.implants[0]?.id;
   const scar = patient?.scars.find((x) => x.id === scarPick)?.id ?? patient?.scars[0]?.id;
+  const raisable = vm.fallen.filter((f) => !f.blocked);
+  const fallen = raisable.find((f) => f.id === fallenPick)?.id ?? raisable[0]?.id;
   const med = { implant, fitted, scar, pegged: pegged && implantDef?.kind === 'ferro' };
-  const picks: Picks = { ...(tessera ? { tessera } : {}), ...(clientId ? { clientId } : {}), ...(prototype !== undefined ? { prototype } : {}), ...(card ? { card } : {}), med };
+  const picks: Picks = { ...(tessera ? { tessera } : {}), ...(clientId ? { clientId } : {}), ...(prototype !== undefined ? { prototype } : {}), ...(card ? { card } : {}), ...(fallen ? { fallen } : {}), med };
   const use = (a: ActionVM) => {
     if (!tessera) return;
     void act({
@@ -307,6 +319,7 @@ export function InterludeScreen() {
       ...(a.needs === 'implant' && implant ? { implantId: implant, pegged: med.pegged } : {}),
       ...(a.needs === 'fitted' && fitted ? { implantId: fitted } : {}),
       ...(a.needs === 'scar' && scar ? { scarId: scar } : {}),
+      ...(a.needs === 'fallen' && fallen ? { fallenId: fallen } : {}),
     });
     setTid(undefined);
   };
@@ -467,6 +480,24 @@ export function InterludeScreen() {
             {vm.lararium.engrams.length ? <p className="il__engrams">Engrams: {vm.lararium.engrams.map((e) => `${e.card} (${e.name})`).join(', ')}</p> : null}
           </>
         );
+      case 'catacombe':
+        return vm.fallen.length ? (
+          <ul className="il__protos" aria-label="The fallen">
+            {vm.fallen.map((f) => (
+              <li key={f.id}>
+                <label>
+                  <input type="radio" name="fallen" disabled={!!f.blocked} checked={fallen === f.id} onChange={() => setFallen(f.id)} />
+                  <em className="il__pname">
+                    <b>{f.name}</b> <small>({f.className}, fell at level {f.level})</small>
+                  </em>
+                  <span>{f.blocked ? `${f.blocked}.` : 'Would come back at level 1, with Core cards.'}</span>
+                </label>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="kit__empty">None of yours sleeps here yet.</p>
+        );
       case 'valetudinarium':
         return (
           <>
@@ -613,7 +644,7 @@ export function InterludeScreen() {
     const focal = actions.length + operaHere.length >= 4 ? { x: FOCAL.x, y: 560 } : FOCAL;
     const bg = artUrl(here.view?.art) ?? artUrl(here.view?.fallback);
     const portrait = artUrl(here.view?.host?.portrait);
-    const clocksHere = vm.clocks.filter((c) => (here.id === 'tablinum' && c.id === 'exactores-arrive') || (here.id === 'subura' && c.id === 'collegia-uprising') || (here.id === 'forum' && c.id === 'praetorian-purge'));
+    const clocksHere = vm.clocks.filter((c) => (here.id === 'tablinum' && c.id === 'exactores-arrive') || (here.id === 'subura' && c.id === 'collegia-uprising') || (here.id === 'forum' && c.id === 'praetorian-purge') || (here.id === 'lararium' && c.id === 'numinet-eclipse'));
     return (
       <main className={`il il--place place place--${here.id}`} data-art-key={here.view?.art}>
         <div className="place__bg" style={bg ? { backgroundImage: `url(${bg})` } : undefined} />
@@ -723,7 +754,7 @@ export function InterludeScreen() {
 
       <section className={`city__clocks${clocksOpen ? '' : ' city__clocks--closed'}`} aria-label="Clocks">
         <button type="button" className="city__clocks-toggle" aria-expanded={clocksOpen} onClick={toggleClocks}>
-          <span className="kit__label">CLOCKS · {clockRows}</span>
+          <span className="kit__label">CLOCKS · {clockRows}{allOpusRows.length > opusRows.length ? ` OF ${clockRows + allOpusRows.length - opusRows.length}` : ''}</span>
           <span aria-hidden="true">{clocksOpen ? '▾ HIDE' : '▸ SHOW'}</span>
         </button>
         {clocksOpen ? (
@@ -797,6 +828,7 @@ function PlaceIcon({ id }: { id: string }) {
     fabrica: 'M6 22l9-9M12 6l6 6 4-4-6-6zM6 6l4 4',
     subura: 'M5 22V12a9 9 0 0118 0v10M9 22v-6h10v6',
     forum: 'M4 9l10-5 10 5M6 10v10M11 10v10M17 10v10M22 10v10M4 22h20',
+    catacombe: 'M6 23V13a8 8 0 0116 0v10M4 23h20M14 11v8M11 14h6',
     thermae: 'M4 18c2-2 4 2 6 0s4 2 6 0 4 2 6 0M7 12a7 7 0 0114 0',
   };
   return (

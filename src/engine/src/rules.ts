@@ -171,8 +171,8 @@ export const RULES = {
   starterTrioDebtPerLevel: 500,
   /** Honores M0 (Cursus D13): enemy HP and damage per Lustrum above the one a contract is tuned for. PROVISIONAL. */
   enemyScalePerLustrum: 0.06,
-  /** Honores M8: enemy HP and damage of the contracts of a tier, for the crews that really get there. PROVISIONAL. */
-  enemyScaleByTier: { 1: 1, 2: 0.89 } as Record<number, number>,
+  /** Honores M8, M12: enemy HP and damage of the contracts of a tier, for the crews that really get there. PROVISIONAL. */
+  enemyScaleByTier: { 1: 1, 2: 0.89, 3: 0.83 } as Record<number, number>,
   /** Honores M9: a Shade plays a client's card with this much more damage; a card with no blow in it deals the touch. PROVISIONAL. */
   shadeDamage: 1.6,
   shadeTouch: 9,
@@ -264,6 +264,15 @@ export const RULES = {
   purgeLegioAt: 30,
   purgeInvidiaAt: 60,
   purgeAlliance: -15,
+  /** §8.4 Numinet Eclipse (Honores M11, PROVISIONAL): segments per Data Run completed, extra after a Praetorship by faith,
+      per Interlude of Lustrum III; full, programs give +2 Strain (rules.json) and digital Curio tests lose this much. */
+  eclipsePerDataRun: 2,
+  eclipseFaith: 1,
+  eclipsePerInterlude: 1,
+  eclipseCurio: 2,
+  /** Raise the Dead (H11): what the Catacombs ask for a fallen client, once per client. */
+  raiseDebt: 1000,
+  raiseMens: 10,
   /** PROVISIONAL (Interlude I3): extra alliance at Comitia I for the patron whose Opus the house finished. */
   comitiaOpusAlliance: 10,
   /** Redesign I4: tesserae the Interlude bot puts into the Opera each night (sim only). PROVISIONAL */

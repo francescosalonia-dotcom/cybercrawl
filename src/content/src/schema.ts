@@ -125,6 +125,7 @@ export const fieldRuleSchema = z.object({
   tagCost: z.object({ tag, amount: z.number().int().min(1) }).optional(),
   curfew: z.object({ tempo: z.number().int().min(1), exposedFor: z.number().int().min(1) }).optional(),
   drawLess: z.number().int().min(1).max(3).optional(),
+  programStrain: z.number().int().min(1).max(5).optional(),
 });
 
 export const programSchema = z.object({
@@ -415,6 +416,7 @@ const interludeEffectSchema = z.union([
   z.object({ op: z.literal('clientTrait'), trait: z.string() }),
   z.object({ op: z.literal('collectRare') }),
   z.object({ op: z.literal('unpeg') }),
+  z.object({ op: z.literal('raiseDead') }),
 ]);
 
 const locationViewSchema = z.object({
@@ -428,6 +430,7 @@ const locationViewSchema = z.object({
 export const locationSchema = z.object({
   id: z.string().regex(/^[a-z][a-z0-9-]*$/),
   name: z.string(),
+  lustrum: z.number().int().min(1).max(3).optional(),
   view: locationViewSchema.optional(),
   actions: z.array(
     z.object({
@@ -436,7 +439,7 @@ export const locationSchema = z.object({
       text: z.string().max(90),
       stat: z.enum(['brawn', 'craft', 'voice', 'streets', 'resolve']).optional(),
       cost: z.object({ components: z.number().int().min(0).optional(), denars: z.number().int().min(0).optional() }).optional(),
-      target: z.enum(['prototype', 'card', 'implant', 'fitted', 'scar']).optional(),
+      target: z.enum(['prototype', 'card', 'implant', 'fitted', 'scar', 'fallen']).optional(),
       closed: z.string().optional(),
       bandText: z.object({ complication: z.string().max(48), costly: z.string().max(48), success: z.string().max(48), exceptional: z.string().max(48) }).optional(),
       outcomes: z
@@ -495,6 +498,7 @@ export const curioSchema = z.object({
   name: z.string().min(1).max(28),
   text: z.string().min(1).max(90),
   stat: z.enum(['brawn', 'craft', 'voice', 'streets', 'resolve']),
+  digital: z.boolean().optional(),
   art: z.string().optional(),
   complication: curioOutcome,
   costly: curioOutcome,
