@@ -800,6 +800,27 @@ try {
     await playFight(page);
     await page.locator('.end').waitFor();
     console.log('✓ Lustrum II: scene, contracts, a fight, the Prefecture on the board, Lucan and his Standing Orders to the end');
+
+    // Honores M12: Lustrum III: the truth, its board, a fight against its enemies, then the Catacombs give one back.
+    await clean();
+    await page.goto(`${BASE}?lustrum=3&munus=2&scene=lares-truth&level=5&motion=reduced`);
+    await page.getByRole('heading', { name: 'What the lamps are for' }).waitFor();
+    await page.getByRole('button', { name: 'TELL THE CLIENTS' }).click();
+    await page.getByRole('button', { name: "THE PUBLICAN'S BOARD" }).click();
+    if ((await page.getByRole('button', { name: 'SIGN' }).count()) !== 3) fail('Lustrum III should offer three contracts');
+    await page.getByRole('button', { name: 'SIGN' }).first().click();
+    await page.getByRole('button', { name: /^SET OUT/ }).click();
+    await page.locator('.node--reachable button[aria-label^="FIGHT"], .node--reachable button[aria-label^="ELITE"]').first().click();
+    await playFight(page);
+    await clean();
+    await page.goto(`${BASE}?lustrum=3&munus=1&interlude=1&fallen=1&motion=reduced`);
+    await page.locator('button[aria-label^="Enter The Catacombs"]').click();
+    await page.getByRole('list', { name: 'The fallen' }).getByText('Iunia Vex').waitFor();
+    await page.screenshot({ path: `${OUT}/54-catacombs.png` });
+    await page.locator('.il__dice .die').first().click();
+    await page.locator('.act', { hasText: 'Raise the Dead' }).locator('.act__go').click();
+    await page.getByText(/They return|The niche stays shut/).first().waitFor();
+    console.log('✓ Lustrum III: the truth scene, three contracts, a fight, Raise the Dead in the Catacombs');
     await clean();
   }
 

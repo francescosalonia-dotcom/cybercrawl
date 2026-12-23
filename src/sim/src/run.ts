@@ -1,7 +1,8 @@
 /**
  * Whole-run bot (plan §3.9): plays a munus through reduceGame with a combat bot and simple policies.
  */
-import { createEngine, emergencyExtractor, hasImago, hireProblem, kalendsToPay, livingClients, openOpera, opusProblem, raiseProblem, reachableNodes, reduceGame, RULES, talentChoices, type Catalog, type GameAction, type GameState, type GameEvent } from '@aes/engine';
+import { leans } from './goals';
+import { createEngine, emergencyExtractor, hasImago, hireProblem, kalendsToPay, livingClients, openOpera, opusProblem, raiseProblem, placeOpen, actionClosed, reachableNodes, reduceGame, RULES, talentChoices, type Catalog, type GameAction, type GameState, type GameEvent, type Id } from '@aes/engine';
 import { BOTS, type BotName } from './bots';
 import { nextFloat } from './rand';
 
@@ -189,11 +190,22 @@ export function measureNodeFight(cat: Catalog, makeStart: (i: number) => GameSta
   return { reached: rows.length, winRate: avg((r) => (r.win ? 100 : 0)), avgTicks: avg((r) => r.ticks), avgHpLossPct: avg((r) => r.loss), avgHpInPct: avg((r) => r.hpIn) };
 }
 
+/** The open action that moves the house most toward the ending on a clean roll, if any does. */
+function towardGoal(cat: Catalog, game: GameState, goal: Id) {
+  return Object.values(cat.locations)
+    .filter((l) => placeOpen(game, l))
+    .flatMap((l) => l.actions)
+    .filter((a) => a.stat && a.outcomes && !a.target && !actionClosed(game, a))
+    .map((a) => ({ a, v: leans(cat, goal, a.outcomes!.success) }))
+    .filter((x) => x.v > 0)
+    .sort((x, y) => y.v - x.v)[0]?.a;
+}
+
 /**
  * Interlude policy for the run bot (plan §3.9): spend tesserae on the Fabrica while Prototypes and
  * Components last (best Craft first), the rest on Negotiate; pay the Kalends if possible; end.
  */
-export function playInterlude(cat: Catalog, start: GameState): { game: GameState; events: GameEvent[] } {
+export function playInterlude(cat: Catalog, start: GameState, goal?: Id): { game: GameState; events: GameEvent[] } {
   let game = start;
   const log: GameEvent[] = [];
   const send = (a: GameAction) => {
@@ -207,7 +219,10 @@ export function playInterlude(cat: Catalog, start: GameState): { game: GameState
     for (let guard = 0; guard < 8 && game.domus.interlude?.events?.length; guard++) {
       const def = cat.events[game.domus.interlude.events[0]!]!;
       const cost = (side: 'left' | 'right') => def[side].effects.reduce((n, e) => n + (e.op === 'denars' ? -e.amount : 0), 0);
-      if (!send({ type: 'chooseDomusEvent', side: cost('left') <= cost('right') ? 'left' : 'right' })) break;
+      // Honores M12: a house after an ending takes the side that brings it closer.
+      const lean = (side: 'left' | 'right') => (goal ? leans(cat, goal, def[side].effects) : 0);
+      const left = lean('left') === lean('right') ? cost('left') <= cost('right') : lean('left') > lean('right');
+      if (!send({ type: 'chooseDomusEvent', side: left ? 'left' : 'right' })) break;
     }
   };
   // A finished Opus can put its card on the table mid-Interlude, and the engine then waits for the
@@ -246,6 +261,12 @@ export function playInterlude(cat: Catalog, start: GameState): { game: GameState
     const who = t && (t.ownerId === 'domus' ? active()[0]?.id : t.ownerId);
     if (t && who) step({ type: 'assignTessera', tesseraId: t.id, actionId: 'catacombe.raise', characterId: who, fallenId: back.id });
   }
+  // Honores M12 policy: under 20 Mens (Unrest) a house of Lustrum III pays for the lamps, if the Kalends stay covered.
+  for (let n = 0; n < 2 && game.domus.lustrum === 3 && game.domus.interlude && game.domus.gauges.mens < RULES.unrestBelow && spare() > 0; n++) {
+    const t = game.domus.interlude.tesserae.filter((x) => !x.used && x.quality !== 'burned').sort((x, y) => y.value - x.value)[0];
+    const who = t && (t.ownerId === 'domus' ? active()[0]?.id : t.ownerId);
+    if (!t || !who || !step({ type: 'assignTessera', tesseraId: t.id, actionId: 'catacombe.lamps', characterId: who })) break;
+  }
   // Redesign I4 policy: up to RULES.botOperaPerInterlude tesserae into the Opera, only on a roll that
   // moves it (4+, a costly success at worst). It finishes what it started before opening anything new, skips an Opus it can no
   // longer finish in time, then takes one with a deadline or a rival before an open one. Never with the
@@ -261,7 +282,7 @@ export function playInterlude(cat: Catalog, start: GameState): { game: GameState
           const left = o.segments - (o.clock ? (game.domus.clocks.find((c) => c.id === o.clock)?.filled ?? 0) : (st?.progress ?? 0));
           const total = t.value + (ch?.stats[o.stat] ?? -99) - (t.quality === 'unstable' ? 1 : 0);
           const reachable = st?.left === undefined || left <= st.left * RULES.botOperaPerInterlude;
-          return { o, t, ch, total, reachable, rank: (st?.started ? 0 : 1000) + (st?.left !== undefined || o.rival ? 0 : 100) + left * 10 - total };
+          return { o, t, ch, total, reachable, rank: (st?.started ? 0 : 1000) - (goal ? leans(cat, goal, o.success) * 100 : 0) + (st?.left !== undefined || o.rival ? 0 : 100) + left * 10 - total };
         }),
       )
       .filter((c) => c.ch && c.total >= RULES.botOpusMinTotal && c.reachable)
@@ -275,6 +296,12 @@ export function playInterlude(cat: Catalog, start: GameState): { game: GameState
     const t = free[0];
     if (!t) break;
     const fabrica = game.domus.prototypes.length > 0 && game.domus.components > 0;
+    // Honores M12: the ending's own work first, at the place that moves it most, if the house can pay for it.
+    const toward = goal && game.domus.lustrum > 1 ? towardGoal(cat, game, goal) : undefined;
+    if (toward && spare() > (toward.cost?.denars ?? 0)) {
+      const actor = t.ownerId === 'domus' ? [...active()].sort((a, b) => b.stats[toward.stat!] - a.stats[toward.stat!])[0]?.id : t.ownerId;
+      if (actor && step({ type: 'assignTessera', tesseraId: t.id, actionId: toward.id, characterId: actor })) continue;
+    }
     const stat = fabrica ? 'craft' : 'voice';
     const who = t.ownerId === 'domus' ? best(stat)?.id : t.ownerId;
     if (!who) break;
