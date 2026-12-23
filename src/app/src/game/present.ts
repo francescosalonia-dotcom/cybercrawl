@@ -17,7 +17,7 @@ import {
   type Preview,
   type StatusId,
   type TimelineEntry,
-  type Unit, cardLit, crewSight, intentLabel, upcomingIntents } from '@aes/engine';
+  type Unit, cardLit, crewSight, intentLabel, upcomingIntents, wardOf } from '@aes/engine';
 import { builds } from '@aes/content';
 import type { Engine } from './engine';
 
@@ -32,7 +32,7 @@ export interface Selection {
 
 export interface StatusVM {
   /** A status, or what the builds hang on a client (B2): their Stance, the Cue waiting for them. */
-  id: StatusId | 'stance' | 'cue';
+  id: StatusId | 'stance' | 'cue' | 'ward' | 'voice';
   label: string;
   value: string;
   title: string;
@@ -124,7 +124,7 @@ export interface ViewModel {
   rules: Array<{ id: string; name: string; text: string; left?: number; note?: string }>;
   /** Campaign L15: the crowd's Clamor, and what the selected action would leave it at (exact preview). */
   clamor: { value: number; max: number; after?: number };
-  timeline: Array<TimelineEntry & { name: string; changed: boolean; cue?: boolean; sync?: boolean; order?: { name: string; text: string } }>;
+  timeline: Array<TimelineEntry & { name: string; changed: boolean; cue?: boolean; sync?: boolean; order?: { name: string; text: string; law?: boolean } }>;
   forecastLabel?: string;
   units: UnitVM[];
   active?: {
@@ -183,6 +183,9 @@ function statusVMs(cat: Catalog, s: CombatState, u: Unit): StatusVM[] {
   const stance = u.stance ? cat.stances[u.stance.id] : undefined;
   if (stance) extra.push({ id: 'stance', label: stance.name, value: '', title: `Stance: ${stance.name}`, text: stance.text });
   if (u.cue) extra.push({ id: 'cue', label: 'Cue', value: '', title: `Cue from ${s.units[u.cue.fromId]?.name ?? ''}`, text: cueText(u) });
+  if (u.voices?.length && u.hp > 0) extra.push({ id: 'voice', label: u.shade?.name ? `Voice: ${u.shade.name}` : 'Voice: a Vettius', value: '', title: 'Whose voice', text: `He speaks with the dead, one card each. Next: ${cat.cards[u.shade?.cardId ?? '']?.name ?? ''}.` });
+  const ward = wardOf(cat, s, u);
+  if (ward) extra.push({ id: 'ward', label: 'Guarded', value: '', title: 'Guarded', text: `While a guard stands, hits on this enemy deal ${ward}% less. Bleed and Corrupt go through.` });
   return [...extra, ...u.statuses.map((st) => {
     const timed = st.expiresAt !== undefined;
     // Riposte says how hard it bites and for how long; a challenge has no number.
@@ -342,7 +345,7 @@ function findLastReplaceable(head: TimelineEntry[]): number {
 
 function shortName(cat: Catalog, s: CombatState, unitId: string, toll = false): string {
   const u = s.units[unitId];
-  const n = u ? (u.side === 'enemy' ? (u.shade?.name ? `${u.shade.name}'s Shade` : (cat.enemies[u.defId]?.shortName ?? u.name)) : u.name) : unitId;
+  const n = u ? (u.side === 'enemy' ? (u.shade?.name && !u.voices ? `${u.shade.name}'s Shade` : (cat.enemies[u.defId]?.shortName ?? u.name)) : u.name) : unitId;
   return n; // Toll entries are marked by icon, dashed border and title, not by a longer label.
 }
 
@@ -379,7 +382,7 @@ export function buildView(eng: Engine, s: CombatState, sel: Selection, hoverCard
     ...combos(e),
     name: shortName(cat, s, e.unitId, e.kind === 'toll'),
     changed: !!preview?.ok && !baseKeys.has(key(e)),
-    ...(e.ruleId && cat.rules[e.ruleId] ? { order: { name: cat.rules[e.ruleId]!.name.replace('Order: ', ''), text: cat.rules[e.ruleId]!.text } } : {}),
+    ...(e.ruleId && cat.rules[e.ruleId] ? { order: { name: cat.rules[e.ruleId]!.name.replace(/^(Order: |Law of )/, ''), text: cat.rules[e.ruleId]!.text, ...(s.orders?.laws ? { law: true } : {}) } } : {}),
   }));
 
   const units: UnitVM[] = [...alliesOf(s).filter((u) => !(u.construct && u.dead)), ...enemiesOf(s)].map((u) => {
@@ -414,7 +417,7 @@ export function buildView(eng: Engine, s: CombatState, sel: Selection, hoverCard
       const sight = crewSight(cat, s);
       const far = Math.max(...Object.values(s.units).filter((x) => x.side === 'enemy' && isUp(x)).map((x) => x.slot));
       if (sight.hideFar && u.slot === far) intent = { label: '?', tick: intent.tick, heavy: false, kind: 'hidden', hidden: true };
-      else if (sight.ahead > 0) intent.ahead = upcomingIntents(cat, s, u.id, sight.ahead).map((id) => intentLabel(cat, s, id, u.id));
+      else if (sight.ahead > 0) intent.ahead = upcomingIntents(cat, s, u.id, sight.ahead).map((id, i, all) => intentLabel(cat, s, id, u.id, [u.intent!.intentId, ...all.slice(0, i)].filter((x) => cat.intents[x]?.effects.some((e) => e.op === 'echo')).length));
     }
     if (intent) {
       if (after && preview?.ok) {
@@ -536,7 +539,7 @@ export function buildView(eng: Engine, s: CombatState, sel: Selection, hoverCard
             : next.kind === 'construct'
               ? (cat.constructs[u?.defId ?? '']?.text ?? 'Acts')
               : next.kind === 'order'
-              ? `Standing Order: ${cat.rules[next.ruleId ?? '']?.name ?? ''}`
+              ? `${s.orders?.laws ? 'New law' : 'Standing Order'}: ${cat.rules[next.ruleId ?? '']?.name ?? ''}`
               : next.kind === 'vote'
               ? `Votes on ${u?.name ?? ''}: Clamor ${s.clamor ?? 0}/${RULES.crowdThreshold}`
               : (u?.intent ? intentLabel(cat, s, u.intent.intentId, u.id) : ''),
@@ -551,7 +554,7 @@ export function buildView(eng: Engine, s: CombatState, sel: Selection, hoverCard
     tick: s.tick,
     clamor: { value: clamorNow, max: RULES.clamorMax, ...(clamorAfter !== clamorNow ? { after: clamorAfter } : {}) },
     timeline,
-    rules: (s.rules ?? []).map((r) => ({ id: r.id, name: r.name, text: r.text, ...(s.orders && r.sourceId === s.orders.unitId ? { note: 'Interrupt his heavy to end it.' } : {}), ...(r.expiresAt !== undefined ? { left: r.expiresAt - s.tick } : {}) })),
+    rules: (s.rules ?? []).map((r, i, all) => ({ id: r.id, name: r.name, text: r.text, ...(s.orders && r.sourceId === s.orders.unitId ? { note: s.orders.laws ? (all.findIndex((x) => x.sourceId === r.sourceId) === i ? 'Interrupt his heavy to end them.' : '') : 'Interrupt his heavy to end it.' } : {}), ...(r.expiresAt !== undefined ? { left: r.expiresAt - s.tick } : {}) })),
     ...(forecastName ? { forecastLabel: forecastName } : {}),
     units,
     ...(activeVM ? { active: activeVM } : {}),
@@ -615,6 +618,10 @@ export function logLine(cat: Catalog, s: CombatState, e: GameEvent): string | nu
       return `${n(p.unitId)} slips away${Number(p.denars) ? ` with ${p.denars} denars` : ''}.`;
     case 'EnemyRaised':
       return `${n(p.unitId)} gets up again.`;
+    case 'Warded':
+      return `The guards take ${p.amount} for ${n(p.unitId)}.`;
+    case 'ShadePlayed':
+      return s.units[String(p.unitId)]?.voices && p.name ? `He says it in ${p.name}'s voice.` : null;
     case 'BossPhase':
       return p.line ? String(p.line) : `${n(p.unitId)} changes tactics.`;
     case 'EnemySummoned':

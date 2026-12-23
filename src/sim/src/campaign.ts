@@ -39,6 +39,8 @@ export interface HouseReport {
   opera: Record<string, 'done' | 'failed'>;
   /** Honores M12: every road to an ending as it stood when Comitia III sat (absent: the house never got there). */
   roads?: Road[];
+  /** Honores M13: the house at Comitia III, before the choice (`playFinal` starts from here). */
+  crossroads?: GameState;
   /** The house as it stood at the end (its profile goes to the next one). */
   game: GameState;
 }
@@ -65,7 +67,7 @@ function answerScene(cat: Catalog, start: GameState, goal?: Id): GameState {
     const at = (id: Id) => game.domus.alliances[LEAN[id] ?? (id as Faction)] ?? 0;
     const open = def.choices.filter((c) => !sceneChoiceProblem(cat, game, c));
     // Honores M12: a house after an ending answers for that ending.
-    const worth = (c: (typeof open)[number]) => (goal ? leans(cat, goal, c.effects, [`${def.id}-${c.id}`.replace('comitia-', 'comitia')]) : 0) * 1000 + at(c.id);
+    const worth = (c: (typeof open)[number]) => (goal ? leans(cat, goal, c.effects, [`${def.id}-${c.id}`.replace('comitia-', 'comitia')]) + (c.effects.some((e) => e.op === 'path' && e.ending === goal) ? 1e6 : 0) : 0) * 1000 + at(c.id);
     const pick = open.reduce((a, b) => (worth(b) > worth(a) ? b : a));
     game = reduceGame(cat, game, { type: 'chooseScene', choice: pick.id }).state;
   }
@@ -78,13 +80,17 @@ export function playHouse(cat: Catalog, start: GameState, bot: BotName, seed: nu
   const rows: MunusRow[] = [];
   const errors: string[] = [];
   let roads: Road[] | undefined;
+  let crossroads: GameState | undefined;
   for (let k = 0; k < 4 * lastLustrum + 4; k++) {
-    if (game.domus.cursus.ended) return { end: 'damnatio', munera: rows, opera: operaTally(game), ...(roads ? { roads } : {}), game, errors };
-    if (game.domus.lustrum > lastLustrum || game.domus.cursus.finished) return { end: 'closed', munera: rows, opera: operaTally(game), ...(roads ? { roads } : {}), game, errors };
-    if (game.domus.cursus.comitiaDue === 3) roads = pathStatus(cat, game).map((p) => ({ id: p.id, open: p.open, met: p.requires.map((r) => r.met) }));
+    if (game.domus.cursus.ended) return { end: 'damnatio', munera: rows, opera: operaTally(game), ...(roads ? { roads, crossroads } : {}), game, errors };
+    if (game.domus.lustrum > lastLustrum || game.domus.cursus.finished) return { end: 'closed', munera: rows, opera: operaTally(game), ...(roads ? { roads, crossroads } : {}), game, errors };
+    if (game.domus.cursus.comitiaDue === 3) {
+      roads = pathStatus(cat, game).map((p) => ({ id: p.id, open: p.open, met: p.requires.map((r) => r.met) }));
+      crossroads = game;
+    }
     game = answerScene(cat, game, goal);
     const offers = contractOffers(cat, game);
-    if (!offers.length) return { end: 'stalled', munera: rows, opera: operaTally(game), ...(roads ? { roads } : {}), game, errors: [...errors, `no contracts at munus ${game.domus.cursus.munus}`] };
+    if (!offers.length) return { end: 'stalled', munera: rows, opera: operaTally(game), ...(roads ? { roads, crossroads } : {}), game, errors: [...errors, `no contracts at munus ${game.domus.cursus.munus}`] };
     // Honores M12: from Lustrum II a house after an ending signs with the force that opens it.
     const wanted = goal && game.domus.lustrum > 1 ? goalForce(cat, goal) : undefined;
     const best = offers.map((o, i) => ({ i, v: (o.denars / o.risk) * (wanted && o.patron === wanted ? 10 : 1) })).sort((a, b) => b.v - a.v)[0]!.i;
@@ -92,12 +98,12 @@ export function playHouse(cat: Catalog, start: GameState, bot: BotName, seed: nu
     const lustrum = game.domus.lustrum;
     const munusId = offers[best]!.munusId;
     const signed = reduceGame(cat, game, { type: 'signContract', index: best });
-    if (signed.events[0]?.type === 'ActionRejected') return { end: 'stalled', munera: rows, opera: operaTally(game), ...(roads ? { roads } : {}), game, errors: [...errors, String(signed.events[0].payload.reason)] };
+    if (signed.events[0]?.type === 'ActionRejected') return { end: 'stalled', munera: rows, opera: operaTally(game), ...(roads ? { roads, crossroads } : {}), game, errors: [...errors, String(signed.events[0].payload.reason)] };
     game = configureKits(cat, signed.state);
     const { game: after, report, events: log } = playRun(cat, game, bot, seed * 977 + k);
     onLog?.(log);
     game = after;
-    if (report.outcome === 'stalled') return { end: 'stalled', munera: rows, opera: operaTally(game), ...(roads ? { roads } : {}), game, errors: [...errors, `run stalled at ${report.nodes.at(-1) ?? 'start'}`] };
+    if (report.outcome === 'stalled') return { end: 'stalled', munera: rows, opera: operaTally(game), ...(roads ? { roads, crossroads } : {}), game, errors: [...errors, `run stalled at ${report.nodes.at(-1) ?? 'start'}`] };
     game = reduceGame(cat, game, { type: 'closeRun' }).state;
     const il = playInterlude(cat, game, goal);
     game = il.game;
@@ -122,7 +128,16 @@ export function playHouse(cat: Catalog, start: GameState, bot: BotName, seed: nu
     });
     if (game.domus.interlude && !game.domus.cursus.ended) errors.push(`Interlude left open after munus ${munus + 1}`);
   }
-  return { end: 'stalled', munera: rows, opera: operaTally(game), ...(roads ? { roads } : {}), game, errors: [...errors, 'too many munera'] };
+  return { end: 'stalled', munera: rows, opera: operaTally(game), ...(roads ? { roads, crossroads } : {}), game, errors: [...errors, 'too many munera'] };
+}
+
+/** Honores M13: a house at Comitia III takes this road, open or not, and plays its last munus. Measures the finals apart from their requirements. */
+export function playFinal(cat: Catalog, crossroads: GameState, ending: Id, bot: BotName, seed: number): RunReport {
+  let game = structuredClone(crossroads);
+  delete game.domus.cursus.comitiaDue;
+  game.domus.path = ending;
+  game = configureKits(cat, reduceGame(cat, game, { type: 'signContract', index: 0 }).state);
+  return playRun(cat, game, bot, seed).report;
 }
 
 export interface CareerHouse extends HouseReport {

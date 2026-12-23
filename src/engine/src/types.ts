@@ -266,10 +266,16 @@ export interface EnemyDef {
   boss?: boolean;
   /** Campaign L16: below this share of max HP the enemy switches to a new pattern, starting from its first intent. */
   phases?: Array<{ belowPct: number; pattern: Id[]; line?: string }>;
+  /** Honores M14: while another enemy stands, hits on this one deal this much less (%). Bleed and Corrupt do not care. */
+  ward?: number;
+  /** Honores M14: once no other enemy stands, it takes this pattern at once. */
+  alone?: { pattern: Id[]; line?: string };
   /** Honores M9: heals this much whenever a client Flatlines (Acolyte of Dis). */
   flatlineHeal?: number;
   /** Honores M9: wears one of the house's dead; this card is played when the house has none. */
   shadeCard?: Id;
+  /** Honores M15: speaks with the house's dead, one card each, in turn; these fill in for the dead it does not have. */
+  voiceCards?: Id[];
 }
 
 /** Honores M4: a rule an enemy imposes on the crew (Writ Server, Lucan's Standing Orders, Edicts). */
@@ -277,12 +283,16 @@ export interface FieldRuleDef {
   id: Id;
   name: string;
   text: string;
-  /** Cards with this tag cost this much more Tempo. */
+  /** Cards with this tag cost this much more Tempo. Below 0 they cost less, never under 1 (Honores M15). */
   tagCost?: { tag: Tag; amount: number };
   /** Honores M7 (Curfew): a client who ends a turn having spent more Tempo than this is Exposed. */
   curfew?: { tempo: number; exposedFor: number };
   /** Honores M7 (Silence): every new hand draws this many cards less. */
   drawLess?: number;
+  /** Honores M13 (Law of Wounds): the crew's healing is worth this share. */
+  healPct?: number;
+  /** Honores M13 (the burning archive): whoever starts a turn, on either side, takes this much. Block stops it. */
+  turnDamage?: number;
   /** Honores M11 (Eclipse): every program gives this much more Strain. */
   programStrain?: number;
 }
@@ -505,6 +515,8 @@ export interface EncounterEnemy {
   firstTarget?: Id;
   /** Honores M9: the dead client an Engram Shade wears (set by the run layer from the Manes). */
   shade?: { name: string; cardId?: Id };
+  /** Honores M15: the dead the Numen speaks with (set by the run layer from the Manes). */
+  voices?: Array<{ name: string; cardId?: Id }>;
   /** Scripted first intent, outside the pattern; the pattern then starts at patternStart (Munus Zero node 5). */
   firstIntent?: Id;
 }
@@ -526,7 +538,7 @@ export interface EncounterDef {
   /** Campaign L16: the crowd votes on this enemy every N ticks. */
   crowdVote?: { unitId: Id; every: number };
   /** Honores M7: this enemy proclaims a rule (Standing Order) at tick `first`, then every `every` ticks, in rotation. */
-  standingOrders?: { unitId: Id; first: number; every: number; rules: Id[] };
+  standingOrders?: { unitId: Id; first: number; every: number; rules: Id[]; /** Honores M13 (the Senator): laws add up and never expire, until his heavy is interrupted. */ laws?: boolean };
   /** Honores M11: rules in force from the first tick to the last (the Eclipse); no enemy owns them. */
   rules?: Id[];
   /** Honores M0: enemy HP and damage multiplier (contracts replayed in a later Lustrum). Absent = 1. */
@@ -639,6 +651,8 @@ export interface Unit {
   /** Campaign L16: the pattern of the enemy's current phase (default: its def's), and which phase. */
   pattern?: Id[];
   phase?: number;
+  /** Honores M14: its guards fell and it already fights alone. */
+  alone?: boolean;
   lastDelayedAt?: Tick;
   /** Builds B1. */
   cue?: CueState;
@@ -647,6 +661,9 @@ export interface Unit {
   duel?: Id;
   /** Honores M9: the card an Engram Shade plays, and whose it was. */
   shade?: { name?: string; cardId: Id };
+  /** Honores M15: every voice of the Numen and which one speaks now (`shade` holds it). */
+  voices?: Array<{ name?: string; cardId: Id }>;
+  voice?: number;
   /** Honores M9: denars in this enemy's pocket; it left the fight with them; it already got up once. */
   stolen?: number;
   fled?: boolean;
@@ -701,7 +718,7 @@ export interface CombatState {
   /** Campaign L16: the crowd votes on a boss every `every` ticks (GDD §11.4). */
   crowd?: { unitId: Id; every: number; nextAt: number };
   /** Honores M7: the Prefect's Standing Orders; `index` is the next one in the rotation. */
-  orders?: { unitId: Id; every: number; nextAt: number; rules: Id[]; index: number };
+  orders?: { unitId: Id; every: number; nextAt: number; rules: Id[]; index: number; laws?: boolean };
   scriptedScar?: Id;
   /** Honores M0: enemy HP and damage multiplier. Absent = 1. */
   enemyScale?: number;

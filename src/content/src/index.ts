@@ -50,6 +50,10 @@ import clocksData from './data/domus/clocks.json';
 import operaData from './data/domus/opera.json';
 import longScenes from './data/domus/scenes.json';
 import lastGate from './data/munera/last-gate.json';
+import consulSeat from './data/munera/consul-seat.json';
+import burningLedgers from './data/munera/burning-ledgers.json';
+import purpleNight from './data/munera/purple-night.json';
+import theDive from './data/munera/the-dive.json';
 import endingsData from './data/endings.json';
 import campusRaid from './data/munera/campus-raid.json';
 import campusSpectacle from './data/munera/campus-spectacle.json';
@@ -200,6 +204,8 @@ export function buildCatalog(): Catalog {
   for (const e of Object.values(cat.enemies))
     if (e.shadeCard && !cat.cards[e.shadeCard]) problems.push(`enemy ${e.id}: unknown shade card ${e.shadeCard}`);
   for (const e of Object.values(cat.enemies))
+    for (const v of e.voiceCards ?? []) if (!cat.cards[v]) problems.push(`enemy ${e.id}: unknown voice card ${v}`);
+  for (const e of Object.values(cat.enemies))
     for (const p of e.pattern) if (!cat.intents[p]) problems.push(`enemy ${e.id}: unknown intent ${p}`);
   for (const c of Object.values(cat.classes))
     for (const d of c.starterDeck) if (!cat.cards[d]) problems.push(`class ${c.id}: unknown card ${d}`);
@@ -217,7 +223,7 @@ export function buildCatalog(): Catalog {
     if (cat.encounters[enc.id]) throw new Error(`Duplicate encounter id: ${enc.id}`);
     cat.encounters[enc.id] = enc;
   }
-  for (const raw of [munusZero, streetJob, ostiaRetrieval, suburaCulling, ostiaDataRun, suburaSpectacle, campusRaid, campusSpectacle, hillsRetrieval, hillsDataRun, hillsCulling, tiberDataRun, tiberCulling, catacombRetrieval, hillsRaid, hillsSpectacle, ludusGate, theLudus, thePrefecture, lastGate]) {
+  for (const raw of [munusZero, streetJob, ostiaRetrieval, suburaCulling, ostiaDataRun, suburaSpectacle, campusRaid, campusSpectacle, hillsRetrieval, hillsDataRun, hillsCulling, tiberDataRun, tiberCulling, catacombRetrieval, hillsRaid, hillsSpectacle, ludusGate, theLudus, thePrefecture, lastGate, consulSeat, burningLedgers, purpleNight, theDive]) {
     const m = munusSchema.parse(raw) as MunusDef;
     if (cat.munera[m.id]) throw new Error(`Duplicate munus id: ${m.id}`);
     if (m.generate) {
@@ -266,7 +272,7 @@ export function parseEncounter(raw: unknown, cat: Catalog): EncounterDef {
     if (!cat.enemies[e.enemyId]) throw new Error(`encounter ${enc.id}: unknown enemy ${e.enemyId}`);
     if (e.firstIntent && !cat.intents[e.firstIntent]) throw new Error(`encounter ${enc.id}: unknown intent ${e.firstIntent}`);
   }
-  for (const r of enc.standingOrders?.rules ?? []) if (!cat.rules[r]) throw new Error(`encounter ${enc.id}: unknown rule ${r}`);
+  for (const r of [...(enc.standingOrders?.rules ?? []), ...(enc.rules ?? [])]) if (!cat.rules[r]) throw new Error(`encounter ${enc.id}: unknown rule ${r}`);
   if (enc.scriptedScar && !cat.scars.includes(enc.scriptedScar)) throw new Error(`encounter ${enc.id}: unknown scar ${enc.scriptedScar}`);
   return enc;
 }

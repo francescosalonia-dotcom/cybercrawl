@@ -203,8 +203,8 @@ export function createCombat(cat: Catalog, enc: EncounterDef): ReduceResult {
   // Campaign L16: the crowd votes on the boss every N ticks.
   if (enc.crowdVote) s.crowd = { unitId: enc.crowdVote.unitId, every: enc.crowdVote.every, nextAt: enc.crowdVote.every };
   if (enc.standingOrders) {
-    const { unitId, every, first, rules } = enc.standingOrders;
-    s.orders = { unitId, every, nextAt: first, rules: [...rules], index: 0 };
+    const { unitId, every, first, rules, laws } = enc.standingOrders;
+    s.orders = { unitId, every, nextAt: first, rules: [...rules], index: 0, ...(laws ? { laws } : {}) };
   }
   for (const id of enc.rules ?? []) if (cat.rules[id]) (s.rules ??= []).push(clone(cat.rules[id]!));
   emit(c, 'CombatStarted', { encounterId: enc.id });
@@ -353,12 +353,13 @@ function endRules(c: Ctx, over: (r: FieldRule) => boolean): void {
   for (const r of gone) emit(c, 'RuleEnded', { rule: r.id, name: r.name });
 }
 
-function imposeRule(c: Ctx, src: Unit | undefined, ruleId: Id, duration: number): void {
+/** No duration: the rule holds until its enemy falls (or, for a law, is interrupted). */
+function imposeRule(c: Ctx, src: Unit | undefined, ruleId: Id, duration?: number): void {
   const def = c.cat.rules[ruleId];
   if (!def) return;
-  const expiresAt = c.s.tick + duration;
-  c.s.rules = [...(c.s.rules ?? []).filter((r) => r.id !== def.id), { ...clone(def), ...(src ? { sourceId: src.id } : {}), expiresAt }];
-  emit(c, 'RuleImposed', { rule: def.id, name: def.name, text: def.text, unitId: src?.id, expiresAt });
+  const until = duration === undefined ? {} : { expiresAt: c.s.tick + duration };
+  c.s.rules = [...(c.s.rules ?? []).filter((r) => r.id !== def.id), { ...clone(def), ...(src ? { sourceId: src.id } : {}), ...until }];
+  emit(c, 'RuleImposed', { rule: def.id, name: def.name, text: def.text, unitId: src?.id, ...until });
 }
 
 /** The Standing Order an enemy proclaims next, if it still stands. */
@@ -367,7 +368,7 @@ export function nextOrder(cat: Catalog, s: CombatState): FieldRuleDef | undefine
   return o && s.units[o.unitId] && isUp(s.units[o.unitId]!) ? cat.rules[o.rules[o.index % o.rules.length]!] : undefined;
 }
 
-/** Honores M7: the Prefect proclaims a Standing Order; it holds until the next one. */
+/** Honores M7: the Prefect proclaims a Standing Order; it holds until the next one. The Senator's laws (M13) stay and add up. */
 function proclaim(c: Ctx): void {
   const o = c.s.orders!;
   setTick(c, o.nextAt);
@@ -376,12 +377,12 @@ function proclaim(c: Ctx): void {
     delete c.s.orders;
     return;
   }
-  imposeRule(c, src, o.rules[o.index % o.rules.length]!, o.every);
+  imposeRule(c, src, o.rules[o.index % o.rules.length]!, o.laws ? undefined : o.every);
   o.index += 1;
   o.nextAt += o.every;
 }
 
-/** Interrupting his heavy gesture: the order in force falls; with none in force, the next one is never read. */
+/** Interrupting his heavy gesture: the order in force (or every law) falls; with none in force, the next one is never read. */
 function silenceOrders(c: Ctx, t: Unit): void {
   const o = c.s.orders;
   if (!o || o.unitId !== t.id) return;
@@ -424,6 +425,9 @@ function setTick(c: Ctx, t: number): void {
 /* ================================================================== */
 
 function tickDots(c: Ctx, u: Unit): void {
+  // Honores M13: the archive burns for both sides.
+  for (const r of c.s.rules ?? []) if (r.turnDamage && isUp(u)) applyRawDamage(c, undefined, u, r.turnDamage, { ignoreBlock: false, cause: 'fire' });
+  if (!isUp(u) || c.s.result) return;
   // Black Liver (builds B4): a Program can stop a poison from fading on enemies.
   const frozen = u.side === 'enemy' ? auras(c.cat, c.s).map((h) => h.def.freezes) : [];
   const bleed = getStatus(u, 'bleed');
@@ -693,7 +697,9 @@ export function effectiveCost(s: CombatState, caster: Unit, def: CardDef): numbe
   let cost = def.cost;
   if (hasStatus(caster, 'overclocked')) cost -= 1;
   if (caster.afflictions.includes('reckless')) cost -= 1;
-  return Math.max(0, cost) + ruleSurcharge(s, def);
+  const base = Math.max(0, cost);
+  // A rule that makes cards cheaper never brings them under 1 (Honores M15).
+  return Math.max(Math.min(base, 1), base + ruleSurcharge(s, def));
 }
 
 /** Extra Tempo a card costs under the rules in force (Honores M4). */
@@ -1132,7 +1138,8 @@ function applyEffectTo(c: Ctx, src: Unit | undefined, targets: Unit[], eff: Effe
       for (const t of targets) {
         if (!isUp(t)) continue;
         const before = t.hp;
-        t.hp = Math.min(t.maxHp, t.hp + eff.amount);
+        const share = t.side === 'ally' ? (c.s.rules ?? []).reduce((n, r) => (n * (r.healPct ?? 100)) / 100, 1) : 1;
+        t.hp = Math.min(t.maxHp, t.hp + Math.floor(eff.amount * share));
         emit(c, 'Healed', { unitId: t.id, amount: t.hp - before, hpAfter: t.hp });
       }
       if (meta.fromCard) answer(c, 'heal', src, targets);
@@ -1298,6 +1305,7 @@ function applyEffectTo(c: Ctx, src: Unit | undefined, targets: Unit[], eff: Effe
       delete src.intent;
       endDuel(c, src);
       endRules(c, (r) => r.sourceId === src.id);
+      checkAlone(c);
       checkEnd(c);
       break;
     case 'raise':
@@ -1477,9 +1485,14 @@ export function shadeEffects(cat: Catalog, cardId: Id): { harm: Effect[]; self: 
 function playShade(c: Ctx, src: Unit | undefined, targets: Unit[], meta: EffectMeta): void {
   if (!src?.shade) return;
   const { harm, self } = shadeEffects(c.cat, src.shade.cardId);
-  emit(c, 'ShadePlayed', { unitId: src.id, cardId: src.shade.cardId });
+  emit(c, 'ShadePlayed', { unitId: src.id, cardId: src.shade.cardId, ...(src.shade.name ? { name: src.shade.name } : {}) });
   for (const e of harm) if (!c.s.result && isUp(src)) applyEffectTo(c, src, targets, e, meta);
   for (const e of self) if (!c.s.result && isUp(src)) applyEffectTo(c, src, [src], e, meta);
+  // Honores M15: the next of the dead speaks at the next Echo.
+  if (src.voices?.length) {
+    src.voice = ((src.voice ?? 0) + 1) % src.voices.length;
+    src.shade = { ...src.voices[src.voice]! };
+  }
 }
 
 /** The challenge ends when the duellist falls or picks someone else (Honores M4). */
@@ -1502,11 +1515,12 @@ export function scaledDamage(s: CombatState, amount: number): number {
 }
 
 /** An intent's label with the damage it really deals in this fight. */
-export function intentLabel(cat: Catalog, s: CombatState, intentId: Id, unitId?: Id): string {
+export function intentLabel(cat: Catalog, s: CombatState, intentId: Id, unitId?: Id, /** Echoes this enemy plays before that one (Honores M15). */ echoes = 0): string {
   const def = cat.intents[intentId];
   if (!def) return intentId;
   // Honores M9: a Shade shows the card it is about to play.
-  const shade = unitId ? s.units[unitId]?.shade : undefined;
+  const who = unitId ? s.units[unitId] : undefined;
+  const shade = who?.voices?.length ? who.voices[((who.voice ?? 0) + echoes) % who.voices.length] : who?.shade;
   if (shade && def.effects.some((e) => e.op === 'echo')) {
     const blow = shadeEffects(cat, shade.cardId).harm.find((e) => e.op === 'damage');
     const n = blow?.op === 'damage' ? ` ${scaledDamage(s, blow.amount)}${blow.hits && blow.hits > 1 ? `×${blow.hits}` : ''}` : '';
@@ -1543,6 +1557,13 @@ function dealHit(c: Ctx, src: Unit | undefined, t: Unit, base: number, meta: Eff
   if (meta.furor) mult *= RULES.furorDamageMultiplier;
   if (hasStatus(t, 'exposed')) mult *= RULES.exposedMultiplier;
   dmg = Math.floor(dmg * mult);
+  // Honores M14: the guards step in front of whoever they protect.
+  const ward = wardOf(c.cat, c.s, t);
+  if (ward) {
+    const kept = Math.floor((dmg * (100 - ward)) / 100);
+    if (kept < dmg) emit(c, 'Warded', { unitId: t.id, amount: dmg - kept });
+    dmg = kept;
+  }
   if (meta.fromEnemy && t.side === 'ally') {
     for (const p of c.s.programs) {
       const red = c.cat.programs[p.programId]?.firstEnemyHitReduction;
@@ -1602,6 +1623,7 @@ function onZeroHp(c: Ctx, t: Unit): void {
     endDuel(c, t);
     endRules(c, (r) => r.sourceId === t.id);
     changeClamor(c, RULES.clamorKill, 'kill');
+    checkAlone(c);
   } else {
     flatline(c, t);
   }
@@ -1900,6 +1922,15 @@ export function crewSight(cat: Catalog, s: CombatState): { ahead: number; hideFa
   };
 }
 
+/** Honores M15: the Numen's voices: the latest of the dead, then the oldest Vettii until there are enough. */
+function voicesOf(def: { voiceCards?: Id[] }, dead: EncounterDef['enemies'][number]['voices'] = []): Array<{ name?: string; cardId: Id }> {
+  const old = def.voiceCards ?? [];
+  if (!old.length) return [];
+  const out: Array<{ name?: string; cardId: Id }> = dead.slice(0, RULES.voicesMax).map((v, i) => ({ name: v.name, cardId: v.cardId ?? old[i % old.length]! }));
+  for (let i = 0; out.length < RULES.voicesMin; i++) out.push({ cardId: old[i % old.length]! });
+  return out;
+}
+
 /** An enemy unit from its encounter entry (also used by `summon`, L16). */
 function makeEnemy(cat: Catalog, e: EncounterDef['enemies'][number], scale = 1): Unit {
   const def = cat.enemies[e.enemyId];
@@ -1907,6 +1938,7 @@ function makeEnemy(cat: Catalog, e: EncounterDef['enemies'][number], scale = 1):
   const start = (e.patternStart ?? 0) % def.pattern.length;
   // A scripted first intent sits before the pattern: the next one is pattern[start].
   const patternIndex = e.firstIntent ? (start - 1 + def.pattern.length) % def.pattern.length : start;
+  const voices = voicesOf(def, e.voices);
   return {
       id: e.unitId,
       side: 'enemy',
@@ -1929,6 +1961,7 @@ function makeEnemy(cat: Catalog, e: EncounterDef['enemies'][number], scale = 1):
       reactionDebt: 0,
       intent: { intentId: e.firstIntent ?? (def.pattern[patternIndex] as Id), patternIndex },
       ...(def.shadeCard ? { shade: { ...(e.shade ? { name: e.shade.name } : {}), cardId: e.shade?.cardId ?? def.shadeCard } } : {}),
+      ...(voices.length ? { voices, voice: 0, shade: { ...voices[0]! } } : {}),
   };
 }
 
@@ -1952,6 +1985,25 @@ function checkPhase(c: Ctx, u: Unit): void {
   checkPhase(c, u);
 }
 
+/** Honores M14: share of a hit an enemy's guards take off now (0 = nobody covers it). */
+export function wardOf(cat: Catalog, s: CombatState, u: Unit): number {
+  const ward = u.side === 'enemy' ? cat.enemies[u.defId]?.ward : undefined;
+  return ward && enemiesOf(s).some((e) => e.id !== u.id && isUp(e)) ? ward : 0;
+}
+
+/** Honores M14: the last guard is gone, the one they covered draws its own sword. */
+function checkAlone(c: Ctx): void {
+  const up = enemiesOf(c.s).filter(isUp);
+  const u = up[0];
+  const next = u && up.length === 1 && !u.alone ? c.cat.enemies[u.defId]?.alone : undefined;
+  if (!u || !next) return;
+  u.alone = true;
+  u.pattern = next.pattern.slice();
+  u.intent = { intentId: next.pattern[0]!, patternIndex: 0 };
+  emit(c, 'BossPhase', { unitId: u.id, phase: 'alone', intentId: next.pattern[0], line: next.line });
+  selectIntentTarget(c, u);
+}
+
 /** Summon (L16): new enemies join after the last slot, acting two ticks from now. */
 function summonEnemies(c: Ctx, src: Unit | undefined, enemyId: Id, count: number, hpPct?: number): void {
   const def = c.cat.enemies[enemyId];
@@ -1960,7 +2012,10 @@ function summonEnemies(c: Ctx, src: Unit | undefined, enemyId: Id, count: number
     if (enemiesOf(c.s).filter(isUp).length >= RULES.maxEnemies) break;
     const slot = Math.max(0, ...Object.values(c.s.units).filter((x) => x.side === 'enemy').map((x) => x.slot)) + 1;
     const id = `${src?.id ?? 'summon'}-s${slot}`;
-    const u = makeEnemy(c.cat, { unitId: id, enemyId, slot, nextAt: c.s.tick + RULES.summonDelay + k }, c.s.enemyScale);
+    // Honores M15: the Shades the Numen calls are the dead it speaks with, the next in turn first.
+    const heard = def.shadeCard ? src?.voices : undefined;
+    const v = heard?.[((src?.voice ?? 0) + 1 + k) % heard.length];
+    const u = makeEnemy(c.cat, { unitId: id, enemyId, slot, nextAt: c.s.tick + RULES.summonDelay + k, ...(v?.name ? { shade: { name: v.name, cardId: v.cardId } } : {}) }, c.s.enemyScale);
     if (hpPct !== undefined) u.hp = Math.max(1, Math.floor((u.maxHp * hpPct) / 100));
     c.s.units[id] = u;
     emit(c, 'EnemySummoned', { unitId: id, enemyId, by: src?.id });

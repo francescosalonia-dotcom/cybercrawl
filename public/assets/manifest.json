@@ -7412,6 +7412,182 @@
    "status": "missing",
    "placeholder": null,
    "notes": "Combat backdrop for a district (Honores M9, REQ-069). Until delivered the fight uses plain dark paper."
+  },
+  {
+   "key": "unit.senator",
+   "file": "characters/senator-idle.png",
+   "group": "Unit",
+   "subject": "Senator Ahala (boss of two endings): very old, very upright senator in a heavy white toga with a dark border, worn over a thin gilded spinal brace; a fan of legal seals and data-tabs hangs from one sleeve, one hand raised with two fingers up as if mid-speech. Dry, amused face, one eye replaced by a small sulfur reading lens. Bigger than any elite. No readable text. Rome/cyber ≈ 50/50.",
+   "size": [
+    960,
+    1280
+   ],
+   "ratio": "3:4 canvas",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "faces left (toward party)",
+   "anchor": "bottom-centre at the feet (x 50%, y 100%); feet touch the bottom edge; same scale for all units (adult human ≈ 1150 px tall)",
+   "states": [
+    "idle (P1)",
+    "attack (P2)",
+    "hit (P2)",
+    "flatline/down (P2)"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Request REQ-079 in art/REQUESTS.md (Honores M13). Ship art/*.runtime.json entry \"senator.idle\"; the game switches automatically.",
+   "runtime": "senator.idle",
+   "standIn": "steward.idle"
+  },
+  {
+   "key": "bg.senate",
+   "file": "environments/senate.webp",
+   "group": "Background",
+   "subject": "The Curia chamber at night: two facing tiers of empty travertine benches, bronze doors half open on the rain, a lone raised chair at the far end, voting terminals set in the stone arms of the seats, one sulfur light over the speaker's floor. Empty, no figures, no readable text. Rome/cyber ≈ 50/50.",
+   "size": [
+    3840,
+    1600
+   ],
+   "ratio": "2.4:1",
+   "format": "WebP or PNG, opaque",
+   "alpha": false,
+   "orientation": "Panoramic combat backdrop, same horizon and floor line as bg.subura-causeway",
+   "anchor": "centre",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Boss backdrop of the Consul ending (Honores M13, REQ-079). Until delivered the fight uses plain dark paper."
+  },
+  {
+   "key": "bg.archive",
+   "file": "environments/archive.webp",
+   "group": "Background",
+   "subject": "The debt archive on fire at night: a deep hall of shelves with wax tablets, scrolls and server racks, fire running along the upper shelves, ash and rain falling through a broken skylight, cables burning down like fuses. Empty, no figures, no readable text. Fire in dark ink and warm paper tones, sulfur only at the core of the flames. Rome/cyber ≈ 50/50.",
+   "size": [
+    3840,
+    1600
+   ],
+   "ratio": "2.4:1",
+   "format": "WebP or PNG, opaque",
+   "alpha": false,
+   "orientation": "Panoramic combat backdrop, same horizon and floor line as bg.subura-causeway",
+   "anchor": "centre",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Boss backdrop of the Tabulae Novae ending (Honores M13, REQ-079). Until delivered the fight uses plain dark paper."
+  },
+  {
+   "key": "unit.emperor",
+   "file": "characters/emperor-idle.png",
+   "group": "Unit",
+   "subject": "Emperor Galerian (boss of the Imperator ending): an old soldier-emperor, broad and heavy, in a worn purple-black cloak over a scarred antique cuirass with an exposed chrome spine, plain laurel of oxidised metal wired into his temples, a short old legion sword held low. Tired, unafraid face. The largest human in the game. The cloak reads as ink-dark, not violet. No readable text. Rome/cyber ≈ 55/45.",
+   "size": [
+    960,
+    1280
+   ],
+   "ratio": "3:4 canvas",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "faces left (toward party)",
+   "anchor": "bottom-centre at the feet (x 50%, y 100%); feet touch the bottom edge; same scale for all units (adult human ≈ 1150 px tall)",
+   "states": [
+    "idle (P1)",
+    "attack (P2)",
+    "hit (P2)",
+    "flatline/down (P2)"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Request REQ-080 in art/REQUESTS.md (Honores M14). Ship art/*.runtime.json entry \"emperor.idle\"; the game switches automatically.",
+   "runtime": "emperor.idle",
+   "standIn": "lucan.idle"
+  },
+  {
+   "key": "bg.palatine",
+   "file": "environments/palatine.webp",
+   "group": "Background",
+   "subject": "The Palatine throne hall at night: a huge half-ruined audience hall open to the rain on one side, broken colonnade, dead banners, an empty stone throne wired with old command cables, city lights far below, one sulfur brazier. Empty, no figures, no readable text, no violet. Rome/cyber ≈ 55/45.",
+   "size": [
+    3840,
+    1600
+   ],
+   "ratio": "2.4:1",
+   "format": "WebP or PNG, opaque",
+   "alpha": false,
+   "orientation": "Panoramic combat backdrop, same horizon and floor line as bg.subura-causeway",
+   "anchor": "centre",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Boss backdrop of the Imperator ending (Honores M14, REQ-080). Until delivered the fight uses plain dark paper."
+  },
+  {
+   "key": "unit.numen",
+   "file": "characters/numen-idle.png",
+   "group": "Unit",
+   "subject": "Vettius Maior, the Numen (boss of the Apotheosis ending): a very tall patriarch made of wax ancestor masks, toga folds and thick bundled memory cable, no legs visible under the hem, only cable roots reaching the ground; one calm carved face in front and several half-formed faces of all ages behind it. Kind and wrong. Not a hologram: ink, wax, cloth and wire, one sulfur light behind the front mask. The biggest figure in the game. No readable text. Rome/cyber ≈ 25/75.",
+   "size": [
+    960,
+    1280
+   ],
+   "ratio": "3:4 canvas",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "faces left (toward party)",
+   "anchor": "bottom-centre at the feet (x 50%, y 100%); feet touch the bottom edge; same scale for all units (adult human ≈ 1150 px tall)",
+   "states": [
+    "idle (P1)",
+    "attack (P2)",
+    "hit (P2)",
+    "flatline/down (P2)"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Request REQ-081 in art/REQUESTS.md (Honores M15). Ship art/*.runtime.json entry \"numen.idle\"; the game switches automatically.",
+   "runtime": "numen.idle",
+   "standIn": "hierophant.idle"
+  },
+  {
+   "key": "bg.deep-net",
+   "file": "environments/deep-net.webp",
+   "group": "Background",
+   "subject": "The bottom of the Numinet: a flooded atrium that repeats itself into the dark, the same family house copied over and over, black water floor with cable roots, dozens of small oil lamps burning under the surface, a long dinner table laid for nobody in the distance. Ink and paper, no holograms, sulfur only in the lamps. Empty, no figures, no readable text. Rome/cyber ≈ 25/75.",
+   "size": [
+    3840,
+    1600
+   ],
+   "ratio": "2.4:1",
+   "format": "WebP or PNG, opaque",
+   "alpha": false,
+   "orientation": "Panoramic combat backdrop, same horizon and floor line as bg.subura-causeway",
+   "anchor": "centre",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Boss backdrop of the Apotheosis ending (Honores M15, REQ-081). Until delivered the fight uses plain dark paper."
   }
  ]
 }

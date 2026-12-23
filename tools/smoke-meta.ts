@@ -80,7 +80,8 @@ async function playFight(page: import('playwright-core').Page) {
         continue;
       }
       // A Flatline between turns opens the reaction window: let the Toll run.
-      if (await page.getByRole('region', { name: 'Reaction window' }).count()) await page.keyboard.press('Enter');
+      // A dispatched key cannot land on the end screen's own button if the fight ends meanwhile.
+      if (await page.getByRole('region', { name: 'Reaction window' }).count()) await page.evaluate(() => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })));
       await page.waitForTimeout(120);
       continue;
     }
@@ -811,6 +812,32 @@ try {
     await page.screenshot({ path: `${OUT}/62-lucan.png` });
     await playFight(page);
     await page.locator('.end').waitFor();
+    // Honores M13: the Senator reads his laws and the archive burns.
+    await clean();
+    await page.goto(`${BASE}?encounter=senate-ahala&motion=reduced`);
+    await page.locator('.timeline__list').getByText('LAW', { exact: true }).first().waitFor();
+    await playFight(page);
+    await page.locator('.end').waitFor();
+    await clean();
+    await page.goto(`${BASE}?encounter=archive-ahala&motion=reduced`);
+    await page.locator('.rules').getByText('Burning Archive').waitFor();
+    await page.screenshot({ path: `${OUT}/64-archive.png` });
+    await playFight(page);
+    await page.locator('.end').waitFor();
+    // Honores M14: the Emperor behind his guards.
+    await clean();
+    await page.goto(`${BASE}?encounter=palatine-galerian&motion=reduced`);
+    await page.getByText('Guarded', { exact: true }).first().waitFor();
+    await playFight(page);
+    await page.locator('.end').waitFor();
+    // Honores M15: the Numen speaks with the dead.
+    await clean();
+    await page.goto(`${BASE}?encounter=deep-net-vettius&motion=reduced`);
+    await page.locator('.rules').getByText('The Deep Net').waitFor();
+    await page.getByText('Voice: a Vettius').first().waitFor();
+    await playFight(page);
+    await page.locator('.end').waitFor();
+    console.log('✓ The endings: Ahala and his laws, the burning archive, Galerian and his guards, Vettius Maior and his voices');
     console.log('✓ Lustrum II: scene, contracts, a fight, the Prefecture on the board, Lucan and his Standing Orders to the end');
 
     // Honores M12: Lustrum III: the truth, its board, a fight against its enemies, then the Catacombs give one back.
