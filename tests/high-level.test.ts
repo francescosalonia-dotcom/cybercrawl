@@ -90,12 +90,12 @@ describe('Capstones (GDD §6.3, level 6)', () => {
     expect(has(fight('speculator', ['speculator.long-lens'], 'speculator.spy-dossier'), 'marked').every((n) => n === 2)).toBe(true);
   });
 
-  it('level 6 offers the two capstones once the earlier tiers are chosen', () => {
+  it('level 6 offers the three capstones once the earlier tiers are chosen', () => {
     const c = { ...newGame(catalog, loadNewGame(catalog), 3).domus.roster[0]!, level: 6 };
     const talents: string[] = [];
     for (const level of [2, 4, 6]) {
       const ids = talentChoices(catalog, { ...c, talents });
-      expect(ids.map((id) => catalog.talents[id]!.level)).toEqual([level, level]);
+      expect(ids.map((id) => catalog.talents[id]!.level)).toEqual([level, level, level]);
       talents.push(ids[0]!);
     }
     expect(talentChoices(catalog, { ...c, talents })).toEqual([]);

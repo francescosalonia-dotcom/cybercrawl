@@ -54,7 +54,9 @@ export type EffectTo =
   /** Builds B1: the client who acts next (never the caster); the enemies other than the target; the crew's constructs. */
   | 'nextAlly'
   | 'otherEnemies'
-  | 'constructs';
+  | 'constructs'
+  /** Builds B10: the other client of a Foedus. */
+  | 'partner';
 
 export type Effect = (
   | { op: 'damage'; amount: number; hits?: number; killBelowPct?: number; scar?: boolean; /** Builds B1: a growing amount, always capped. */ scale?: DamageScale }
@@ -172,6 +174,8 @@ export interface CardDef {
   builds?: Id[];
   /** Builds B3: the card that defines its build. */
   anchor?: boolean;
+  /** Builds B10 (Foedus): the two classes it binds. Either may hold it; it needs the other on their feet. */
+  pact?: [ClassId, ClassId];
   strain?: number;
   keywords: Keyword[];
   duration?: Tick;
@@ -751,6 +755,9 @@ export interface UnitMods {
   reliefBonus?: number;
   delayBonus?: number;
   clamorBonus?: number;
+  /** Builds B9: extra denars on the unit's loot cards, and less Stress on the Doses it gives. */
+  lootBonus?: number;
+  doseEase?: number;
   /** Extra Bleed and Corrupt put on enemies. */
   poisonBonus?: number;
   /** Block for every standing ally when the unit installs a Program. */
@@ -764,11 +771,13 @@ export interface UnitMods {
   fightStart?: Array<{ on: 'self' | 'enemies'; effect: Effect }>;
 }
 
-/** A class talent (GDD §6.3, campaign L13): chosen at level 2, 4 or 6 (capstone, Honores M3) between two of the same tier. */
+/** A class talent (GDD §6.3, campaign L13): chosen at level 2, 4 or 6 (capstone, Honores M3) among three of the same tier, one per build. */
 export interface TalentDef extends UnitMods {
   id: Id;
   name: string;
   classId: ClassId;
+  /** The build it serves (builds B9): each build has one talent per tier. */
+  build: Id;
   level: 2 | 4 | 6;
   text: string;
   stats?: Partial<Record<'brawn' | 'craft' | 'voice' | 'streets' | 'resolve', number>>;

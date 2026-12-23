@@ -86,6 +86,25 @@ export function drawBundles(cat: Catalog, game: GameState, run: RunState, rng: R
   });
 }
 
+/**
+ * Builds B10: an elite may put a Foedus on the table. One pair of living clients is drawn; if its card
+ * is not in a deck yet, it takes the last seat in the bundle of one of the two. Mutates both arguments.
+ */
+export function addFoedus(cat: Catalog, game: GameState, run: RunState, rng: RngState, bundles: OfferBundle[]): void {
+  const crew = run.party.filter((m) => !m.dead).map((m) => ({ id: m.characterId, classId: classOf(game, m) }));
+  const held = new Set(run.party.flatMap((m) => m.deck.map((c) => c.defId)));
+  const open = Object.values(cat.cards).flatMap((c) => {
+    if (!c.pact || c.baseId || held.has(c.id)) return [];
+    const [a, b] = c.pact.map((k) => crew.find((x) => x.classId === k));
+    return a && b ? [{ cardId: c.id, sides: [a.id, b.id] }] : [];
+  });
+  if (!open.length) return;
+  const { cardId, sides } = open[nextInt(rng, open.length)]!;
+  const holder = sides[nextInt(rng, 2)];
+  const bundle = bundles.find((b) => b.characterId === holder);
+  if (bundle) bundle.cards[bundle.cards.length - 1] = cardId;
+}
+
 /** An authored offer (Munus Zero) split into bundles: each living client gets the cards of their class. */
 export function fixedBundles(cat: Catalog, game: GameState, run: RunState, cards: Id[]): OfferBundle[] {
   return run.party.flatMap((m) => {

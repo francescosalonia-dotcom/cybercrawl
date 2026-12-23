@@ -26,6 +26,8 @@ const P: Record<string, JSX.Element> = {
   rule: <path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6" />,
   accelerate: <path d="M4 6l7 6-7 6M12 6l7 6-7 6" />,
   sync: <path d="M7 7h10l-3-3M17 17H7l3 3" />,
+  stance: <path d="M12 3v7M5 21l7-11 7 11M8 6h8" />,
+  cue: <path d="M4 5h16v10H11l-5 5v-5H4zM9 10h6" />,
   numen: <path d="M12 3l3 6 6 1-4.5 4 1 6L12 17l-5.5 3 1-6L3 10l6-1 3-6z" />,
 };
 

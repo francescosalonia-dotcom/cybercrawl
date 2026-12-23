@@ -17,7 +17,8 @@ import {
   type Preview,
   type StatusId,
   type TimelineEntry,
-  type Unit, crewSight, intentLabel, upcomingIntents } from '@aes/engine';
+  type Unit, cardLit, crewSight, intentLabel, upcomingIntents } from '@aes/engine';
+import { builds } from '@aes/content';
 import type { Engine } from './engine';
 
 export const pad2 = (n: number) => String(Math.max(0, n)).padStart(2, '0');
@@ -30,10 +31,13 @@ export interface Selection {
 }
 
 export interface StatusVM {
-  id: StatusId;
+  /** A status, or what the builds hang on a client (B2): their Stance, the Cue waiting for them. */
+  id: StatusId | 'stance' | 'cue';
   label: string;
   value: string;
   title: string;
+  /** What it does, when the glossary has no entry for it. */
+  text?: string;
 }
 
 export interface IntentVM {
@@ -87,6 +91,10 @@ export interface CardVM {
   reason?: string;
   selected: boolean;
   owner: string;
+  /** Builds B2: the builds the card belongs to; `anchor` starts one. */
+  builds?: string[];
+  /** Its Combo, Sync or Cue would go off now (on the chosen target, or on any). */
+  lit?: 'combo' | 'sync' | 'cue';
 }
 
 export interface ConfirmVM {
@@ -116,7 +124,7 @@ export interface ViewModel {
   rules: Array<{ id: string; name: string; text: string; left?: number; note?: string }>;
   /** Campaign L15: the crowd's Clamor, and what the selected action would leave it at (exact preview). */
   clamor: { value: number; max: number; after?: number };
-  timeline: Array<TimelineEntry & { name: string; changed: boolean; order?: { name: string; text: string } }>;
+  timeline: Array<TimelineEntry & { name: string; changed: boolean; cue?: boolean; sync?: boolean; order?: { name: string; text: string } }>;
   forecastLabel?: string;
   units: UnitVM[];
   active?: {
@@ -133,6 +141,8 @@ export interface ViewModel {
     conditions: string[];
   };
   hand: CardVM[];
+  /** Cards in teammates' hands that would go off now, by client; with a card selected, after it. */
+  mates: Record<string, string[]>;
   confirm?: ConfirmVM;
   reactions: ReactionOfferVM[];
   result?: 'victory' | 'defeat';
@@ -152,8 +162,28 @@ const STATUS_LABEL: Record<StatusId, string> = {
   challenged: 'Challenged',
 };
 
-function statusVMs(s: CombatState, u: Unit): StatusVM[] {
-  return u.statuses.map((st) => {
+/** Builds of a card by name, for its foot. */
+export const buildNames = (def: CardDef): string[] => (def.builds ?? []).map((b) => builds[b]?.name ?? b);
+
+/** Cards in each teammate's visible hand whose Combo, Sync or Cue would go off in this state. */
+function litHands(cat: Catalog, s: CombatState): Record<string, string[]> {
+  const out: Record<string, string[]> = {};
+  for (const u of alliesOf(s)) {
+    if (!isUp(u) || u.construct || u.id === s.active?.unitId) continue;
+    const lit = (u.deck?.hand ?? []).filter((id) => cardLit(cat, s, u.id, cat.cards[s.cards[id]!.defId]!));
+    if (lit.length) out[u.id] = lit;
+  }
+  return out;
+}
+
+const cueText = (u: Unit) => `The next ${u.cue?.tag ? `${u.cue.tag[0]!.toUpperCase()}${u.cue.tag.slice(1)} card` : 'attack'} gets: ${u.cue!.bonus.map((e) => (e.op === 'damage' ? `+${e.amount} damage per hit` : e.op === 'status' ? `${STATUS_LABEL[e.status]} ${e.stacks}` : e.op)).join(', ')}.`;
+
+function statusVMs(cat: Catalog, s: CombatState, u: Unit): StatusVM[] {
+  const extra: StatusVM[] = [];
+  const stance = u.stance ? cat.stances[u.stance.id] : undefined;
+  if (stance) extra.push({ id: 'stance', label: stance.name, value: '', title: `Stance: ${stance.name}`, text: stance.text });
+  if (u.cue) extra.push({ id: 'cue', label: 'Cue', value: '', title: `Cue from ${s.units[u.cue.fromId]?.name ?? ''}`, text: cueText(u) });
+  return [...extra, ...u.statuses.map((st) => {
     const timed = st.expiresAt !== undefined;
     // Riposte says how hard it bites and for how long; a challenge has no number.
     const value = st.id === 'challenged' ? '' : st.id === 'riposte' && timed ? `${st.stacks} · ${pad2((st.expiresAt ?? 0) - s.tick)}t` : timed ? `${pad2((st.expiresAt ?? 0) - s.tick)}t` : String(st.stacks);
@@ -163,7 +193,7 @@ function statusVMs(s: CombatState, u: Unit): StatusVM[] {
       value,
       title: timed ? `${STATUS_LABEL[st.id]}: ${(st.expiresAt ?? 0) - s.tick} ticks left` : `${STATUS_LABEL[st.id]} ${st.stacks}`,
     };
-  });
+  })];
 }
 
 function intentVM(cat: Catalog, s: CombatState, u: Unit): IntentVM | undefined {
@@ -250,6 +280,13 @@ function headline(def: CardDef, events: GameEvent[]): string {
 export function describeChanges(cat: Catalog, before: CombatState, after: CombatState, events: GameEvent[]): string[] {
   const lines: string[] = [];
   if (events.some((e) => e.type === 'SyncTriggered')) lines.push('Sync active: bonus applies.');
+  if (events.some((e) => e.type === 'ComboTriggered')) lines.push('Combo active: bonus applies.');
+  if (events.some((e) => e.type === 'CueTriggered')) lines.push('Cue taken: bonus applies.');
+  const was = litHands(cat, before);
+  for (const [id, cards] of Object.entries(litHands(cat, after))) {
+    const fresh = [...new Set(cards.filter((c) => !was[id]?.includes(c)).map((c) => cat.cards[after.cards[c]!.defId]!.name))];
+    if (fresh.length) lines.push(`Sets up ${after.units[id]!.name}: ${fresh.join(', ')}.`);
+  }
   for (const e of events) {
     if (e.type === 'IntentInterrupted') {
       const cancelled = cat.intents[String(e.payload.cancelled)]?.name;
@@ -327,8 +364,19 @@ export function buildView(eng: Engine, s: CombatState, sel: Selection, hoverCard
   const timelineSrc = preview?.ok ? withTolls(eng.timeline(preview.after, 30)) : baseTimeline;
   const key = (e: TimelineEntry) => `${e.kind}:${e.unitId}:${e.tick}`;
   const baseKeys = new Set(baseTimeline.map(key));
+  // Builds B2: on each client's next turn, whether a Cue waits for them or a Sync will still be open.
+  const then = preview?.ok ? preview.after : s;
+  const seen = new Set<string>();
+  const combos = (e: TimelineEntry) => {
+    const u = then.units[e.unitId];
+    if (e.kind !== 'ally' || !u || seen.has(e.unitId)) return {};
+    seen.add(e.unitId);
+    const sync = e.certainty !== 'now' && (u.deck?.hand ?? []).some((id) => cardLit(cat, { ...then, tick: e.tick }, u.id, cat.cards[then.cards[id]!.defId]!) === 'sync');
+    return { ...(u.cue ? { cue: true } : {}), ...(sync ? { sync: true } : {}) };
+  };
   const timeline = timelineSrc.map((e) => ({
     ...e,
+    ...combos(e),
     name: shortName(cat, s, e.unitId, e.kind === 'toll'),
     changed: !!preview?.ok && !baseKeys.has(key(e)),
     ...(e.ruleId && cat.rules[e.ruleId] ? { order: { name: cat.rules[e.ruleId]!.name.replace('Order: ', ''), text: cat.rules[e.ruleId]!.text } } : {}),
@@ -349,7 +397,7 @@ export function buildView(eng: Engine, s: CombatState, sel: Selection, hoverCard
       maxHp: u.maxHp,
       block: u.block,
       stress: u.stress,
-      statuses: statusVMs(s, u),
+      statuses: statusVMs(cat, s, u),
       ...(u.flatline ? { flatlineTollAt: u.flatline.tollAt } : {}),
       dead: !!u.dead || (u.side === 'enemy' && u.hp <= 0),
       active: a?.unitId === u.id,
@@ -400,9 +448,12 @@ export function buildView(eng: Engine, s: CombatState, sel: Selection, hoverCard
   const hand: CardVM[] = (activeUnit?.deck?.hand ?? []).map((id) => {
     const def = cat.cards[s.cards[id]!.defId]!;
     const pl = eng.playability(s, id);
+    const lit = cardLit(cat, s, activeUnit!.id, def, selCard === id ? sel.targetId : undefined);
     return {
       id,
       def,
+      builds: buildNames(def),
+      ...(lit ? { lit } : {}),
       cost: pl.cost,
       baseCost: def.cost,
       playable: pl.playable,
@@ -505,6 +556,7 @@ export function buildView(eng: Engine, s: CombatState, sel: Selection, hoverCard
     units,
     ...(activeVM ? { active: activeVM } : {}),
     hand,
+    mates: litHands(cat, then),
     ...(confirm ? { confirm } : {}),
     reactions,
     ...(s.result ? { result: s.result } : {}),
@@ -575,6 +627,14 @@ export function logLine(cat: Catalog, s: CombatState, e: GameEvent): string | nu
       return `${n(p.unitId)} snaps. FUROR.`;
     case 'SyncTriggered':
       return `Sync ${String(p.tag).toUpperCase()}.`;
+    case 'ComboTriggered':
+      return `Combo: ${cat.cards[s.cards[String(p.cardId)]?.defId ?? '']?.name ?? ''}.`;
+    case 'CueTriggered':
+      return `${n(p.unitId)} takes the Cue from ${n(p.fromId)}.`;
+    case 'StanceTaken':
+      return `${n(p.unitId)} takes a stance: ${cat.stances[String(p.stance)]?.name}.`;
+    case 'AuraAnswered':
+      return `${cat.stances[String(p.aura)]?.name ?? cat.programs[String(p.aura)]?.name} answers.`;
     case 'CombatEnded':
       return p.result === 'victory' ? 'The street is quiet. Victory.' : 'All flatlined. Defeat.';
     case 'AlertRaised':
@@ -617,7 +677,7 @@ function pile(cat: Catalog, s: CombatState, ids: string[]): PileEntry[] {
 }
 
 /** Read-only planning view of any ally: hand, deck composition, discard. */
-export function buildInspect(eng: Engine, s: CombatState, unitId: string): InspectVM | undefined {
+export function buildInspect(eng: Engine, s: CombatState, unitId: string, lit: string[] = []): InspectVM | undefined {
   const cat = eng.catalog;
   const u = s.units[unitId];
   if (!u || u.side !== 'ally' || !u.deck) return undefined;
@@ -641,6 +701,8 @@ export function buildInspect(eng: Engine, s: CombatState, unitId: string): Inspe
         reason: acting ? (pl.reason ?? '') : u.flatline ? 'In Flatline' : `Plays at tick ${pad2(u.nextAt)}`,
         selected: false,
         owner: u.name,
+        builds: buildNames(def),
+        ...(lit.includes(id) ? { lit: cardLit(cat, s, unitId, def) ?? ('combo' as const) } : {}),
       };
     }),
     drawPile: pile(cat, s, u.deck.draw),

@@ -6366,6 +6366,351 @@
    "notes": "Card of a class build (docs/BUILDS-PLAN.md)."
   },
   {
+   "key": "card.foedus.blood-omen",
+   "file": "cards/foedus.blood-omen.png",
+   "group": "Card art",
+   "subject": "Blood Omen: Bloodied gladius resting on a glowing divination bowl, two hands on the hilt. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Foedus, pair card gladiator + augur (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.foedus.shield-and-suture",
+   "file": "cards/foedus.shield-and-suture.png",
+   "group": "Card art",
+   "subject": "Shield and Suture: Two clients back to back under one scutum, one stitching the other. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Foedus, pair card gladiator + medicus (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.foedus.main-event",
+   "file": "cards/foedus.main-event.png",
+   "group": "Card art",
+   "subject": "Main Event: Spotlight on two raised arms, chrome and flesh, crowd in shadow. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Foedus, pair card gladiator + mimus (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.foedus.forged-for-you",
+   "file": "cards/foedus.forged-for-you.png",
+   "group": "Card art",
+   "subject": "Forged for You: Blade passed hilt first across a workbench, still smoking. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Foedus, pair card gladiator + faber (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.foedus.net-and-lens",
+   "file": "cards/foedus.net-and-lens.png",
+   "group": "Card art",
+   "subject": "Net and Lens: Steel net falling over a target seen through a cracked lens. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Foedus, pair card gladiator + speculator (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.foedus.plague-rite",
+   "file": "cards/foedus.plague-rite.png",
+   "group": "Card art",
+   "subject": "Plague Rite: Censer of wires leaking black vapour over a row of helmets. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Foedus, pair card augur + medicus (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.foedus.dead-channel-duet",
+   "file": "cards/foedus.dead-channel-duet.png",
+   "group": "Card art",
+   "subject": "Dead Channel Duet: Two foreheads touching over one microphone, dead screens behind. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Foedus, pair card augur + mimus (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.foedus.ghost-in-the-gun",
+   "file": "cards/foedus.ghost-in-the-gun.png",
+   "group": "Card art",
+   "subject": "Ghost in the Gun: Turret turning its head by itself, candles and fibre around its base. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Foedus, pair card augur + faber (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.foedus.wiretap",
+   "file": "cards/foedus.wiretap.png",
+   "group": "Card art",
+   "subject": "Wiretap: Two hands on the same cable, a silhouette freezing mid step. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Foedus, pair card augur + speculator (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.foedus.swan-song",
+   "file": "cards/foedus.swan-song.png",
+   "group": "Card art",
+   "subject": "Swan Song: Singer on a stretcher carried by the crew, all heads turned. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Foedus, pair card medicus + mimus (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.foedus.living-scaffold",
+   "file": "cards/foedus.living-scaffold.png",
+   "group": "Card art",
+   "subject": "Living Scaffold: Steel braces and bandages bolted around a tired crew. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Foedus, pair card medicus + faber (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.foedus.quiet-poison",
+   "file": "cards/foedus.quiet-poison.png",
+   "group": "Card art",
+   "subject": "Quiet Poison: Cup on a tavern table, a gloved hand already leaving. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Foedus, pair card medicus + speculator (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.foedus.stage-machinery",
+   "file": "cards/foedus.stage-machinery.png",
+   "group": "Card art",
+   "subject": "Stage Machinery: Theatre crane dropping a mechanical god on armoured men. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Foedus, pair card mimus + faber (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.foedus.planted-rumour",
+   "file": "cards/foedus.planted-rumour.png",
+   "group": "Card art",
+   "subject": "Planted Rumour: Whisper passed ear to ear along a wet arcade. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Foedus, pair card mimus + speculator (docs/BUILDS-PLAN.md)."
+  },
+  {
+   "key": "card.foedus.rigged-exit",
+   "file": "cards/foedus.rigged-exit.png",
+   "group": "Card art",
+   "subject": "Rigged Exit: Doorway wired with springs and tripline, two shadows running. No text, no frame.",
+   "size": [
+    768,
+    768
+   ],
+   "ratio": "1:1",
+   "format": "PNG or WebP, opaque",
+   "alpha": false,
+   "orientation": "subject centred",
+   "anchor": "centre crop",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Foedus, pair card faber + speculator (docs/BUILDS-PLAN.md)."
+  },
+  {
    "key": "unit.signifer",
    "file": "characters/signifer-idle.png",
    "group": "Unit",

@@ -642,6 +642,8 @@ export type GameAction =
   | { type: 'emergencyExtract' }
   /** Setup: put a card in a client's base kit at `index` (persists on the character). */
   | { type: 'configureDeck'; characterId: Id; index: number; /** null empties a loadout slot (Honores M3). */ cardId: Id | null }
+  /** Setup: a ready-made kit for one build, from the cards the house owns (builds B9). */
+  | { type: 'packKit'; characterId: Id; buildId: Id }
   /** Setup done: on to the map. */
   | { type: 'setOut' }
   /** Reward: take a card from a client's bundle in the current offer into their run deck. */

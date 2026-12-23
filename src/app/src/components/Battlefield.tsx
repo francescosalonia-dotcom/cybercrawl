@@ -298,7 +298,7 @@ function UnitView({ u, x, compact }: { u: UnitVM; x: number; compact: boolean })
             </Tip>
           ) : null}
           {u.statuses.map((st) => (
-            <Tip key={st.id} title={st.title} text={term(st.id)?.text ?? ''}>
+            <Tip key={st.id} title={st.title} text={st.text ?? term(st.id)?.text ?? ''}>
               <span className={`chip chip--status chip--${st.id}`}>
                 <Icon name={st.id} size={13} /> {st.label} {st.value}
               </span>

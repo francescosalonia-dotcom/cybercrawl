@@ -89,6 +89,19 @@ describe('first-run tutorial (C75)', () => {
     expect(lessonFits(tutorial.find((l) => l.id === 'program')!, { ...base, active: 'augur', hand: ['augur.janus-gate'] })).toBe(true);
   });
 
+  it('builds B9: past the Munus Zero only the two build lessons, once each', () => {
+    const g = fresh();
+    g.profile.flags.munusZeroDone = true;
+    g.domus.lustrum = 1;
+    const base = { first: false, piloted: false, hand: [], flatline: false, settled: false, names: {}, campaign: true };
+    const at = (ctx: object, seen: string[] = [], heard: string[] = []) => nextLesson(tutorial, { ...base, scene: 'reward' as const, ...ctx }, new Set(seen), new Set(heard))?.id;
+    expect(at({ scene: 'reward', anchor: true })).toBe('build-anchor');
+    expect(at({ scene: 'reward', anchor: true }, ['build-anchor'])).toBeUndefined();
+    expect(at({ scene: 'reward', anchor: false })).toBeUndefined();
+    expect(at({ scene: 'combat' }, [], ['ResolveCheck'])).toBeUndefined();
+    expect(at({ scene: 'combat' }, [], ['CueSet'])).toBe('build-cue');
+  });
+
   it('names the crew that is really there, stand-ins included', () => {
     const g = play(fresh(), start);
     expect(spokenText('{gladiator} and {augur}', ctxOf(g)!.names)).toBe('Varro and Iunia');

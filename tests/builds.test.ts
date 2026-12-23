@@ -1,6 +1,6 @@
 /** Builds (docs/BUILDS-PLAN.md): Combo, Cue, Stance, and what each new card does. One rule, one test. */
 import { describe, expect, it } from 'vitest';
-import { anchorsOf, comboHolds, drawBundles, getStatus, newGame, prototypePool, reduceGame, type ClassId, type CombatState, type EncounterDef } from '@aes/engine';
+import { addFoedus, anchorsOf, comboHolds, drawBundles, fitsClass, getStatus, kitForBuild, newGame, prototypePool, reduceGame, type ClassId, type CombatState, type EncounterDef } from '@aes/engine';
 import { builds, loadNewGame } from '@aes/content';
 import { BUILD_CARDS, catalog, engine, play, step } from './support';
 
@@ -365,5 +365,94 @@ describe('Poison, constructs, crowd and pockets', () => {
     expect(can(board([['speculator', ['hired-knife']]], (x) => void (x.loot = 29)))).toBe(false);
     const k = use(board([['speculator', ['hired-knife']]], (x) => void (x.loot = 50)), 'speculator.hired-knife', 'e1');
     expect([lost(k), k.loot]).toEqual([13, 20]);
+  });
+});
+
+describe('builds B9: talents and ready-made kits', () => {
+  it('every build has a talent at levels 2, 4 and 6', () => {
+    for (const b of Object.values(builds))
+      expect(Object.values(catalog.talents).filter((t) => t.build === b.id && t.classId === b.classId).map((t) => t.level).sort(), b.id).toEqual([2, 4, 6]);
+  });
+
+  it('Fence Pockets adds denars to every loot card; Aliptes Measure takes 2 Stress off a Dose', () => {
+    const give = (talent: string, crew: Crew, patch?: (s: CombatState) => void) => {
+      const s = board(crew, patch);
+      s.units[crew[0]![0]]!.talents = [talent];
+      return s;
+    };
+    expect(use(give('speculator.fence-pockets', [['speculator', ['skim']]]), 'speculator.skim').loot).toBe(25);
+    const dose = Object.values(catalog.cards).find((c) => c.classId === 'medicus' && !c.baseId && c.target === 'ally' && c.effects.some((e) => e.op === 'stress' && e.amount > 0))!;
+    const plain = use(board([['medicus', [dose.id]], ['gladiator', []]]), dose.id, 'gladiator').units.gladiator!.stress;
+    const eased = use(give('medicus.aliptes-measure', [['medicus', [dose.id]], ['gladiator', []]]), dose.id, 'gladiator').units.gladiator!.stress;
+    expect(plain - eased).toBe(2);
+  });
+
+  it('a ready-made kit holds only owned cards of the build, keeps every Core, and changes with one tap', () => {
+    const g0 = newGame(catalog, loadNewGame(catalog), 5);
+    g0.profile.lifetime.munusZeroAttempts = 1;
+    const own = Object.values(catalog.cards).filter((c) => !c.baseId && c.classId === 'gladiator' && c.builds?.length);
+    for (const c of own) g0.profile.collection[c.id] = 1;
+    const setup = reduceGame(catalog, g0, { type: 'startRun', munusId: 'munus-zero', seed: 2 }).state;
+    const varro = setup.domus.roster.find((c) => c.classId === 'gladiator')!;
+    for (const b of ['secutor', 'retiarius', 'dimachaerus']) {
+      const g = reduceGame(catalog, setup, { type: 'packKit', characterId: varro.id, buildId: b }).state;
+      const deck = g.run!.party.find((m) => m.characterId === varro.id)!.deck.map((c) => c.defId);
+      const added = deck.filter((id) => catalog.cards[id]!.source !== 'core');
+      expect(added.length).toBeGreaterThan(0);
+      expect(added.every((id) => catalog.cards[id]!.builds!.includes(b))).toBe(true);
+      expect(added.filter((id) => catalog.cards[id]!.anchor).length).toBe(1);
+      expect(new Set(deck.filter((id) => catalog.cards[id]!.source === 'core'))).toEqual(new Set(catalog.classes.gladiator!.starterDeck));
+    }
+    const none = structuredClone(setup);
+    none.profile.collection = {};
+    expect(kitForBuild(catalog, none, varro, 'secutor')).toEqual(catalog.classes.gladiator!.starterDeck);
+  });
+});
+
+describe('builds B10: Foedera', () => {
+  const pacts = Object.values(catalog.cards).filter((c) => c.pact && !c.baseId);
+
+  it('one card per pair of classes, for either of the two, never in the class pools', () => {
+    expect(pacts.length).toBe(15);
+    expect(new Set(pacts.map((c) => [...c.pact!].sort().join())).size).toBe(15);
+    for (const c of pacts) {
+      for (const k of Object.keys(catalog.classes)) expect(fitsClass(catalog, c.id, k), `${c.id} ${k}`).toBe(c.pact!.includes(k as ClassId));
+      expect(c.pact!.flatMap((k) => prototypePool(catalog, k, 'rare'))).not.toContain(c.id);
+    }
+  });
+
+  it('every Foedus plays from both sides, does something for the partner, and is dead weight without them', () => {
+    for (const c of pacts)
+      for (const [me, other] of [c.pact!, [...c.pact!].reverse()] as [ClassId, ClassId][]) {
+        const ready = (x: CombatState) => { x.clamor = 0; x.units[other]!.stress = 30; x.units[me]!.stress = 30; };
+        const crew: Crew = c.pact!.includes('faber') ? [[me, [c.id]], [other, []]] : [[me, [c.id]], [other, []], ['faber', []]];
+        const s = board(crew, ready);
+        const v = engine.playability(s, s.units[me]!.deck!.hand[0]!);
+        expect(v.playable, `${c.id} from ${me}: ${v.reason}`).toBe(true);
+        const r = play(s, me, c.id, v.needsTarget ? 'e1' : undefined);
+        const a = s.units[other]!, b = r.units[other]!;
+        expect(b.block > a.block || b.stress < a.stress || b.nextAt < a.nextAt || !!b.cue, `${c.id}: nothing for the ${other}`).toBe(true);
+        const alone = board(crew, (x) => { ready(x); x.units[other]!.flatline = { nextAt: 9 } as never; });
+        expect(engine.playability(alone, alone.units[me]!.deck!.hand[0]!).playable, c.id).toBe(false);
+      }
+  });
+
+  it('elites may offer one the crew can use, once, and it does not come home', () => {
+    const g = newGame(catalog, loadNewGame(catalog), 5);
+    const run = { party: g.domus.roster.map((c) => ({ characterId: c.id, deck: [] as Array<{ defId: string; origin: 'run' }> })), alert: 0 } as never as Parameters<typeof addFoedus>[2];
+    const classes = g.domus.roster.map((c) => c.classId);
+    const seen = new Set<string>();
+    for (let seed = 1; seed <= 60; seed++) {
+      const rng = { seed, cursor: 0 };
+      const bundles = drawBundles(catalog, g, run, rng);
+      addFoedus(catalog, g, run, rng, bundles);
+      const on = bundles.flatMap((b) => b.cards.filter((id) => catalog.cards[id]!.pact).map((id) => ({ id, who: b.characterId })));
+      expect(on.length).toBe(1);
+      const pact = catalog.cards[on[0]!.id]!.pact!;
+      expect(pact.every((k) => classes.includes(k))).toBe(true);
+      expect(pact).toContain(g.domus.roster.find((c) => c.id === on[0]!.who)!.classId);
+      seen.add(on[0]!.id);
+    }
+    expect(seen.size).toBe(3);
   });
 });

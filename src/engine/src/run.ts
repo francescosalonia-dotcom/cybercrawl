@@ -5,7 +5,7 @@
  */
 import { clone } from './clone';
 import { createCombat, reduce as reduceCombat } from './combat';
-import { kitSwapProblem, takeProblem } from './deck';
+import { kitForBuild, kitSwapProblem, takeProblem } from './deck';
 import { applyEffects, eventAvailable } from './events';
 import { applyInterludeEffects, drawDomusEvents, reduceDomus, startInterlude } from './domus';
 import { advanceOpus, openOpera, registerOpera } from './opera';
@@ -14,7 +14,7 @@ import { advanceClock, CLOCK, eclipseOn } from './clocks';
 import { ALERT, alertLootMult, lockdown, patrolEncounter, reinforce, startingAlert } from './alert';
 import { contractOffers } from './cursus';
 import { chooseScene } from './scenes';
-import { drawBundles, fixedBundles, offersFor } from './rewards';
+import { addFoedus, drawBundles, fixedBundles, offersFor } from './rewards';
 import { curioTesters, resolveCurio } from './curio';
 import { ferrerPrice, playedId, refinable, rollMarket, upgradedId } from './nodes';
 import { addItem, componentRoom, consumablesOf, dropOne, gainItem, hasRoomFor, returnConsumables, rollDrops, shardValue } from './items';
@@ -442,6 +442,8 @@ export function reduceGame(cat: Catalog, game: GameState, action: GameAction): G
         for (let k = 0; k < count; k++) {
           const bundles = m.generate ? drawBundles(cat, s, r, r.rng, rareFirst && k === 0, !r.anchorsShown && !rareFirst) : fixedBundles(cat, s, r, (node.reward && cat.rewards[node.reward]?.cards) || []);
           if (!bundles.length) continue;
+          // Builds B10: Foedera come from elites (and patrols), in the last offer, never over the anchors.
+          if (m.generate && k === count - 1 && (node.type === 'elite' || r.patrols?.includes(node.id))) addFoedus(cat, s, r, r.rng, bundles);
           if (m.generate) r.anchorsShown = true;
           r.offers.push({ nodeId: node.id, bundles });
           events.push({ type: 'CardOffered', payload: { nodeId: node.id, bundles: clone(bundles) } });
@@ -465,6 +467,19 @@ export function reduceGame(cat: Catalog, game: GameState, action: GameAction): G
       const mem = s.run!.party.find((p) => p.characterId === ch.id)!;
       mem.deck = sch.baseDeck.map((defId) => ({ defId, origin: 'base' as const }));
       return { state: s, events: [{ type: 'KitConfigured', payload: { characterId: ch.id, index: action.index, cardId: action.cardId } }] };
+    }
+
+    // Builds B9: a ready-made kit for one build, from the cards the house owns.
+    case 'packKit': {
+      if (run.phase.kind !== 'setup') return reject(game, 'The crew has already set out');
+      if (run.presetKit) return reject(game, 'The Lares set the kit this time');
+      const ch = game.domus.roster.find((c) => c.id === action.characterId);
+      if (!ch || !run.party.some((p) => p.characterId === ch.id)) return reject(game, 'Not in this crew');
+      const deck = kitForBuild(cat, game, ch, action.buildId);
+      const s = clone(game);
+      s.domus.roster.find((c) => c.id === ch.id)!.baseDeck = deck;
+      s.run!.party.find((p) => p.characterId === ch.id)!.deck = deck.map((defId) => ({ defId, origin: 'base' as const }));
+      return { state: s, events: [{ type: 'KitPacked', payload: { characterId: ch.id, buildId: action.buildId } }] };
     }
 
     case 'pickParty': {
@@ -789,7 +804,7 @@ export function runPayout(cat: Catalog, game: GameState): RunPayout | undefined 
       return { characterId: mem.characterId, xp, levelBefore: before, levelAfter: Math.max(before, levelFor((ch?.xp ?? 0) + xp)), dead: !!mem.dead };
     }),
     prototypes: kept
-      ? run.party.filter((mem) => !mem.dead).flatMap((mem) => mem.deck.filter((c) => c.origin === 'run').map((c) => ({ cardId: c.defId, ownerId: mem.characterId, ...(c.upgraded ? { upgraded: true } : {}) })))
+      ? run.party.filter((mem) => !mem.dead).flatMap((mem) => mem.deck.filter((c) => c.origin === 'run' && !cat.cards[c.defId]?.pact).map((c) => ({ cardId: c.defId, ownerId: mem.characterId, ...(c.upgraded ? { upgraded: true } : {}) })))
       : [],
   };
 }

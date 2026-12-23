@@ -125,6 +125,7 @@ export function Timeline({ vm }: { vm: ViewModel }) {
                   <img className="tl__portrait" src={portrait} alt="" />
                 ) : null}
               {e.kind === 'toll' ? <Icon name="toll" size={18} /> : null}
+              {e.cue || e.sync ? <b className="tl__combo">{e.cue ? 'CUE' : 'SYNC'}</b> : null}
               <span className="tl__name">{(e.order?.name ?? e.name).toUpperCase()}</span>
             </li>
           );
@@ -219,6 +220,7 @@ export function CardView({
     c.playable || readOnly ? '' : 'card--blocked',
     readOnly ? 'card--readonly' : '',
     `card--${c.def.type}`,
+    c.lit ? 'card--lit' : '',
   ].join(' ');
   return (
     <div
@@ -233,7 +235,7 @@ export function CardView({
         type="button"
         className={cls}
         aria-pressed={readOnly ? undefined : c.selected}
-        aria-label={`${c.def.name}, cost ${c.cost}${c.def.clamorCost ? ` and ${c.def.clamorCost} Clamor` : ''}. ${c.def.text}${c.playable || readOnly ? '' : ` Unavailable: ${c.reason}`}${readOnly ? ` (${c.owner}'s hand, planning view)` : ''}`}
+        aria-label={`${c.def.name}, cost ${c.cost}${c.def.clamorCost ? ` and ${c.def.clamorCost} Clamor` : ''}. ${c.def.text}${c.lit ? ` ${c.lit === 'cue' ? 'Cue' : c.lit === 'sync' ? 'Sync' : 'Combo'} ready.` : ''}${c.builds?.length ? ` Build: ${c.builds.join(', ')}.` : ''}${c.playable || readOnly ? '' : ` Unavailable: ${c.reason}`}${readOnly ? ` (${c.owner}'s hand, planning view)` : ''}`}
         onClick={() => !readOnly && c.playable && select(c.id)}
         onFocus={() => setHover(c.id)}
         onBlur={() => setHover(undefined)}
@@ -261,12 +263,24 @@ export function CardView({
           {c.def.type.toUpperCase()}
           {c.def.tags.length ? ` / ${c.def.tags.join(' ').toUpperCase()}` : ''}
         </span>
+        {c.lit ? <span className="card__lit">{c.lit === 'cue' ? 'CUE READY' : c.lit === 'sync' ? 'SYNC OPEN' : 'COMBO READY'}</span> : null}
         <span className="card__text">
           <CardText text={c.def.text} />
         </span>
         <span className="card__foot">
-          <span>{c.owner.toUpperCase()}</span>
-          <span>///</span>
+          {c.def.pact ? (
+            <span className="card__builds">{c.def.pact.join(' + ').toUpperCase()}</span>
+          ) : c.builds?.length ? (
+            <span className="card__builds">
+              {c.def.anchor ? '◆ ' : ''}
+              {c.builds.join(' · ').toUpperCase()}
+            </span>
+          ) : (
+            <>
+              <span>{c.owner.toUpperCase()}</span>
+              <span>///</span>
+            </>
+          )}
         </span>
         {!c.playable && !readOnly ? <span className="card__reason">{c.reason}</span> : null}
       </button>
@@ -347,7 +361,7 @@ export function SquadTabs({ vm, inspectId }: { vm: ViewModel; inspectId?: string
             aria-pressed={shown === u.id}
             onClick={() => inspect(u.active ? undefined : u.id)}
           >
-            {u.shortName.toUpperCase()} <small>{cards} CARDS · {status}</small>
+            {u.shortName.toUpperCase()}{vm.mates[u.id] ? <b className="squad__lit" title="Cards ready to combo">{vm.mates[u.id]!.length}</b> : null} <small>{cards} CARDS · {status}</small>
           </button>
         );
       })}

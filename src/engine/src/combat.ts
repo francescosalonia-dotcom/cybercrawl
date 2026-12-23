@@ -802,6 +802,7 @@ export function cardPlayability(
   }
   if (def.effects.some((e) => e.op === 'construct') && constructsUp(s) >= RULES.maxConstructs) return no(`Constructs full (${RULES.maxConstructs} out)`, cost);
   if (def.clamorCost && (s.clamor ?? 0) < def.clamorCost) return no(`Not enough Clamor (${def.clamorCost} needed, ${s.clamor ?? 0} now)`, cost);
+  if (def.pact && !partnerOf(s, caster, def)) return no(`Needs the ${cat.classes[def.pact.find((id) => id !== caster.defId)!]?.name ?? 'other client'} standing`, cost);
   if (def.lootCost && (s.loot ?? 0) < def.lootCost) return no(`Not enough pocketed (${def.lootCost} needed, ${Math.max(0, s.loot ?? 0)} now)`, cost);
   if (def.needs?.clamor && (s.clamor ?? 0) < def.needs.clamor) return no(`The crowd is too quiet (${def.needs.clamor} Clamor needed, ${s.clamor ?? 0} now)`, cost);
   if (def.needs?.constructs && constructsUp(s) < def.needs.constructs) return no(def.needs.constructs > 1 ? `Needs ${def.needs.constructs} constructs out` : 'No construct out', cost);
@@ -1023,6 +1024,14 @@ function mergeBonus(base: Effect[], bonus: Effect[]): Effect[] {
   return out;
 }
 
+/** Builds B10: who stands on the other side of a Foedus (with two of that class, whoever acts next). */
+function partnerOf(s: CombatState, caster: Unit, def: CardDef): Unit | undefined {
+  const other = def.pact?.find((id) => id !== caster.defId);
+  return Object.values(s.units)
+    .filter((u) => u.side === 'ally' && isUp(u) && !u.construct && u.id !== caster.id && u.defId === other)
+    .sort((a, b) => a.nextAt - b.nextAt || a.slot - b.slot)[0];
+}
+
 function resolveEffectTargets(c: Ctx, caster: Unit, chosen: Id | undefined, def: CardDef, eff: Effect): Unit[] {
   const allies = upAllies(c);
   const to = eff.to ?? 'target';
@@ -1050,6 +1059,10 @@ function resolveEffectTargets(c: Ctx, caster: Unit, chosen: Id | undefined, def:
       return enemiesOf(c.s).filter((e) => isUp(e) && e.id !== chosen);
     case 'constructs':
       return allies.filter((a) => a.construct);
+    case 'partner': {
+      const p = partnerOf(c.s, caster, def);
+      return p ? [p] : [];
+    }
     default:
       break;
   }
@@ -1167,7 +1180,9 @@ function applyEffectTo(c: Ctx, src: Unit | undefined, targets: Unit[], eff: Effe
         const was = t.stress;
         // Garum Filter (§6.5, L12): Stress from consumables is halved.
         const mult = meta.fromItem && eff.amount > 0 ? modsOf(c.cat, t).reduce((m, x) => m * (x.itemStressMult ?? 1), 1) : 1;
-        const eased = dose && t.id !== src?.id ? Math.max(0, eff.amount - dose.def.doseRelief!) : eff.amount;
+        // Builds B9: Aliptes Measure eases every Dose, on top of the first one eased by the Stance.
+        const ease = eff.amount > 0 && t.id !== src?.id ? bonus('doseEase') + (dose?.def.doseRelief ?? 0) : 0;
+        const eased = ease ? Math.max(0, eff.amount - ease) : eff.amount;
         changeStress(c, t, Math.floor(eased * mult) - (eff.amount < 0 ? bonus('reliefBonus') : 0), 'effect');
         const off = Math.max(0, was - t.stress);
         if (eff.amount < 0) c.relieved = (c.relieved ?? 0) + off;
@@ -1229,11 +1244,13 @@ function applyEffectTo(c: Ctx, src: Unit | undefined, targets: Unit[], eff: Effe
     case 'construct':
       deployConstruct(c, src, eff.constructId);
       break;
-    case 'loot':
-      c.s.loot = (c.s.loot ?? 0) + eff.denars;
-      emit(c, 'LootPocketed', { unitId: src?.id, denars: eff.denars, total: c.s.loot });
+    case 'loot': {
+      const denars = eff.denars + bonus('lootBonus');
+      c.s.loot = (c.s.loot ?? 0) + denars;
+      emit(c, 'LootPocketed', { unitId: src?.id, denars, total: c.s.loot });
       if (meta.fromCard && src) answer(c, 'loot', src, [src]);
       break;
+    }
     case 'rule':
       imposeRule(c, src, eff.rule, eff.duration);
       break;

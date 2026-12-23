@@ -1,4 +1,4 @@
-import type { EncounterKey } from '@aes/content';
+import { buildDeck, builds, type EncounterKey } from '@aes/content';
 import type { CombatAction, CombatState, GameEvent } from '@aes/engine';
 import { create } from 'zustand';
 import { encounterFor, engine } from './engine';
@@ -50,6 +50,8 @@ interface Store {
   clearFx(id: number): void;
 }
 
+const params = typeof location !== 'undefined' ? new URLSearchParams(location.search) : new URLSearchParams();
+
 let serial = 0;
 
 /** Run mode: the meta store listens to combat events (Lares guidance). */
@@ -60,6 +62,14 @@ export function setCombatEventSink(fn: ((events: GameEvent[]) => void) | undefin
 
 function initial(key: EncounterKey, seed?: number) {
   const enc = encounterFor(key, seed);
+  // Test bench: `?builds=spy,tinker,dimachaerus` puts those builds, already assembled, in the crew's places.
+  const picked = (params.get('builds') ?? '').split(',').filter((b) => builds[b]);
+  picked.forEach((b, i) => {
+    const a = enc.allies[i];
+    if (!a) return;
+    const { openingHand: _o, ...rest } = a;
+    enc.allies[i] = { ...rest, unitId: builds[b]!.classId, classId: builds[b]!.classId as typeof a.classId, deck: buildDeck(engine.catalog, b) };
+  });
   const { state, events } = engine.start(enc);
   return { state, events, seed: enc.seed };
 }
@@ -101,7 +111,6 @@ function fxFrom(events: GameEvent[]): { fx: FxItem[]; shake: number; glitch: str
   return { fx, shake, glitch, poses };
 }
 
-const params = typeof location !== 'undefined' ? new URLSearchParams(location.search) : new URLSearchParams();
 const startKey = (params.get('encounter') as EncounterKey) || 'subura-opening';
 const startSeed = params.get('seed') ? Number(params.get('seed')) : undefined;
 const boot = initial(startKey, startSeed);

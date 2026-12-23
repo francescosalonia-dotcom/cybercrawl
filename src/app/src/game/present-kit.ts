@@ -1,7 +1,8 @@
 import { PATRON } from './present-contracts';
 /** Adapter: run-start kit and card rewards. Pure; the rules live in engine/deck.ts. */
-import { kitBaseSize, loadoutSlots, type Catalog, type CardDef, type GameState } from '@aes/engine';
-import type { CardVM } from './present';
+import { builds } from '@aes/content';
+import { feeds, kitBaseSize, kitForBuild, loadoutSlots, type Catalog, type CardDef, type GameState } from '@aes/engine';
+import { buildNames, type CardVM } from './present';
 
 export interface DeckRowVM {
   index: number;
@@ -24,6 +25,8 @@ export interface KitMemberVM {
   /** Index of the first free loadout slot, when the client's level has opened one (Honores M3). */
   freeSlot?: number;
   freeSlots: number;
+  /** Ready-made kits (builds B9): one per build of the class; `cards` = how many owned cards go in. */
+  packs: Array<{ buildId: string; name: string; text: string; cards: number; on: boolean }>;
   /** Lares preset swaps (first attempt). */
   preset: string[];
 }
@@ -41,7 +44,7 @@ function row(cat: Catalog, defId: string, index: number, origin: 'base' | 'run')
 }
 
 export function cardVM(def: CardDef, owner: string, selected = false): CardVM {
-  return { id: def.id, def, cost: def.cost, baseCost: def.cost, playable: true, selected, owner };
+  return { id: def.id, def, cost: def.cost, baseCost: def.cost, playable: true, selected, owner, builds: buildNames(def) };
 }
 
 export interface KitContractVM {
@@ -95,6 +98,13 @@ export function buildKitView(
         collection: Object.entries(g.profile.collection)
           .filter(([id, n]) => n > 0 && cat.cards[id]?.classId === ch.classId)
           .map(([id, n]) => ({ cardId: id, name: cat.cards[id]!.name, text: cat.cards[id]!.text, owned: n })),
+        packs: Object.values(builds)
+          .filter((b) => b.classId === ch.classId)
+          .map((b) => {
+            const kit = kitForBuild(cat, g, ch, b.id);
+            const cards = kit.filter((id) => cat.cards[id]?.source !== 'core').length;
+            return { buildId: b.id, name: b.name, text: b.text, cards, on: cards > 0 && kit.join() === ch.baseDeck.join() };
+          }),
         preset,
       };
     }),
@@ -107,12 +117,40 @@ export interface RewardVM {
     characterId: string;
     name: string;
     deck: DeckRowVM[];
-    cards: Array<{ cardId: string; card: CardVM; rarity: string }>;
+    cards: Array<{ cardId: string; card: CardVM; rarity: string; anchor?: boolean; works?: string }>;
     /** The card already taken from this bundle. */
     taken?: string;
   }>;
   /** Offers still waiting after this one (elites give two, §7.6). */
   more: number;
+}
+
+/** Builds B2: the teammate's card this one plays best with in the decks as they are now, either way round. */
+function worksWith(cat: Catalog, g: GameState, characterId: string, cardId: string): string | undefined {
+  const def = cat.cards[cardId]!;
+  const found = g.run!.party
+    .filter((m) => !m.dead && m.characterId !== characterId)
+    .flatMap((m) => {
+      const name = (g.domus.roster.find((c) => c.id === m.characterId)?.name ?? '').split(' ')[0];
+      return [...new Set(m.deck.map((c) => c.defId))].flatMap((id) => {
+        const mate = cat.cards[id];
+        const why = mate && (feeds(cat, def, mate) ?? feeds(cat, mate, def));
+        return why ? [`${name}'s ${mate.name}: ${why}`] : [];
+      });
+    });
+  return found.length ? `Works with ${found[0]}${found.length > 1 ? `, and ${found.length - 1} more` : ''}` : undefined;
+}
+
+/** Under a card on offer: an anchor says how its build plays, the others whom they play with. */
+function hint(cat: Catalog, g: GameState, characterId: string, cardId: string): { works?: string } {
+  const def = cat.cards[cardId]!;
+  if (def.pact) {
+    const names = def.pact.map((k) => g.run!.party.flatMap((m) => g.domus.roster.find((c) => c.id === m.characterId && c.classId === k) ?? [])[0]?.name.split(' ')[0] ?? cat.classes[k]?.name ?? k);
+    return { works: `Foedus: binds ${names.join(' and ')}. It ends with the munus.` };
+  }
+  const build = def.anchor ? builds[def.builds?.[0] ?? ''] : undefined;
+  const works = build ? `${build.name}: ${build.text}` : worksWith(cat, g, characterId, cardId);
+  return works ? { works } : {};
 }
 
 export function buildRewardView(cat: Catalog, g: GameState): RewardVM | undefined {
@@ -131,6 +169,8 @@ export function buildRewardView(cat: Catalog, g: GameState): RewardVM | undefine
         cardId: id,
         card: { ...cardVM(cat.cards[id]!, ch.name.split(' ')[0] ?? ch.name), id: `${b.characterId}:${id}` },
         rarity: cat.cards[id]!.rarity.toUpperCase(),
+        ...(cat.cards[id]!.anchor ? { anchor: true } : {}),
+        ...hint(cat, g, b.characterId, id),
       })),
       ...(b.taken ? { taken: b.taken } : {}),
     };

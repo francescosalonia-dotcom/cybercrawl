@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { buildCatalog, loadEncounter } from '@aes/content';
+import { buildCatalog, buildDeck, builds, loadEncounter } from '@aes/content';
 import { createEngine } from '@aes/engine';
 import { fanLayout, CARD_W, HAND_WIDTH } from '../src/app/src/game/layout';
-import { buildInspect } from '../src/app/src/game/present';
+import { buildInspect, buildView } from '../src/app/src/game/present';
 import { cardKeywords, splitTerms } from '../src/app/src/game/keywords';
 
 const cat = buildCatalog();
@@ -49,5 +49,47 @@ describe('planning view', () => {
     const { state } = eng.start(loadEncounter('subura-opening', cat));
     const enemy = Object.values(state.units).find((u) => u.side === 'enemy')!;
     expect(buildInspect(eng, state, enemy.id)).toBeUndefined();
+  });
+});
+
+describe('combos in sight (builds B2)', () => {
+  const start = () => {
+    const enc = loadEncounter('subura-opening', cat);
+    const crew = ['spy', 'tinker', 'dimachaerus'];
+    enc.allies = crew.map((b, i) => ({ unitId: builds[b]!.classId, classId: builds[b]!.classId as never, slot: i + 1, nextAt: i, deck: buildDeck(cat, b) }));
+    const s = structuredClone(eng.start(enc).state);
+    const give = (u: string, ids: string[]) => {
+      s.units[u]!.deck!.hand = ids.map((defId, i) => {
+        s.cards[`${u}.x${i}`] = { id: `${u}.x${i}`, defId, ownerId: u };
+        return `${u}.x${i}`;
+      });
+    };
+    give('speculator', ['speculator.trip-wire', 'speculator.sell-the-file']);
+    give('gladiator', ['gladiator.drag-under', 'gladiator.scutum-up']);
+    return s;
+  };
+  it('a card lights up when its combo holds, on any target or on the chosen one', () => {
+    const s = start();
+    const enemy = Object.values(s.units).filter((u) => u.side === 'enemy');
+    expect(buildView(eng, s, {}).hand.map((c) => c.lit)).toEqual([undefined, undefined]);
+    enemy[0]!.statuses.push({ id: 'marked', stacks: 1 });
+    expect(buildView(eng, s, {}).hand.map((c) => c.lit)).toEqual([undefined, 'combo']);
+    expect(buildView(eng, s, { cardId: 'speculator.x1', targetId: enemy[1]!.id }).hand[1]!.lit).toBeUndefined();
+  });
+  it('choosing a card shows whom it sets up, before it is played', () => {
+    const s = start();
+    const e = Object.values(s.units).find((u) => u.side === 'enemy')!;
+    expect(buildView(eng, s, {}).mates).toEqual({});
+    const vm = buildView(eng, s, { cardId: 'speculator.x0', targetId: e.id });
+    expect(vm.mates.gladiator).toEqual(['gladiator.x0']);
+    expect(vm.confirm!.lines.some((l) => /^Sets up .*Drag Under/.test(l))).toBe(true);
+    expect(buildInspect(eng, s, 'gladiator', vm.mates.gladiator)!.hand.map((c) => c.lit)).toEqual(['combo', undefined]);
+  });
+  it('a Cue shows on the client, on the timeline and on the card it waits for', () => {
+    const s = start();
+    s.units.speculator!.cue = { bonus: [{ op: 'damage', amount: 6 }], fromId: 'faber', cardId: 'faber.keen-edge' };
+    const vm = buildView(eng, s, {});
+    expect(vm.units.find((u) => u.id === 'speculator')!.statuses[0]).toMatchObject({ id: 'cue', text: 'The next attack gets: +6 damage per hit.' });
+    expect(vm.timeline.find((t) => t.unitId === 'speculator')!.cue).toBe(true);
   });
 });

@@ -3,7 +3,7 @@ import { z } from 'zod';
 const tag = z.enum(['blade', 'net', 'med', 'crowd', 'forge', 'shadow']);
 const statusId = z.enum(['marked', 'bleed', 'corrupt', 'overclocked', 'taunt', 'weak', 'exposed', 'empowered', 'riposte', 'challenged']);
 const effectTo = z
-  .enum(['target', 'self', 'allEnemies', 'allAllies', 'otherAllies', 'lowestHpAlly', 'alliesExceptLowestHp', 'nextAlly', 'otherEnemies', 'constructs'])
+  .enum(['target', 'self', 'allEnemies', 'allAllies', 'otherAllies', 'lowestHpAlly', 'alliesExceptLowestHp', 'nextAlly', 'otherEnemies', 'constructs', 'partner'])
   .optional();
 
 const effectBase = { to: effectTo };
@@ -82,6 +82,7 @@ export const cardSchema = z.object({
   needs: z.object({ constructs: z.number().int().min(1).max(2).optional(), clamor: z.number().int().min(1).max(20).optional() }).optional(),
   builds: z.array(z.string()).max(2).optional(),
   anchor: z.boolean().optional(),
+  pact: z.tuple([classId, classId]).optional(),
   strain: z.number().int().min(0).optional(),
   keywords: z.array(keyword),
   duration: z.number().int().min(1).optional(),
@@ -585,6 +586,8 @@ const unitMods = {
   reliefBonus: z.number().int().min(1).optional(),
   delayBonus: z.number().int().min(1).optional(),
   clamorBonus: z.number().int().min(1).optional(),
+  lootBonus: z.number().int().min(1).optional(),
+  doseEase: z.number().int().min(1).optional(),
   poisonBonus: z.number().int().min(1).optional(),
   programBlock: z.number().int().min(1).optional(),
   reviveBonusPct: z.number().int().min(1).max(100).optional(),
@@ -598,6 +601,7 @@ export const talentSchema = z.object({
   id: z.string().regex(/^[a-z]+\.[a-z0-9-]+$/),
   name: z.string().min(1).max(24),
   classId,
+  build: z.string(),
   level: z.union([z.literal(2), z.literal(4), z.literal(6)]),
   text: z.string().min(1),
   stats: z.partialRecord(z.enum(['brawn', 'craft', 'voice', 'streets', 'resolve']), z.number().int()).optional(),

@@ -17,15 +17,15 @@ function house(party: ClassId[]): GameState {
 }
 
 describe('six classes (campaign L21)', () => {
-  it('every class has 25 cards or more, a starter deck of its own Core cards and two talents per level', () => {
+  it('every class has 25 cards or more, a starter deck of its own Core cards and three talents per level', () => {
     for (const cls of Object.values(catalog.classes)) {
       const own = Object.values(catalog.cards).filter((c) => c.classId === cls.id && !c.baseId);
       expect(own.length).toBeGreaterThanOrEqual(25);
       for (const id of cls.starterDeck) expect(catalog.cards[id]?.classId).toBe(cls.id);
       const talents = Object.values(catalog.talents).filter((t) => t.classId === cls.id);
-      expect(talents.filter((t) => t.level === 2).length).toBe(2);
-      expect(talents.filter((t) => t.level === 4).length).toBe(2);
-      expect(talents.filter((t) => t.level === 6).length).toBe(2);
+      expect(talents.filter((t) => t.level === 2).length).toBe(3);
+      expect(talents.filter((t) => t.level === 4).length).toBe(3);
+      expect(talents.filter((t) => t.level === 6).length).toBe(3);
     }
   });
 

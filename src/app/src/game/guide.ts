@@ -2,7 +2,7 @@
  * Lares guidance (plan §3.5): match domain events to authored lines. Pure; never touches game state.
  */
 import type { LaresLine, TutorialLesson, TutorialScene } from '@aes/content';
-import type { CombatState, GameEvent, GameState } from '@aes/engine';
+import type { Catalog, CombatState, GameEvent, GameState } from '@aes/engine';
 
 export interface GuideContext {
   /** Node the event happened in (combat events), if any. */
@@ -47,6 +47,10 @@ export interface SceneContext {
   outcome?: string;
   place?: string;
   settled: boolean;
+  /** Past the Munus Zero (builds B9): only lessons marked `campaign` are given. */
+  campaign?: boolean;
+  /** Reward: the offer holds at least one build anchor. */
+  anchor?: boolean;
   /** First names of the crew by class, for the `{class}` tokens. */
   names: Record<string, string>;
 }
@@ -57,13 +61,14 @@ export interface SceneInput {
   combat?: CombatState;
   finale?: string;
   place?: string;
+  cards?: Catalog['cards'];
 }
 
 /**
  * The guided part of the game: the Munus Zero until it is completed, the Interlude after it and its
- * closing screen. Undefined everywhere else, so the campaign never sees a lesson.
+ * closing screen. In the campaign only the two build lessons (B9) can open, on fights and rewards.
  */
-export function sceneOf({ game, combat, finale, place }: SceneInput): SceneContext | undefined {
+export function sceneOf({ game, combat, finale, place, cards }: SceneInput): SceneContext | undefined {
   if (!game || game.domus.cursus.ended || game.domus.cursus.finished) return undefined;
   const run = game.run;
   const names: Record<string, string> = {};
@@ -71,7 +76,12 @@ export function sceneOf({ game, combat, finale, place }: SceneInput): SceneConte
     names[c.classId] ??= c.name.split(' ')[0] ?? c.name;
   const base = { first: game.profile.lifetime.munusZeroAttempts === 0, piloted: !!run?.presetKit, hand: [], flatline: false, settled: false, names };
   if (finale === 'munus-zero' && !run) return { ...base, scene: 'finale' };
-  if (game.domus.lustrum > 0) return undefined;
+  const campaign = game.domus.lustrum > 0;
+  if (campaign) {
+    const ph = run?.phase;
+    if (ph?.kind === 'reward') return { ...base, campaign, scene: 'reward', anchor: run!.offers[0]?.bundles.some((b) => b.cards.some((id) => cards?.[id]?.anchor)) ?? false };
+    return ph?.kind === 'combat' && combat && !combat.result ? { ...base, campaign, scene: 'combat' } : undefined;
+  }
   if (run) {
     const ph = run.phase;
     switch (ph.kind) {
@@ -110,11 +120,11 @@ export function sceneOf({ game, combat, finale, place }: SceneInput): SceneConte
   return { ...base, scene: place ? 'place' : 'city', ...(place ? { place } : {}), settled: il.kalends !== 'due' };
 }
 
-const KEYS = ['scene', 'node', 'after', 'first', 'piloted', 'active', 'flatline', 'outcome', 'place', 'settled'] as const;
+const KEYS = ['scene', 'node', 'after', 'first', 'piloted', 'active', 'flatline', 'outcome', 'place', 'settled', 'anchor'] as const;
 
 /** Every condition written on the lesson holds (its `on` event aside). */
 export function lessonFits(l: TutorialLesson, ctx: SceneContext): boolean {
-  return KEYS.every((k) => l[k] === undefined || l[k] === ctx[k]) && (!l.hand || ctx.hand.includes(l.hand));
+  return !!l.campaign === !!ctx.campaign && KEYS.every((k) => l[k] === undefined || l[k] === ctx[k]) && (!l.hand || ctx.hand.includes(l.hand));
 }
 
 /** First lesson not given yet that fits the screen; `on` lessons also need their event. */

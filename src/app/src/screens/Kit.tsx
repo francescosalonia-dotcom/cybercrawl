@@ -119,6 +119,24 @@ export function SetupScreen() {
                 ))}
               </div>
             ) : null}
+            {!vm.preset && m.packs.some((p) => p.cards) ? (
+              <div className="kit__packs" role="group" aria-label={`Ready-made kits for ${m.name}`}>
+                <span className="kit__label">PACK FOR</span>
+                {m.packs.map((p) => (
+                  <button
+                    key={p.buildId}
+                    type="button"
+                    className={`kit__chip ${p.on ? 'kit__chip--on' : ''}`}
+                    aria-pressed={p.on}
+                    disabled={!p.cards}
+                    title={p.cards ? p.text : `${p.text} You own no card for it yet.`}
+                    onClick={() => void act({ type: 'packKit', characterId: m.id, buildId: p.buildId }).then((ok) => ok && setPicked(undefined))}
+                  >
+                    {p.name}{p.cards ? ` · ${p.cards}` : ''}
+                  </button>
+                ))}
+              </div>
+            ) : null}
             {!vm.preset ? (
               <div className="kit__collection">
                 <span className="kit__label">COLLECTION</span>
@@ -179,12 +197,13 @@ export function RewardScreen() {
                 {b.cards.map((c, i) => (
                   <div
                     key={c.cardId}
-                    className={`reward__pick ${lit === c.cardId ? 'reward__pick--on' : ''}`}
+                    className={`reward__pick ${lit === c.cardId ? 'reward__pick--on' : ''} ${c.anchor ? 'reward__pick--anchor' : ''}`}
                     onClickCapture={() => !b.taken && setPicks((p) => ({ ...p, [b.characterId]: c.cardId }))}
                   >
                     <CardView c={{ ...c.card, selected: lit === c.cardId }} index={i} readOnly />
                     <span className="reward__rarity">
                       <b className={`rarity rarity--${c.rarity.toLowerCase()}`}>{b.taken === c.cardId ? 'TAKEN' : c.rarity}</b>
+                      {c.works ? <small className="reward__works">{c.works}</small> : null}
                     </span>
                   </div>
                 ))}

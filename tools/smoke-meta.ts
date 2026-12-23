@@ -759,7 +759,12 @@ try {
     if ((await member.locator('.decklist__row').count()) !== 9) fail('the loadout slot should make a 9 card kit');
     await slots.getByRole('button', { name: /^Take out/ }).click();
     await slots.getByRole('button', { name: '2 free slots' }).waitFor();
-    console.log('✓ loadout slots: two at level 5, a card goes in and out');
+    // Builds B9: a ready-made kit goes in with one click, loadout slots included.
+    const pack = member.locator('.kit__packs .kit__chip:not([disabled])').first();
+    await pack.click();
+    await member.locator('.kit__packs .kit__chip--on').waitFor();
+    await page.screenshot({ path: `${OUT}/60-kit-packs.png` });
+    console.log('✓ loadout slots: two at level 5, a card goes in and out, a ready-made kit packs itself');
     await page.goto(`${BASE}?motion=reduced`);
     await page.evaluate(() => indexedDB.deleteDatabase('aes-alienum'));
   }
