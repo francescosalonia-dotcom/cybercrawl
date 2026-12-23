@@ -1,0 +1,124 @@
+{
+  "id": "tiber-data-run",
+  "name": "Data Run · The River Remembers",
+  "kind": "dataRun",
+  "patrons": [
+    "augurum"
+  ],
+  "districts": [
+    "tevere"
+  ],
+  "lustra": [
+    3
+  ],
+  "tier": 3,
+  "fee": [
+    1050,
+    1450
+  ],
+  "risk": 2,
+  "pitch": "Something under the river answers in old voices. Record it.",
+  "party": [],
+  "contract": {
+    "denars": 1500,
+    "xp": 55
+  },
+  "background": "bg.tevere",
+  "generate": {
+    "acts": 3,
+    "cols": 3,
+    "lanes": [
+      2,
+      3
+    ],
+    "weights": {
+      "combat": 29,
+      "elite": 12,
+      "event": 12,
+      "curio": 16,
+      "market": 8,
+      "ferrer": 6,
+      "latibulum": 6
+    },
+    "pools": [
+      {
+        "act": 1,
+        "encounters": [
+          "c1-tiber-landing",
+          "c1-wet-servers",
+          "c1-ferry-queue"
+        ],
+        "elites": []
+      },
+      {
+        "act": 2,
+        "encounters": [
+          "c2-two-faces",
+          "c2-last-rites",
+          "c2-quiet-vault"
+        ],
+        "elites": [
+          "ce-river-surgery",
+          "ce-hierophant"
+        ]
+      },
+      {
+        "act": 3,
+        "encounters": [
+          "c3-drowned-forum",
+          "c3-choir-of-dis",
+          "c3-ossuary"
+        ],
+        "elites": [
+          "ce-river-surgery",
+          "ce-hierophant"
+        ]
+      }
+    ],
+    "events": [
+      "black-water",
+      "server-barge",
+      "fishing-boy",
+      "bridge-tax",
+      "singing-cable",
+      "quiet-tax",
+      "wounded-courier",
+      "daemon-graffiti",
+      "chrome-dealer",
+      "aqueduct-leak",
+      "old-scar"
+    ],
+    "rewards": [
+      "mz-n2",
+      "mz-n5",
+      "mz-n6"
+    ],
+    "target": {
+      "encounter": "ce-river-surgery",
+      "reward": "mz-n6",
+      "label": "The River Surgeon"
+    },
+    "loot": {
+      "combat": {
+        "denars": 25,
+        "components": 1
+      },
+      "elite": {
+        "denars": 100,
+        "components": 2
+      },
+      "target": {
+        "denars": 190,
+        "components": 3
+      }
+    },
+    "curios": [
+      "drowned-shrine",
+      "cable-loom",
+      "sealed-aqueduct-terminal",
+      "vigiles-lockbox",
+      "street-shrine",
+      "numinet-ghost"
+    ]
+  }
+}

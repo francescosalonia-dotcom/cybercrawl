@@ -1965,6 +1965,29 @@
    "notes": "Patron seal on the Tablinum contract board (Honores M1), shown at 96 px in a circle. Until delivered the board draws the patron's initials in a dashed circle."
   },
   {
+   "key": "icon.patron.cults",
+   "file": "icons/patron-cults.png",
+   "group": "Icon",
+   "subject": "The Mystery Cults, brokers of the dead: a poppy head grown from a wax ancestor mask with one cable in the mouth, wax seal. Rome/cyber ≈ 45/55. No text, no letters.",
+   "size": [
+    256,
+    256
+   ],
+   "ratio": "1:1",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "front, centred",
+   "anchor": "centre",
+   "states": [
+    "default"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Patron seal on the Tablinum contract board (Honores M10, REQ-070), shown at 96 px in a circle. Until delivered the board draws the patron's initials in a dashed circle."
+  },
+  {
    "key": "bg.damnatio",
    "file": "environments/damnatio.webp",
    "group": "Background",
