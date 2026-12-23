@@ -1,6 +1,6 @@
 # AES ALIENUM · memoria del progetto
 
-Deckbuilding roguelite tattico, Roma cyberpunk 2111. Il giocatore è il capofamiglia (Decima Vettia) che manda tre clienti a combattere per pagare un debito. Documenti di riferimento: `docs/GDD-v01.md` (meccaniche, fonte principale), `docs/ART.md` (identità visiva v0.2, fonte principale per l'arte), `docs/INTERFACE.md` (confine motore/UI), `docs/DECISIONS.md` (registro decisioni e incongruenze), `docs/PLAN.md` (piano e stato), `docs/HONORES-PLAN.md` (Fase 4 Honores: Lustra II–III, finali, Endless; fette M0–M21).
+Deckbuilding roguelite tattico, Roma cyberpunk 2111. Il giocatore è il capofamiglia (Decima Vettia) che manda tre clienti a combattere per pagare un debito. Documenti di riferimento: `docs/GDD-v01.md` (meccaniche, fonte principale), `docs/ART.md` (identità visiva v0.2, fonte principale per l'arte), `docs/INTERFACE.md` (confine motore/UI), `docs/DECISIONS.md` (registro decisioni e incongruenze), `docs/PLAN.md` (piano e stato), `docs/HONORES-PLAN.md` (Fase 4 Honores: Lustra II–III, finali, Endless; fette M0–M21), `docs/BUILDS-PLAN.md` (build delle classi e sinergie di squadra; fette B0–B11).
 
 ## Stato
 
