@@ -74,5 +74,9 @@
   {"id": "steward.bell", "name": "Ring the Bell", "label": "Bell: a hound comes", "kind": "summon", "target": "self", "delay": 4, "effects": [{"op": "summon", "enemyId": "garden-hound", "count": 1}]},
   {"id": "steward.remedy", "name": "House Remedy", "label": "Remedy: heal 7 all", "kind": "defend", "target": "allEnemies", "delay": 4, "effects": [{"op": "heal", "amount": 7}]},
   {"id": "steward.cane", "name": "Cane", "label": "Cane 25 · Exposed", "kind": "attack", "target": "randomAlly", "delay": 4, "effects": [{"op": "damage", "amount": 25}, {"op": "status", "status": "exposed", "stacks": 1, "duration": 4}]},
-  {"id": "steward.cast-out", "name": "Cast Out", "label": "Cast Out 40", "kind": "attack", "target": "lowestHpAlly", "delay": 5, "heavy": true, "effects": [{"op": "damage", "amount": 40}]}
+  {"id": "steward.cast-out", "name": "Cast Out", "label": "Cast Out 40", "kind": "attack", "target": "lowestHpAlly", "delay": 5, "heavy": true, "effects": [{"op": "damage", "amount": 40}]},
+  {"id": "lucan.rod", "name": "Rod of Office", "label": "Rod 20 · Exposed", "kind": "attack", "target": "randomAlly", "delay": 4, "effects": [{"op": "damage", "amount": 20}, {"op": "status", "status": "exposed", "stacks": 1, "duration": 6}]},
+  {"id": "lucan.sentence", "name": "Sentence", "label": "Sentence 30", "kind": "attack", "target": "lowestHpAlly", "delay": 5, "heavy": true, "effects": [{"op": "damage", "amount": 30}]},
+  {"id": "lucan.roll-call", "name": "Roll Call", "label": "Roll Call: 8 all · Weak", "kind": "attack", "target": "allAllies", "delay": 4, "effects": [{"op": "damage", "amount": 8}, {"op": "status", "status": "weak", "stacks": 1, "duration": 6}]},
+  {"id": "lucan.guard", "name": "Call the Guard", "label": "Call the Praetorians", "kind": "summon", "target": "self", "delay": 6, "effects": [{"op": "summon", "enemyId": "praetorian-guard", "count": 2, "hpPct": 50}]}
 ]

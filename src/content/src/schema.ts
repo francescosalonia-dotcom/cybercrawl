@@ -115,6 +115,8 @@ export const fieldRuleSchema = z.object({
   name: z.string().min(1).max(24),
   text: z.string().min(1).max(80),
   tagCost: z.object({ tag, amount: z.number().int().min(1) }).optional(),
+  curfew: z.object({ tempo: z.number().int().min(1), exposedFor: z.number().int().min(1) }).optional(),
+  drawLess: z.number().int().min(1).max(3).optional(),
 });
 
 export const programSchema = z.object({
@@ -156,6 +158,7 @@ export const encounterSchema = z.object({
   background: z.string().optional(),
   scriptedScar: z.string().optional(),
   crowdVote: z.object({ unitId: z.string(), every: z.number().int().min(4) }).optional(),
+  standingOrders: z.object({ unitId: z.string(), first: z.number().int().min(1), every: z.number().int().min(4), rules: z.array(z.string()).min(1) }).optional(),
   allies: z
     .array(
       z.object({
@@ -232,7 +235,7 @@ export const munusSchema = z.object({
   kind: z.enum(['raid', 'retrieval', 'dataRun', 'spectacle', 'culling', 'tutorial', 'boss', 'final']),
   patrons: z.array(faction).min(1).optional(),
   districts: z.array(z.string().regex(/^[a-z][a-z0-9-]*$/)).min(1).optional(),
-  lustra: z.array(z.union([z.literal(1), z.literal(2), z.literal(3)])).min(1).optional(),
+  lustra: z.array(z.union([z.literal(1), z.literal(2), z.literal(3)])).optional(),
   tier: z.union([z.literal(1), z.literal(2), z.literal(3)]).optional(),
   conditions: z.array(eventConditionSchemaRef()).optional(),
   fee: z.tuple([z.number().int().min(0), z.number().int().min(0)]).refine(([a, b]) => a <= b, 'fee: min ≤ max').optional(),

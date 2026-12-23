@@ -33,6 +33,7 @@ import ostiaDataRun from './data/munera/ostia-data-run.json';
 import suburaSpectacle from './data/munera/subura-spectacle.json';
 import ludusGate from './data/munera/ludus-gate.json';
 import theLudus from './data/munera/the-ludus.json';
+import thePrefecture from './data/munera/the-prefecture.json';
 import bossEncounters from './data/encounters/bosses.json';
 import itemsData from './data/items.json';
 import curiosData from './data/curios.json';
@@ -200,7 +201,7 @@ export function buildCatalog(): Catalog {
     if (cat.encounters[enc.id]) throw new Error(`Duplicate encounter id: ${enc.id}`);
     cat.encounters[enc.id] = enc;
   }
-  for (const raw of [munusZero, streetJob, ostiaRetrieval, suburaCulling, ostiaDataRun, suburaSpectacle, campusRaid, campusSpectacle, hillsRetrieval, hillsDataRun, hillsCulling, ludusGate, theLudus, lastGate]) {
+  for (const raw of [munusZero, streetJob, ostiaRetrieval, suburaCulling, ostiaDataRun, suburaSpectacle, campusRaid, campusSpectacle, hillsRetrieval, hillsDataRun, hillsCulling, ludusGate, theLudus, thePrefecture, lastGate]) {
     const m = munusSchema.parse(raw) as MunusDef;
     if (cat.munera[m.id]) throw new Error(`Duplicate munus id: ${m.id}`);
     if (m.generate) {
@@ -249,6 +250,7 @@ export function parseEncounter(raw: unknown, cat: Catalog): EncounterDef {
     if (!cat.enemies[e.enemyId]) throw new Error(`encounter ${enc.id}: unknown enemy ${e.enemyId}`);
     if (e.firstIntent && !cat.intents[e.firstIntent]) throw new Error(`encounter ${enc.id}: unknown intent ${e.firstIntent}`);
   }
+  for (const r of enc.standingOrders?.rules ?? []) if (!cat.rules[r]) throw new Error(`encounter ${enc.id}: unknown rule ${r}`);
   if (enc.scriptedScar && !cat.scars.includes(enc.scriptedScar)) throw new Error(`encounter ${enc.id}: unknown scar ${enc.scriptedScar}`);
   return enc;
 }

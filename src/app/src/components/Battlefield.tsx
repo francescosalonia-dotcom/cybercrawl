@@ -355,7 +355,7 @@ export function Battlefield({ vm, background }: { vm: ViewModel; background?: st
       ) : null}
       {vm.waitingOn ? (
         <div className="waiting" role="status">
-          <span>{vm.waitingOn.kind === 'toll' ? 'TOLL' : vm.waitingOn.kind === 'vote' ? 'CROWD' : vm.waitingOn.kind === 'construct' ? 'CONSTRUCT' : 'ENEMY'}</span> {vm.waitingOn.name.toUpperCase()} · {vm.waitingOn.label}
+          <span>{vm.waitingOn.kind === 'toll' ? 'TOLL' : vm.waitingOn.kind === 'vote' ? 'CROWD' : vm.waitingOn.kind === 'order' ? 'ORDER' : vm.waitingOn.kind === 'construct' ? 'CONSTRUCT' : 'ENEMY'}</span> {vm.waitingOn.name.toUpperCase()} · {vm.waitingOn.label}
         </div>
       ) : null}
     </section>

@@ -6,7 +6,7 @@ export {
   reduce,
   cardPlayability,
   effectiveCost,
-  ruleSurcharge,
+  ruleSurcharge, nextOrder,
   peekNext,
   isUp,
   alliesOf,

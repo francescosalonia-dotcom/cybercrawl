@@ -202,6 +202,10 @@ export interface FieldRuleDef {
   text: string;
   /** Cards with this tag cost this much more Tempo. */
   tagCost?: { tag: Tag; amount: number };
+  /** Honores M7 (Curfew): a client who ends a turn having spent more Tempo than this is Exposed. */
+  curfew?: { tempo: number; exposedFor: number };
+  /** Honores M7 (Silence): every new hand draws this many cards less. */
+  drawLess?: number;
 }
 
 /** A rule in force now: its def copied in, so the state stays self-contained. */
@@ -390,6 +394,8 @@ export interface EncounterDef {
   boons?: CombatBoons;
   /** Campaign L16: the crowd votes on this enemy every N ticks. */
   crowdVote?: { unitId: Id; every: number };
+  /** Honores M7: this enemy proclaims a rule (Standing Order) at tick `first`, then every `every` ticks, in rotation. */
+  standingOrders?: { unitId: Id; first: number; every: number; rules: Id[] };
   /** Honores M0: enemy HP and damage multiplier (contracts replayed in a later Lustrum). Absent = 1. */
   enemyScale?: number;
 }
@@ -539,6 +545,8 @@ export interface CombatState {
   loot?: number;
   /** Campaign L16: the crowd votes on a boss every `every` ticks (GDD §11.4). */
   crowd?: { unitId: Id; every: number; nextAt: number };
+  /** Honores M7: the Prefect's Standing Orders; `index` is the next one in the rotation. */
+  orders?: { unitId: Id; every: number; nextAt: number; rules: Id[]; index: number };
   scriptedScar?: Id;
   /** Honores M0: enemy HP and damage multiplier. Absent = 1. */
   enemyScale?: number;

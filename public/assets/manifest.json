@@ -5241,6 +5241,57 @@
    "status": "missing",
    "placeholder": null,
    "notes": "Combat backdrop for a district (Honores M4, REQ-065). Until delivered the fight uses plain dark paper."
+  },
+  {
+   "key": "unit.lucan",
+   "file": "characters/lucan-idle.png",
+   "group": "Unit",
+   "subject": "Prefect Lucan (boss of Lustrum II): tall, thin, immaculate Prefect of the Vigiles in a black toga over a ceremonial exoskeleton, high collar like a tribunal, iron rod of office with a sulfur tip, a ledger chained to his wrist. Cold, patient face. Bigger than any elite. No readable text. Rome/cyber ≈ 45/55.",
+   "size": [
+    960,
+    1280
+   ],
+   "ratio": "3:4 canvas",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "faces left (toward party)",
+   "anchor": "bottom-centre at the feet (x 50%, y 100%); feet touch the bottom edge; same scale for all units (adult human ≈ 1150 px tall)",
+   "states": [
+    "idle (P1)",
+    "attack (P2)",
+    "hit (P2)",
+    "flatline/down (P2)"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Request REQ-066 in art/REQUESTS.md (Honores M7). Ship art/*.runtime.json entry \"lucan.idle\"; the game switches automatically.",
+   "runtime": "lucan.idle",
+   "standIn": "optio.idle"
+  },
+  {
+   "key": "bg.prefecture",
+   "file": "environments/prefecture.webp",
+   "group": "Background",
+   "subject": "The Prefecture's tribunal hall at night: tall travertine hall with rain falling through an open oculus, empty raised judge's bench, walls of filing drawers with server lights, iron railings, one sulfur lamp over the dock. Empty, no figures, no text. Rome/cyber ≈ 45/55.",
+   "size": [
+    3840,
+    1600
+   ],
+   "ratio": "2.4:1",
+   "format": "WebP or PNG, opaque",
+   "alpha": false,
+   "orientation": "Panoramic combat backdrop, same horizon and floor line as bg.subura-causeway",
+   "anchor": "centre",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Boss backdrop (Honores M7, REQ-067). Until delivered the fight uses plain dark paper."
   }
  ]
 }

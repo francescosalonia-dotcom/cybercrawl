@@ -13,6 +13,7 @@ import type {
   Effect,
   EncounterDef,
   FieldRule,
+  FieldRuleDef,
   GameEvent,
   Id,
   IntentDef,
@@ -188,6 +189,10 @@ export function createCombat(cat: Catalog, enc: EncounterDef): ReduceResult {
   for (const e of enc.enemies) s.units[e.unitId] = makeEnemy(cat, e, enc.enemyScale);
   // Campaign L16: the crowd votes on the boss every N ticks.
   if (enc.crowdVote) s.crowd = { unitId: enc.crowdVote.unitId, every: enc.crowdVote.every, nextAt: enc.crowdVote.every };
+  if (enc.standingOrders) {
+    const { unitId, every, first, rules } = enc.standingOrders;
+    s.orders = { unitId, every, nextAt: first, rules: [...rules], index: 0 };
+  }
   emit(c, 'CombatStarted', { encounterId: enc.id });
   // Votives (campaign L6): combatStart effects, each ally as caster and target.
   for (const vid of s.votives ?? []) {
@@ -265,6 +270,7 @@ export function reduce(cat: Catalog, state: CombatState, action: CombatAction): 
       if (next.kind === 'enemy') enemyTurn(c, c.s.units[next.unitId] as Unit);
       else if (next.kind === 'toll') tollReached(c, c.s.units[next.unitId] as Unit);
       else if (next.kind === 'vote') crowdVote(c);
+      else if (next.kind === 'order') proclaim(c);
       else if (next.kind === 'construct') constructTurn(c, c.s.units[next.unitId] as Unit);
       break;
     }
@@ -280,12 +286,12 @@ export function reduce(cat: Catalog, state: CombatState, action: CombatAction): 
 /* ================================================================== */
 
 export interface NextEntry {
-  kind: 'ally' | 'construct' | 'enemy' | 'toll' | 'vote';
+  kind: 'ally' | 'construct' | 'enemy' | 'toll' | 'vote' | 'order';
   unitId: Id;
   tick: number;
 }
 
-const KIND_ORDER = { ally: 0, construct: 1, enemy: 2, toll: 3, vote: 4 } as const;
+const KIND_ORDER = { ally: 0, construct: 1, enemy: 2, toll: 3, vote: 4, order: 5 } as const;
 
 export function compareEntries(
   a: { kind: NextEntry['kind']; tick: number; slot: number },
@@ -307,6 +313,7 @@ export function peekNext(s: CombatState): NextEntry | undefined {
   }
   // L16: the crowd's vote is an entry of its own on the timeline.
   if (s.crowd && s.units[s.crowd.unitId] && isUp(s.units[s.crowd.unitId]!)) items.push({ kind: 'vote', unitId: s.crowd.unitId, tick: s.crowd.nextAt, slot: 99 });
+  if (s.orders && s.units[s.orders.unitId] && isUp(s.units[s.orders.unitId]!)) items.push({ kind: 'order', unitId: s.orders.unitId, tick: s.orders.nextAt, slot: 99 });
   items.sort(compareEntries);
   const first = items[0];
   return first ? { kind: first.kind, unitId: first.unitId, tick: first.tick } : undefined;
@@ -330,6 +337,48 @@ function endRules(c: Ctx, over: (r: FieldRule) => boolean): void {
   c.s.rules = c.s.rules.filter((r) => !over(r));
   if (!c.s.rules.length) delete c.s.rules;
   for (const r of gone) emit(c, 'RuleEnded', { rule: r.id, name: r.name });
+}
+
+function imposeRule(c: Ctx, src: Unit | undefined, ruleId: Id, duration: number): void {
+  const def = c.cat.rules[ruleId];
+  if (!def) return;
+  const expiresAt = c.s.tick + duration;
+  c.s.rules = [...(c.s.rules ?? []).filter((r) => r.id !== def.id), { ...structuredClone(def), ...(src ? { sourceId: src.id } : {}), expiresAt }];
+  emit(c, 'RuleImposed', { rule: def.id, name: def.name, text: def.text, unitId: src?.id, expiresAt });
+}
+
+/** The Standing Order an enemy proclaims next, if it still stands. */
+export function nextOrder(cat: Catalog, s: CombatState): FieldRuleDef | undefined {
+  const o = s.orders;
+  return o && s.units[o.unitId] && isUp(s.units[o.unitId]!) ? cat.rules[o.rules[o.index % o.rules.length]!] : undefined;
+}
+
+/** Honores M7: the Prefect proclaims a Standing Order; it holds until the next one. */
+function proclaim(c: Ctx): void {
+  const o = c.s.orders!;
+  setTick(c, o.nextAt);
+  const src = c.s.units[o.unitId];
+  if (!src || !isUp(src)) {
+    delete c.s.orders;
+    return;
+  }
+  imposeRule(c, src, o.rules[o.index % o.rules.length]!, o.every);
+  o.index += 1;
+  o.nextAt += o.every;
+}
+
+/** Interrupting his heavy gesture: the order in force falls; with none in force, the next one is never read. */
+function silenceOrders(c: Ctx, t: Unit): void {
+  const o = c.s.orders;
+  if (!o || o.unitId !== t.id) return;
+  if (c.s.rules?.some((r) => r.sourceId === t.id)) {
+    endRules(c, (r) => r.sourceId === t.id);
+    return;
+  }
+  const skipped = c.cat.rules[o.rules[o.index % o.rules.length]!];
+  o.index += 1;
+  o.nextAt += o.every;
+  emit(c, 'OrderCancelled', { unitId: t.id, rule: skipped?.id, name: skipped?.name, nextAt: o.nextAt });
 }
 
 function setTick(c: Ctx, t: number): void {
@@ -423,9 +472,11 @@ function endTurnInternal(c: Ctx): void {
     u.deck.hand = keep;
   }
   c.s.active = undefined;
+  // Honores M7: the Curfew catches whoever did too much this turn.
+  for (const r of c.s.rules ?? []) if (r.curfew && a.tempoSpent > r.curfew.tempo && isUp(u)) addStatus(c, u, 'exposed', 1, r.curfew.exposedFor);
   emit(c, 'TurnEnded', { unitId: u.id, tempoSpent: a.tempoSpent, nextAt: u.nextAt });
   // Discard, then draw the next hand right away: it stays visible until the unit acts again.
-  if (u.deck && !u.flatline && !u.dead) drawCards(c, u, handDrawCount(u));
+  if (u.deck && !u.flatline && !u.dead) drawCards(c, u, handDrawCount(u, c.s.rules));
   if (u.furor) {
     u.furor.turnsLeft -= 1;
     if (u.furor.turnsLeft <= 0) {
@@ -728,11 +779,12 @@ export function cardPlayability(
 }
 
 /** Cards drawn for a new hand (§5.2), adjusted by Rattled / Lucid at the moment of drawing. */
-function handDrawCount(u: Unit): number {
+function handDrawCount(u: Unit, rules?: FieldRule[]): number {
   let n: number = RULES.handSize;
   if (u.afflictions.includes('rattled')) n -= 1;
   if (u.virtues.includes('lucid')) n += 1;
-  return n;
+  for (const r of rules ?? []) n -= r.drawLess ?? 0;
+  return Math.max(1, n);
 }
 
 function drawCards(c: Ctx, u: Unit, n: number): void {
@@ -1073,14 +1125,9 @@ function applyEffectTo(c: Ctx, src: Unit | undefined, targets: Unit[], eff: Effe
       c.s.loot = (c.s.loot ?? 0) + eff.denars;
       emit(c, 'LootPocketed', { unitId: src?.id, denars: eff.denars, total: c.s.loot });
       break;
-    case 'rule': {
-      const def = c.cat.rules[eff.rule];
-      if (!def) break;
-      const expiresAt = c.s.tick + eff.duration;
-      c.s.rules = [...(c.s.rules ?? []).filter((r) => r.id !== def.id), { ...structuredClone(def), ...(src ? { sourceId: src.id } : {}), expiresAt }];
-      emit(c, 'RuleImposed', { rule: def.id, name: def.name, text: def.text, unitId: src?.id, expiresAt });
+    case 'rule':
+      imposeRule(c, src, eff.rule, eff.duration);
       break;
-    }
     case 'muster':
       for (const e of enemiesOf(c.s)) if (isUp(e) && e.id !== src?.id) e.nextAt = Math.min(e.nextAt, c.s.tick + 1);
       emit(c, 'Mustered', { unitId: src?.id, tick: c.s.tick + 1 });
@@ -1336,6 +1383,7 @@ function interruptUnit(c: Ctx, t: Unit): void {
   emit(c, 'IntentInterrupted', { unitId: t.id, cancelled: cur.id, next: nextId, resolveAt: t.nextAt });
   const actor = c.s.active ? c.s.units[c.s.active.unitId] : undefined;
   changeClamor(c, RULES.clamorInterrupt + (actor?.traits?.includes('showman') ? RULES.clamorShowman : 0), 'interrupt');
+  silenceOrders(c, t);
   selectIntentTarget(c, t);
 }
 

@@ -20,6 +20,7 @@ button { font: inherit; color: inherit; }
 .rules { position: absolute; top: calc(100% + 8px); left: 480px; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; z-index: 3; }
 .rules li { display: flex; align-items: center; gap: 8px; white-space: nowrap; padding: 6px 12px; background: var(--aes-ink); border: 1px solid var(--aes-sulfur); color: var(--aes-paper); font: 500 16px var(--aes-body); }
 .rules b { color: var(--aes-sulfur); }
+.rules em { color: var(--aes-sulfur); font-style: normal; }
 .rules span { font: 600 14px var(--aes-data); }
 .timeline__tick { width: 92px; display: flex; flex-direction: column; justify-content: center; color: var(--aes-sulfur); font-family: var(--aes-data); }
 .timeline__tick span { font-size: 15px; letter-spacing: .08em; }
