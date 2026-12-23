@@ -144,6 +144,8 @@ export const enemySchema = z.object({
   art: z.string().optional(),
   boss: z.boolean().optional(),
   phases: z.array(z.object({ belowPct: z.number().int().min(1).max(99), pattern: z.array(z.string()).min(1), line: z.string().optional() })).optional(),
+  ward: z.number().int().min(1).max(90).optional(),
+  alone: z.object({ pattern: z.array(z.string()).min(1), line: z.string().optional() }).optional(),
   flatlineHeal: z.number().int().min(1).optional(),
   shadeCard: z.string().optional(),
 });

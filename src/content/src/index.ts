@@ -52,6 +52,7 @@ import longScenes from './data/domus/scenes.json';
 import lastGate from './data/munera/last-gate.json';
 import consulSeat from './data/munera/consul-seat.json';
 import burningLedgers from './data/munera/burning-ledgers.json';
+import purpleNight from './data/munera/purple-night.json';
 import endingsData from './data/endings.json';
 import campusRaid from './data/munera/campus-raid.json';
 import campusSpectacle from './data/munera/campus-spectacle.json';
@@ -219,7 +220,7 @@ export function buildCatalog(): Catalog {
     if (cat.encounters[enc.id]) throw new Error(`Duplicate encounter id: ${enc.id}`);
     cat.encounters[enc.id] = enc;
   }
-  for (const raw of [munusZero, streetJob, ostiaRetrieval, suburaCulling, ostiaDataRun, suburaSpectacle, campusRaid, campusSpectacle, hillsRetrieval, hillsDataRun, hillsCulling, tiberDataRun, tiberCulling, catacombRetrieval, hillsRaid, hillsSpectacle, ludusGate, theLudus, thePrefecture, lastGate, consulSeat, burningLedgers]) {
+  for (const raw of [munusZero, streetJob, ostiaRetrieval, suburaCulling, ostiaDataRun, suburaSpectacle, campusRaid, campusSpectacle, hillsRetrieval, hillsDataRun, hillsCulling, tiberDataRun, tiberCulling, catacombRetrieval, hillsRaid, hillsSpectacle, ludusGate, theLudus, thePrefecture, lastGate, consulSeat, burningLedgers, purpleNight]) {
     const m = munusSchema.parse(raw) as MunusDef;
     if (cat.munera[m.id]) throw new Error(`Duplicate munus id: ${m.id}`);
     if (m.generate) {

@@ -17,7 +17,7 @@ import {
   type Preview,
   type StatusId,
   type TimelineEntry,
-  type Unit, cardLit, crewSight, intentLabel, upcomingIntents } from '@aes/engine';
+  type Unit, cardLit, crewSight, intentLabel, upcomingIntents, wardOf } from '@aes/engine';
 import { builds } from '@aes/content';
 import type { Engine } from './engine';
 
@@ -32,7 +32,7 @@ export interface Selection {
 
 export interface StatusVM {
   /** A status, or what the builds hang on a client (B2): their Stance, the Cue waiting for them. */
-  id: StatusId | 'stance' | 'cue';
+  id: StatusId | 'stance' | 'cue' | 'ward';
   label: string;
   value: string;
   title: string;
@@ -183,6 +183,8 @@ function statusVMs(cat: Catalog, s: CombatState, u: Unit): StatusVM[] {
   const stance = u.stance ? cat.stances[u.stance.id] : undefined;
   if (stance) extra.push({ id: 'stance', label: stance.name, value: '', title: `Stance: ${stance.name}`, text: stance.text });
   if (u.cue) extra.push({ id: 'cue', label: 'Cue', value: '', title: `Cue from ${s.units[u.cue.fromId]?.name ?? ''}`, text: cueText(u) });
+  const ward = wardOf(cat, s, u);
+  if (ward) extra.push({ id: 'ward', label: 'Guarded', value: '', title: 'Guarded', text: `While a guard stands, hits on this enemy deal ${ward}% less. Bleed and Corrupt go through.` });
   return [...extra, ...u.statuses.map((st) => {
     const timed = st.expiresAt !== undefined;
     // Riposte says how hard it bites and for how long; a challenge has no number.
@@ -615,6 +617,8 @@ export function logLine(cat: Catalog, s: CombatState, e: GameEvent): string | nu
       return `${n(p.unitId)} slips away${Number(p.denars) ? ` with ${p.denars} denars` : ''}.`;
     case 'EnemyRaised':
       return `${n(p.unitId)} gets up again.`;
+    case 'Warded':
+      return `The guards take ${p.amount} for ${n(p.unitId)}.`;
     case 'BossPhase':
       return p.line ? String(p.line) : `${n(p.unitId)} changes tactics.`;
     case 'EnemySummoned':

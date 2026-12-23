@@ -1303,6 +1303,7 @@ function applyEffectTo(c: Ctx, src: Unit | undefined, targets: Unit[], eff: Effe
       delete src.intent;
       endDuel(c, src);
       endRules(c, (r) => r.sourceId === src.id);
+      checkAlone(c);
       checkEnd(c);
       break;
     case 'raise':
@@ -1548,6 +1549,13 @@ function dealHit(c: Ctx, src: Unit | undefined, t: Unit, base: number, meta: Eff
   if (meta.furor) mult *= RULES.furorDamageMultiplier;
   if (hasStatus(t, 'exposed')) mult *= RULES.exposedMultiplier;
   dmg = Math.floor(dmg * mult);
+  // Honores M14: the guards step in front of whoever they protect.
+  const ward = wardOf(c.cat, c.s, t);
+  if (ward) {
+    const kept = Math.floor((dmg * (100 - ward)) / 100);
+    if (kept < dmg) emit(c, 'Warded', { unitId: t.id, amount: dmg - kept });
+    dmg = kept;
+  }
   if (meta.fromEnemy && t.side === 'ally') {
     for (const p of c.s.programs) {
       const red = c.cat.programs[p.programId]?.firstEnemyHitReduction;
@@ -1607,6 +1615,7 @@ function onZeroHp(c: Ctx, t: Unit): void {
     endDuel(c, t);
     endRules(c, (r) => r.sourceId === t.id);
     changeClamor(c, RULES.clamorKill, 'kill');
+    checkAlone(c);
   } else {
     flatline(c, t);
   }
@@ -1955,6 +1964,25 @@ function checkPhase(c: Ctx, u: Unit): void {
   emit(c, 'BossPhase', { unitId: u.id, phase: u.phase, intentId: next.pattern[0], line: next.line });
   selectIntentTarget(c, u);
   checkPhase(c, u);
+}
+
+/** Honores M14: share of a hit an enemy's guards take off now (0 = nobody covers it). */
+export function wardOf(cat: Catalog, s: CombatState, u: Unit): number {
+  const ward = u.side === 'enemy' ? cat.enemies[u.defId]?.ward : undefined;
+  return ward && enemiesOf(s).some((e) => e.id !== u.id && isUp(e)) ? ward : 0;
+}
+
+/** Honores M14: the last guard is gone, the one they covered draws its own sword. */
+function checkAlone(c: Ctx): void {
+  const up = enemiesOf(c.s).filter(isUp);
+  const u = up[0];
+  const next = u && up.length === 1 && !u.alone ? c.cat.enemies[u.defId]?.alone : undefined;
+  if (!u || !next) return;
+  u.alone = true;
+  u.pattern = next.pattern.slice();
+  u.intent = { intentId: next.pattern[0]!, patternIndex: 0 };
+  emit(c, 'BossPhase', { unitId: u.id, phase: 'alone', intentId: next.pattern[0], line: next.line });
+  selectIntentTarget(c, u);
 }
 
 /** Summon (L16): new enemies join after the last slot, acting two ticks from now. */

@@ -266,6 +266,10 @@ export interface EnemyDef {
   boss?: boolean;
   /** Campaign L16: below this share of max HP the enemy switches to a new pattern, starting from its first intent. */
   phases?: Array<{ belowPct: number; pattern: Id[]; line?: string }>;
+  /** Honores M14: while another enemy stands, hits on this one deal this much less (%). Bleed and Corrupt do not care. */
+  ward?: number;
+  /** Honores M14: once no other enemy stands, it takes this pattern at once. */
+  alone?: { pattern: Id[]; line?: string };
   /** Honores M9: heals this much whenever a client Flatlines (Acolyte of Dis). */
   flatlineHeal?: number;
   /** Honores M9: wears one of the house's dead; this card is played when the house has none. */
@@ -643,6 +647,8 @@ export interface Unit {
   /** Campaign L16: the pattern of the enemy's current phase (default: its def's), and which phase. */
   pattern?: Id[];
   phase?: number;
+  /** Honores M14: its guards fell and it already fights alone. */
+  alone?: boolean;
   lastDelayedAt?: Tick;
   /** Builds B1. */
   cue?: CueState;

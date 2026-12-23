@@ -1,0 +1,124 @@
+{
+  "id": "purple-night",
+  "name": "Final · The Purple Night",
+  "kind": "final",
+  "patrons": [
+    "legio"
+  ],
+  "districts": [
+    "colli"
+  ],
+  "lustra": [
+    3
+  ],
+  "tier": 3,
+  "fee": [
+    0,
+    0
+  ],
+  "risk": 3,
+  "pitch": "Rome still has an emperor. Rufus wants that corrected by morning.",
+  "party": [],
+  "contract": {
+    "denars": 0,
+    "xp": 0
+  },
+  "background": "bg.colli",
+  "generate": {
+    "acts": 3,
+    "cols": 3,
+    "lanes": [
+      2,
+      3
+    ],
+    "weights": {
+      "combat": 37,
+      "elite": 12,
+      "event": 12,
+      "curio": 8,
+      "market": 8,
+      "ferrer": 6,
+      "latibulum": 6
+    },
+    "pools": [
+      {
+        "act": 1,
+        "encounters": [
+          "c1-hill-clinic",
+          "c1-bone-market",
+          "c1-tiber-landing"
+        ],
+        "elites": []
+      },
+      {
+        "act": 2,
+        "encounters": [
+          "c2-quiet-vault",
+          "c2-night-ward",
+          "p2-siege-drill"
+        ],
+        "elites": [
+          "ce-operating-theatre",
+          "pe-siege-tribune"
+        ]
+      },
+      {
+        "act": 3,
+        "encounters": [
+          "c3-private-temple",
+          "p3-shield-line",
+          "p3-battery"
+        ],
+        "elites": [
+          "ce-operating-theatre",
+          "pe-siege-tribune"
+        ]
+      }
+    ],
+    "events": [
+      "servants-door",
+      "notary-cart",
+      "hunting-party",
+      "funeral-masks",
+      "deserter",
+      "quiet-tax",
+      "wounded-courier",
+      "daemon-graffiti",
+      "chrome-dealer",
+      "aqueduct-leak",
+      "old-scar"
+    ],
+    "rewards": [
+      "mz-n2",
+      "mz-n5",
+      "mz-n6"
+    ],
+    "target": {
+      "encounter": "palatine-galerian",
+      "reward": "mz-n6",
+      "label": "Emperor Galerian"
+    },
+    "loot": {
+      "combat": {
+        "denars": 25,
+        "components": 1
+      },
+      "elite": {
+        "denars": 100,
+        "components": 2
+      },
+      "target": {
+        "denars": 300,
+        "components": 4
+      }
+    },
+    "curios": [
+      "ancestor-gallery",
+      "ferrymans-chest",
+      "sealed-aqueduct-terminal",
+      "vigiles-lockbox",
+      "street-shrine",
+      "numinet-ghost"
+    ]
+  }
+}
