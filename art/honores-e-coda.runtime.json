@@ -1,0 +1,117 @@
+{
+  "bg.comitia": {
+    "src": "/assets/environments/comitia.webp",
+    "width": 3840,
+    "height": 1600
+  },
+  "bg.curio.crate": {
+    "src": "/assets/environments/curio-crate.webp",
+    "width": 1920,
+    "height": 1080
+  },
+  "bg.curio.room": {
+    "src": "/assets/environments/curio-room.webp",
+    "width": 1920,
+    "height": 1080
+  },
+  "bg.curio.terminal": {
+    "src": "/assets/environments/curio-terminal.webp",
+    "width": 1920,
+    "height": 1080
+  },
+  "drone.idle": {
+    "src": "/assets/characters/drone-idle.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.5,
+      0.98
+    ],
+    "facing": "left"
+  },
+  "fx.flatline": {
+    "src": "/assets/effects/flatline.png",
+    "width": 4096,
+    "height": 512
+  },
+  "fx.impact": {
+    "src": "/assets/effects/impact.png",
+    "width": 4096,
+    "height": 512
+  },
+  "fx.interrupt": {
+    "src": "/assets/effects/interrupt.png",
+    "width": 4096,
+    "height": 512
+  },
+  "fx.sync": {
+    "src": "/assets/effects/sync.png",
+    "width": 4096,
+    "height": 512
+  },
+  "icon.alert.30": {
+    "src": "/assets/icons/alert-30.png",
+    "width": 128,
+    "height": 128
+  },
+  "icon.alert.60": {
+    "src": "/assets/icons/alert-60.png",
+    "width": 128,
+    "height": 128
+  },
+  "icon.alert.90": {
+    "src": "/assets/icons/alert-90.png",
+    "width": 128,
+    "height": 128
+  },
+  "icon.alert.lockdown": {
+    "src": "/assets/icons/alert-lockdown.png",
+    "width": 128,
+    "height": 128
+  },
+  "icon.patron.curia": {
+    "src": "/assets/icons/patron-curia.png",
+    "width": 256,
+    "height": 256
+  },
+  "icon.patron.legio": {
+    "src": "/assets/icons/patron-legio.png",
+    "width": 256,
+    "height": 256
+  },
+  "portrait.aurelia": {
+    "src": "/assets/characters/portrait-aurelia.png",
+    "width": 768,
+    "height": 1024
+  },
+  "portrait.gallus": {
+    "src": "/assets/characters/portrait-gallus.png",
+    "width": 768,
+    "height": 1024
+  },
+  "portrait.livia": {
+    "src": "/assets/characters/portrait-livia.png",
+    "width": 768,
+    "height": 1024
+  },
+  "portrait.prisca": {
+    "src": "/assets/characters/portrait-prisca.png",
+    "width": 768,
+    "height": 1024
+  },
+  "portrait.quintilla": {
+    "src": "/assets/characters/portrait-quintilla.png",
+    "width": 768,
+    "height": 1024
+  },
+  "portrait.rufus": {
+    "src": "/assets/characters/portrait-rufus.png",
+    "width": 768,
+    "height": 1024
+  },
+  "portrait.sextus": {
+    "src": "/assets/characters/portrait-sextus.png",
+    "width": 768,
+    "height": 1024
+  }
+}
