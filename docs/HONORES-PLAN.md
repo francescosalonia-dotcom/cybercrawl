@@ -1,6 +1,6 @@
 # Piano tecnico · Fase 4, Honores (Lustra II e III, finali, Endless)
 
-Stato: **approvato da Francesco il 2026-12-22** con le proposte H1–H14 (§9) e il via alla Tappa F; Tappa G avviata il 2026-12-22 senza aspettare il playtest e chiusa il 2026-12-23 (M4–M8). Tappa H avviata il 2026-12-23 su richiesta di Francesco, senza aspettare il Gate 4. Fonti: GDD §4, §8–§11, §15; `docs/CAMPAIGN-PLAN.md` (formato, sistemi su cui si costruisce); `docs/INTERLUDE-REDESIGN.md`; `docs/DECISIONS.md` fino a C75; codice su `main` dopo la PR 62; simulazioni del 2026-12-22 (§2).
+Stato: **approvato da Francesco il 2026-12-22** con le proposte H1–H14 (§9) e il via alla Tappa F; Tappa G avviata il 2026-12-22 senza aspettare il playtest e chiusa il 2026-12-23 (M4–M8). Tappa H avviata il 2026-12-23 su richiesta di Francesco, senza aspettare il Gate 4 e chiusa lo stesso giorno (M9–M12). Tappa I avviata e chiusa il 2026-12-23 (M13–M17, C95–C99): Gate 5 = playtest di una campagna intera. Fonti: GDD §4, §8–§11, §15; `docs/CAMPAIGN-PLAN.md` (formato, sistemi su cui si costruisce); `docs/INTERLUDE-REDESIGN.md`; `docs/DECISIONS.md` fino a C75; codice su `main` dopo la PR 62; simulazioni del 2026-12-22 (§2).
 
 Il nome viene dal *cursus honorum*: Praetor, poi Consul.
 
@@ -251,7 +251,7 @@ La colonna **G3** dice quanto la fetta dipende dal playtest del Lustrum I: **no*
 | **M14** ✓ | Imperator | L'Imperatore, *The Purple Night* | Idem | numeri |
 | **M15** ✓ | Apotheosis | Il Numen con le carte dei Manes, *The Dive* | Funziona con 0, 1 e 20 Manes | numeri |
 | **M16** ✓ | Epiloghi | Tavola dei ritratti con il destino di ogni cliente, testi dei cinque finali, *The Last Gate* definitivo, finali nel profilo | Ogni cliente vivo, ferito o morto ha una riga | no |
-| **M17** | Bilanciamento dei finali | Requisiti tarati con `sim:endings` | Fasce H9. **Gate 5: playtest di una campagna intera** | **sì** |
+| **M17** ✓ | Bilanciamento dei finali | Requisiti tarati con `sim:endings` | Fasce H9. **Gate 5: playtest di una campagna intera** | **sì** |
 
 ### Tappa J · Ad Infinitum
 

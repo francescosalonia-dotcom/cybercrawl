@@ -29,7 +29,7 @@
     "text": "Burn every ledger in the city, yours first.",
     "requires": [
       { "label": "Collegia 60", "when": { "op": "gte", "path": "domus.alliances.collegia", "value": 60 } },
-      { "label": "Dignitas −50", "when": { "op": "lte", "path": "domus.gauges.dignitas", "value": -50 } },
+      { "label": "Dignitas −30", "when": { "op": "lte", "path": "domus.gauges.dignitas", "value": -30 } },
       { "label": "Fides 60", "when": { "op": "gte", "path": "domus.gauges.fides", "value": 60 } },
       { "label": "The ledgers found", "secret": true, "when": { "op": "flag", "key": "ledgers_found" } }
     ],
