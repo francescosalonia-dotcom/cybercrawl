@@ -172,7 +172,7 @@ export const RULES = {
   /** Honores M0 (Cursus D13): enemy HP and damage per Lustrum above the one a contract is tuned for. PROVISIONAL. */
   enemyScalePerLustrum: 0.06,
   /** Honores M8, M12: enemy HP and damage of the contracts of a tier, for the crews that really get there; retuned with the builds (C93). PROVISIONAL. */
-  enemyScaleByTier: { 1: 0.95, 2: 0.86, 3: 0.79 } as Record<number, number>,
+  enemyScaleByTier: { 1: 0.96, 2: 0.88, 3: 0.81 } as Record<number, number>,
   /** Honores M9: a Shade plays a client's card with this much more damage; a card with no blow in it deals the touch. PROVISIONAL. */
   shadeDamage: 1.6,
   shadeTouch: 9,

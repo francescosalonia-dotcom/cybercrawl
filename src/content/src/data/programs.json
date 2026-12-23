@@ -2,8 +2,8 @@
   {"id": "terminus", "name": "Terminus", "onAllyTurnStart": [{"op": "block", "amount": 3}]},
   {"id": "janus-gate", "name": "Janus Gate", "firstEnemyHitReduction": 6},
   {"id": "hush-daemon", "name": "Hush Daemon", "onAllyTurnStart": [{"op": "stress", "amount": -3}]},
-  {"id": "black-liver", "name": "Black Liver", "freezes": "corrupt"},
+  {"id": "black-liver", "name": "Black Liver", "freezes": "corrupt", "triggers": [{"on": "play", "by": "crew", "attack": true, "effects": [{"op": "status", "status": "corrupt", "stacks": 1}]}]},
   {"id": "open-templum", "name": "Open Templum", "triggers": [{"on": "turnEnd", "by": "crew", "maxTempo": 3, "effects": [{"op": "block", "amount": 4}]}]},
   {"id": "storm-reading", "name": "Storm Reading", "triggers": [{"on": "delay", "by": "crew", "effects": [{"op": "status", "status": "marked", "stacks": 2}]}, {"on": "interrupt", "by": "crew", "effects": [{"op": "status", "status": "marked", "stacks": 2}]}]},
-  {"id": "rot-ward", "name": "Rot Ward", "triggers": [{"on": "struck", "by": "crew", "always": true, "effects": [{"op": "status", "status": "corrupt", "stacks": 2}]}]}
+  {"id": "rot-ward", "name": "Rot Ward", "triggers": [{"on": "struck", "by": "crew", "always": true, "effects": [{"op": "status", "status": "corrupt", "stacks": 3}]}]}
 ]

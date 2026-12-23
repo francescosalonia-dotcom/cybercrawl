@@ -252,7 +252,7 @@ describe('Stances and Programs that answer', () => {
       return getStatus(step(s, { type: 'advance' }).state.units.e2!, 'corrupt')?.stacks ?? 0;
     };
     expect(run('black-liver')).toBe(4);
-    expect(run('rot-ward')).toBe(5);
+    expect(run('rot-ward')).toBe(6);
   });
 
   it('Open Templum rewards short turns, Open Theatre healing, Open Workshop cards on allies', () => {
@@ -270,12 +270,20 @@ describe('Stances and Programs that answer', () => {
     expect(getStatus(t.units.e1!, 'bleed')?.stacks).toBe(4);
   });
 
+  it('Black Liver answers the first attack of each ally turn; House Blend brings a treated ally 1 tick closer', () => {
+    const s = use(board([['augur', ['black-liver']], ['gladiator', ['twin-cuts', 'twin-cuts']]]), 'augur.black-liver');
+    const t = use(use(next(s, 'gladiator'), 'gladiator.twin-cuts', 'e1'), 'gladiator.twin-cuts', 'e1');
+    expect(getStatus(t.units.e1!, 'corrupt')?.stacks).toBe(1);
+    const m = use(board([['medicus', ['house-blend', 'warm-up']], ['gladiator', []]], (x) => void (x.units.gladiator!.nextAt = 9)), 'medicus.house-blend');
+    expect(use(m, 'medicus.warm-up', 'gladiator').units.gladiator!.nextAt).toBe(8);
+  });
+
   it('House Blend softens a dose; Held Note turns relief into Block', () => {
     const dose = (first?: string) => {
       const s = board([['medicus', ['house-blend', 'warm-up']], ['gladiator', []]]);
       return use(first ? use(s, first) : s, 'medicus.warm-up', 'gladiator').units.gladiator!.stress;
     };
-    expect([dose(), dose('medicus.house-blend')]).toEqual([2, 0]);
+    expect([dose(), dose('medicus.house-blend')]).toEqual([3, 0]);
     const s = use(board([['mimus', ['held-note', 'hum']], ['gladiator', []]], (x) => void (x.units.gladiator!.stress = 30)), 'mimus.held-note');
     expect(use(s, 'mimus.hum', 'gladiator').units.gladiator!.block).toBe(6);
   });
@@ -311,13 +319,13 @@ describe('Poison, constructs, crowd and pockets', () => {
     expect([lost(a), getStatus(a.units.e1!, 'corrupt')]).toEqual([15, undefined]);
     expect(lost(use(board([['augur', ['read-the-end']]], (x) => set(x, 'e1', 'corrupt', 20)), 'augur.read-the-end', 'e1'))).toBe(30);
     const v = use(board([['medicus', ['open-vein']]], poisoned), 'medicus.open-vein', 'e1');
-    expect([lost(v), getStatus(v.units.e1!, 'bleed')?.stacks]).toEqual([15, 6]);
+    expect([lost(v), getStatus(v.units.e1!, 'bleed')?.stacks]).toEqual([16, 7]);
     expect(lost(use(board([['medicus', ['full-dose']]], poisoned), 'medicus.full-dose', 'e1'))).toBe(30);
   });
 
   it('Spread the Rot copies half to the others; Leech Line heals off a bleeding target', () => {
     const a = use(board([['augur', ['spread-the-rot']]], poisoned), 'augur.spread-the-rot', 'e1');
-    expect([getStatus(a.units.e1!, 'corrupt')?.stacks, getStatus(a.units.e2!, 'corrupt')?.stacks]).toEqual([8, 4]);
+    expect([getStatus(a.units.e1!, 'corrupt')?.stacks, getStatus(a.units.e2!, 'corrupt')?.stacks]).toEqual([9, 5]);
     const m = use(board([['medicus', ['leech-line']], ['gladiator', []]], (x) => (poisoned(x), void (x.units.gladiator!.hp = 20))), 'medicus.leech-line', 'e1');
     expect(m.units.gladiator!.hp).toBe(25);
   });

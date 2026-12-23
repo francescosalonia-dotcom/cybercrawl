@@ -92,7 +92,8 @@
   {
     "id": "house-blend",
     "name": "House Blend",
-    "text": "Your first dose each turn gives an ally 12 less Stress.",
+    "text": "Your first dose each turn gives 12 less Stress. Your first card on an ally accelerates them by 1.",
+    "triggers": [{ "on": "play", "onAlly": true, "effects": [{ "op": "accelerate", "ticks": 1 }] }],
     "doseRelief": 12
   },
   {
