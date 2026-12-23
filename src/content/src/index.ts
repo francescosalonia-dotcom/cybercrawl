@@ -55,6 +55,11 @@ import campusSpectacle from './data/munera/campus-spectacle.json';
 import hillsRetrieval from './data/munera/hills-retrieval.json';
 import hillsDataRun from './data/munera/hills-data-run.json';
 import hillsCulling from './data/munera/hills-culling.json';
+import hillsSpectacle from './data/munera/hills-spectacle.json';
+import hillsRaid from './data/munera/hills-raid.json';
+import catacombRetrieval from './data/munera/catacomb-retrieval.json';
+import tiberCulling from './data/munera/tiber-culling.json';
+import tiberDataRun from './data/munera/tiber-data-run.json';
 import laresData from './data/munera/lares.json';
 import tutorialData from './data/munera/tutorial.json';
 import intents from './data/intents.json';
@@ -204,7 +209,7 @@ export function buildCatalog(): Catalog {
     if (cat.encounters[enc.id]) throw new Error(`Duplicate encounter id: ${enc.id}`);
     cat.encounters[enc.id] = enc;
   }
-  for (const raw of [munusZero, streetJob, ostiaRetrieval, suburaCulling, ostiaDataRun, suburaSpectacle, campusRaid, campusSpectacle, hillsRetrieval, hillsDataRun, hillsCulling, ludusGate, theLudus, thePrefecture, lastGate]) {
+  for (const raw of [munusZero, streetJob, ostiaRetrieval, suburaCulling, ostiaDataRun, suburaSpectacle, campusRaid, campusSpectacle, hillsRetrieval, hillsDataRun, hillsCulling, tiberDataRun, tiberCulling, catacombRetrieval, hillsRaid, hillsSpectacle, ludusGate, theLudus, thePrefecture, lastGate]) {
     const m = munusSchema.parse(raw) as MunusDef;
     if (cat.munera[m.id]) throw new Error(`Duplicate munus id: ${m.id}`);
     if (m.generate) {
