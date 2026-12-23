@@ -426,7 +426,7 @@ export interface MapDef {
   acts: Array<{ act: 1 | 2 | 3; latibulum: Id }>;
 }
 
-/** A fixed card offer (later: pools by rarity, §7.6). */
+/** A fixed card offer (Munus Zero): each client's bundle is the cards of their class. */
 export interface RewardDef {
   id: Id;
   cards: Id[];
@@ -494,9 +494,18 @@ export interface EventCardDef {
   due?: boolean;
 }
 
+/** One client's bundle in an offer (C90): one card may be taken from it. */
+export interface OfferBundle {
+  characterId: Id;
+  cards: Id[];
+  /** Settled: the card taken. */
+  taken?: Id;
+}
+
+/** A card offer: a bundle for each living client, settled one by one. */
 export interface CardOffer {
   nodeId: Id;
-  cards: Id[];
+  bundles: OfferBundle[];
 }
 
 export type RunPhase =
@@ -633,9 +642,9 @@ export type GameAction =
   | { type: 'configureDeck'; characterId: Id; index: number; /** null empties a loadout slot (Honores M3). */ cardId: Id | null }
   /** Setup done: on to the map. */
   | { type: 'setOut' }
-  /** Reward: take a card from the current offer into its owner's run deck. */
-  | { type: 'takeCard'; cardId: Id; mode: 'add' | 'replace'; replaceIndex?: number }
-  /** Reward: leave the current offer. */
+  /** Reward: take a card from a client's bundle in the current offer into their run deck. */
+  | { type: 'takeCard'; characterId: Id; cardId: Id; mode: 'add' | 'replace'; replaceIndex?: number }
+  /** Reward: leave the bundles not settled yet and close the current offer. */
   | { type: 'skipCard' }
   /** Event card: take the left or the right choice. */
   | { type: 'chooseEvent'; side: 'left' | 'right' }

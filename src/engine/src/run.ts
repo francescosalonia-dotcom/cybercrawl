@@ -4,7 +4,7 @@
  * return the same object with an ActionRejected event (DECISIONS C4).
  */
 import { createCombat, reduce as reduceCombat } from './combat';
-import { kitSwapProblem, ownerOf, takeProblem } from './deck';
+import { kitSwapProblem, takeProblem } from './deck';
 import { applyEffects, eventAvailable } from './events';
 import { applyInterludeEffects, drawDomusEvents, reduceDomus, startInterlude } from './domus';
 import { advanceOpus, openOpera, registerOpera } from './opera';
@@ -13,7 +13,7 @@ import { advanceClock, CLOCK, eclipseOn } from './clocks';
 import { ALERT, alertLootMult, lockdown, patrolEncounter, reinforce, startingAlert } from './alert';
 import { contractOffers } from './cursus';
 import { chooseScene } from './scenes';
-import { drawOffer, offersFor } from './rewards';
+import { drawBundles, fixedBundles, offersFor } from './rewards';
 import { curioTesters, resolveCurio } from './curio';
 import { ferrerPrice, playedId, refinable, rollMarket, upgradedId } from './nodes';
 import { addItem, componentRoom, consumablesOf, dropOne, gainItem, hasRoomFor, returnConsumables, rollDrops, shardValue } from './items';
@@ -436,22 +436,13 @@ export function reduceGame(cat: Catalog, game: GameState, action: GameAction): G
           if (found > loot.components) events.push({ type: 'LootLeft', payload: { nodeId: node.id, components: found - loot.components } });
         }
         if (m.generate) for (const itemId of rollDrops(cat, r, node)) events.push(...gainItem(cat, s, r, itemId));
-        if (m.generate) {
-          // §7.6 (L5): offers drawn from the Prototype pools by rarity, over the crew's classes.
-          const { count, rareFirst } = offersFor(node, r, m.kind === 'boss' || m.kind === 'final');
-          for (let k = 0; k < count; k++) {
-            const cards = drawOffer(cat, s, r, r.rng, rareFirst && k === 0).filter((id) => ownerOf(cat, s, id));
-            if (!cards.length) continue;
-            r.offers.push({ nodeId: node.id, cards });
-            events.push({ type: 'CardOffered', payload: { nodeId: node.id, cards } });
-          }
-        } else {
-          const reward = node.reward ? cat.rewards[node.reward] : undefined;
-          const cards = (reward?.cards ?? []).filter((id) => ownerOf(cat, s, id));
-          if (cards.length) {
-            r.offers.push({ nodeId: node.id, cards });
-            events.push({ type: 'CardOffered', payload: { nodeId: node.id, cards } });
-          }
+        // §7.6: generated munera draw by rarity (L5), the Munus Zero is authored; a bundle per living client (C90).
+        const { count, rareFirst } = m.generate ? offersFor(node, r, m.kind === 'boss' || m.kind === 'final') : { count: 1, rareFirst: false };
+        for (let k = 0; k < count; k++) {
+          const bundles = m.generate ? drawBundles(cat, s, r, r.rng, rareFirst && k === 0) : fixedBundles(cat, s, r, (node.reward && cat.rewards[node.reward]?.cards) || []);
+          if (!bundles.length) continue;
+          r.offers.push({ nodeId: node.id, bundles });
+          events.push({ type: 'CardOffered', payload: { nodeId: node.id, bundles: structuredClone(bundles) } });
         }
         r.phase = r.itemOffers?.length ? { kind: 'items', nodeId: node.id } : r.offers.length ? { kind: 'reward', nodeId: node.id } : afterNode(node);
       }
@@ -528,8 +519,10 @@ export function reduceGame(cat: Catalog, game: GameState, action: GameAction): G
       const r = s.run!;
       const events: GameEvent[] = [];
       if (action.type === 'takeCard') {
-        if (!offer.cards.includes(action.cardId)) return reject(game, 'Not on offer');
-        const owner = ownerOf(cat, game, action.cardId);
+        const bundle = offer.bundles.findIndex((b) => b.characterId === action.characterId);
+        if (!offer.bundles[bundle]?.cards.includes(action.cardId)) return reject(game, 'Not on offer');
+        if (offer.bundles[bundle]!.taken) return reject(game, 'One card each');
+        const owner = run.party.find((p) => p.characterId === action.characterId && !p.dead);
         if (!owner) return reject(game, 'Nobody in the crew can use it');
         const problem = takeProblem(cat, owner, action.cardId, action.mode, action.replaceIndex);
         if (problem) return reject(game, problem);
@@ -542,8 +535,10 @@ export function reduceGame(cat: Catalog, game: GameState, action: GameAction): G
           mem.deck[action.replaceIndex!] = card;
         }
         events.push({ type: 'CardGained', payload: { characterId: mem.characterId, cardId: action.cardId, mode: action.mode, replaced } });
-      } else events.push({ type: 'CardLeft', payload: { cards: offer.cards } });
-      r.offers.shift();
+        r.offers[0]!.bundles[bundle]!.taken = action.cardId;
+      } else events.push({ type: 'CardLeft', payload: { cards: offer.bundles.filter((b) => !b.taken).flatMap((b) => b.cards) } });
+      // The offer closes when every client has a card, or when the rest is left.
+      if (action.type === 'skipCard' || r.offers[0]!.bundles.every((b) => b.taken)) r.offers.shift();
       if (r.offers.length === 0) r.phase = afterNode(nodeOf(map, run.phase.nodeId)!);
       return { state: s, events };
     }

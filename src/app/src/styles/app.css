@@ -626,15 +626,27 @@ a.link:hover, .link:hover { color: var(--aes-sulfur); }
 .decklist__row small { font: 500 12px var(--aes-data); letter-spacing: .1em; color: var(--aes-mist); }
 .decklist__cost { font: 700 18px var(--aes-title); color: var(--aes-sulfur); width: 16px; }
 .decklist__act { font: 600 13px var(--aes-data); letter-spacing: .08em; color: var(--aes-sulfur); }
-.reward__cards { position: absolute; top: 240px; left: 56px; width: 820px; display: flex; gap: 24px; }
-.reward__pick { display: flex; flex-direction: column; align-items: center; gap: 10px; cursor: pointer; }
+.reward__bundles { position: absolute; top: 226px; left: 56px; right: 56px; bottom: 32px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.reward__bundle { background: var(--aes-panel); padding: 14px 14px 12px; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+.reward__bundle h2 { margin: 0; font: 700 32px/1 var(--aes-title); }
+.reward__cards { display: flex; gap: 8px; }
+.reward__pick { display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; }
+.reward .card { width: 182px; height: 290px; grid-template-rows: 138px auto auto 1fr auto; }
+.reward .card--selected { transform: none; }
+.reward .kwpanel { bottom: calc(100% - 44px); pointer-events: none; }
+.reward .card__title { font-size: 22px; }
 .reward__pick--on .card { outline: 4px solid var(--aes-sulfur); }
-.reward__owner { font: 500 15px var(--aes-data); letter-spacing: .1em; color: var(--aes-mist); }
-.reward__pick--on .reward__owner { color: var(--aes-sulfur); }
-.reward__deck { position: absolute; top: 230px; right: 56px; width: 860px; bottom: 40px; background: var(--aes-panel); padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; overflow: auto; }
-.reward__deckhead { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
-.reward__deckhead h2 { margin: 0; font: 700 32px var(--aes-title); flex-basis: 100%; }
-.reward__deckhead .aes-action { cursor: pointer; }
+.reward__rarity { font: 500 14px var(--aes-data); letter-spacing: .1em; color: var(--aes-mist); }
+.reward__pick--on .reward__rarity { color: var(--aes-sulfur); }
+.reward__bundle--done .reward__pick { cursor: default; }
+.reward__bundle--done .reward__pick:not(.reward__pick--on) { opacity: .35; }
+.reward__deck { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+.reward__deckhead { display: flex; gap: 12px; align-items: center; min-height: 40px; }
+.reward__deckhead .aes-action { cursor: pointer; font-size: 18px; padding: .35em .8em; }
+.reward .decklist { flex: 1; min-height: 0; overflow: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; }
+.reward .decklist__row > span, .reward .decklist__row > button { padding: 5px 8px; font-size: 16px; }
+.reward .decklist__row b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.reward .decklist__act { display: none; }
 
 /* ---------- Lares (S3) ---------- */
 .lares { position: absolute; left: 50%; top: 104px; transform: translateX(-50%); z-index: 30; display: flex; gap: 20px; align-items: center;
