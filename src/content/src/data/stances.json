@@ -56,14 +56,14 @@
   {
     "id": "open-theatre",
     "name": "Open Theatre",
-    "text": "Your first healing each turn also gives 5 Block.",
+    "text": "Your first healing each turn also gives 4 Block.",
     "triggers": [
       {
         "on": "heal",
         "effects": [
           {
             "op": "block",
-            "amount": 5
+            "amount": 4
           }
         ]
       }
@@ -72,7 +72,7 @@
   {
     "id": "septic-edge",
     "name": "Septic Edge",
-    "text": "The first Blade card each ally turn adds Bleed 3.",
+    "text": "The first Blade card each ally turn adds Bleed 4.",
     "triggers": [
       {
         "on": "play",
@@ -83,7 +83,7 @@
           {
             "op": "status",
             "status": "bleed",
-            "stacks": 3
+            "stacks": 4
           }
         ]
       }

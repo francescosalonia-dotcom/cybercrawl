@@ -126,7 +126,7 @@ describe('Combo', () => {
     const s = board([['augur', ['entrails', 'entrails']]]);
     expect(comboHolds(catalog, s, 'augur', catalog.cards['augur.entrails']!, 'e1')).toBe(false);
     const one = use(s, 'augur.entrails', 'e1');
-    expect(getStatus(one.units.e1!, 'corrupt')?.stacks).toBe(4);
+    expect(getStatus(one.units.e1!, 'corrupt')?.stacks).toBe(5);
     expect(one.units.augur!.deck!.hand).toHaveLength(1);
     expect(use(one, 'augur.entrails', 'e1').units.augur!.deck!.hand).toHaveLength(1);
   });
@@ -259,7 +259,7 @@ describe('Stances and Programs that answer', () => {
     const s = use(board([['augur', ['open-templum']], ['gladiator', []]]), 'augur.open-templum');
     expect(end(s).units.augur!.block).toBe(4);
     const m = use(board([['medicus', ['open-theatre', 'patch']], ['gladiator', []]], (x) => void (x.units.gladiator!.hp = 20)), 'medicus.open-theatre');
-    expect(use(m, 'medicus.patch', 'gladiator').units.gladiator!.block).toBeGreaterThanOrEqual(5);
+    expect(use(m, 'medicus.patch', 'gladiator').units.gladiator!.block).toBeGreaterThanOrEqual(4);
     const f = use(board([['faber', ['open-workshop', 'keen-edge', 'keen-edge']], ['gladiator', []]]), 'faber.open-workshop');
     expect(use(use(f, 'faber.keen-edge', 'gladiator'), 'faber.keen-edge', 'gladiator').units.gladiator!.block).toBe(4);
   });
@@ -267,7 +267,7 @@ describe('Stances and Programs that answer', () => {
   it('Septic Edge adds Bleed to the first Blade card of each ally turn, whoever plays it', () => {
     const s = use(board([['medicus', ['septic-edge']], ['gladiator', ['twin-cuts', 'twin-cuts']]]), 'medicus.septic-edge');
     const t = use(use(next(s, 'gladiator'), 'gladiator.twin-cuts', 'e1'), 'gladiator.twin-cuts', 'e1');
-    expect(getStatus(t.units.e1!, 'bleed')?.stacks).toBe(3);
+    expect(getStatus(t.units.e1!, 'bleed')?.stacks).toBe(4);
   });
 
   it('House Blend softens a dose; Held Note turns relief into Block', () => {
