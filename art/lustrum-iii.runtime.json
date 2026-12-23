@@ -1,0 +1,127 @@
+{
+  "acolyte.idle": {
+    "src": "/assets/characters/acolyte-idle.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.57917,
+      0.97969
+    ],
+    "facing": "left"
+  },
+  "bg.catacombe": {
+    "src": "/assets/environments/catacombe.webp",
+    "width": 3840,
+    "height": 1600
+  },
+  "bg.place.catacombe": {
+    "src": "/assets/environments/place-catacombe.webp",
+    "width": 3840,
+    "height": 2160
+  },
+  "bg.tevere": {
+    "src": "/assets/environments/tevere.webp",
+    "width": 3840,
+    "height": 1600
+  },
+  "broker.idle": {
+    "src": "/assets/characters/broker-idle.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.48281,
+      0.97969
+    ],
+    "facing": "left"
+  },
+  "daemon.idle": {
+    "src": "/assets/characters/daemon-idle.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.49896,
+      0.97969
+    ],
+    "facing": "left"
+  },
+  "ferryman.idle": {
+    "src": "/assets/characters/ferryman-idle.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.49896,
+      0.97969
+    ],
+    "facing": "left"
+  },
+  "hierophant.idle": {
+    "src": "/assets/characters/hierophant-idle.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.50104,
+      0.97969
+    ],
+    "facing": "left"
+  },
+  "icon.patron.cults": {
+    "src": "/assets/icons/patron-cults.png",
+    "width": 256,
+    "height": 256
+  },
+  "portrait.brother-dis": {
+    "src": "/assets/characters/portrait-brother-dis.png",
+    "width": 768,
+    "height": 1024
+  },
+  "purifier.idle": {
+    "src": "/assets/characters/purifier-idle.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.55573,
+      0.97969
+    ],
+    "facing": "left"
+  },
+  "shade.idle": {
+    "src": "/assets/characters/shade-idle.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.5,
+      0.97969
+    ],
+    "facing": "left"
+  },
+  "thrall.idle": {
+    "src": "/assets/characters/thrall-idle.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.4651,
+      0.97969
+    ],
+    "facing": "left"
+  },
+  "vivisector.idle": {
+    "src": "/assets/characters/vivisector-idle.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.56094,
+      0.97969
+    ],
+    "facing": "left"
+  },
+  "warden.idle": {
+    "src": "/assets/characters/warden-idle.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.48385,
+      0.97969
+    ],
+    "facing": "left"
+  }
+}
