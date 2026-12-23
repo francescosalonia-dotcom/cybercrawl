@@ -96,7 +96,7 @@ export interface DomusState {
   /** Standing with each force, −100..100 (§10.3 × 10, Honores H3). Missing = 0. */
   alliances: Partial<Record<Faction, number>>;
   /** Campaign L13: the fallen, remembered in the Lararium (§6.7). */
-  manes?: Array<{ characterId: Id; name: string; classId: ClassId; level: number; lastWords: string; lustrum: number }>;
+  manes?: Array<{ characterId: Id; name: string; classId: ClassId; level: number; lastWords: string; lustrum: number; cardId?: Id }>;
   /** Campaign L10: items found at home, packed into the next munus's backpack. */
   stash?: Id[];
   /** Honores M2: a long scene waiting for its choice (the Comitia live in `cursus.comitiaDue`). */

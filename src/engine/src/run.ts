@@ -22,7 +22,7 @@ import type { Character, GameAction, GameState, MapDef, MunusDef, NodeDef, RunMe
 import { generateMap } from './mapgen';
 import { nextInt, pick } from './rng';
 import { chromeLoad, setScars } from './chrome';
-import { echoCards, hasImago, memoriaFor, mourn } from './legacy';
+import { echoCards, hasImago, memoriaFor, mourn, shadesOf } from './legacy';
 import { hasThreshold, interludeThresholds } from './thresholds';
 import { RULES } from './rules';
 import type { Catalog, ClassId, CombatBoons, CombatState, EncounterAlly, EncounterDef, GameEvent, Id } from './types';
@@ -139,6 +139,7 @@ export function encounterFromRun(cat: Catalog, game: GameState, enc: EncounterDe
     allies.push(toAlly(m, { slot, nextAt: slot }));
   }
   const items = consumablesOf(cat, run);
+  const shades = shadesOf(game);
   // Imago boons (§8.6, L13): once per munus each.
   const used0 = run.boonsUsed ?? {};
   const boons: CombatBoons = {
@@ -156,7 +157,11 @@ export function encounterFromRun(cat: Catalog, game: GameState, enc: EncounterDe
     ...(items.length ? { items } : {}),
     ...(run.votives?.length ? { votives: [...run.votives] } : {}),
     allies,
-    enemies: enc.enemies.map((e) => (e.firstTarget ? { ...e, firstTarget: idMap.get(e.firstTarget) ?? e.firstTarget } : e)),
+    enemies: enc.enemies.map((e) => {
+      // Honores M9: every Engram Shade wears a different dead client, as long as there are any.
+      const shade = cat.enemies[e.enemyId]?.shadeCard ? shades.shift() : undefined;
+      return { ...e, ...(e.firstTarget ? { firstTarget: idMap.get(e.firstTarget) ?? e.firstTarget } : {}), ...(shade ? { shade } : {}) };
+    }),
   };
 }
 
@@ -180,7 +185,7 @@ function harvestCombat(cat: Catalog, run: RunState, combat: CombatState, game: G
   if (hasImago(game, 'physician') && !combat.boons?.freeStabilize) usedB.stabilize = true;
   if (game.domus.lustrum > 0 && (hasThreshold(game, 'devotio') || game.domus.flags.pignus) && !combat.boons?.devotio) usedB.devotio = true;
   const xp = Object.values(combat.units)
-    .filter((u) => u.side === 'enemy' && (u.dead || u.hp <= 0))
+    .filter((u) => u.side === 'enemy' && !u.fled && (u.dead || u.hp <= 0))
     .reduce((n, u) => n + (cat.enemies[u.defId]?.xp ?? 0), 0);
   for (const m of run.party) {
     const u = combat.units[m.characterId];
@@ -410,6 +415,12 @@ export function reduceGame(cat: Catalog, game: GameState, action: GameAction): G
         if (pocketed > 0) {
           r.denars += pocketed;
           events.push({ type: 'LootGained', payload: { nodeId: node.id, denars: pocketed, components: 0, pocketed: true } });
+        }
+        // Honores M9: a Bone Broker got away with it; the run never goes below zero.
+        if (pocketed < 0) {
+          const lost = Math.min(r.denars, -pocketed);
+          r.denars -= lost;
+          if (lost) events.push({ type: 'LootLost', payload: { nodeId: node.id, denars: lost } });
         }
         if (node.loot) {
           // §7.4: the risk pays, +10% per 20 Alert; a patrol pays +20% more.
