@@ -830,6 +830,14 @@ try {
     await page.getByText('Guarded', { exact: true }).first().waitFor();
     await playFight(page);
     await page.locator('.end').waitFor();
+    // Honores M15: the Numen speaks with the dead.
+    await clean();
+    await page.goto(`${BASE}?encounter=deep-net-vettius&motion=reduced`);
+    await page.locator('.rules').getByText('The Deep Net').waitFor();
+    await page.getByText('Voice: a Vettius').first().waitFor();
+    await playFight(page);
+    await page.locator('.end').waitFor();
+    console.log('✓ The endings: Ahala and his laws, the burning archive, Galerian and his guards, Vettius Maior and his voices');
     console.log('✓ Lustrum II: scene, contracts, a fight, the Prefecture on the board, Lucan and his Standing Orders to the end');
 
     // Honores M12: Lustrum III: the truth, its board, a fight against its enemies, then the Catacombs give one back.

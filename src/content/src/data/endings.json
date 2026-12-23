@@ -74,7 +74,17 @@
       { "label": "The Praetorship by Faith", "when": { "op": "flag", "key": "comitia2-faith" } },
       { "label": "A pact with the Numen", "secret": true, "when": { "op": "flag", "key": "numen_pact" } },
       { "label": "The truth about the Lares", "secret": true, "when": { "op": "flag", "key": "lares_truth" } }
-    ]
+    ],
+    "finalMunus": "the-dive",
+    "epilogue": {
+      "won": ["You went down with a name. The lamps are keeping it for you.", "The debt has nobody to collect from. The house has nobody to send.", "Somewhere in the wire, four generations make room at the table."],
+      "lost": ["The rope came up light. Quintilla pulled it in anyway.", "Down there, your grandfather lays one more place."],
+      "clients": {
+        "alive": ["{name} talks to the lamps. Some nights you answer.", "{name} keeps the door, in case you ring."],
+        "scarred": ["{name} hears you in the old implant, when it rains.", "{name} sits in the cellar at night, close to the wire."],
+        "dead": ["{name} was waiting for you down there, in better shape.", "{name} has a voice again. It is partly yours."]
+      }
+    }
   },
   {
     "id": "exile",

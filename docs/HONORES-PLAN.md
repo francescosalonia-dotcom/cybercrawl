@@ -249,7 +249,7 @@ La colonna **G3** dice quanto la fetta dipende dal playtest del Lustrum I: **no*
 |---|---|---|---|---|
 | **M13** ✓ | Consul e Tabulae Novae | Il Senatore e la variante, due munera finali | Scenario di regressione per ogni variante | numeri |
 | **M14** ✓ | Imperator | L'Imperatore, *The Purple Night* | Idem | numeri |
-| **M15** | Apotheosis | Il Numen con le carte dei Manes, *The Dive* | Funziona con 0, 1 e 20 Manes | numeri |
+| **M15** ✓ | Apotheosis | Il Numen con le carte dei Manes, *The Dive* | Funziona con 0, 1 e 20 Manes | numeri |
 | **M16** | Epiloghi | Tavola dei ritratti con il destino di ogni cliente, testi dei cinque finali, *The Last Gate* definitivo, finali nel profilo | Ogni cliente vivo, ferito o morto ha una riga | no |
 | **M17** | Bilanciamento dei finali | Requisiti tarati con `sim:endings` | Fasce H9. **Gate 5: playtest di una campagna intera** | **sì** |
 

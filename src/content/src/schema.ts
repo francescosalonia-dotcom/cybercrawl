@@ -148,6 +148,7 @@ export const enemySchema = z.object({
   alone: z.object({ pattern: z.array(z.string()).min(1), line: z.string().optional() }).optional(),
   flatlineHeal: z.number().int().min(1).optional(),
   shadeCard: z.string().optional(),
+  voiceCards: z.array(z.string()).min(1).optional(),
 });
 
 /** Honores M4: rules an enemy imposes on the crew. */
@@ -155,7 +156,7 @@ export const fieldRuleSchema = z.object({
   id: z.string().regex(/^[a-z][a-z0-9-]*$/),
   name: z.string().min(1).max(24),
   text: z.string().min(1).max(80),
-  tagCost: z.object({ tag, amount: z.number().int().min(1) }).optional(),
+  tagCost: z.object({ tag, amount: z.number().int().min(-1).max(3).refine((n) => n !== 0) }).optional(),
   curfew: z.object({ tempo: z.number().int().min(1), exposedFor: z.number().int().min(1) }).optional(),
   drawLess: z.number().int().min(1).max(3).optional(),
   healPct: z.number().int().min(1).max(99).optional(),

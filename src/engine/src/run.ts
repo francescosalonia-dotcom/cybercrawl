@@ -162,7 +162,9 @@ export function encounterFromRun(cat: Catalog, game: GameState, enc: EncounterDe
     enemies: enc.enemies.map((e) => {
       // Honores M9: every Engram Shade wears a different dead client, as long as there are any.
       const shade = cat.enemies[e.enemyId]?.shadeCard ? shades.shift() : undefined;
-      return { ...e, ...(e.firstTarget ? { firstTarget: idMap.get(e.firstTarget) ?? e.firstTarget } : {}), ...(shade ? { shade } : {}) };
+      // Honores M15: the Numen speaks with all of them.
+      const voices = cat.enemies[e.enemyId]?.voiceCards ? shadesOf(game) : undefined;
+      return { ...e, ...(e.firstTarget ? { firstTarget: idMap.get(e.firstTarget) ?? e.firstTarget } : {}), ...(shade ? { shade } : {}), ...(voices?.length ? { voices } : {}) };
     }),
   };
 }
