@@ -43,10 +43,12 @@ for (const bot of bots) {
   const errors: string[] = [];
   const byLustrum: Record<number, MunusRow[]> = {};
   const endings = new Map<string, number>();
+  const reached: Array<Set<number | 'closed'>> = [];
   const opera = new Map<string, { done: number; failed: number }>();
   for (let i = 0; i < houses; i++) {
     const r = playHouse(cat, lustrumStart(cat, def(), 7000 + i), bot, 1 + i, lustra);
     ends[r.end]++;
+    reached.push(new Set<number | 'closed'>([...r.munera.map((m) => m.lustrum), ...(r.end === 'closed' ? (['closed'] as const) : [])]));
     const fin = r.game.domus.cursus.finished;
     if (fin) endings.set(`${fin.ending}${fin.won ? '' : ' (lost)'}`, (endings.get(`${fin.ending}${fin.won ? '' : ' (lost)'}`) ?? 0) + 1);
     errors.push(...r.errors.map((e) => `house ${i}: ${e}`));
@@ -96,11 +98,14 @@ for (const bot of bots) {
       Object.fromEntries(
         Object.entries(byLustrum).map(([l, ms]) => {
           const last = ms.filter((m) => m.munus === 4);
+          const ls = reached.filter((h) => h.has(Number(l)));
           return [
             `Lustrum ${l}`,
             {
               'houses in': ms.filter((m) => m.munus === 1).length,
               'played 4th': last.length,
+              // H9 (M8): of the houses that reach this Lustrum, how many come out of it.
+              'closed %': pct(ls.filter((h) => h.has(Number(l) + 1) || h.has('closed')).length, ls.length),
               'munus completed %': pct(ms.filter((m) => m.outcome === 'success').length, ms.length),
               'boss %': pct(last.filter((m) => m.outcome === 'success').length, last.length),
               'end: level': median(last.map((m) => m.state.bestLevel)),
@@ -115,6 +120,18 @@ for (const bot of bots) {
             },
           ];
         }),
+      ),
+    );
+  // Honores M8: each contract on its own, to see which one is out of line.
+  if (lustra > 1)
+    console.table(
+      Object.fromEntries(
+        Object.entries(byLustrum).flatMap(([l, ms]) =>
+          [...new Set(ms.map((m) => m.munusId))].sort().map((id) => {
+            const mine = ms.filter((m) => m.munusId === id);
+            return [`${l} · ${id}`, { played: mine.length, 'completed %': pct(mine.filter((m) => m.outcome === 'success').length, mine.length), 'extracted %': pct(mine.filter((m) => m.outcome === 'extracted').length, mine.length), deaths: Math.round((100 * mine.reduce((n, m) => n + m.deaths, 0)) / mine.length) / 100 }];
+          }),
+        ),
       ),
     );
   // Redesign I4: how often each Opus ends, per house (the rest are still open, closed by a rival, or never seen).

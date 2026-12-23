@@ -58,6 +58,8 @@ export function rollRecruits(cat: Catalog, s: GameState, count: number, discount
   const classes = recruitClasses(cat, s);
   const taken = new Set(livingClients(s).map((c) => c.name));
   const offers: RecruitOffer[] = [];
+  // Honores M8: the streets of a later Lustrum send people who have already fought.
+  const extra = Math.max(0, Math.min(3, s.domus.lustrum) - 1);
   for (let i = 0; i < count; i++) {
     const origin = ORIGINS[Math.min(i, ORIGINS.length - 1)]!;
     const classId = pickFrom(s, classes)!;
@@ -65,7 +67,7 @@ export function rollRecruits(cat: Catalog, s: GameState, count: number, discount
     const name = pickFrom(s, names) ?? `Recruit ${i + 1}`;
     taken.add(name);
     const base = origin === 'nexus' ? priceIn(s, RULES.recruitNexus) : origin === 'auctoratus' ? priceIn(s, RULES.recruitAuctoratus) : RULES.recruitVet;
-    const level = origin === 'vet' ? RULES.vetLevels[nextInt(s.domus.rng, RULES.vetLevels.length)]! : 1;
+    const level = origin === 'vet' ? RULES.vetLevels[nextInt(s.domus.rng, RULES.vetLevels.length)]! + extra : 1 + extra;
     offers.push({
       name,
       classId,
@@ -73,7 +75,7 @@ export function rollRecruits(cat: Catalog, s: GameState, count: number, discount
       level,
       traits: rollTraits(cat, s, origin),
       hook: pickFrom(s, cat.recruits.hooks[classId] ?? []) ?? '',
-      price: Math.round((base * (1 - discount)) / 10) * 10,
+      price: Math.round(((base + extra * RULES.recruitPerLevel) * (1 - discount)) / 10) * 10,
       ...(origin === 'auctoratus' ? { upkeep: RULES.auctoratusUpkeep } : {}),
     });
   }

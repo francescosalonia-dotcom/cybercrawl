@@ -160,12 +160,13 @@ export function encounterFromRun(cat: Catalog, game: GameState, enc: EncounterDe
   };
 }
 
-/** Enemy HP and damage multiplier of a munus now (Honores M0): +6% per Lustrum above its tier. */
+/** Enemy HP and damage multiplier of a munus now: +6% per Lustrum above its tier (Honores M0), times the weight of the tier (M8). */
 export function enemyScale(game: GameState, m: MunusDef): number {
   if (m.kind === 'tutorial') return 1;
   // Honores M6: with the sluices open the next munus meets half-drowned enemies.
   const flood = game.domus.flags.flooded ? 1 - RULES.floodedEnemies : 1;
-  return (1 + RULES.enemyScalePerLustrum * Math.max(0, game.domus.lustrum - (m.tier ?? 1))) * flood;
+  const tier = m.tier ?? 1;
+  return (1 + RULES.enemyScalePerLustrum * Math.max(0, game.domus.lustrum - tier)) * (RULES.enemyScaleByTier[tier] ?? 1) * flood;
 }
 
 /** Fold a finished combat back into the run (HP, Stress, scars, afflictions, deaths, Alert, XP). */

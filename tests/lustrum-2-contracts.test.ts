@@ -31,11 +31,11 @@ describe('Contracts of Lustrum II (Honores M5)', () => {
     }
   });
 
-  it('tier 2: their enemies are at full value in Lustrum II and grow 6% only in Lustrum III', () => {
+  it('tier 2: their enemies carry the weight of the tier in Lustrum II and grow 6% only in Lustrum III', () => {
     expect(templates(2)).toHaveLength(5);
     for (const m of templates(2)) {
-      expect(enemyScale(house(2), m), m.id).toBe(1);
-      expect(enemyScale(house(3), m), m.id).toBeCloseTo(1 + RULES.enemyScalePerLustrum);
+      expect(enemyScale(house(2), m), m.id).toBeCloseTo(RULES.enemyScaleByTier[2]!);
+      expect(enemyScale(house(3), m), m.id).toBeCloseTo(RULES.enemyScaleByTier[2]! * (1 + RULES.enemyScalePerLustrum));
     }
   });
 
