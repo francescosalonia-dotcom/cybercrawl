@@ -8,9 +8,9 @@ Stage di riferimento 1920 × 1080, scalato fino a 3840 × 2160. Tutte le dimensi
 |---|---|
 | Disponibile (file definitivo presente) | 164 |
 | Segnaposto temporaneo in uso | 0 |
-| Sprite di un'altra unità in uso (STAND-IN) | 10 |
+| Sprite di un'altra unità in uso (STAND-IN) | 11 |
 | Disegnato in codice, da sostituire | 19 |
-| Da produrre (fallback in codice) | 26 |
+| Da produrre (fallback in codice) | 27 |
 
 Le richieste aperte all'arte stanno in `art/REQUESTS.md`. Per sostituire un asset: salva il file nel percorso indicato sotto `public/assets/`, imposta `"status": "final"` nel manifest, rilancia `pnpm assets`. Il motore non cambia.
 
@@ -88,6 +88,8 @@ Le richieste aperte all'arte stanno in `art/REQUESTS.md`. Per sostituire un asse
 | STAND-IN | `unit.steward` | `characters/steward-idle.png` | Villa Steward (elite): imposing old majordomo in immaculate layered robes over a hidden exoskeleton, brass-tipped cane, ring of house keys and a hand bell, medical drip at the hip. Bigger than the troops. Rome/cyber ≈ 45/55. | 960×1280 · 3:4 canvas | PNG-32 with alpha · sì | faces left (toward party) · bottom-centre at the feet (x 50%, y 100%); feet touch the bottom edge; same scale for all units (adult human ≈ 1150 px tall) | idle (P1), attack (P2), hit (P2), flatline/down (P2) | Request REQ-064 in art/REQUESTS.md (Honores M4). Ship art/*.runtime.json entry "steward.idle"; the game switches automatically. In gioco ora: sprite sostitutivo foreman.idle. |
 | TO PRODUCE | `bg.campo-marzio` | `environments/campo-marzio.webp` | Campo Marzio at night in the rain: a wide drill ground of wet travertine, voting pens on one side, triumphal arch with server blades, rows of parked legion carriers under tarps, one sulfur floodlight. Empty, no figures. Rome/cyber ≈ 40/60. | 3840×1600 · 2.4:1 | WebP or PNG, opaque · no | Panoramic combat backdrop, same horizon and floor line as bg.subura-causeway · centre | base | Combat backdrop for a district (Honores M4, REQ-065). Until delivered the fight uses plain dark paper. |
 | TO PRODUCE | `bg.colli` | `environments/colli.webp` | The Hills at night in the rain: terrace garden of a senatorial villa, clipped cypresses, a dry nymphaeum fed by cable bundles, security pylons between marble statues, the low city glowing far below. Empty, no figures. Rome/cyber ≈ 50/50. | 3840×1600 · 2.4:1 | WebP or PNG, opaque · no | Panoramic combat backdrop, same horizon and floor line as bg.subura-causeway · centre | base | Combat backdrop for a district (Honores M4, REQ-065). Until delivered the fight uses plain dark paper. |
+| STAND-IN | `unit.lucan` | `characters/lucan-idle.png` | Prefect Lucan (boss of Lustrum II): tall, thin, immaculate Prefect of the Vigiles in a black toga over a ceremonial exoskeleton, high collar like a tribunal, iron rod of office with a sulfur tip, a ledger chained to his wrist. Cold, patient face. Bigger than any elite. No readable text. Rome/cyber ≈ 45/55. | 960×1280 · 3:4 canvas | PNG-32 with alpha · sì | faces left (toward party) · bottom-centre at the feet (x 50%, y 100%); feet touch the bottom edge; same scale for all units (adult human ≈ 1150 px tall) | idle (P1), attack (P2), hit (P2), flatline/down (P2) | Request REQ-066 in art/REQUESTS.md (Honores M7). Ship art/*.runtime.json entry "lucan.idle"; the game switches automatically. In gioco ora: sprite sostitutivo optio.idle. |
+| TO PRODUCE | `bg.prefecture` | `environments/prefecture.webp` | The Prefecture's tribunal hall at night: tall travertine hall with rain falling through an open oculus, empty raised judge's bench, walls of filing drawers with server lights, iron railings, one sulfur lamp over the dock. Empty, no figures, no text. Rome/cyber ≈ 45/55. | 3840×1600 · 2.4:1 | WebP or PNG, opaque · no | Panoramic combat backdrop, same horizon and floor line as bg.subura-causeway · centre | base | Boss backdrop (Honores M7, REQ-067). Until delivered the fight uses plain dark paper. |
 
 ## P2
 

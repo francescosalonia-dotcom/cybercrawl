@@ -1,0 +1,128 @@
+{
+  "id": "the-prefecture",
+  "name": "Target · The Prefecture",
+  "kind": "boss",
+  "patrons": [
+    "curia",
+    "legio",
+    "collegia",
+    "augurum"
+  ],
+  "districts": [
+    "campo-marzio"
+  ],
+  "lustra": [
+    2
+  ],
+  "tier": 2,
+  "fee": [
+    1500,
+    1850
+  ],
+  "risk": 3,
+  "pitch": "Someone must take the Praetor's chair. Prefect Lucan is still sitting in it.",
+  "party": [],
+  "contract": {
+    "denars": 2200,
+    "xp": 90
+  },
+  "background": "bg.campo-marzio",
+  "generate": {
+    "acts": 3,
+    "cols": 3,
+    "lanes": [
+      2,
+      3
+    ],
+    "weights": {
+      "combat": 37,
+      "elite": 14,
+      "event": 12,
+      "curio": 8,
+      "market": 8,
+      "ferrer": 6,
+      "latibulum": 8
+    },
+    "pools": [
+      {
+        "act": 1,
+        "encounters": [
+          "p1-parade-ground",
+          "p1-armoury-gate",
+          "p1-notice-of-debt"
+        ],
+        "elites": []
+      },
+      {
+        "act": 2,
+        "encounters": [
+          "p2-siege-drill",
+          "p2-eagle-guard",
+          "p2-court-in-session"
+        ],
+        "elites": [
+          "pe-tribune",
+          "pe-siege-tribune"
+        ]
+      },
+      {
+        "act": 3,
+        "encounters": [
+          "p3-shield-line",
+          "p3-battery",
+          "p3-rostra"
+        ],
+        "elites": [
+          "pe-tribune",
+          "pe-siege-tribune"
+        ]
+      }
+    ],
+    "events": [
+      "drill-square",
+      "ballot-seller",
+      "deserter",
+      "parade-crowd",
+      "triumph-arch",
+      "quiet-tax",
+      "wounded-courier",
+      "daemon-graffiti",
+      "chrome-dealer",
+      "aqueduct-leak",
+      "old-scar"
+    ],
+    "rewards": [
+      "mz-n2",
+      "mz-n5",
+      "mz-n6"
+    ],
+    "target": {
+      "encounter": "prefecture-lucan",
+      "reward": "mz-n6",
+      "label": "Prefect Lucan"
+    },
+    "loot": {
+      "combat": {
+        "denars": 20,
+        "components": 1
+      },
+      "elite": {
+        "denars": 80,
+        "components": 2
+      },
+      "target": {
+        "denars": 300,
+        "components": 4
+      }
+    },
+    "curios": [
+      "legion-field-chest",
+      "ballot-machine",
+      "sealed-aqueduct-terminal",
+      "vigiles-lockbox",
+      "street-shrine",
+      "fence-in-the-arch",
+      "numinet-ghost"
+    ]
+  }
+}

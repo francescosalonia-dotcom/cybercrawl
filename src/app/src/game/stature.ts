@@ -45,6 +45,7 @@ export const STATURE: Record<string, number> = {
   'unit.hound': 0.95,
   'unit.tribune': 2.05,
   'unit.steward': 2.05,
+  'unit.lucan': 2.12,
   // Machines (height of the object itself)
   'unit.drone': 0.75,
   'unit.construct.drone': 0.75,

@@ -16,5 +16,29 @@
       "tag": "net",
       "amount": 1
     }
+  },
+  {
+    "id": "order-no-nets",
+    "name": "Order: No Nets",
+    "text": "Net cards cost 1 more Tempo.",
+    "tagCost": {
+      "tag": "net",
+      "amount": 1
+    }
+  },
+  {
+    "id": "order-curfew",
+    "name": "Order: Curfew",
+    "text": "Over 4 Tempo in one turn: Exposed.",
+    "curfew": {
+      "tempo": 4,
+      "exposedFor": 6
+    }
+  },
+  {
+    "id": "order-silence",
+    "name": "Order: Silence",
+    "text": "New hands draw one card less.",
+    "drawLess": 1
   }
 ]
