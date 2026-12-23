@@ -101,7 +101,7 @@ if (args.worker) {
     if (j % n !== k) return;
     BOT_BUILDS.want = Object.fromEntries(party.map((c, i) => [c, trio[i]!]));
     const row: Row = { party: party.join('+'), trio, munera: 0, won: 0, closed: 0, fights: 0, cross: 0, tries: 0, hits: 0 };
-    for (let i = 0; i < (trio[0] === 'none' ? houses * 3 : houses); i++) {
+    for (let i = 0; i < (trio[0] === 'none' ? houses * 9 : houses); i++) {
       const def = loadNewGame(cat);
       def.roster.forEach((c, x) => party[x] && Object.assign(c, { classId: party[x], stats: { ...cat.classes[party[x]!]!.stats } }));
       const r = playHouse(cat, lustrumStart(cat, def, 7000 + i), bot, 1 + i, lustra, undefined, (log) => tally(log, cat.cards, row));

@@ -1,6 +1,6 @@
 # Piano · Build delle classi e sinergie di squadra
 
-Stato: **costruito il 2026-12-23** (B0–B11, decisioni C91–C93). Manca il playtest di Francesco e l'arte delle 75 carte (REQ-072–078). Fonti: GDD §5, §6.2, §6.4, §8.7; codice su `main` (`4fd4323`); carte per cliente della PR 85 (C90).
+Stato: **costruito il 2026-12-23** (B0–B11, decisioni C91–C94). Manca il playtest di Francesco e l'arte delle 75 carte (REQ-072–078). Fonti: GDD §5, §6.2, §6.4, §8.7; codice su `main` (`4fd4323`); carte per cliente della PR 85 (C90).
 
 **In breve**
 
@@ -55,7 +55,7 @@ Limiti contro le combo infinite: un effetto automatico scatta una volta per turn
 
 ## 3. Le 18 build
 
-**T** è il costo in Tempo. *Corsivo* = carta nuova. ⚓ = àncora. Testi e valori sono quelli **in gioco** (PROVISIONAL, C91–C93): dopo le misure diversi sono cambiati rispetto alla prima stesura.
+**T** è il costo in Tempo. *Corsivo* = carta nuova. ⚓ = àncora. Testi e valori sono quelli **in gioco** (PROVISIONAL, C91–C94): dopo le misure diversi sono cambiati rispetto alla prima stesura.
 
 ### Gladiator · resta la prima linea
 
@@ -71,11 +71,11 @@ Ponti: Pit Fighter (Retiarius e Dimachaerus) · *Net and Shield* 2T: Gain 7 Bloc
 
 | Build | Come si gioca | Carte esistenti | Carte nuove |
 |---|---|---|---|
-| **Haruspex** | Accumula Corrupt e poi lo fa esplodere | Mirror Daemon | ⚓ *Black Liver* 1T: Program, 12 ticks: Corrupt on enemies stops fading. Strain 1. · *Entrails* 1T: Corrupt 5. Already Corrupt: draw 1. · *Spread the Rot* 2T: Corrupt 3. Copy half the target's Corrupt to the others. Strain 2. · *Read the End* 2T, rara: All the Corrupt on the target deals its damage now, up to 30. Strain 4. |
+| **Haruspex** | Accumula Corrupt e poi lo fa esplodere | Mirror Daemon | ⚓ *Black Liver* 1T: Program, 12 ticks: Corrupt stops fading; first attack each ally turn adds 1. Strain 1. · *Entrails* 1T: Corrupt 5. Already Corrupt: draw 1. · *Spread the Rot* 2T: Corrupt 4. Copy half the target's Corrupt to the others. Strain 2. · *Read the End* 2T, rara: All the Corrupt on the target deals its damage now, up to 30. Strain 4. |
 | **Auspex** | Program sempre attivi, turni brevi e frequenti | Terminus, Janus Gate, Hush Daemon | ⚓ *Open Templum* 1T: Program, 12 ticks: allies who spend 3 Tempo or less gain 4 Block. Strain 1. · *Numen Choir* 2T, rara: Your Programs last 6 ticks more and act now on every ally. Strain 2. |
 | **Fulgurator** | Marked, Interrupt, Accelerate: decide chi agisce | Echo Shard, Backdoor, Oracle Burn | ⚓ *Storm Reading* 1T: Program, 12 ticks: the first Delay or Interrupt each ally turn leaves Marked 2. Strain 1. · *Overvolt* 2T: Deal 9 damage. Marked target: the next ally acts 2 ticks sooner. Strain 2. |
 
-Ponti: *Rot Ward* 1T: Program, 8 ticks: enemies that strike an ally take Corrupt 2. Strain 2. (Haruspex e Auspex) · *Relay* 1T: Accelerate 2. With a Program up: they lose 6 Stress. (Auspex e Fulgurator) · *Arc Infection* 2T: Corrupt 6. Sync Blade: Marked 2. Strain 2. (Haruspex e Fulgurator).
+Ponti: *Rot Ward* 1T: Program, 8 ticks: enemies that strike an ally take Corrupt 3. Strain 2. (Haruspex e Auspex) · *Relay* 1T: Accelerate 2. With a Program up: they lose 6 Stress. (Auspex e Fulgurator) · *Arc Infection* 2T: Corrupt 6. Sync Blade: Marked 2. Strain 2. (Haruspex e Fulgurator).
 
 ### Medicus · resta chi tiene in piedi la squadra
 
@@ -84,8 +84,8 @@ Le cure restano basse, come deciso con C70: le build nuove danno Block, tempo e 
 | Build | Come si gioca | Carte esistenti | Carte nuove |
 |---|---|---|---|
 | **Chirurgus** | Interviene su chi sta per cadere | Back-alley Suture, Field Graft, Lazarus Rig | ⚓ *Open Theatre* 0T: Stance: your first healing each turn also gives 4 Block. · *Clamp and Go* 1T: 6 Block to an ally. Below half HP: 5 more, Accelerate 1. |
-| **Venenarius** | Bleed e Corrupt, con le lame degli altri | Bone Saw | ⚓ *Septic Edge* 0T: Stance: the first Blade card each ally turn adds Bleed 4. · *Hemlock Drip* 1T: Bleed 4. Corrupt 2. · *Open Vein* 2T: Bleed 4. Then Bleed deals its damage twice now, up to 16. · *Full Dose* 2T, rara: Remove Bleed and Corrupt: 4 damage for each stack, up to 30. |
-| **Aliptes** | Dosi agli alleati: più forza, più Stress | Stim Dart, Pharmakon Overdose, Adrenal Spike | ⚓ *House Blend* 0T: Stance: your first dose each turn gives an ally 12 less Stress. · *Warm-up* 1T: Cue: an ally's next attack deals +8. +2 Stress to them. |
+| **Venenarius** | Bleed e Corrupt, con le lame degli altri | Bone Saw | ⚓ *Septic Edge* 0T: Stance: the first Blade card each ally turn adds Bleed 4. · *Hemlock Drip* 1T: Bleed 3. Corrupt 2. Weak for 4 ticks. · *Open Vein* 2T: Bleed 5. Then Bleed deals its damage twice now, up to 16. · *Full Dose* 2T, rara: Remove Bleed and Corrupt: 4 damage for each stack, up to 30. |
+| **Aliptes** | Dosi agli alleati: più forza, più Stress | Stim Dart, Pharmakon Overdose, Adrenal Spike | ⚓ *House Blend* 0T: Stance, each turn: first dose −12 Stress, first card on an ally Accelerate 1. · *Warm-up* 1T: 4 Block to an ally. Cue: their next attack deals +8. +3 Stress. |
 
 Ponti: *Leech Line* 2T: Deal 9 damage. Bleeding target: heal 5 to the most hurt ally. (Chirurgus e Venenarius) · *Nightshade Rush* 1T: Cue: an ally's next Blade card adds Bleed 5. +4 Stress to them. (Venenarius e Aliptes) · *Smelling Salts* 1T: Accelerate 2. Below half HP: 1 more and 5 Block. (Chirurgus e Aliptes).
 
@@ -242,19 +242,19 @@ Ogni fetta chiude con test, typecheck, contenuti validati, smoke verdi e una PR.
 | Squadre di build oltre il 90% o sotto il 40% di munera | Nessuna |
 | Difficoltà del Lustrum I (`sim:career`, bot `mixed`) | Resta circa 50% alla prima casata (C76) |
 
-**Misure del 2026-12-23** (`pnpm sim:builds`, bot esperto `combo`; Gladiator, Augur e Medicus, 10 casate per terna):
+**Misure del 2026-12-23, dopo il ritocco C94** (`pnpm sim:builds`, bot esperto `combo`; Gladiator, Augur e Medicus, 10 casate per terna, nemici ×1,05 perché con quelli del gioco il bot vince quasi tutto):
 
-| Misura | Nemici del gioco | Nemici ×1,05 |
-|---|---|---|
-| Combo tra due clientes, a combattimento | 3,1 | 3,3 |
-| Combo scattate | 70% | 68% |
-| Munera completati, carte a caso → con build | 92,5 → 93,5% | 70,6 → 76,5% |
-| Distanza massima tra le build di una classe | 4 punti | 12 punti |
+| Misura | Risultato |
+|---|---|
+| Combo tra due clientes, a combattimento | 4,1 |
+| Combo scattate | 69% |
+| Munera completati, carte a caso → con build | 72,5 → 78,7% |
+| Distanza massima tra le build di una classe | 9,8 punti (Medicus); 9,3 Gladiator; 6,4 Augur |
 
-- **Obiettivi raggiunti:** combo per combattimento, combo scattate, prima casata al 53% (`sim:career`, 300 giocatori: 53 → 78 → 74%).
-- **Non raggiunti:** il vantaggio delle build sul bot esperto è di 6 punti, non 10–20 (con i nemici del gioco il bot vince comunque quasi tutto); nelle 540 terne della tabella completa molte superano il 90%; con i nemici più duri la distanza supera i 10 punti.
+- **Obiettivi raggiunti:** combo per combattimento, combo scattate, distanza tra le build, prima casata al 51% (`sim:career`, 400 giocatori: 51 → 66 → 77%).
+- **Non raggiunti:** il vantaggio delle build sul bot esperto è di 6 punti, non 10–20; con i nemici del gioco molte delle 540 terne superano il 90%.
 - **Senza Augur** le combo scattate scendono al 10–30%: Execute, carta base del Gladiator, aspetta un Sync Net.
-- **Lustra II e III** (`mixed`, 600 casate): il Lustrum II lo chiude il 65,5% di chi ci arriva, il III il 49% (prima delle build 62% e 51%).
+- **Lustra II e III** (`mixed`, 600 casate): il Lustrum II lo chiude il 60% di chi ci arriva, il III il 50% (prima delle build 62% e 51%).
 
 Le build rendono la squadra più forte. Se il Lustrum I diventa troppo facile si alzano i nemici, non si indeboliscono le combo.
 
