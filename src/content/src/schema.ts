@@ -619,7 +619,9 @@ export const imagoSchema = z.object({
   name: z.string().min(1).max(24),
   branch: z.enum(['gens', 'arma', 'mens']),
   cost: z.number().int().min(1),
-  text: z.string().min(1).max(60),
+  /** C100: houses that must have come before this one. */
+  houses: z.number().int().min(1).optional(),
+  text: z.string().min(1).max(64),
 });
 
 export const implantSchema = z.object({

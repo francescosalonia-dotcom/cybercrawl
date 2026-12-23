@@ -157,7 +157,7 @@ export function createCombat(cat: Catalog, enc: EncounterDef): ReduceResult {
       hp: a.hp ?? a.maxHp ?? cls.hp,
       maxHp: a.maxHp ?? cls.hp,
       // Subdermal Lorica (§6.5, L12): every fight starts with Block.
-      block: modSum(cat, a, 'startBlock'),
+      block: modSum(cat, a, 'startBlock') + (enc.boons?.startBlock ?? 0),
       stress: a.stress ?? 0,
       statuses: [],
       // Mercurial Calves (§6.5, L12): Accelerate on itself at combat start.
@@ -173,6 +173,7 @@ export function createCombat(cat: Catalog, enc: EncounterDef): ReduceResult {
       ...(a.implants?.length ? { implants: [...a.implants] } : {}),
       ...(a.talents?.length ? { talents: [...a.talents] } : {}),
       ...(a.echo?.length ? { echo: [...a.echo] } : {}),
+      ...(a.fullBuild ? { fullBuild: true } : {}),
       resolveStepsCrossed: 0,
       reactionDebt: 0,
       deck: { draw: stackTop(s, shuffle(s.rng, pool), a.drawOrder), hand, discard: [], exhausted: [] },
@@ -920,7 +921,9 @@ function playCardInternal(
   let effects: Effect[] = def.effects.map((e) => ({ ...e }));
   // Builds B1: the combo is read before anything the card does.
   const combo = def.combo && comboHolds(c.cat, c.s, unitId, def, targetId) ? def.combo : undefined;
+  let lit = !!combo;
   if (def.sync && syncHolds(c.s, unitId, def)) {
+    lit = true;
     emit(c, 'SyncTriggered', { unitId, cardId, tag: def.sync.tag });
     changeClamor(c, RULES.clamorSync + (u.traits?.includes('showman') ? RULES.clamorShowman : 0), 'sync');
     effects = mergeBonus(effects, def.sync.bonus);
@@ -934,6 +937,14 @@ function playCardInternal(
     emit(c, 'CueTriggered', { unitId, cardId, fromId: u.cue.fromId, by: u.cue.cardId });
     effects = mergeBonus(effects, u.cue.bonus);
     delete u.cue;
+    lit = true;
+  }
+  // Choragus and Pontifex Imagines (C100): in a full build, a card that goes off gives more.
+  if (lit && u.fullBuild) {
+    const { comboDamage = 0, comboBlock = 0 } = c.s.boons ?? {};
+    const hit = def.type === 'attack' && comboDamage ? effects.find((e) => e.op === 'damage') : undefined;
+    if (hit?.op === 'damage') hit.amount += comboDamage;
+    if (comboBlock) effects.push({ op: 'block', amount: comboBlock, to: 'self' });
   }
   // Builds B1: Stances and Programs that add to the card itself.
   for (const h of auras(c.cat, c.s))
@@ -1540,6 +1551,8 @@ function dealHit(c: Ctx, src: Unit | undefined, t: Unit, base: number, meta: Eff
   // Mantis Blades (§6.5, L12): blade cards hit harder.
   if (src && meta.tags?.includes('blade')) dmg += modSum(c.cat, src, 'bladeBonus');
   if (src?.virtues.includes('focused')) dmg += RULES.focusedBonus;
+  // Primipilus Imago (C100).
+  if (src?.fullBuild && meta.fromCard && t.side === 'enemy') dmg += c.s.boons?.hitDamage ?? 0;
   const marked = getStatus(t, 'marked');
   if (marked && marked.stacks > 0) {
     dmg += RULES.markedBonus;

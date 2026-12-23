@@ -605,7 +605,7 @@ try {
   // L13: the Imagines hang in the Atrium; the Lararium takes an offering.
   await goPlace(page, 'Atrium');
   const masks = atrium.getByRole('list', { name: 'Imagines' }).getByRole('listitem');
-  if ((await masks.count()) !== 8) fail(`Imagines: ${await masks.count()} masks`);
+  if ((await masks.count()) !== 16) fail(`Imagines: ${await masks.count()} masks`);
   const raise = atrium.getByRole('button', { name: /^RAISE/ }).and(page.locator(':not([disabled])')).first();
   const raised = (await raise.count()) > 0;
   if (raised) {
@@ -618,7 +618,7 @@ try {
   await lar.locator('.act').filter({ hasText: 'Offer to the Manes' }).getByRole('button').click();
   await page.getByText(/Offer to the Manes: /).first().waitFor();
   await page.screenshot({ path: `${OUT}/46-lararium.png` });
-  console.log(`✓ Lararium: offering resolved; 8 Imagines in the Atrium${raised ? ', one raised with Memoria' : ''}`);
+  console.log(`✓ Lararium: offering resolved; 16 Imagines in the Atrium${raised ? ', one raised with Memoria' : ''}`);
 
   // L14: the city (Subura, Forum, Thermae) takes tesserae too.
   await goCity(page);

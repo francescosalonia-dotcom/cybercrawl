@@ -9,6 +9,7 @@ import { bestAlly } from './alliances';
 import { checkCondition } from './events';
 import { closedPatrons, favouredPatron } from './thresholds';
 import { newGame } from './game';
+import { hasImago } from './legacy';
 import type { ContractOffer, DamnatioReason, GameState, NewGameDef } from './meta';
 import { nextInt, shuffle } from './rng';
 import { RULES } from './rules';
@@ -77,11 +78,13 @@ export function contractOffers(cat: Catalog, game: GameState): ContractOffer[] {
     const patron = patrons[nextInt(rng, patrons.length)]!;
     const district = districts[nextInt(rng, districts.length)]!;
     const fee = lo + 50 * nextInt(rng, steps + 1);
+    // Aedile Imago (C100): every patron pays the house more.
+    const raise = (patron === favoured ? RULES.favourFeePct : 0) + (hasImago(game, 'aedile') ? RULES.aedileFeePct : 0);
     return {
       munusId: m.id,
       patron,
       district,
-      denars: patron === favoured ? Math.round((fee * (1 + RULES.favourFeePct)) / 10) * 10 : fee,
+      denars: raise > 0 ? Math.round((fee * (1 + raise)) / 10) * 10 : fee,
       xp: m.contract.xp,
       risk: m.risk ?? 2,
       seed: nextInt(rng, 0x7fffffff),

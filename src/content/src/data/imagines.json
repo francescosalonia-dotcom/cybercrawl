@@ -6,5 +6,13 @@
   { "id": "gladiator", "name": "The Gladiator", "branch": "arma", "cost": 5, "text": "First Flatline of each munus: Toll +3." },
   { "id": "physician", "name": "The Physician", "branch": "arma", "cost": 5, "text": "One Stabilize per munus costs 0." },
   { "id": "vestal", "name": "The Vestal", "branch": "mens", "cost": 3, "text": "Clients set out with −10 Stress." },
-  { "id": "poet", "name": "The Poet", "branch": "mens", "cost": 5, "text": "Lararium offerings give 50% more." }
+  { "id": "poet", "name": "The Poet", "branch": "mens", "cost": 5, "text": "Lararium offerings give 50% more." },
+  { "id": "aedile", "name": "The Aedile", "branch": "gens", "cost": 5, "houses": 1, "text": "Contracts pay 10% more." },
+  { "id": "choragus", "name": "The Choragus", "branch": "mens", "cost": 6, "houses": 1, "text": "Full build: attacks on a Combo, Sync or Cue deal +5 damage." },
+  { "id": "centurion", "name": "The Centurion", "branch": "arma", "cost": 6, "houses": 1, "text": "Clients set out with +6 max HP." },
+  { "id": "tribune", "name": "The Tribune", "branch": "arma", "cost": 8, "houses": 2, "text": "Clients start every fight with 5 Block." },
+  { "id": "primipilus", "name": "The Primipilus", "branch": "arma", "cost": 8, "houses": 2, "text": "Full build: the client's cards deal +3 damage per hit." },
+  { "id": "matron", "name": "The Matron", "branch": "mens", "cost": 8, "houses": 3, "text": "After each fight, clients heal 8% of max HP." },
+  { "id": "censor", "name": "The Censor", "branch": "gens", "cost": 7, "houses": 3, "text": "Clients earn 25% more XP." },
+  { "id": "pontifex", "name": "The Pontifex", "branch": "mens", "cost": 10, "houses": 4, "text": "Full build: a Combo, Sync or Cue also gives 5 Block." }
 ]
