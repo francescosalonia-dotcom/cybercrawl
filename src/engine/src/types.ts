@@ -429,8 +429,8 @@ export interface Catalog {
   traits: Record<Id, { id: Id; name: string; text: string; polarity: 'good' | 'bad'; stats?: Partial<Record<'brawn' | 'craft' | 'voice' | 'streets' | 'resolve', number>> }>;
   /** Campaign L13: class talents (§6.3), same mod fields as implants. */
   talents: Record<Id, TalentDef>;
-  /** Campaign L13: the eight Imagines (§8.6). */
-  imagines: Record<Id, { id: Id; name: string; branch: 'gens' | 'arma' | 'mens'; cost: number; text: string }>;
+  /** Campaign L13: the Imagines (§8.6). `houses` (C100) = how many houses must have come before this one. */
+  imagines: Record<Id, { id: Id; name: string; branch: 'gens' | 'arma' | 'mens'; cost: number; houses?: number; text: string }>;
   /** Campaign L13: last words of the fallen, by class. */
   lastWords: Record<string, string[]>;
   /** Campaign L12: the six implants of GDD §6.5. */
@@ -501,6 +501,8 @@ export interface EncounterAlly {
   talents?: Id[];
   /** Campaign L13: Engram cards with the Echo flaw (a Glitch may follow when played). */
   echo?: Id[];
+  /** C100: the deck is a full build (`fullBuild` in deck.ts); some Imagines ask for it. */
+  fullBuild?: boolean;
 }
 
 export interface EncounterEnemy {
@@ -555,6 +557,14 @@ export interface CombatBoons {
   freeStabilize?: boolean;
   /** Devotio (§9.1, L14): the first Flatline of the munus is stabilized at once (spent when used). */
   devotio?: boolean;
+  /** C100, every fight. Tribune: Block at the start. */
+  startBlock?: number;
+  /** Choragus (clients with a full build): extra damage on an attack that sets off a Combo, Sync or Cue. */
+  comboDamage?: number;
+  /** Pontifex (full build): Block for the client who sets one off. */
+  comboBlock?: number;
+  /** Primipilus (full build): extra damage on every hit of the client's cards. */
+  hitDamage?: number;
 }
 
 /* ------------------------------------------------------------------ */
@@ -627,6 +637,8 @@ export interface Unit {
   /** Card defs that carry a Flaw (+1 Strain). */
   /** Campaign L13: Engram cards with the Echo flaw. */
   echo?: Id[];
+  /** C100: this client fights with a full build. */
+  fullBuild?: boolean;
   /** Campaign L13: talents with combat mods. */
   talents?: Id[];
   /** Campaign L13: cards played this fight, by base card id (for the Engram). */

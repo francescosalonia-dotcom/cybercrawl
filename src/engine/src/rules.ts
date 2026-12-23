@@ -139,6 +139,17 @@ export const RULES = {
   vestalStress: 10,
   poetMult: 1.5,
   devoutLarariumStress: 10,
+  /** C100: the masks of the fallen houses (Aedile, Censor, Centurion, Tribune, Matron, Choragus, Pontifex, Primipilus). PROVISIONAL. */
+  aedileFeePct: 0.1,
+  censorXpPct: 0.25,
+  centurionHp: 6,
+  tribuneBlock: 5,
+  matronHealPct: 0.08,
+  /** Full build: the anchor plus this many more cards of its build in the deck. Choragus, Primipilus and Pontifex ask for it. */
+  fullBuildCards: 3,
+  choragusDamage: 5,
+  pontifexBlock: 5,
+  primipilusDamage: 3,
   echoGlitchPct: 25,
   scarsToBreak: 4,
   /** Sim only (L17): under contract, the run bot Extracts at a refuge when the party's HP (dead count as 0) is below this share of max HP. */
@@ -146,7 +157,7 @@ export const RULES = {
   /** Sim only: denars a bot keeps aside after the Kalends before hiring. */
   botRecruitReserve: 300,
   /** Sim only (C76): Imagines the Interlude bot saves up for, in this order. */
-  botImagines: ['physician', 'legate', 'gladiator', 'quaestor', 'vestal', 'gambler', 'spy', 'poet'],
+  botImagines: ['physician', 'legate', 'gladiator', 'quaestor', 'vestal', 'gambler', 'spy', 'poet', 'choragus', 'centurion', 'primipilus', 'tribune', 'matron', 'pontifex', 'censor', 'aedile'],
   backpackSlots: 12,
   componentsPerSlot: 10,
   dropConsumable: 20,
@@ -171,8 +182,8 @@ export const RULES = {
   starterTrioDebtPerLevel: 500,
   /** Honores M0 (Cursus D13): enemy HP and damage per Lustrum above the one a contract is tuned for. PROVISIONAL. */
   enemyScalePerLustrum: 0.06,
-  /** Honores M8, M12: enemy HP and damage of the contracts of a tier, for the crews that really get there; retuned with the builds (C93). PROVISIONAL. */
-  enemyScaleByTier: { 1: 0.96, 2: 0.88, 3: 0.81 } as Record<number, number>,
+  /** Honores M8, M12: enemy HP and damage of the contracts of a tier, for the crews that really get there; retuned with the builds (C93) and for the whole campaign (C100). PROVISIONAL. */
+  enemyScaleByTier: { 1: 0.95, 2: 1.06, 3: 1 } as Record<number, number>,
   /** Honores M9: a Shade plays a client's card with this much more damage; a card with no blow in it deals the touch. PROVISIONAL. */
   shadeDamage: 1.6,
   shadeTouch: 9,

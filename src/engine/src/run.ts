@@ -5,7 +5,7 @@
  */
 import { clone } from './clone';
 import { createCombat, reduce as reduceCombat } from './combat';
-import { kitForBuild, kitSwapProblem, takeProblem } from './deck';
+import { fullBuild, kitForBuild, kitSwapProblem, takeProblem } from './deck';
 import { applyEffects, eventAvailable } from './events';
 import { applyInterludeEffects, drawDomusEvents, reduceDomus, startInterlude } from './domus';
 import { advanceOpus, openOpera, registerOpera } from './opera';
@@ -116,6 +116,7 @@ export function encounterFromRun(cat: Catalog, game: GameState, enc: EncounterDe
       ...(ch.traits.some((t) => t === 'cold' || t === 'showman') ? { traits: ch.traits.filter((t) => t === 'cold' || t === 'showman') } : {}),
       ...(ch.talents?.length ? { talents: [...ch.talents] } : {}),
       ...(echo.length ? { echo } : {}),
+      ...(fullBuild(cat, m.deck.map((c) => c.defId)) ? { fullBuild: true } : {}),
     };
   };
   const echo = echoCards(game);
@@ -147,6 +148,11 @@ export function encounterFromRun(cat: Catalog, game: GameState, enc: EncounterDe
     ...(hasImago(game, 'legate') && !used0.legate ? { tempo: RULES.legateTempo } : {}),
     ...(hasImago(game, 'gladiator') && !used0.toll ? { toll: RULES.gladiatorToll } : {}),
     ...(hasImago(game, 'physician') && !used0.stabilize ? { freeStabilize: true } : {}),
+    // C100: the masks of the fallen houses hold in every fight.
+    ...(hasImago(game, 'tribune') ? { startBlock: RULES.tribuneBlock } : {}),
+    ...(hasImago(game, 'choragus') ? { comboDamage: RULES.choragusDamage } : {}),
+    ...(hasImago(game, 'pontifex') ? { comboBlock: RULES.pontifexBlock } : {}),
+    ...(hasImago(game, 'primipilus') ? { hitDamage: RULES.primipilusDamage } : {}),
     // Devotio (§9.1, L14): the first Flatline of the munus is stabilized for free.
     // Redesign I3: Prisca's Bargain (Pignus Vitae) gives the same, once.
     ...(game.domus.lustrum > 0 && (hasThreshold(game, 'devotio') || game.domus.flags.pignus) && !used0.devotio ? { devotio: true } : {}),
@@ -222,6 +228,8 @@ function harvestCombat(cat: Catalog, run: RunState, combat: CombatState, game: G
     } else {
       m.hp = Math.max(1, u.hp);
     }
+    // Matron Imago (C100): the house looks after whoever walks out of a fight.
+    if (hasImago(game, 'matron')) m.hp = Math.min(m.maxHp, m.hp + Math.floor(m.maxHp * RULES.matronHealPct));
     m.xpEarned += xp;
   }
   run.alert = Math.max(0, Math.min(100, run.alert + RULES.runAlertPerCombat + combat.alert));
@@ -251,7 +259,7 @@ export function emergencyExtractor(cat: Catalog, game: GameState, run: RunState)
 function newMember(cat: Catalog, c: Character, preset: MunusDef['deckPreset'], game?: GameState): RunMember {
   // Vestal Imago (§8.6, L13): clients set out calmer.
   const calm = game && hasImago(game, 'vestal') ? RULES.vestalStress : 0;
-  const maxHp = characterMaxHp(cat, c);
+  const maxHp = characterMaxHp(cat, c) + (game && hasImago(game, 'centurion') ? RULES.centurionHp : 0);
   const deck = c.baseDeck.slice();
   for (const sw of preset?.[c.id] ?? []) {
     const i = deck.indexOf(sw.replace);
@@ -801,7 +809,9 @@ export function runPayout(cat: Catalog, game: GameState): RunPayout | undefined 
     loot: kept ? { denars: run.denars + shardValue(cat, run), components: run.components } : { denars: 0, components: 0 },
     clients: run.party.map((mem) => {
       const ch = game.domus.roster.find((c) => c.id === mem.characterId);
-      const xp = mem.dead ? 0 : mem.xpEarned + (outcome === 'success' ? contractXp : 0);
+      // Censor Imago (C100): clients learn faster.
+      const earned = mem.dead ? 0 : mem.xpEarned + (outcome === 'success' ? contractXp : 0);
+      const xp = hasImago(game, 'censor') ? Math.round(earned * (1 + RULES.censorXpPct)) : earned;
       const before = ch?.level ?? 1;
       return { characterId: mem.characterId, xp, levelBefore: before, levelAfter: Math.max(before, levelFor((ch?.xp ?? 0) + xp)), dead: !!mem.dead };
     }),

@@ -148,9 +148,9 @@ export interface CareerHouse extends HouseReport {
 /**
  * One player's career (C76): the Munus Zero until it is done, then house after house on the same
  * profile until one closes Lustrum I (or `maxHouses`). Shows whether what the profile keeps
- * after a Damnatio makes the next attempt easier.
+ * after a Damnatio makes the next attempt easier. With `lastLustrum` 3 (C100) it plays all of `maxHouses`.
  */
-export function playCareer(cat: Catalog, def: NewGameDef, bot: BotName, seed: number, maxHouses = 5): CareerHouse[] {
+export function playCareer(cat: Catalog, def: NewGameDef, bot: BotName, seed: number, maxHouses = 5, lastLustrum: 1 | 2 | 3 = 1): CareerHouse[] {
   let game = newGame(cat, def, 7000 + seed);
   for (let attempt = 1; attempt <= 20 && game.domus.lustrum === 0; attempt++) {
     game = configureKits(cat, reduceGame(cat, game, { type: 'startRun', munusId: 'munus-zero', seed: seed * 31 + attempt }).state);
@@ -160,9 +160,11 @@ export function playCareer(cat: Catalog, def: NewGameDef, bot: BotName, seed: nu
   const out: CareerHouse[] = [];
   if (game.domus.lustrum === 0) return out;
   for (let house = 1; house <= maxHouses; house++) {
-    const r = playHouse(cat, game, bot, seed * 53 + house);
+    const r = playHouse(cat, game, bot, seed * 53 + house, lastLustrum);
     out.push({ ...r, house });
-    if (r.end !== 'damnatio') break;
+    // C100: over the whole campaign every player goes on to the last house, win or lose. Stopping at the first win
+    // would leave only the unluckiest profiles in the later houses, and their win rate would seem to fall.
+    if (r.end === 'stalled' || (r.end === 'closed' && lastLustrum < 3)) break;
     game = rebuildHouse(cat, def, r.game, 7000 + seed * 101 + house);
   }
   return out;

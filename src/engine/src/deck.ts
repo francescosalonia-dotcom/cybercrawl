@@ -55,6 +55,15 @@ export function kitSwapProblem(cat: Catalog, game: GameState, ch: Character, ind
   return undefined;
 }
 
+/** The build this deck has in full (C100): its anchor and at least `RULES.fullBuildCards` more cards of it. */
+export function fullBuild(cat: Catalog, deck: readonly Id[]): Id | undefined {
+  const cards = deck.map((id) => cat.cards[id]);
+  return cards
+    .filter((c) => c?.anchor)
+    .flatMap((c) => c!.builds ?? [])
+    .find((b) => cards.filter((c) => c && !c.anchor && c.builds?.includes(b)).length >= RULES.fullBuildCards);
+}
+
 /**
  * Ready-made kit (builds B9): the starter deck with the owned cards of one build in it, as many as the
  * rules allow. The anchor goes in first, then the build's own cards, then the bridges to other builds;
