@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { artUrl } from '../game/assets';
+import { artMeta, artUrl } from '../game/assets';
 import { catalog } from '../game/engine';
 import { useMeta } from '../game/meta-store';
 import { buildEpilogue, buildScene } from '../game/present-scene';
@@ -68,37 +68,67 @@ export function SceneScreen() {
 
 const FATE = { alive: 'WALKED OUT', scarred: 'SCARRED', dead: 'DEAD' } as const;
 
-/** The end of a campaign (Honores M2, provisional until M16): closing lines and every client's fate. */
+/** The end of a campaign (Honores M2, M16): closing lines, the heir, every client's fate and the endings found so far. */
 export function EpilogueScreen() {
   const game = useMeta((s) => s.game)!;
   const rebuild = useMeta((s) => s.rebuild);
   const vm = useMemo(() => buildEpilogue(catalog, game), [game]);
   if (!vm) return null;
+  const bg = artUrl(`epilogue.${vm.id}`);
+  const heir = artUrl('portrait.decima');
   return (
-    <main className="scene epilogue" aria-label={`Epilogue: ${vm.ending}`}>
-      <header className="scene__head">
-        <span className="domus__kicker">EPILOGUE · {vm.won ? 'THE LAST MUNUS WON' : 'THE LAST MUNUS LOST'}</span>
-        <h1>{vm.ending}</h1>
-      </header>
-      <section className="epilogue__lines">
-        {vm.lines.map((l) => (
-          <p key={l}>{l}</p>
-        ))}
-      </section>
+    <main
+      className="scene epilogue"
+      aria-label={`Epilogue: ${vm.ending}`}
+      data-art-key={`epilogue.${vm.id}`}
+      style={bg ? { backgroundImage: `linear-gradient(90deg, rgba(20,30,43,.9), rgba(20,30,43,.72)), url(${bg})` } : undefined}
+    >
+      <div className="epilogue__top">
+        <div className="scene__portrait" data-art-key="portrait.decima">
+          {heir ? <img src={heir} alt="" /> : <span aria-hidden="true">DV</span>}
+        </div>
+        <div>
+          <header className="scene__head">
+            <span className="domus__kicker">EPILOGUE · {vm.won ? 'THE LAST MUNUS WON' : vm.road ? `THE ROAD TO ${vm.road.toUpperCase()}, LOST` : 'THE LAST MUNUS LOST'}</span>
+            <h1>{vm.ending}</h1>
+          </header>
+          <section className="epilogue__lines">
+            {vm.lines.map((l) => (
+              <p key={l}>{l}</p>
+            ))}
+          </section>
+        </div>
+      </div>
       <ul className="epilogue__clients" aria-label="Clients" tabIndex={0}>
-        {vm.clients.map((c) => (
-          <li key={c.id} className={`fate fate--${c.fate}`}>
-            <small>
-              {c.className.toUpperCase()} · {FATE[c.fate]}
-            </small>
-            <b>{c.name}</b>
-            <span>{c.line}</span>
-          </li>
-        ))}
+        {vm.clients.map((c) => {
+          const url = artMeta(c.art)?.url ?? artUrl(c.art);
+          return (
+            <li key={c.id} className={`fate fate--${c.fate}`}>
+              <div className="fate__art" style={url ? { backgroundImage: `url(${url})` } : undefined} aria-hidden="true" />
+              <div className="fate__body">
+                <small>
+                  {c.className.toUpperCase()} · {FATE[c.fate]}
+                </small>
+                <b>{c.name}</b>
+                <span>{c.line}</span>
+                {c.words ? <q>{c.words}</q> : null}
+              </div>
+            </li>
+          );
+        })}
       </ul>
-      <button type="button" className="aes-action epilogue__next" autoFocus onClick={() => void rebuild()}>
-        FOUND A NEW HOUSE
-      </button>
+      <footer className="epilogue__foot">
+        <button type="button" className="aes-action epilogue__next" autoFocus onClick={() => void rebuild()}>
+          FOUND A NEW HOUSE
+        </button>
+        <ul className="epilogue__endings" aria-label="Endings reached">
+          {vm.reached.map((e) => (
+            <li key={e.id} className={e.reached ? 'epilogue__reached' : ''} aria-label={`${e.name}: ${e.reached ? 'reached' : 'not reached'}`}>
+              <i aria-hidden="true">{e.reached ? '■' : '□'}</i> {e.name}
+            </li>
+          ))}
+        </ul>
+      </footer>
     </main>
   );
 }

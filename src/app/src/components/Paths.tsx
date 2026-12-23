@@ -42,6 +42,7 @@ export function PathsButton() {
               <li key={p.id} className={p.open ? 'path path--open' : 'path'}>
                 <h3>{p.name}</h3>
                 <p>{p.text}</p>
+                {p.reached ? <small className="path__reached">A house of yours ended here.</small> : null}
                 {p.requires.length ? (
                   <ul>
                     {p.requires.map((r, i) => (

@@ -7588,6 +7588,144 @@
    "status": "missing",
    "placeholder": null,
    "notes": "Boss backdrop of the Apotheosis ending (Honores M15, REQ-081). Until delivered the fight uses plain dark paper."
+  },
+  {
+   "key": "epilogue.consul",
+   "file": "environments/epilogue-consul.webp",
+   "group": "Background",
+   "subject": "The Curia at night after the vote: empty travertine benches, one lit consul chair, an open ledger and a pen on its arm, rain through the broken roof. Ink and paper, no text, no holograms, single acid-yellow accent. Empty centre-left for the closing lines. Rome/cyber ≈ 50/50.",
+   "size": [
+    3840,
+    1600
+   ],
+   "ratio": "2.4:1",
+   "format": "WebP or PNG, opaque",
+   "alpha": false,
+   "orientation": "Panoramic; quiet centre and lower half for text and cards",
+   "anchor": "centre",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Background of the Comitia and of long scenes (Honores M2). Until delivered the scene uses the ink background."
+  },
+  {
+   "key": "epilogue.tabulae-novae",
+   "file": "environments/epilogue-tabulae-novae.webp",
+   "group": "Background",
+   "subject": "The city archive burning in the rain: paper ash over the Subura roofs, drowned servers, tiny people dancing on the steps. Ink and paper, no text, no holograms, single acid-yellow accent. Empty centre-left for the closing lines. Rome/cyber ≈ 50/50.",
+   "size": [
+    3840,
+    1600
+   ],
+   "ratio": "2.4:1",
+   "format": "WebP or PNG, opaque",
+   "alpha": false,
+   "orientation": "Panoramic; quiet centre and lower half for text and cards",
+   "anchor": "centre",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Background of the Comitia and of long scenes (Honores M2). Until delivered the scene uses the ink background."
+  },
+  {
+   "key": "epilogue.imperator",
+   "file": "environments/epilogue-imperator.webp",
+   "group": "Background",
+   "subject": "A palace terrace at dawn: a wet purple cloak on an empty throne, cohort standards with antennas in rows below. Ink and paper, no text, no holograms, single acid-yellow accent. Empty centre-left for the closing lines. Rome/cyber ≈ 50/50.",
+   "size": [
+    3840,
+    1600
+   ],
+   "ratio": "2.4:1",
+   "format": "WebP or PNG, opaque",
+   "alpha": false,
+   "orientation": "Panoramic; quiet centre and lower half for text and cards",
+   "anchor": "centre",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Background of the Comitia and of long scenes (Honores M2). Until delivered the scene uses the ink background."
+  },
+  {
+   "key": "epilogue.apotheosis",
+   "file": "environments/epilogue-apotheosis.webp",
+   "group": "Background",
+   "subject": "A flooded cellar with a cut rope going down into black water, oil lamps burning under the surface, cable roots. Ink and paper, no text, no holograms, single acid-yellow accent. Empty centre-left for the closing lines. Rome/cyber ≈ 25/75.",
+   "size": [
+    3840,
+    1600
+   ],
+   "ratio": "2.4:1",
+   "format": "WebP or PNG, opaque",
+   "alpha": false,
+   "orientation": "Panoramic; quiet centre and lower half for text and cards",
+   "anchor": "centre",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Background of the Comitia and of long scenes (Honores M2). Until delivered the scene uses the ink background."
+  },
+  {
+   "key": "epilogue.exile",
+   "file": "environments/epilogue-exile.webp",
+   "group": "Background",
+   "subject": "The last gate of Rome seen from outside: a wet road, small wrapped figures walking away, the city wall and its antennas behind them. Ink and paper, no text, no holograms, single acid-yellow accent. Empty centre-left for the closing lines. Rome/cyber ≈ 50/50.",
+   "size": [
+    3840,
+    1600
+   ],
+   "ratio": "2.4:1",
+   "format": "WebP or PNG, opaque",
+   "alpha": false,
+   "orientation": "Panoramic; quiet centre and lower half for text and cards",
+   "anchor": "centre",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Background of the Comitia and of long scenes (Honores M2). Until delivered the scene uses the ink background."
+  },
+  {
+   "key": "portrait.decima",
+   "file": "characters/portrait-decima.png",
+   "group": "Portrait",
+   "subject": "Decima Vettia, heir and head of the house: about thirty, tired and exact, a mended grey wool stola over a data-cable harness, a wax seal ring on a chain, wet hair tied back. Half-length, facing right, no text. Rome/cyber ≈ 45/55.",
+   "size": [
+    768,
+    1024
+   ],
+   "ratio": "3:4",
+   "format": "PNG-32 with alpha",
+   "alpha": true,
+   "orientation": "Half-length bust, facing right (towards screen centre)",
+   "anchor": "bottom-centre",
+   "states": [
+    "base"
+   ],
+   "variants": [],
+   "priority": "P3",
+   "status": "missing",
+   "placeholder": null,
+   "notes": "Host of the Catacombs in the Interlude place view (Honores M11, REQ-071). Until delivered: an empty frame with the name."
   }
  ]
 }

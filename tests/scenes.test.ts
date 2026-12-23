@@ -1,6 +1,7 @@
 import { loadNewGame } from '@aes/content';
 import { awaitingContract, contractOffers, currentScene, newGame, rebuildHouse, reduceGame, sceneChoiceProblem, type GameState } from '@aes/engine';
 import { describe, expect, it } from 'vitest';
+import { buildEpilogue } from '../src/app/src/game/present-scene';
 import { catalog } from './support';
 
 const ok = (g: GameState, a: Parameters<typeof reduceGame>[2]): GameState => {
@@ -94,6 +95,35 @@ describe('Scenes, Comitia and endings (Honores M2)', () => {
     const lost = ok(s, { type: 'closeRun' });
     expect(lost.domus.cursus.finished).toEqual({ ending: 'exile', won: false });
     expect(lost.profile.endings).toBeUndefined();
+  });
+
+  it('M16: a final lost on another road is still Exile, but the epilogue tells the road that was lost', () => {
+    const s = ok(ok(ok(atComitia3(), { type: 'chooseScene', choice: 'exile' }), { type: 'signContract', index: 0 }), { type: 'setOut' });
+    s.domus.path = 'consul';
+    s.run!.phase = { kind: 'debrief', outcome: 'failed' };
+    const lost = ok(s, { type: 'closeRun' });
+    expect(lost.domus.cursus.finished).toEqual({ ending: 'exile', won: false, road: 'consul' });
+    const vm = buildEpilogue(catalog, lost)!;
+    expect(vm).toMatchObject({ id: 'consul', ending: 'Exile', road: 'Consul', lines: catalog.endings.consul!.epilogue!.lost });
+    expect(vm.reached.every((e) => !e.reached)).toBe(true);
+  });
+
+  it('M16: in all five endings every client, alive, scarred or dead, gets a line, and the dead their last words', () => {
+    expect(Object.keys(catalog.endings)).toHaveLength(5);
+    for (const id of Object.keys(catalog.endings)) {
+      const g = house(3);
+      g.domus.cursus.finished = { ending: id, won: true };
+      g.profile.endings = [id];
+      const [, scarred, dead] = g.domus.roster;
+      scarred!.scars = ['cold-lungs'];
+      dead!.status = 'dead';
+      g.domus.manes = [{ characterId: dead!.id, name: dead!.name, classId: dead!.classId, level: 4, lastWords: 'Tell them I was on time.', lustrum: 3 }];
+      const vm = buildEpilogue(catalog, g)!;
+      expect(vm.clients.map((c) => c.fate)).toEqual(['alive', 'scarred', 'dead']);
+      expect(vm.clients.every((c) => c.line.length > 0 && !c.line.includes('{name}'))).toBe(true);
+      expect(vm.clients[2]!.words).toBe('Tell them I was on time.');
+      expect(vm.reached.filter((e) => e.reached).map((e) => e.id)).toEqual([id]);
+    }
   });
 
   it('a house from an older save, past munus 11 without Comitia II, sits II and then III', () => {

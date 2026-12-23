@@ -143,7 +143,7 @@ describe('The roads to Consul and Tabulae Novae (Honores M13)', () => {
     expect(won.domus.cursus.finished).toEqual({ ending, won: true });
     expect(won.profile.endings).toEqual([ending]);
     s.run!.phase = { kind: 'debrief', outcome: 'failed' };
-    expect(ok(s, { type: 'closeRun' }).domus.cursus.finished).toEqual({ ending: 'exile', won: false });
+    expect(ok(s, { type: 'closeRun' }).domus.cursus.finished).toEqual({ ending: 'exile', won: false, road: ending });
   });
 
   it('under an Eclipse the archive still burns', () => {

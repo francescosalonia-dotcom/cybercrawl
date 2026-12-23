@@ -40,49 +40,103 @@
  {
   "id": "last-gate",
   "name": "The Last Gate",
-  "seed": 6202,
+  "seed": 6702,
   "background": "bg.subura-causeway",
   "allies": [
    {
     "unitId": "augur",
     "classId": "augur",
     "slot": 1,
-    "nextAt": 0
+    "nextAt": 0,
+    "level": 5,
+    "maxHp": 52,
+    "talents": [
+     "augur.auspex-reach",
+     "augur.auspex-array"
+    ],
+    "deck": [
+     "augur.ping",
+     "augur.ping",
+     "augur.somnus",
+     "augur.somnus",
+     "augur.mercurius",
+     "augur.vulcanus",
+     "augur.vulcanus",
+     "augur.janus-gate",
+     "augur.terminus",
+     "augur.libitina"
+    ]
    },
    {
     "unitId": "gladiator",
     "classId": "gladiator",
     "slot": 2,
-    "nextAt": 1
+    "nextAt": 1,
+    "level": 5,
+    "maxHp": 74,
+    "talents": [
+     "gladiator.secutor-guard",
+     "gladiator.secutor-wall"
+    ],
+    "deck": [
+     "gladiator.gladius-thrust",
+     "gladiator.gladius-thrust",
+     "gladiator.scutum-up",
+     "gladiator.execute",
+     "gladiator.execute",
+     "gladiator.shield-bash",
+     "gladiator.thumbs-down",
+     "gladiator.retiarius-net",
+     "gladiator.chain-sweep",
+     "gladiator.arena-roar"
+    ]
    },
    {
     "unitId": "medicus",
     "classId": "medicus",
     "slot": 3,
-    "nextAt": 3
+    "nextAt": 3,
+    "level": 5,
+    "maxHp": 64,
+    "talents": [
+     "medicus.field-hands",
+     "medicus.iron-stomach"
+    ],
+    "deck": [
+     "medicus.patch",
+     "medicus.patch",
+     "medicus.scalpel",
+     "medicus.scalpel",
+     "medicus.stabilize",
+     "medicus.triage",
+     "medicus.triage",
+     "medicus.bone-saw",
+     "medicus.field-graft",
+     "medicus.anaesthetic"
+    ]
    }
   ],
   "enemies": [
    {
-    "unitId": "legionary",
-    "enemyId": "cohort-legionary",
+    "unitId": "foreman",
+    "enemyId": "collegia-foreman",
     "slot": 1,
-    "nextAt": 5,
-    "hp": 43
-   },
-   {
-    "unitId": "optio",
-    "enemyId": "vigiles-optio",
-    "slot": 2,
     "nextAt": 3,
-    "hp": 170
+    "hp": 280
    },
    {
-    "unitId": "enforcer",
-    "enemyId": "vigiles-enforcer",
+    "unitId": "marksman",
+    "enemyId": "cornelian-marksman",
+    "slot": 2,
+    "nextAt": 5,
+    "hp": 44
+   },
+   {
+    "unitId": "writ",
+    "enemyId": "writ-server",
     "slot": 3,
-    "nextAt": 7,
-    "hp": 40
+    "nextAt": 6,
+    "hp": 44
    }
   ]
  },

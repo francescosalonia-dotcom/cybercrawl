@@ -137,6 +137,19 @@ export const useMeta = create<MetaStore>((set, get) => ({
             c.status = 'dead';
             (g.domus.manes ??= []).push({ characterId: c.id, name: c.name, classId: c.classId, level: 3, lastWords: 'Tell the house I was on time.', lustrum: 2 });
           }
+        // ?epilogue=<ending>[&lost=1]: that epilogue, with one client dead and one scarred (Honores M16, screen tests only).
+        const ending = q.get('epilogue');
+        if (ending && catalog.endings[ending]) {
+          const [, scarred, dead] = g.domus.roster;
+          if (scarred) scarred.scars = ['cold-lungs'];
+          if (dead) {
+            dead.status = 'dead';
+            (g.domus.manes ??= []).push({ characterId: dead.id, name: dead.name, classId: dead.classId, level: 4, lastWords: 'Tell the house I was on time.', lustrum: 3 });
+          }
+          const lost = q.has('lost');
+          g.domus.cursus.finished = lost ? { ending: 'exile', won: false, ...(ending !== 'exile' ? { road: ending } : {}) } : { ending, won: true };
+          if (!lost) g.profile.endings = [ending];
+        }
         // ?scene=<id>: that story scene waits (Honores M6, screen tests only).
         const story = q.get('scene');
         if (story && catalog.scenes[story]) g.domus.scene = story;

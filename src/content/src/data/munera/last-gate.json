@@ -11,6 +11,7 @@
   "lustra": [
     3
   ],
+  "tier": 3,
   "fee": [
     0,
     0
@@ -43,46 +44,45 @@
       {
         "act": 1,
         "encounters": [
-          "l1-alley-knives",
-          "l1-garum-den",
-          "l1-market-crowd"
+          "c1-ferry-queue",
+          "c1-bone-market",
+          "c1-tiber-landing"
         ],
         "elites": []
       },
       {
         "act": 2,
         "encounters": [
-          "l2-cohort-patrol",
-          "l2-broadcast-ambush",
-          "l2-daemon-nest"
+          "c2-two-faces",
+          "c2-last-rites",
+          "c2-night-ward"
         ],
         "elites": [
-          "e-cohort-optio",
-          "vigiles-optio"
+          "ce-river-surgery",
+          "ce-operating-theatre"
         ]
       },
       {
         "act": 3,
         "encounters": [
-          "l3-ludus-scouts",
-          "l3-cohort-line",
-          "l3-numinet-breach"
+          "c3-drowned-forum",
+          "c3-ossuary",
+          "c3-private-temple"
         ],
         "elites": [
-          "e-cohort-optio",
-          "vigiles-optio"
+          "ce-river-surgery",
+          "ce-operating-theatre"
         ]
       }
     ],
     "events": [
+      "bridge-tax",
+      "fishing-boy",
+      "last-lamp",
+      "bone-seller",
+      "black-water",
       "quiet-tax",
       "wounded-courier",
-      "vigiles-checkpoint",
-      "street-preacher",
-      "collapsed-stair",
-      "spectacast-crew",
-      "garum-stall",
-      "rival-crew",
       "daemon-graffiti",
       "chrome-dealer",
       "aqueduct-leak",
@@ -100,27 +100,25 @@
     },
     "loot": {
       "combat": {
-        "denars": 20,
+        "denars": 25,
         "components": 1
       },
       "elite": {
-        "denars": 80,
+        "denars": 100,
         "components": 2
       },
       "target": {
-        "denars": 150,
-        "components": 3
+        "denars": 300,
+        "components": 4
       }
     },
     "curios": [
+      "drowned-shrine",
+      "cable-loom",
       "sealed-aqueduct-terminal",
       "vigiles-lockbox",
-      "collapsed-insula",
       "street-shrine",
-      "fence-in-the-arch",
-      "abandoned-ferry-crate",
-      "numinet-ghost",
-      "gang-toll-gate"
+      "numinet-ghost"
     ]
   }
 }

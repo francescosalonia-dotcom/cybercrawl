@@ -699,9 +699,15 @@ try {
   await page.goto(`${BASE}?motion=reduced`);
   await page.getByRole('button', { name: 'BACK TO THE DOMUS' }).click();
   await page.getByRole('main', { name: 'Epilogue: Exile' }).waitFor();
+  await page.getByLabel('Exile: reached', { exact: true }).waitFor();
+  if ((await page.getByRole('list', { name: 'Clients' }).locator('.fate').count()) < 3) fail('every client should have a fate in the epilogue');
   await page.screenshot({ path: `${OUT}/48-epilogue.png` });
   await page.getByRole('button', { name: 'FOUND A NEW HOUSE' }).click();
   await page.getByRole('button', { name: "THE PUBLICAN'S BOARD" }).waitFor();
+  // Honores M16: a final lost on another road is Exile, told with that road's own lines.
+  await page.goto(`${BASE}?lustrum=3&epilogue=imperator&lost=1&motion=reduced`);
+  await page.getByRole('main', { name: 'Epilogue: Exile' }).getByText('THE ROAD TO IMPERATOR, LOST').waitFor();
+  await page.screenshot({ path: `${OUT}/48-epilogue-lost.png` });
   console.log('✓ Comitia II and III, Paths, The Last Gate alone on the board, Exile epilogue, a new house after it');
   await page.evaluate(() => indexedDB.deleteDatabase('aes-alienum'));
 
