@@ -397,5 +397,114 @@
     "nextAt": 3
    }
   ]
+ },
+ {
+  "id": "palatine-galerian",
+  "name": "Emperor Galerian",
+  "seed": 6501,
+  "background": "bg.palatine",
+  "allies": [
+   {
+    "unitId": "augur",
+    "classId": "augur",
+    "slot": 1,
+    "nextAt": 0,
+    "level": 5,
+    "maxHp": 52,
+    "talents": [
+     "augur.auspex-reach",
+     "augur.auspex-array"
+    ],
+    "deck": [
+     "augur.ping",
+     "augur.ping",
+     "augur.somnus",
+     "augur.somnus",
+     "augur.mercurius",
+     "augur.vulcanus",
+     "augur.vulcanus",
+     "augur.janus-gate",
+     "augur.terminus",
+     "augur.libitina"
+    ]
+   },
+   {
+    "unitId": "gladiator",
+    "classId": "gladiator",
+    "slot": 2,
+    "nextAt": 1,
+    "level": 5,
+    "maxHp": 74,
+    "talents": [
+     "gladiator.secutor-guard",
+     "gladiator.secutor-wall"
+    ],
+    "deck": [
+     "gladiator.gladius-thrust",
+     "gladiator.gladius-thrust",
+     "gladiator.scutum-up",
+     "gladiator.execute",
+     "gladiator.execute",
+     "gladiator.shield-bash",
+     "gladiator.thumbs-down",
+     "gladiator.retiarius-net",
+     "gladiator.chain-sweep",
+     "gladiator.arena-roar"
+    ]
+   },
+   {
+    "unitId": "medicus",
+    "classId": "medicus",
+    "slot": 3,
+    "nextAt": 3,
+    "level": 5,
+    "maxHp": 64,
+    "talents": [
+     "medicus.field-hands",
+     "medicus.iron-stomach"
+    ],
+    "deck": [
+     "medicus.patch",
+     "medicus.patch",
+     "medicus.scalpel",
+     "medicus.scalpel",
+     "medicus.stabilize",
+     "medicus.triage",
+     "medicus.triage",
+     "medicus.bone-saw",
+     "medicus.field-graft",
+     "medicus.anaesthetic"
+    ]
+   }
+  ],
+  "enemies": [
+   {
+    "unitId": "guard1",
+    "enemyId": "praetorian-guard",
+    "slot": 1,
+    "nextAt": 4,
+    "hp": 48
+   },
+   {
+    "unitId": "guard2",
+    "enemyId": "praetorian-guard",
+    "slot": 2,
+    "nextAt": 6,
+    "hp": 48
+   },
+   {
+    "unitId": "guard3",
+    "enemyId": "praetorian-guard",
+    "slot": 3,
+    "nextAt": 8,
+    "hp": 48
+   },
+   {
+    "unitId": "galerian",
+    "enemyId": "emperor-galerian",
+    "slot": 4,
+    "nextAt": 3
+   }
+  ]
  }
 ]

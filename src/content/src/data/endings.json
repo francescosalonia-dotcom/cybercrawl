@@ -52,7 +52,17 @@
       { "label": "Legio 60", "when": { "op": "gte", "path": "domus.alliances.legio", "value": 60 } },
       { "label": "Invidia 50", "when": { "op": "gte", "path": "domus.gauges.invidia", "value": 50 } },
       { "label": "The Praetorship by Force", "when": { "op": "flag", "key": "comitia2-force" } }
-    ]
+    ],
+    "finalMunus": "purple-night",
+    "epilogue": {
+      "won": ["They wrapped you in wet purple. Not all of it was dye.", "The debt was cancelled by decree. You signed it with his pen.", "The legions shout your name every morning. You have started counting who is late."],
+      "lost": ["Galerian fought like a man half his age. Nobody told you.", "By dawn the cohorts had always been loyal. To him."],
+      "clients": {
+        "alive": ["{name} commands your guard, and sleeps across your door.", "{name} salutes now. It used to be a joke."],
+        "scarred": ["{name} wears a gold mask over the scars. You paid for it.", "{name} guards the stairs, and will not say what happened there."],
+        "dead": ["{name} has a triumphal arch. The stone is still wet.", "{name} died for an emperor. Nobody asked which one."]
+      }
+    }
   },
   {
     "id": "apotheosis",
