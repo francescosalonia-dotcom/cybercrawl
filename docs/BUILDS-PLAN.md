@@ -1,13 +1,13 @@
 # Piano · Build delle classi e sinergie di squadra
 
-Stato: **proposta del 2026-12-23**, in attesa di approvazione. Nessuna carta e nessuna regola è cambiata. Fonti: GDD §5, §6.2, §6.4, §8.7; codice su `main` (`4fd4323`); carte per cliente della PR 85 (C90).
+Stato: **approvato il 2026-12-23**, con le proposte P1, P2 e P5 (§10). Le sei classi si costruiscono di seguito: il playtest arriva alla fine, non dopo B5. Fonti: GDD §5, §6.2, §6.4, §8.7; codice su `main` (`4fd4323`); carte per cliente della PR 85 (C90).
 
 **In breve**
 
 - Ogni classe ha **3 build**, 18 in tutto. Ogni build ha una carta àncora che cambia il modo di giocare la classe.
 - Servono **60 carte nuove** e il recupero di 30 carte già scritte che oggi non si trovano mai.
 - Le combo tra clientes poggiano su tre regole: **Combo** (bonus se è vera una condizione), **Cue** (un cliente prepara la prossima carta di un altro), **Stance** (l'àncora).
-- Si parte dal trio iniziale (Gladiator, Augur, Medicus). Un playtest decide se estendere alle altre tre classi.
+- Le sei classi si costruiscono di seguito, a partire da Gladiator, Augur e Medicus. Il playtest arriva alla fine.
 
 ## 1. Cosa manca oggi
 
@@ -197,7 +197,7 @@ Ogni fetta chiude con test, typecheck, contenuti validati, smoke verdi e una PR.
 | **B3** | Gladiator | 11 carte, 3 build, prima offerta con le àncore | Ogni build nelle fasce del §8 |
 | **B4** | Augur | 11 carte, 3 build | Come B3 |
 | **B5** | Medicus | 11 carte, 3 build | Come B3, cure entro C70 |
-| | **Gate: playtest del trio** | Un Lustrum giocato con almeno due squadre di build diverse | Le build si sentono diverse e le combo si cercano |
+| | *(playtest intermedio saltato)* | Si prosegue con le altre classi; il playtest chiude la fase, dopo B11 | |
 | **B6** | Mimus | 9 carte | Come B3 |
 | **B7** | Faber | 9 carte; Block e cure degli alleati valgono anche sui costrutti | Come B3 |
 | **B8** | Speculator | 9 carte | Come B3 |
@@ -232,14 +232,14 @@ Le build rendono la squadra più forte. Se il Lustrum I diventa troppo facile si
 | I numeri di C76, C85 e C89 si spostano | Si ritarano una volta sola in B11 |
 | L'arte non segue: 60 carte, 15 Foedera, 18 segni | Segnaposto e richieste in `art/REQUESTS.md`. Nessuna fetta aspetta l'arte |
 
-**Ordine con la Fase 4.** Conviene fare B0–B5 prima dei boss finali (Tappa I): quei boss vanno tarati su squadre che hanno già le build.
+**Ordine con la Fase 4.** Le build vengono prima dei boss finali (Tappa I): quei boss vanno tarati su squadre che hanno già le build.
 
-## 10. Scelte da confermare
+## 10. Scelte
 
 | # | Domanda | Proposta |
 |---|---|---|
 | P1 | Tre o quattro build per classe? | Tre per tutte. La quarta dopo il playtest |
 | P2 | La prima offerta di ogni munus mostra le tre àncore? | Sì, dal Lustrum I |
-| P3 | Prima il trio iniziale o tutte e sei le classi? | Prima il trio, con un playtest in mezzo |
-| P4 | Prima le build o i finali (Tappa I)? | B0–B5, poi si decide |
+| P3 | Prima il trio iniziale o tutte e sei le classi? | **Tutte e sei di seguito** (scelta del 2026-12-23) |
+| P4 | Prima le build o i finali (Tappa I)? | Prima le build, tutte |
 | P5 | Foedera, le carte di coppia? | Sì, ma per ultime |
