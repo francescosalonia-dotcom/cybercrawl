@@ -29,7 +29,7 @@ I nemici aggiungono *blunt* (mazze, scudi) e *shot* (balestre, armi da fuoco). U
 | **Gate 6** | **Prova dell'apertura e di Brutus Kael** | **2026-12-24: più cibernetico, musica a costo zero, effetti ufficiali dall'arte** |
 | Revisione | Suoni, segni e prima musica nella nuova direzione (C102) | Fatta, da provare |
 | E3 · Momenti chiave | Sync (filo fra i due alleati), Combo, Interrupt, Flatline, Toll a ogni tick, Stabilize, Furor, morte | Fatta (C103) |
-| E4 · Luoghi vivi | Pioggia, vapore, polvere e luci sui fondali, con gli ambienti sonori | |
+| E4 · Luoghi vivi | Pioggia, vapore, polvere e luci sui fondali, con gli ambienti sonori | Fatta (C104) |
 | E5 · Musica | Otto brani, tre strati in combattimento (calma, tensione, Flatline) | Primi tre brani: scontro, boss, Domus |
 | E6 · Boss | Entrata, cambio di fase e firma dei cinque boss | |
 | E7 · Fuori dal combattimento | Carte, tesserae, Kalends, Damnatio, epiloghi, firma della Lares | |
@@ -59,5 +59,6 @@ eventi del motore → fx/cues.ts (puro) → elenco di segnali con un tempo
 - Un evento nuovo del motore va in `CUED_EVENTS` o in `SILENT_EVENTS`; un nemico nuovo in `ENEMY_FAMILY` (`fx/styles.ts`). `tests/cues.test.ts` lo pretende.
 - **Suoni:** ricette in `tools/audio/recipes.ts`, `pnpm audio` (serve ffmpeg, `--only=hit.` per una parte) scrive `public/assets/audio/*.ogg` e `audio.json` con origine e licenza. Per sostituire un suono a mano: file al suo posto e `"origin": "file"` in `audio.json`; il generatore non lo tocca più. Il bilanciamento fra i suoni sta in `audio/sounds.ts`.
 - **Musica:** `pnpm audio:music` (`tools/audio/music.ts`) scrive `public/assets/audio/music/`. Gli strati di un brano partono insieme e girano senza stacco; `audio/score.ts` (puro) decide brano e livelli dallo stato, `audio/music.ts` li suona. Uno strato deve durare un sottomultiplo esatto del primo.
+- **Luoghi:** `fx/places.ts` è l'elenco, un luogo per fondale di combattimento: posizioni di lampade, fiamme, grate e riflessi in pixel del palco (1920 × 616) e i suoni con il loro livello. `fx/weather.ts` lo disegna in funzione del tempo, `audio/ambience.ts` lo suona. `pnpm audio:ambience` (`tools/audio/ambience.ts`, circa 30 secondi) scrive `public/assets/audio/ambience/`. Un fondale nuovo, o ridisegnato dall'arte, vuole la sua voce aggiornata; `tests/cues.test.ts` pretende che ci sia.
 - **Impostazioni** del dispositivo in `localStorage` (`game/settings.ts`), fuori dal salvataggio. Tasto O.
 - Formato Ogg Opus: i browser che non lo decodificano (Safari non recenti) restano muti.

@@ -39,10 +39,10 @@ const facts = {
 /** `?encounter=` opens straight on the fight; otherwise the game decides, and the title counts as home. */
 const params = typeof location === 'undefined' ? new URLSearchParams() : new URLSearchParams(location.search);
 const sandbox = params.has('encounter') || params.has('sandbox');
+export const fighting = () => sandbox || (useMeta.getState().game?.run?.phase.kind === 'combat' && useGame.getState().mode === 'run');
 function read(): Score {
   const g = useGame.getState();
-  const fighting = sandbox || (useMeta.getState().game?.run?.phase.kind === 'combat' && g.mode === 'run');
-  return scoreFor(fighting ? g.combat : undefined, facts);
+  return scoreFor(fighting() ? g.combat : undefined, facts);
 }
 
 function level() {
@@ -118,7 +118,7 @@ function follow() {
 }
 
 // Called once, when the browser has let the sound start and the effects are loaded.
-onSoundReady((context, bus) => {
+onSoundReady('music', (context, bus) => {
   if (ctx) return;
   ctx = context;
   out = bus;

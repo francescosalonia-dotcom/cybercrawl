@@ -8,6 +8,7 @@ import { FxCanvas } from '../fx/FxCanvas';
 import { placeFigures } from '../fx/bus';
 import type { Anchor } from '../fx/marks';
 import { Backdrop } from './Backdrop';
+import { WeatherCanvas } from '../fx/WeatherCanvas';
 import { conditionInfo, term } from '../game/keywords';
 import { Icon } from './icons';
 import { Tip } from './Tip';
@@ -387,6 +388,7 @@ export function Battlefield({ vm, background }: { vm: ViewModel; background?: st
         style={{ ['--shake' as string]: `${(14 * shake).toFixed(1)}px` }}
       >
         <Backdrop {...(background ? { artKey: background } : {})} />
+        {motion || !background ? null : <WeatherCanvas background={background} />}
         {allies.map((u, i) => (
           <UnitView key={u.id} u={u} x={place(u, unitX(u, 0, 0, i))} compact={false} />
         ))}
