@@ -6,7 +6,7 @@ import { useSettings } from '../game/settings';
 import { useGame, type FxItem, type Lag } from '../game/store';
 import { FxCanvas } from '../fx/FxCanvas';
 import { placeFigures } from '../fx/bus';
-import type { Anchor } from '../fx/ink';
+import type { Anchor } from '../fx/marks';
 import { Backdrop } from './Backdrop';
 import { conditionInfo, term } from '../game/keywords';
 import { Icon } from './icons';
@@ -359,7 +359,7 @@ export function Battlefield({ vm, background }: { vm: ViewModel; background?: st
   const constructs = vm.units.filter((u) => u.construct);
   const compact = enemies.length > 2;
   const nonce = useGame((s) => s.shakeNonce);
-  // Where each figure stands, for the ink layer (stage px, ground line included).
+  // Where each figure stands, for the effect layer (stage px, ground line included).
   const anchors: Record<string, Anchor> = {};
   const place = (u: UnitVM, x: number) => {
     anchors[u.id] = { x, h: figureHeight(u.art ?? ''), lift: !artMeta(u.art) && u.art === 'unit.drone' ? 170 : 0, side: u.side };

@@ -24,7 +24,7 @@ Stati: `proposed` (design non ancora approvato: **non lavorarla**) → `open` �
 | Unità (sprite) | 960×1280 o simile, 3:4 | PNG-32 con alpha | nemici guardano a **sinistra**, alleati a destra · pivot ai piedi, al centro (≈ `[0.5, 0.98]`) | Stessa scala di tutte le unità (adulto ≈ 1150 px). Niente ombra a terra né testo. |
 | Carta (illustrazione) | 768×768, 1:1 | PNG o WebP, opaco | soggetto al centro, dettagli nel 70% centrale | Niente testo, niente cornice. |
 | Ritratto | 512×512, 1:1 | PNG opaco | 3/4, sguardo verso il lato avversario, occhi al 40% | Leggibile a 48 px. |
-| Effetto | 512×512 | PNG-32 con alpha | centrato | Una sola tinta d'accento `#d5eb19`. |
+| Effetto | 8 fotogrammi 512×512 in riga (4096×512) | PNG-32 con alpha | centrato, colpo da sinistra a destra | Una sola tinta d'accento `#d5eb19`. |
 
 ## Coda
 
@@ -86,6 +86,9 @@ Stati: `proposed` (design non ancora approvato: **non lavorarla**) → `open` �
 | REQ-080 | `unit.emperor`, `bg.palatine` | `characters/emperor-idle.png`, `environments/palatine.webp` | L'Imperatore Galerian, boss del finale Imperator, e la sala del trono sul Palatino (Honores M14). Sprite con le specifiche di REQ-066, il più grande tra gli umani, registrato come `emperor.idle`; fondale con quelle di `bg.ostia-docks` (REQ-029), vuoto, senza scritte. Il porpora è inchiostro scuro, mai viola. Soggetti nel campo `subject` del manifest. Ora il gioco usa lo sprite di Lucan e carta scura. | P1 | open | Claude, 2026-12-23 |
 | REQ-081 | `unit.numen`, `bg.deep-net` | `characters/numen-idle.png`, `environments/deep-net.webp` | Vettius Maior, il nonno diventato Numen, boss del finale Apotheosis, e il fondo della rete dove aspetta (Honores M15). Sprite con le specifiche di REQ-066, la figura più grande del gioco, registrato come `numen.idle`; parla con le voci dei caduti del giocatore, quindi nessun volto dietro deve ricordare una classe. Fondale con le specifiche di `bg.ostia-docks` (REQ-029), vuoto, senza scritte. Soggetti nel campo `subject` del manifest. Ora il gioco usa lo sprite dello Hierophant e carta scura. | P1 | open | Claude, 2026-12-23 |
 | REQ-082 | `epilogue.consul`, `epilogue.tabulae-novae`, `epilogue.imperator`, `epilogue.apotheosis`, `epilogue.exile`, `portrait.decima` | `environments/epilogue-*.webp`, `characters/portrait-decima.png` | Le cinque illustrazioni degli epiloghi e il ritratto di Decima Vettia, l'erede (Honores M16). Illustrazioni con le specifiche di `bg.comitia`, a tutto schermo dietro il testo: la parte sinistra e centrale resta calma, perché sopra ci vanno le righe finali e la tavola dei clienti. Ritratto con le specifiche di `portrait.brother-dis`, a figura mezza, volto riconoscibile: è la voce del giocatore. Soggetti nel campo `subject` del manifest. Ora il gioco usa un fondo scuro e le iniziali. | P1 | open | Claude, 2026-12-23 |
+| REQ-083 | `fx.hit.blade`, `fx.hit.net`, `fx.hit.med`, `fx.hit.crowd`, `fx.hit.forge`, `fx.hit.shadow`, `fx.hit.blunt`, `fx.hit.shot` | `effects/hit-<famiglia>.png` | Gli otto colpi, uno per famiglia di carte e di nemici, in stile cibernetico. Ora li disegna il codice come segnaposto. | P1 | open | Claude, 2026-12-24 |
+| REQ-084 | `fx.block-hit`, `fx.block-gain`, `fx.heal`, `fx.kill`, `fx.destroy` | `effects/<nome>.png` | Colpo parato, Block guadagnato, cura, nemico abbattuto, costrutto distrutto. Ora li disegna il codice come segnaposto. | P1 (`block-hit`), P2 | open | Claude, 2026-12-24 |
+| REQ-085 | `fx.impact`, `fx.sync`, `fx.interrupt`, `fx.flatline` | `effects/*.png` (stessi file di REQ-008) | Rifacimento dei quattro effetti di REQ-008 nello stesso stile di REQ-083. | P2 | open | Claude, 2026-12-24 |
 
 ### Dettagli
 
@@ -240,6 +243,18 @@ Stati: `proposed` (design non ancora approvato: **non lavorarla**) → `open` �
 - **Tono:** epico ma sporco. Crudo sì, esplicito no: niente sangue a fiotti.
 - **Leggibilità:** controlla l'immagine ridotta a 480×270: si devono riconoscere le quattro figure, il Colosseo e il giallo. Con il titolo sovrapposto a sinistra, il bianco del testo deve restare leggibile senza sfumature aggiuntive.
 - **Consegna:** voce `"bg.title"` in un `art/*.runtime.json` (con `src`, `width`, `height`); il titolo la usa da solo al posto del fondale della Subura.
+
+**REQ-083 / 084 / 085 · effetti di combattimento in stile cibernetico.** Direzione chiesta il 2026-12-24: effetti più cibernetici e cyberpunk. Sostituiscono i segni disegnati dal codice, che restano solo finché mancano i file.
+
+- **Formato:** striscia orizzontale di 8 fotogrammi 512×512 (4096×512), PNG-32 con alpha, senza spazio fra i fotogrammi. Durano 0,48 s in tutto: il **fotogramma 1 è già l'impatto**, il 2–3 il massimo, dal 5 in poi si spegne, l'8 è quasi vuoto. Niente dissolvenze lente.
+- **Verso:** il colpo va da **sinistra a destra**; il gioco lo specchia. Centro del fotogramma = petto del bersaglio. Tieni 24 px liberi sui bordi.
+- **Linguaggio:** segnale che si rompe, corrente, lamiera, interfacce militari. Forme nette e squadrate: righe d'immagine che scivolano, blocchi di pixel, tracce ad angolo retto, celle esagonali di corazza, cavi che scintillano, mirini. Niente stelle da fumetto, niente macchie tonde, niente pennellate.
+- **Resa:** disegno rifinito, con materia (metallo graffiato, plasma, vetro rotto, scintille), non sagome piatte. È la ragione della richiesta.
+- **Palette (ART.md):** nero inchiostro `#0b1018`, acciaio, bianco carta e un solo accento giallo acido `#d5eb19`. Niente viola, ciano, magenta, ologrammi o aloni sfumati. Niente sangue rosso.
+- **Leggibilità:** devono staccare sia sul fondale chiaro della Subura sia su quello scuro del Ludus: bordo scuro sulle parti chiare. In gioco si vedono fra 300 e 540 px.
+- **Soggetti:** nel manifest, campo `subject` di ogni chiave. Riferimento per composizione e tempi: `docs/reference/fx-segnaposto-codice.jpg` (i segnaposto attuali, tre istanti per effetto). È un riferimento di ritmo, non di qualità.
+- **REQ-085:** `fx.sync` mostra due impianti che si agganciano, `fx.interrupt` un segnale tagliato di netto, `fx.flatline` il monitor che si ferma, `fx.impact` un colpo generico. Stessi percorsi di prima.
+- **Consegna:** voci in `art/fx-cyber.runtime.json` con chiave uguale a quella del manifest (`"fx.hit.blade"`), `src`, `width`, `height`. Il gioco sostituisce da solo ogni segnaposto appena trova il file: si può consegnare anche un effetto alla volta. Comincia da `fx.hit.blade`, `fx.hit.net`, `fx.hit.blunt` e `fx.block-hit`, che si vedono in ogni scontro.
 
 **Allineamento consegne precedenti · 2026-12-20.** Gli stati di REQ-001–007 e REQ-015–017 riflettono le consegne della [PR #17](https://github.com/francescosalonia-dotcom/cybercrawl/pull/17), ancora separata da questo branch di campagna. REQ-001–005 sono `verified` su indicazione di Francesco; le altre consegne sono `delivered`. I relativi file e le note di integrazione sono nel branch `art/p1-reinforcements-cards`.
 **Consegna REQ-018 e REQ-022 · 2026-12-20 · branch `art/campaign-seals-damnatio`.** Cinque sigilli patroni PNG RGBA 256×256 e fondale Damnatio Memoriae WebP 3840×1600 esportati e registrati in `art/campaign-seals.runtime.json`. Prompt e provenienza: `art/campaign-seals-production.json`; controlli: `art/campaign-seals-validation.json`; anteprima su fondi chiaro/scuro e a 96 px: `art/campaign-seals-review.png`. Fondale ricampionato dalla generazione nativa 1942×809. Stato `delivered`, verifica in gioco ancora da assegnare. REQ-024 e REQ-025 restano le prossime P2 aperte.

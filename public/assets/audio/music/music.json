@@ -1,0 +1,60 @@
+{
+ "origin": "synth",
+ "licence": "own",
+ "source": "tools/audio/music.ts",
+ "pieces": [
+  {
+   "key": "fight",
+   "bpm": 104,
+   "layers": [
+    {
+     "name": "calm",
+     "file": "fight-calm.ogg",
+     "loop": 73.84614583333334
+    },
+    {
+     "name": "tension",
+     "file": "fight-tension.ogg",
+     "loop": 36.92308333333333
+    },
+    {
+     "name": "flatline",
+     "file": "fight-flatline.ogg",
+     "loop": 18.461541666666665
+    }
+   ]
+  },
+  {
+   "key": "boss",
+   "bpm": 126,
+   "layers": [
+    {
+     "name": "calm",
+     "file": "boss-calm.ogg",
+     "loop": 60.952375
+    },
+    {
+     "name": "tension",
+     "file": "boss-tension.ogg",
+     "loop": 30.4761875
+    },
+    {
+     "name": "flatline",
+     "file": "boss-flatline.ogg",
+     "loop": 15.238104166666666
+    }
+   ]
+  },
+  {
+   "key": "domus",
+   "bpm": 70,
+   "layers": [
+    {
+     "name": "calm",
+     "file": "domus-calm.ogg",
+     "loop": 82.28570833333333
+    }
+   ]
+  }
+ ]
+}

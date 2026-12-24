@@ -4,9 +4,10 @@ import { loadEncounter } from '@aes/content';
 import type { CombatState } from '@aes/engine';
 import { BOTS } from '@aes/sim';
 import { describe, expect, it } from 'vitest';
+import { scoreFor } from '../src/app/src/audio/score';
 import { SOUND_KEYS, voicesFor } from '../src/app/src/audio/sounds';
 import { buildCues, CUE_CAP, CUE_CAP_MOMENT, CUE_CAP_REDUCED, CUED_EVENTS, SILENT_EVENTS, type Cue, type CueSheet } from '../src/app/src/fx/cues';
-import { FRAME_MS, marksFor, type Anchor } from '../src/app/src/fx/ink';
+import { FRAME_MS, marksFor, sheetKey, type Anchor } from '../src/app/src/fx/marks';
 import { ENEMY_FAMILY } from '../src/app/src/fx/styles';
 import { DEFAULT_SETTINGS, readSettings } from '../src/app/src/game/settings';
 import { catalog, engine } from './support';
@@ -70,7 +71,7 @@ describe('cue sheet (Phase 5, E0)', () => {
   });
 });
 
-describe('ink (E1)', () => {
+describe('marks (E1, C102)', () => {
   it('a blow leaves marks that die on their own, more of them when it is harder', () => {
     const at: Record<string, Anchor> = { a: { x: 400, h: 400, lift: 0, side: 'ally' }, b: { x: 1400, h: 400, lift: 0, side: 'enemy' } };
     for (const c of cues.filter((x) => x.kind === 'hit').slice(0, 200)) {
@@ -78,8 +79,64 @@ describe('ink (E1)', () => {
       expect(marks.length).toBeGreaterThan(0);
       for (const m of marks) expect(m.life).toBeLessThanOrEqual(2000);
     }
-    expect(FRAME_MS).toBeGreaterThan(50);
+    expect(FRAME_MS).toBeGreaterThan(33);
     expect(marksFor({ at: 0, kind: 'hit', unitId: 'nobody' }, at, 0, 1)).toEqual([]);
+  });
+});
+
+describe('official effects (REQ-083, 084)', () => {
+  const at: Record<string, Anchor> = { a: { x: 400, h: 400, lift: 0, side: 'ally' }, b: { x: 1400, h: 400, lift: 0, side: 'enemy' } };
+  const manifest = JSON.parse(readFileSync(join(__dirname, '../public/assets/manifest.json'), 'utf8')) as { assets: Array<{ key: string }> };
+
+  it('every mark has a key in the manifest, and the art takes its place when it arrives', () => {
+    const asked = new Set<string>();
+    for (const c of [...cues, { at: 0, kind: 'destroy', unitId: 'b' } satisfies Cue]) {
+      const key = sheetKey(c);
+      if (key) asked.add(key);
+      marksFor({ ...c, unitId: 'b', fromId: 'a' }, at, 0, 1, (k) => void asked.add(k));
+    }
+    expect(asked.size).toBeGreaterThan(6);
+    const keys = new Set(manifest.assets.map((a) => a.key));
+    expect([...asked].filter((k) => !keys.has(k))).toEqual([]);
+    const sheet = { image: {} as CanvasImageSource, frame: 512 };
+    expect(marksFor({ at: 0, kind: 'hit', family: 'blade', amount: 9, unitId: 'b', fromId: 'a' }, at, 0, 1, () => sheet)).toHaveLength(1);
+  });
+});
+
+describe('score (C102)', () => {
+  const facts = { boss: (id: string) => !!catalog.enemies[id]?.boss, heavy: (id: string) => !!catalog.intents[id]?.heavy };
+  const start = engine.start(loadEncounter('subura-opening', catalog)).state;
+
+  it('home, fight and boss have their own piece', () => {
+    expect(scoreFor(undefined, facts).piece).toBe('domus');
+    expect(scoreFor(start, facts).piece).toBe('fight');
+    expect(scoreFor(engine.start(catalog.encounters['ludus-brutus']!).state, facts).piece).toBe('boss');
+  });
+
+  it('a client in danger brings the tension, a Flatline its own layer, the end steps back', () => {
+    const calm = structuredClone(start);
+    for (const u of Object.values(calm.units)) delete u.intent;
+    expect(scoreFor(calm, facts).mix).toEqual({ calm: 1, tension: 0, flatline: 0 });
+    const hurt = structuredClone(calm);
+    hurt.units.augur!.hp = 5;
+    expect(scoreFor(hurt, facts).mix.tension).toBeGreaterThan(0.5);
+    const down = structuredClone(calm);
+    down.units.augur!.flatline = { tollAt: 9 };
+    expect(scoreFor(down, facts).mix.flatline).toBe(1);
+    expect(scoreFor({ ...hurt, result: 'victory' }, facts).mix.tension).toBe(0);
+  });
+
+  it('the stems of a piece fit together and every file is there', () => {
+    const dir = join(__dirname, '../public/assets/audio/music');
+    const { pieces, licence } = JSON.parse(readFileSync(join(dir, 'music.json'), 'utf8')) as { licence: string; pieces: Array<{ key: string; layers: Array<{ name: string; file: string; loop: number }> }> };
+    expect(licence).toBe('own');
+    expect(pieces.map((p) => p.key).sort()).toEqual(['boss', 'domus', 'fight']);
+    for (const p of pieces)
+      for (const l of p.layers) {
+        expect(existsSync(join(dir, l.file)), l.file).toBe(true);
+        const times = p.layers[0]!.loop / l.loop;
+        expect(Math.abs(times - Math.round(times)), l.file).toBeLessThan(1e-4);
+      }
   });
 });
 

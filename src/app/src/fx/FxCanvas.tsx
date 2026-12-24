@@ -1,11 +1,28 @@
 import { useEffect, useRef } from 'react';
+import { artUrl } from '../game/assets';
 import { onCue } from './bus';
-import { FRAME_MS, marksFor, rng, type Anchor, type Mark } from './ink';
+import { FRAME_MS, marksFor, rng, type Anchor, type Mark, type Sheet } from './marks';
 
 const W = 1920;
 const H = 616;
 
-/** The ink layer: one canvas over the figures, awake only while there is a mark to draw. */
+const sheets = new Map<string, HTMLImageElement>();
+/** The art's sheet for a key, once delivered and loaded. The first time it is only asked for. */
+function sheetFor(key: string): Sheet | undefined {
+  const url = artUrl(key);
+  if (!url) return undefined;
+  let image = sheets.get(key);
+  if (!image) {
+    image = new Image();
+    image.src = url;
+    sheets.set(key, image);
+  }
+  return image.complete && image.naturalHeight ? { image, frame: image.naturalHeight } : undefined;
+}
+/** Every effect the art may replace: asked for when the fight opens, so the first blow finds them. */
+const FX_KEYS = ['blade', 'net', 'med', 'crowd', 'forge', 'shadow', 'blunt', 'shot'].map((f) => `fx.hit.${f}`).concat('fx.block-hit', 'fx.block-gain', 'fx.heal', 'fx.kill', 'fx.destroy');
+
+/** The effect layer: one canvas over the figures, awake only while there is a mark to draw. */
 export function FxCanvas({ anchors }: { anchors: Record<string, Anchor> }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const where = useRef(anchors);
@@ -13,6 +30,7 @@ export function FxCanvas({ anchors }: { anchors: Record<string, Anchor> }) {
     where.current = anchors;
   });
   useEffect(() => {
+    FX_KEYS.forEach(sheetFor);
     const canvas = ref.current;
     const g = canvas?.getContext('2d');
     if (!canvas || !g) return;
@@ -40,7 +58,7 @@ export function FxCanvas({ anchors }: { anchors: Record<string, Anchor> }) {
       if (marks.length) raf = requestAnimationFrame(tick);
     };
     const off = onCue((cue) => {
-      const fresh = marksFor(cue, where.current, performance.now(), serial++);
+      const fresh = marksFor(cue, where.current, performance.now(), serial++, sheetFor);
       if (!fresh.length) return;
       marks.push(...fresh);
       drawn = -1;
@@ -51,5 +69,5 @@ export function FxCanvas({ anchors }: { anchors: Record<string, Anchor> }) {
       cancelAnimationFrame(raf);
     };
   }, []);
-  return <canvas ref={ref} className="field__ink" width={W} height={H} aria-hidden />;
+  return <canvas ref={ref} className="field__fx" width={W} height={H} aria-hidden />;
 }
