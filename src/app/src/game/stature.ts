@@ -121,6 +121,9 @@ export const HEAD_TOP: Record<string, number> = {
   'broker.idle': 0.089,
   'vivisector.idle': 0.05,
   'hierophant.idle': 0.052,
+  'senator.idle': 0.048,
+  'emperor.idle': 0.041,
+  'numen.idle': 0.03,
 };
 const DEFAULT_HEAD_TOP = 0.09;
 
