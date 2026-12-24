@@ -35,7 +35,7 @@ I nemici aggiungono *blunt* (mazze, scudi) e *shot* (balestre, armi da fuoco). U
 | E7 · Fuori dal combattimento | Carte, tesserae, Kalends, Damnatio, epiloghi, firma della Lares | |
 | E8 · Rifinitura | Volumi uniformi, prestazioni a 1080p e 4K, accessibilità | |
 
-Richieste all'arte dopo il Gate 6: 18 pose per le sei classi (attacco, colpo subito, caduta), poi 15 per i cinque boss.
+Richieste all'arte dopo il Gate 6: Stabilize, Furor e morte (REQ-086) e 18 pose per le sei classi (attacco, colpo subito, caduta: REQ-087, 088), in coda dal 2026-12-24. Poi, con E6, 15 pose per i cinque boss.
 
 ## Regole
 

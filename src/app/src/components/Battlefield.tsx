@@ -207,8 +207,8 @@ function UnitView({ u: now, x, compact }: { u: UnitVM; x: number; compact: boole
   const glitch = useGame((s) => s.glitchUnits.includes(u.id));
   const down = u.dead || u.flatlineTollAt !== undefined;
   const flash = useGame((s) => s.poses[u.id]);
-  // Delivered poses replace the idle sprite: fallen enemies lie down, the actor strikes, the struck one reels.
-  const pose = u.dead ? poseMeta(u.art, 'down') : flash ? poseMeta(u.art, flash) : undefined;
+  // Delivered poses replace the idle sprite: whoever falls lies down, the actor strikes, the struck one reels.
+  const pose = down ? poseMeta(u.art, 'down') : flash ? poseMeta(u.art, flash) : undefined;
   const art = pose ?? artMeta(u.art);
   const hpPct = Math.max(0, Math.min(100, (100 * u.hp) / u.maxHp));
   const hpAfterPct = u.preview?.hp !== undefined ? Math.max(0, (100 * u.preview.hp) / u.maxHp) : undefined;
@@ -228,6 +228,7 @@ function UnitView({ u: now, x, compact }: { u: UnitVM; x: number; compact: boole
     u.targeted ? 'unit--targeted' : '',
     u.dimmed ? 'unit--dimmed' : '',
     down ? 'unit--down' : '',
+    down && pose ? 'unit--posed' : '',
     u.dead ? 'unit--dead' : '',
     hovered ? 'unit--hover' : '',
     glitch ? 'unit--glitch' : '',

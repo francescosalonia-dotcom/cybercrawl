@@ -470,6 +470,12 @@ export function sheetKey(cue: Pick<Cue, 'kind' | 'family'>): string | undefined 
     case 'heal':
     case 'kill':
     case 'destroy':
+    case 'sync':
+    case 'interrupt':
+    case 'flatline':
+    case 'stabilize':
+    case 'furor':
+    case 'death':
       return `fx.${cue.kind}`;
     case 'block':
       return 'fx.block-gain';
@@ -720,7 +726,9 @@ export function marksFor(cue: Cue, anchors: Record<string, Anchor>, now: number,
         },
       ];
     }
-    case 'stabilize':
+    case 'stabilize': {
+      const art = official('fx.stabilize', 480, 1, 0, c, 1150);
+      if (art) return [art];
       return [
         make(1150, (g, p, rnd) => {
           // Charge, discharge at 0.34 s with the sound, then the monitor finds a beat.
@@ -741,7 +749,10 @@ export function marksFor(cue: Cue, anchors: Record<string, Anchor>, now: number,
           g.globalAlpha = 1;
         }),
       ];
-    case 'furor':
+    }
+    case 'furor': {
+      const art = official('fx.furor', 540, 1, 0, c, 1000);
+      if (art) return [art];
       return [
         make(1000, (g, p, rnd) => {
           // Every channel clips: the picture tears wider than the body, and the machine loses its lock.
@@ -751,7 +762,10 @@ export function marksFor(cue: Cue, anchors: Record<string, Anchor>, now: number,
           streaks(g, c.x, c.y - a.h * 0.3, p, rnd, { n: 16, angle: -Math.PI / 2, spread: 1.4, reach: 220, width: 6, drop: 120 });
         }),
       ];
-    case 'death':
+    }
+    case 'death': {
+      const art = official('fx.death', 560, 1, 0, { x: c.x, y: GROUND_Y - a.lift - a.h * 0.5 }, 1500);
+      if (art) return [art];
       return [
         make(1500, (g, p, rnd) => {
           // The signal leaves from the feet up; one last line closes.
@@ -767,6 +781,7 @@ export function marksFor(cue: Cue, anchors: Record<string, Anchor>, now: number,
           }
         }),
       ];
+    }
     default:
       return [];
   }
