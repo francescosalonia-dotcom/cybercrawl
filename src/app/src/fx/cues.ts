@@ -23,6 +23,7 @@ export type CueKind =
   | 'combo'
   | 'flatline'
   | 'toll'
+  | 'toll-tick'
   | 'stabilize'
   | 'death'
   | 'kill'
@@ -53,8 +54,16 @@ export interface Cue {
   at: number;
   kind: CueKind;
   unitId?: string;
-  /** Who caused it, when someone did. */
+  /** Who caused it, when someone did. For a Sync or a Cue: the ally at the other end of the line. */
   fromId?: string;
+  /** combo: whom it locks on. */
+  toId?: string;
+  /** combo: a Cue another client left. */
+  cued?: boolean;
+  /** interrupt: name of the move that was cut. */
+  label?: string;
+  /** toll-tick: ticks left before death. */
+  left?: number;
   family?: Family;
   /** HP lost or healed, Block, Stress, ticks: what the number on screen says. */
   amount?: number;
@@ -77,7 +86,9 @@ export interface CueSheet {
   duration: number;
 }
 
-const T = { windup: 120, sameTarget: 130, nextTarget: 60, afterOther: 110, nextAct: 220, moment: 90, aside: 45, turn: 120 };
+const T = { windup: 120, sameTarget: 130, nextTarget: 60, afterOther: 110, nextAct: 220, moment: 90, aside: 45, turn: 120, link: 170, hold: 240, toll: 130 };
+/** More ticks than this at once are told by the last ones. */
+const MAX_TOLLS = 3;
 /** An ordinary action fits the pause the enemies already took; a rare moment may take longer. */
 export const CUE_CAP = 900;
 export const CUE_CAP_MOMENT = 1600;
@@ -122,12 +133,8 @@ export const SILENT_EVENTS: ReadonlySet<string> = new Set([
 
 /** Events that become one plain cue on `unitId`. The others are handled one by one in `buildCues`. */
 const PLAIN: Record<string, CueKind> = {
-  IntentInterrupted: 'interrupt',
   InterruptIgnored: 'resist',
   OrderCancelled: 'interrupt',
-  SyncTriggered: 'sync',
-  ComboTriggered: 'combo',
-  CueTriggered: 'combo',
   StanceTaken: 'status',
   DamagePrevented: 'block',
   Purified: 'program-end',
@@ -155,6 +162,10 @@ const SPECIAL = [
   'StatusApplied',
   'Delayed',
   'Accelerated',
+  'SyncTriggered',
+  'ComboTriggered',
+  'CueTriggered',
+  'IntentInterrupted',
   'UnitFlatlined',
   'UnitStabilized',
   'DevotioStabilized',
@@ -193,7 +204,7 @@ export function buildCues(cat: Catalog, before: CombatState, after: CombatState,
   let asides = 0;
   /** The last blow or heal: the next one lands a little later. */
   let last: { unitId?: string } | undefined;
-  let actor: { id: string; family: Family; heavy: boolean } | undefined;
+  let actor: { id: string; family: Family; heavy: boolean; at: number; linked?: boolean } | undefined;
   /** What the plates read, step by step. */
   const plate = new Map<string, { hp: number; block: number }>();
   const plateOf = (id: string) => {
@@ -211,7 +222,7 @@ export function buildCues(cat: Catalog, before: CombatState, after: CombatState,
     if (cues.length) t += T.nextAct;
     const move = !strikes(unitId) ? 'cast' : family === 'shot' || family === 'net' ? 'shoot' : 'strike';
     cues.push({ at: t, kind: 'act', unitId, family, move, ...(heavy ? { heavy } : {}) });
-    actor = { id: unitId, family, heavy };
+    actor = { id: unitId, family, heavy, at: t };
     t += T.windup;
     asides = 0;
     last = undefined;
@@ -229,6 +240,13 @@ export function buildCues(cat: Catalog, before: CombatState, after: CombatState,
     asides += 1;
     cues.push({ at: t + Math.min(4, asides) * T.aside, ...cue });
   };
+  /** A card goes off: the line lights up while the actor winds up, and the blow waits for it once. */
+  const link = (cue: Omit<Cue, 'at'>) => {
+    const from = actor?.at ?? t;
+    if (!actor?.linked) t += T.link;
+    if (actor) actor.linked = true;
+    cues.push({ at: from + 30, ...cue });
+  };
   /** Falls and turning points take a beat of their own. */
   const moment = (cue: Omit<Cue, 'at'>) => {
     t += T.moment;
@@ -236,6 +254,24 @@ export function buildCues(cat: Catalog, before: CombatState, after: CombatState,
     asides = 0;
     last = {};
   };
+
+  // Every tick that passes over a fallen client is heard and counted (E3).
+  const tolls: Cue[] = [];
+  const passed = after.tick - before.tick;
+  if (passed > 0) {
+    const fallen = Object.values(before.units)
+      .filter((u) => u.flatline && !u.dead && (after.units[u.id]?.flatline || after.units[u.id]?.dead))
+      .sort((a, b) => a.flatline!.tollAt - b.flatline!.tollAt);
+    for (const u of fallen) {
+      const end = after.units[u.id]?.flatline?.tollAt ?? u.flatline!.tollAt;
+      for (let i = Math.min(passed, MAX_TOLLS) - 1, n = 0; i >= 0; i--, n++) {
+        const left = Math.max(0, end - after.tick + i);
+        tolls.push({ at: n * T.toll, kind: 'toll-tick', unitId: u.id, left, power: Math.max(0.2, 1 - left / 8) });
+      }
+      // Whoever dies now dies on the last stroke.
+      if (after.units[u.id]?.dead) t = Math.max(t, Math.min(passed, MAX_TOLLS) * T.toll);
+    }
+  }
 
   for (const e of events) {
     const p = e.payload;
@@ -305,16 +341,40 @@ export function buildCues(cat: Catalog, before: CombatState, after: CombatState,
       case 'Accelerated':
         if (Number(p.ticks) > 0) aside({ kind: 'accelerate', unitId: String(unitId), amount: Number(p.ticks) });
         break;
+      case 'SyncTriggered': {
+        const mate = before.recentPlays.findLast((r) => r.unitId !== unitId && r.tags.some((x) => x === p.tag));
+        link({ kind: 'sync', unitId: String(unitId), ...(mate ? { fromId: mate.unitId } : {}) });
+        break;
+      }
+      case 'ComboTriggered':
+        link({ kind: 'combo', unitId: String(unitId), ...(p.targetId ? { toId: String(p.targetId) } : {}) });
+        break;
+      case 'CueTriggered':
+        link({ kind: 'combo', cued: true, unitId: String(unitId), ...(p.fromId && p.fromId !== unitId ? { fromId: String(p.fromId) } : {}) });
+        break;
+      case 'IntentInterrupted': {
+        const id = String(unitId);
+        const label = cat.intents[String(p.cancelled)]?.name;
+        // How far the next move slid along the timeline.
+        const slid = (after.units[id]?.nextAt ?? 0) - (before.units[id]?.nextAt ?? 0);
+        moment({ kind: 'interrupt', unitId: id, amount: slid, ...(actor ? { fromId: actor.id } : {}), ...(label ? { label } : {}) });
+        break;
+      }
       case 'UnitFlatlined':
         moment({ kind: 'flatline', unitId: String(unitId) });
+        t += T.hold;
         break;
       case 'UnitStabilized':
       case 'DevotioStabilized':
         // Devotio also stabilizes: one cue is enough.
-        if (!cues.some((c) => c.kind === 'stabilize' && c.unitId === unitId)) moment({ kind: 'stabilize', unitId: String(unitId), hp: after.units[String(unitId)]?.hp ?? 1 });
+        if (!cues.some((c) => c.kind === 'stabilize' && c.unitId === unitId)) {
+          moment({ kind: 'stabilize', unitId: String(unitId), hp: after.units[String(unitId)]?.hp ?? 1 });
+          t += T.hold;
+        }
         break;
       case 'UnitDied':
         moment({ kind: 'death', unitId: String(unitId) });
+        t += T.hold;
         break;
       case 'EnemyKilled':
         moment({ kind: 'kill', unitId: String(unitId) });
@@ -324,6 +384,7 @@ export function buildCues(cat: Catalog, before: CombatState, after: CombatState,
         break;
       case 'FurorStarted':
         moment({ kind: 'furor', unitId: String(unitId) });
+        t += T.hold;
         break;
       case 'ResolveCheck':
         if (p.outcome !== 'steady') aside({ kind: p.outcome === 'virtue' ? 'virtue' : 'affliction', unitId: String(unitId) });
@@ -361,11 +422,12 @@ export function buildCues(cat: Catalog, before: CombatState, after: CombatState,
       default: {
         const kind = PLAIN[e.type];
         const who = unitId ?? str(p.ownerId);
-        if (kind) aside({ kind, ...(who ? { unitId: who } : {}), ...(e.type === 'CueTriggered' && p.fromId ? { fromId: String(p.fromId) } : {}) });
+        if (kind) aside({ kind, ...(who ? { unitId: who } : {}) });
       }
     }
   }
 
+  cues.push(...tolls);
   const end = cues.reduce((m, c) => Math.max(m, c.at), 0);
   const cap = opts.reduced ? CUE_CAP_REDUCED : cues.some((c) => MOMENTS.has(c.kind)) ? CUE_CAP_MOMENT : CUE_CAP;
   const squeeze = end > cap ? cap / end : 1;

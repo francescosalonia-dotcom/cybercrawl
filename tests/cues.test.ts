@@ -103,6 +103,63 @@ describe('official effects (REQ-083, 084)', () => {
   });
 });
 
+describe('turning points (E3)', () => {
+  const start = engine.start(loadEncounter('subura-opening', catalog)).state;
+  const at: Record<string, Anchor> = { a: { x: 400, h: 400, lift: 0, side: 'ally' }, b: { x: 1400, h: 400, lift: 0, side: 'enemy' } };
+
+  it('a Sync knows the ally at the other end, and the blow waits for the line', () => {
+    let seen = 0;
+    for (const { before, sheet } of steps) {
+      const sync = sheet.cues.find((c) => c.kind === 'sync');
+      if (!sync) continue;
+      seen++;
+      expect(sync.fromId).toBeDefined();
+      expect(sync.fromId).not.toBe(sync.unitId);
+      expect(before.units[sync.fromId!]?.side).toBe('ally');
+      const blow = sheet.cues.find((c) => c.kind === 'hit' && c.fromId === sync.unitId);
+      if (blow) expect(blow.at).toBeGreaterThan(sync.at);
+    }
+    expect(seen).toBeGreaterThan(0);
+  });
+
+  it('every tick over a fallen client is counted, down to the one that kills', () => {
+    const before = structuredClone(start);
+    before.units.augur!.flatline = { tollAt: before.tick + 5 };
+    const after = structuredClone(before);
+    after.tick += 2;
+    const counted = (b: CombatState, a: CombatState, events: Parameters<typeof buildCues>[3] = []) => buildCues(catalog, b, a, events).cues.filter((c) => c.kind === 'toll-tick').map((c) => c.left);
+    expect(counted(before, after)).toEqual([4, 3]);
+    const gone = structuredClone(before);
+    gone.tick += 5;
+    delete gone.units.augur!.flatline;
+    gone.units.augur!.dead = true;
+    const died = { type: 'UnitDied', tick: gone.tick, payload: { unitId: 'augur' } } as unknown as Parameters<typeof buildCues>[3][number];
+    expect(counted(before, gone, [died])).toEqual([2, 1, 0]);
+    const sheet = buildCues(catalog, before, gone, [died]);
+    expect(sheet.cues.at(-1)?.kind).toBe('death');
+    expect(counted(start, after)).toEqual([]);
+  });
+
+  it('the bell gets louder as the ticks run out', () => {
+    const loud = (left: number) => voicesFor({ at: 0, kind: 'toll-tick', left, power: Math.max(0.2, 1 - left / 8) })[0]!.gain;
+    expect(loud(1)).toBeGreaterThan(loud(5));
+  });
+
+  it('every turning point leaves a mark, with or without the art', () => {
+    const kinds: Cue[] = [
+      { at: 0, kind: 'sync', unitId: 'a', fromId: 'b' },
+      { at: 0, kind: 'combo', unitId: 'a', toId: 'b' },
+      { at: 0, kind: 'interrupt', unitId: 'b', fromId: 'a' },
+      { at: 0, kind: 'flatline', unitId: 'a' },
+      { at: 0, kind: 'toll-tick', unitId: 'a', left: 3 },
+      { at: 0, kind: 'stabilize', unitId: 'a' },
+      { at: 0, kind: 'furor', unitId: 'a' },
+      { at: 0, kind: 'death', unitId: 'a' },
+    ];
+    for (const c of kinds) expect(marksFor(c, at, 0, 1).length, c.kind).toBeGreaterThan(0);
+  });
+});
+
 describe('score (C102)', () => {
   const facts = { boss: (id: string) => !!catalog.enemies[id]?.boss, heavy: (id: string) => !!catalog.intents[id]?.heavy };
   const start = engine.start(loadEncounter('subura-opening', catalog)).state;

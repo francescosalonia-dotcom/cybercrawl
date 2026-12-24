@@ -6,7 +6,7 @@ Approvato il 2026-12-23 con le proposte V1–V8 (DECISIONS §H). Fette E0–E2 f
 
 - **Visiva: il segnale che si rompe.** Tagli segmentati, tracce dati ad angolo retto, righe d'immagine che scivolano, blocchi di pixel, celle di corazza, scintille da cavo. Forme nette, giallo acido solo dove c'è qualcosa da leggere. Niente viola, ciano, ologrammi (ART.md) e mai sangue rosso.
 - **Sonora: elettronica cibernetica e industriale.** Impianti, servomotori, corrente, linee dati, sub. Roma resta nella campana, nella folla e nel corno, sentiti attraverso un feed. Niente doppiaggio.
-- **I segni in codice sono segnaposto.** Gli effetti ufficiali li produce l'arte (REQ-083, 084, 085 in `art/REQUESTS.md`); il gioco li usa appena il file arriva, uno alla volta.
+- **Colpi, parate, cure e abbattimenti usano gli effetti ufficiali** dell'arte (REQ-083, 084, 085, consegnati il 2026-12-24); i segni in codice restano come riserva e per ciò che dipende dalla scena: linee fra alleati, cornici, rintocchi, campo che si scurisce.
 
 | Famiglia | Classe | Segno | Suono |
 |---|---|---|---|
@@ -28,7 +28,7 @@ I nemici aggiungono *blunt* (mazze, scudi) e *shot* (balestre, armi da fuoco). U
 | E2 · Suoni di combattimento | Colpi, stati, nemici e folla, con varianti | Fatta |
 | **Gate 6** | **Prova dell'apertura e di Brutus Kael** | **2026-12-24: più cibernetico, musica a costo zero, effetti ufficiali dall'arte** |
 | Revisione | Suoni, segni e prima musica nella nuova direzione (C102) | Fatta, da provare |
-| E3 · Momenti chiave | Sync (filo fra i due alleati), Combo, Interrupt, Flatline, Toll a ogni tick, Stabilize, Furor, morte | |
+| E3 · Momenti chiave | Sync (filo fra i due alleati), Combo, Interrupt, Flatline, Toll a ogni tick, Stabilize, Furor, morte | Fatta (C103) |
 | E4 · Luoghi vivi | Pioggia, vapore, polvere e luci sui fondali, con gli ambienti sonori | |
 | E5 · Musica | Otto brani, tre strati in combattimento (calma, tensione, Flatline) | Primi tre brani: scontro, boss, Domus |
 | E6 · Boss | Entrata, cambio di fase e firma dei cinque boss | |

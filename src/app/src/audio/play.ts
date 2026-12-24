@@ -22,6 +22,9 @@ interface Rig {
   master: GainNode;
   sfx: GainNode;
   music: GainNode;
+  /** The score behind a wall: closed when the fight stops breathing (E3). */
+  veil: BiquadFilterNode;
+  dip: GainNode;
 }
 
 /** The score registers here instead of being imported: it reads the stores, and the stores import this file. */
@@ -77,8 +80,12 @@ function wake() {
       glue.release.value = 0.16;
       sfx.connect(glue).connect(master).connect(ctx.destination);
       const music = ctx.createGain();
-      music.connect(master);
-      rig = { ctx, master, sfx, music };
+      const veil = ctx.createBiquadFilter();
+      veil.type = 'lowpass';
+      veil.frequency.value = OPEN_HZ;
+      const dip = ctx.createGain();
+      music.connect(veil).connect(dip).connect(master);
+      rig = { ctx, master, sfx, music, veil, dip };
       const s = useSettings.getState();
       master.gain.value = s.muted ? 0 : level(s.master);
       sfx.gain.value = level(s.sfx);
@@ -144,8 +151,29 @@ const attempt = (f: () => void) => {
   }
 };
 
+const OPEN_HZ = 20000;
+/** What the score does at each moment: how low it goes, how muffled, how long before it comes back. */
+const HUSH: Partial<Record<Cue['kind'], { gain: number; hz: number; hold: number; back: number }>> = {
+  flatline: { gain: 0.3, hz: 320, hold: 0.7, back: 0.9 },
+  death: { gain: 0.08, hz: 200, hold: 1.3, back: 1.4 },
+  stabilize: { gain: 0.35, hz: 500, hold: 0.32, back: 0.12 },
+  furor: { gain: 0.45, hz: 900, hold: 0.7, back: 0.5 },
+  interrupt: { gain: 0.4, hz: 1200, hold: 0.12, back: 0.2 },
+};
+function hush(cue: Cue) {
+  const h = HUSH[cue.kind];
+  if (!rig || !h) return;
+  const t = rig.ctx.currentTime;
+  for (const [p, low, open] of [[rig.dip.gain, h.gain, 1], [rig.veil.frequency, h.hz, OPEN_HZ]] as const) {
+    p.cancelScheduledValues(t);
+    p.setTargetAtTime(low, t, 0.02);
+    p.setTargetAtTime(open, t + h.hold, h.back / 2);
+  }
+}
+
 export function playCue(cue: Cue): void {
   attempt(() => {
+    hush(cue);
     const at = cue.unitId ? figureAt(cue.unitId) : undefined;
     // The stage is 1920 wide; never hard left or right.
     const pan = at === undefined ? 0 : Math.max(-0.6, Math.min(0.6, ((at - 960) / 960) * 0.7));

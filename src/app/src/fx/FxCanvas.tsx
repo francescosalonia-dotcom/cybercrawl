@@ -20,7 +20,7 @@ function sheetFor(key: string): Sheet | undefined {
   return image.complete && image.naturalHeight ? { image, frame: image.naturalHeight } : undefined;
 }
 /** Every effect the art may replace: asked for when the fight opens, so the first blow finds them. */
-const FX_KEYS = ['blade', 'net', 'med', 'crowd', 'forge', 'shadow', 'blunt', 'shot'].map((f) => `fx.hit.${f}`).concat('fx.block-hit', 'fx.block-gain', 'fx.heal', 'fx.kill', 'fx.destroy');
+const FX_KEYS = ['blade', 'net', 'med', 'crowd', 'forge', 'shadow', 'blunt', 'shot'].map((f) => `fx.hit.${f}`).concat('fx.impact', 'fx.sync', 'fx.interrupt', 'fx.flatline', 'fx.block-hit', 'fx.block-gain', 'fx.heal', 'fx.kill', 'fx.destroy');
 
 /** The effect layer: one canvas over the figures, awake only while there is a mark to draw. */
 export function FxCanvas({ anchors }: { anchors: Record<string, Anchor> }) {
@@ -53,13 +53,15 @@ export function FxCanvas({ anchors }: { anchors: Record<string, Anchor> }) {
         }
         g.setTransform(scale, 0, 0, scale, 0, 0);
         g.clearRect(0, 0, W, H);
-        for (const m of marks) m.draw(g, Math.max(0, Math.min(1, (now - m.born) / m.life)), rng(m.seed));
+        for (const m of marks) if (now >= m.born) m.draw(g, Math.min(1, (now - m.born) / m.life), rng(m.seed));
       }
       if (marks.length) raf = requestAnimationFrame(tick);
     };
     const off = onCue((cue) => {
       const fresh = marksFor(cue, where.current, performance.now(), serial++, sheetFor);
       if (!fresh.length) return;
+      const slots = new Set(fresh.map((m) => m.slot).filter(Boolean));
+      if (slots.size) marks = marks.filter((m) => !slots.has(m.slot));
       marks.push(...fresh);
       drawn = -1;
       if (!raf) raf = requestAnimationFrame(tick);
