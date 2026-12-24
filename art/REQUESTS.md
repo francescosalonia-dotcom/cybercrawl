@@ -89,9 +89,9 @@ Stati: `proposed` (design non ancora approvato: **non lavorarla**) → `open` �
 | REQ-083 | `fx.hit.blade`, `fx.hit.net`, `fx.hit.med`, `fx.hit.crowd`, `fx.hit.forge`, `fx.hit.shadow`, `fx.hit.blunt`, `fx.hit.shot` | `effects/hit-<famiglia>.png` | Gli otto colpi, uno per famiglia di carte e di nemici, in stile cibernetico. Ora li disegna il codice come segnaposto. | P1 | verified | Claude, 2026-12-24 |
 | REQ-084 | `fx.block-hit`, `fx.block-gain`, `fx.heal`, `fx.kill`, `fx.destroy` | `effects/<nome>.png` | Colpo parato, Block guadagnato, cura, nemico abbattuto, costrutto distrutto. Ora li disegna il codice come segnaposto. | P1 (`block-hit`), P2 | verified | Claude, 2026-12-24 |
 | REQ-085 | `fx.impact`, `fx.sync`, `fx.interrupt`, `fx.flatline` | `effects/*.png` (stessi file di REQ-008) | Rifacimento dei quattro effetti di REQ-008 nello stesso stile di REQ-083. | P2 | verified | Claude, 2026-12-24 |
-| REQ-086 | `fx.stabilize`, `fx.furor`, `fx.death` | `effects/<nome>.png` | I tre momenti più gravi di un cliente: rianimazione, cyberpsicosi, morte definitiva. Ora li disegna il codice con forme semplici. | P1 | open | Claude, 2026-12-24 |
-| REQ-087 | `gladiator`, `augur`, `medicus`: `.attack`, `.hit`, `.down` | `characters/<classe>-<posa>.png` | Nove pose della squadra iniziale. Ora i clienti usano solo l'idle, e chi è a terra è la figura in piedi inclinata. | P1 (`down` per prime) | open | Claude, 2026-12-24 |
-| REQ-088 | `mimus`, `faber`, `speculator`: `.attack`, `.hit`, `.down` | `characters/<classe>-<posa>.png` | Le stesse tre pose per le classi che si sbloccano. | P2 | open | Claude, 2026-12-24 |
+| REQ-086 | `fx.stabilize`, `fx.furor`, `fx.death` | `effects/<nome>.png` | I tre momenti più gravi di un cliente: rianimazione, cyberpsicosi, morte definitiva. Ora li disegna il codice con forme semplici. | P1 | in progress | Claude, 2026-12-24 |
+| REQ-087 | `gladiator`, `augur`, `medicus`: `.attack`, `.hit`, `.down` | `characters/<classe>-<posa>.png` | Nove pose della squadra iniziale. Ora i clienti usano solo l'idle, e chi è a terra è la figura in piedi inclinata. | P1 (`down` per prime) | in progress | Claude, 2026-12-24 |
+| REQ-088 | `mimus`, `faber`, `speculator`: `.attack`, `.hit`, `.down` | `characters/<classe>-<posa>.png` | Le stesse tre pose per le classi che si sbloccano. | P2 | in progress | Claude, 2026-12-24 |
 
 ### Dettagli
 
