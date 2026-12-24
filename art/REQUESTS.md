@@ -89,6 +89,9 @@ Stati: `proposed` (design non ancora approvato: **non lavorarla**) → `open` �
 | REQ-083 | `fx.hit.blade`, `fx.hit.net`, `fx.hit.med`, `fx.hit.crowd`, `fx.hit.forge`, `fx.hit.shadow`, `fx.hit.blunt`, `fx.hit.shot` | `effects/hit-<famiglia>.png` | Gli otto colpi, uno per famiglia di carte e di nemici, in stile cibernetico. Ora li disegna il codice come segnaposto. | P1 | verified | Claude, 2026-12-24 |
 | REQ-084 | `fx.block-hit`, `fx.block-gain`, `fx.heal`, `fx.kill`, `fx.destroy` | `effects/<nome>.png` | Colpo parato, Block guadagnato, cura, nemico abbattuto, costrutto distrutto. Ora li disegna il codice come segnaposto. | P1 (`block-hit`), P2 | verified | Claude, 2026-12-24 |
 | REQ-085 | `fx.impact`, `fx.sync`, `fx.interrupt`, `fx.flatline` | `effects/*.png` (stessi file di REQ-008) | Rifacimento dei quattro effetti di REQ-008 nello stesso stile di REQ-083. | P2 | verified | Claude, 2026-12-24 |
+| REQ-086 | `fx.stabilize`, `fx.furor`, `fx.death` | `effects/<nome>.png` | I tre momenti più gravi di un cliente: rianimazione, cyberpsicosi, morte definitiva. Ora li disegna il codice con forme semplici. | P1 | open | Claude, 2026-12-24 |
+| REQ-087 | `gladiator`, `augur`, `medicus`: `.attack`, `.hit`, `.down` | `characters/<classe>-<posa>.png` | Nove pose della squadra iniziale. Ora i clienti usano solo l'idle, e chi è a terra è la figura in piedi inclinata. | P1 (`down` per prime) | open | Claude, 2026-12-24 |
+| REQ-088 | `mimus`, `faber`, `speculator`: `.attack`, `.hit`, `.down` | `characters/<classe>-<posa>.png` | Le stesse tre pose per le classi che si sbloccano. | P2 | open | Claude, 2026-12-24 |
 
 ### Dettagli
 
@@ -255,6 +258,25 @@ Stati: `proposed` (design non ancora approvato: **non lavorarla**) → `open` �
 - **Soggetti:** nel manifest, campo `subject` di ogni chiave. Riferimento per composizione e tempi: `docs/reference/fx-segnaposto-codice.jpg` (i segnaposto attuali, tre istanti per effetto). È un riferimento di ritmo, non di qualità.
 - **REQ-085:** `fx.sync` mostra due impianti che si agganciano, `fx.interrupt` un segnale tagliato di netto, `fx.flatline` il monitor che si ferma, `fx.impact` un colpo generico. Stessi percorsi di prima.
 - **Consegna:** voci in `art/fx-cyber.runtime.json` con chiave uguale a quella del manifest (`"fx.hit.blade"`), `src`, `width`, `height`. Il gioco sostituisce da solo ogni segnaposto appena trova il file: si può consegnare anche un effetto alla volta. Comincia da `fx.hit.blade`, `fx.hit.net`, `fx.hit.blunt` e `fx.block-hit`, che si vedono in ogni scontro.
+
+**REQ-086 · Stabilize, Furor e morte.** Stesso formato, linguaggio, resa e palette di REQ-083 (strisce 4096×512, 8 fotogrammi, PNG-32 con alpha), con queste differenze:
+
+- **Durano di più**, e il campo intorno si scurisce mentre passano: devono staccare su un fondo scuro, quindi bordi chiari o gialli dove serve. Il corpo del cliente resta visibile sotto: lascia aperto il centro, non coprirlo per più di due fotogrammi.
+- **Non si specchiano:** composizione centrata, senza un verso.
+- **`fx.stabilize` (1,15 s, circa 480 px in gioco):** 1–2 due piastre di contatto si chiudono sul petto e si caricano; **3 la scarica**, il fotogramma più forte (cade a 0,34 s insieme al suono); 4–6 il battito riparte e corre verso i lati; 7–8 si spegne.
+- **`fx.furor` (1 s, circa 540 px):** gli impianti prendono il comando. Cavi che frustano fuori dal corpo, piastre che si aprono, righe d'immagine strappate più larghe della figura. Massimo al fotogramma 2, poi a scatti, senza dissolvenza lenta.
+- **`fx.death` (1,5 s, circa 560 px, centrato a metà figura):** gli impianti si spengono dai piedi verso l'alto. Frammenti e segnale salgono e si spengono uno a uno; ai fotogrammi 6–7 resta una sola linea orizzontale che si chiude, l'8 è vuoto. Solenne, non esplosivo: `fx.kill` è già quello violento.
+- **Niente sangue rosso, niente teschi, angeli o anime.**
+- **Consegna:** voci `"fx.stabilize"`, `"fx.furor"`, `"fx.death"` in un `art/*.runtime.json` con `src`, `width`, `height`. Il gioco le usa appena arrivano, anche una alla volta.
+
+**REQ-087 / 088 · pose dei clienti.** Stesse regole delle pose dei nemici di REQ-028 (`art/p2-classi-pose.runtime.json`):
+
+- **Formato:** PNG-32 con alpha, **stessa tela dell'idle della classe** (960×1280), stessa scala, volto, mano dominante, vestiti e impianti. Rivolti a **destra**. Niente ombra a terra, niente effetti, scintille o scie: li aggiunge il gioco.
+- **`attack`** (resta 0,7 s mentre la figura scatta in avanti): il gesto al suo culmine, leggibile in silhouette. Gladiator: affondo con il braccio idraulico teso. Augur: mano aperta verso il nemico, cavi della stola tesi, occhi ancora chiusi. Medicus: braccio robotico dell'esoscheletro che scatta con l'iniettore. Mimus: grida nel megafono-lira, busto in avanti. Faber: attrezzo pesante che cala. Speculator: lama corta dal basso, mantello che si apre. Per i dettagli di ogni classe fa fede il suo idle.
+- **`hit`** (0,7 s): colpito da destra, busto piegato all'indietro verso sinistra, peso su una gamba, l'arma resta in mano.
+- **`down`** (resta finché il cliente è in Flatline, e dopo la morte): a terra, crollato su un fianco, impianti spenti, nessun giallo acceso. **Non è un cadavere:** un alleato può ancora rialzarlo. Corpo nella parte bassa della tela, largo al massimo 900 px, perché accanto ci sono gli altri due.
+- **Pivot:** punto d'appoggio dei piedi nell'idle; per `down` il centro del corpo, sulla linea di terra.
+- **Consegna:** voci `"<classe>.attack"`, `"<classe>.hit"`, `"<classe>.down"` in un `art/*.runtime.json` con `src`, `width`, `height`, `pivot`, `facing: "right"`. Il gioco le usa appena arrivano, una alla volta. Ordine: `gladiator.down`, `augur.down`, `medicus.down`, poi `attack` e `hit` degli stessi tre, poi REQ-088.
 
 **Allineamento consegne precedenti · 2026-12-20.** Gli stati di REQ-001–007 e REQ-015–017 riflettono le consegne della [PR #17](https://github.com/francescosalonia-dotcom/cybercrawl/pull/17), ancora separata da questo branch di campagna. REQ-001–005 sono `verified` su indicazione di Francesco; le altre consegne sono `delivered`. I relativi file e le note di integrazione sono nel branch `art/p1-reinforcements-cards`.
 **Consegna REQ-018 e REQ-022 · 2026-12-20 · branch `art/campaign-seals-damnatio`.** Cinque sigilli patroni PNG RGBA 256×256 e fondale Damnatio Memoriae WebP 3840×1600 esportati e registrati in `art/campaign-seals.runtime.json`. Prompt e provenienza: `art/campaign-seals-production.json`; controlli: `art/campaign-seals-validation.json`; anteprima su fondi chiaro/scuro e a 96 px: `art/campaign-seals-review.png`. Fondale ricampionato dalla generazione nativa 1942×809. Stato `delivered`, verifica in gioco ancora da assegnare. REQ-024 e REQ-025 restano le prossime P2 aperte.

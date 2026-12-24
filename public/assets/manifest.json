@@ -1847,6 +1847,75 @@
    "notes": "Drawn in code until the art delivers (src/app/src/fx/marks.ts)."
   },
   {
+   "key": "fx.stabilize",
+   "file": "effects/stabilize.png",
+   "group": "Effect",
+   "subject": "Field defibrillator on a fallen client: two contact plates close on the chest, the discharge lands, the heartbeat returns",
+   "size": [
+    4096,
+    512
+   ],
+   "ratio": "8 frames of 512×512",
+   "format": "PNG-32 sprite sheet",
+   "alpha": true,
+   "orientation": "— (never mirrored)",
+   "anchor": "centre of frame on the target's chest",
+   "states": [
+    "animated"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "code",
+   "placeholder": null,
+   "notes": "REQ-086. 1.15 s in all, discharge on frame 3 (0.34 s, with the sound). Drawn in code until the art delivers (src/app/src/fx/marks.ts)."
+  },
+  {
+   "key": "fx.furor",
+   "file": "effects/furor.png",
+   "group": "Effect",
+   "subject": "Cyberpsychosis: the implants take over, cables whip out of the body, the picture tears wider than the figure",
+   "size": [
+    4096,
+    512
+   ],
+   "ratio": "8 frames of 512×512",
+   "format": "PNG-32 sprite sheet",
+   "alpha": true,
+   "orientation": "— (never mirrored)",
+   "anchor": "centre of frame on the target's chest",
+   "states": [
+    "animated"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "code",
+   "placeholder": null,
+   "notes": "REQ-086. 1 s in all. Drawn in code until the art delivers (src/app/src/fx/marks.ts)."
+  },
+  {
+   "key": "fx.death",
+   "file": "effects/death.png",
+   "group": "Effect",
+   "subject": "A client dies: the implants shut down from the feet up, plates and signal rise and go out, one last line closes",
+   "size": [
+    4096,
+    512
+   ],
+   "ratio": "8 frames of 512×512",
+   "format": "PNG-32 sprite sheet",
+   "alpha": true,
+   "orientation": "— (never mirrored)",
+   "anchor": "centre of frame on the target's chest",
+   "states": [
+    "animated"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "code",
+   "placeholder": null,
+   "notes": "REQ-086. 1.5 s in all. Drawn in code until the art delivers (src/app/src/fx/marks.ts)."
+  },
+  {
    "key": "fx.destroy",
    "file": "effects/destroy.png",
    "group": "Effect",

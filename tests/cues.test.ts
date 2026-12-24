@@ -84,13 +84,13 @@ describe('marks (E1, C102)', () => {
   });
 });
 
-describe('official effects (REQ-083, 084)', () => {
+describe('official effects (REQ-083, 084, 086)', () => {
   const at: Record<string, Anchor> = { a: { x: 400, h: 400, lift: 0, side: 'ally' }, b: { x: 1400, h: 400, lift: 0, side: 'enemy' } };
   const manifest = JSON.parse(readFileSync(join(__dirname, '../public/assets/manifest.json'), 'utf8')) as { assets: Array<{ key: string }> };
 
   it('every mark has a key in the manifest, and the art takes its place when it arrives', () => {
     const asked = new Set<string>();
-    for (const c of [...cues, { at: 0, kind: 'destroy', unitId: 'b' } satisfies Cue]) {
+    for (const c of [...cues, ...(['destroy', 'stabilize', 'furor', 'death'] as const).map((kind): Cue => ({ at: 0, kind, unitId: 'b' }))]) {
       const key = sheetKey(c);
       if (key) asked.add(key);
       marksFor({ ...c, unitId: 'b', fromId: 'a' }, at, 0, 1, (k) => void asked.add(k));
@@ -157,6 +157,14 @@ describe('turning points (E3)', () => {
       { at: 0, kind: 'death', unitId: 'a' },
     ];
     for (const c of kinds) expect(marksFor(c, at, 0, 1).length, c.kind).toBeGreaterThan(0);
+    // The sheets of REQ-086 take the whole place of the drawing, for as long as the moment lasts.
+    const sheet = { image: {} as CanvasImageSource, frame: 512 };
+    for (const [kind, ms] of [['stabilize', 1150], ['furor', 1000], ['death', 1500]] as const) {
+      const asked: string[] = [];
+      const marks = marksFor({ at: 0, kind, unitId: 'a' }, at, 0, 1, (k) => (asked.push(k), sheet));
+      expect(asked).toEqual([`fx.${kind}`]);
+      expect(marks.map((m) => m.life)).toEqual([ms]);
+    }
   });
 });
 
