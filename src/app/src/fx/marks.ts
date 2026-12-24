@@ -1,0 +1,578 @@
+/**
+ * What a blow leaves on the battlefield (Phase 5, C102): signal, voltage, armour plates. Each cue
+ * leaves marks drawn from their age alone, so a frame can be skipped, repeated or tested. These are
+ * code stand-ins: as soon as the art delivers the sheet of a key (REQ-083–085), `sheetFor` finds it
+ * and the drawing steps aside. ART.md: one sulfur accent, no violet, no cyan; wounds are never red.
+ */
+import type { Cue } from './cues';
+import type { Family } from './styles';
+
+export interface Anchor {
+  /** Ground point on the stage. */
+  x: number;
+  /** Height of the figure. */
+  h: number;
+  /** Hovering units float this much above the ground. */
+  lift: number;
+  side: 'ally' | 'enemy';
+}
+
+export interface Mark {
+  draw: (g: CanvasRenderingContext2D, p: number, rnd: () => number) => void;
+  born: number;
+  life: number;
+  seed: number;
+}
+
+/** Marks refresh 24 times a second: quick, still a little mechanical. */
+export const FRAME_MS = 1000 / 24;
+export const GROUND_Y = 444;
+const INK = '#0b1018';
+const PAPER = '#f3f2ec';
+const STEEL = '#697c8d';
+const SULFUR = '#d5eb19';
+
+/** Same seed, same mark, on every frame. */
+export function rng(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const chest = (a: Anchor) => ({ x: a.x, y: GROUND_Y - a.lift - a.h * 0.62 });
+const out = (p: number) => 1 - (1 - p) ** 3;
+const TAU = Math.PI * 2;
+
+function poly(g: CanvasRenderingContext2D, pts: ReadonlyArray<readonly [number, number]>, fill: string, edge?: string) {
+  g.beginPath();
+  pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+  g.closePath();
+  if (edge) {
+    g.lineJoin = 'round';
+    g.lineWidth = 5;
+    g.strokeStyle = edge;
+    g.stroke();
+  }
+  g.fillStyle = fill;
+  g.fill();
+}
+
+/** Straight bar with cut ends: the basic stroke of every mark. `from`–`to` is the part drawn. */
+function bar(g: CanvasRenderingContext2D, x0: number, y0: number, x1: number, y1: number, width: number, from: number, to: number, fill: string) {
+  const len = Math.hypot(x1 - x0, y1 - y0) || 1;
+  const ux = (x1 - x0) / len;
+  const uy = (y1 - y0) / len;
+  const ax = x0 + (x1 - x0) * from;
+  const ay = y0 + (y1 - y0) * from;
+  const bx = x0 + (x1 - x0) * to;
+  const by = y0 + (y1 - y0) * to;
+  const w = width / 2;
+  // Both ends cut on the same slant.
+  poly(g, [[ax - uy * w + ux * w * 1.6, ay + ux * w + uy * w * 1.6], [bx - uy * w, by + ux * w], [bx + uy * w - ux * w * 1.6, by - ux * w - uy * w * 1.6], [ax + uy * w, ay - ux * w]], fill);
+}
+
+/** Square debris: what a body is made of when the picture breaks. Sits on a coarse grid. */
+function pixels(g: CanvasRenderingContext2D, x: number, y: number, p: number, rnd: () => number, o: { n: number; angle: number; spread: number; reach: number; size: number; colors: string[]; drop?: number }) {
+  const k = out(p);
+  const grid = 6;
+  for (let i = 0; i < o.n; i++) {
+    const ang = o.angle + (rnd() - 0.5) * 2 * o.spread;
+    const d = o.reach * (0.15 + rnd() * 0.85) * k;
+    const s = Math.max(grid / 2, Math.round((o.size * (0.35 + rnd() * 0.9) * (1 - p * 0.7)) / 3) * 3);
+    const wide = rnd() < 0.35 ? 2.6 : 1;
+    const c = o.colors[Math.floor(rnd() * o.colors.length)] ?? INK;
+    const gone = rnd();
+    if (gone < p * p) continue;
+    const cx = Math.round((x + Math.cos(ang) * d) / grid) * grid;
+    const cy = Math.round((y + Math.sin(ang) * d + (o.drop ?? 70) * p * p) / grid) * grid;
+    if (c !== INK) {
+      g.fillStyle = INK;
+      g.fillRect(cx - (s * wide) / 2 - 2, cy - s / 2 - 2, s * wide + 4, s + 4);
+    }
+    g.fillStyle = c;
+    g.fillRect(cx - (s * wide) / 2, cy - s / 2, s * wide, s);
+  }
+}
+
+/** Sparks from a cut cable: thin streaks that shorten as they fly. */
+function streaks(g: CanvasRenderingContext2D, x: number, y: number, p: number, rnd: () => number, o: { n: number; angle: number; spread: number; reach: number; width?: number; drop?: number }) {
+  const k = out(p);
+  for (let i = 0; i < o.n; i++) {
+    const ang = o.angle + (rnd() - 0.5) * 2 * o.spread;
+    const d = o.reach * (0.35 + rnd() * 0.65);
+    const a = d * k;
+    const b = d * Math.max(0, k - 0.28 * (1 - p) - 0.05);
+    const fall = (o.drop ?? 40) * p * p;
+    const w = (o.width ?? 4) * (1 - p) * (0.6 + rnd() * 0.8);
+    const c = rnd() < 0.55 ? SULFUR : PAPER;
+    const px = [x + Math.cos(ang) * b, y + Math.sin(ang) * b + fall * 0.6, x + Math.cos(ang) * a, y + Math.sin(ang) * a + fall] as const;
+    bar(g, ...px, w + 4, 0, 1, INK);
+    bar(g, ...px, Math.max(1.5, w), 0, 1, c);
+  }
+}
+
+/** A bolt of current with right-angle turns, like a trace on a board. */
+function trace(g: CanvasRenderingContext2D, x0: number, y0: number, x1: number, y1: number, rnd: () => number, from: number, to: number, width: number, sway: number) {
+  const n = 7;
+  const pts: Array<[number, number]> = [[x0, y0]];
+  let level = y0;
+  for (let i = 1; i < n; i++) {
+    const px = x0 + ((x1 - x0) * i) / n;
+    pts.push([px, level]);
+    level = y0 + ((y1 - y0) * i) / n + (rnd() - 0.5) * sway;
+    pts.push([px, level]);
+  }
+  pts.push([x1, level], [x1, y1]);
+  const a = Math.floor(from * (pts.length - 1));
+  const b = Math.ceil(to * (pts.length - 1));
+  if (b <= a) return;
+  g.lineJoin = 'miter';
+  for (const [w, c] of [[width + 5, INK], [width, SULFUR]] as const) {
+    g.beginPath();
+    for (let i = a; i <= b; i++) {
+      const [px, py] = pts[i]!;
+      if (i === a) g.moveTo(px, py);
+      else g.lineTo(px, py);
+    }
+    g.lineWidth = w;
+    g.strokeStyle = c;
+    g.stroke();
+  }
+}
+
+/** Rows of the picture slip sideways and lose their colour. */
+function tear(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, p: number, rnd: () => number, rows: number) {
+  const step = Math.floor(p * 7);
+  for (let i = 0; i < rows; i++) {
+    const r = rng(Math.floor(rnd() * 1e9) + step * 977);
+    if (r() < p * 0.95) continue;
+    const ww = w * (0.35 + r() * 0.9);
+    const hh = 3 + Math.floor(r() * 4) * 4;
+    const yy = y - h / 2 + ((i + r() * 0.6) / rows) * h;
+    const xx = x - ww / 2 + (r() - 0.5) * w * 0.5;
+    const c = r();
+    g.fillStyle = INK;
+    g.fillRect(xx, yy, ww, hh);
+    g.fillStyle = c < 0.28 ? SULFUR : c < 0.6 ? PAPER : STEEL;
+    g.fillRect(xx + ww * 0.12, yy + 1, ww * (0.2 + r() * 0.5), Math.max(2, hh * 0.45));
+  }
+}
+
+/** Corner brackets close on a point: a machine has found it. */
+function brackets(g: CanvasRenderingContext2D, x: number, y: number, r: number, arm: number, color: string, width = 4) {
+  for (const [w, c] of [[width + 4, INK], [width, color]] as const) {
+    g.lineWidth = w;
+    g.strokeStyle = c;
+    g.beginPath();
+    for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]] as const) {
+      g.moveTo(x + sx * r, y + sy * (r - arm));
+      g.lineTo(x + sx * r, y + sy * r);
+      g.lineTo(x + sx * (r - arm), y + sy * r);
+    }
+    g.stroke();
+  }
+}
+
+function hexPath(g: CanvasRenderingContext2D, x: number, y: number, r: number, turn = 0) {
+  g.beginPath();
+  for (let i = 0; i < 6; i++) {
+    const a = turn + (i / 6) * TAU;
+    if (i) g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
+    else g.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
+  }
+  g.closePath();
+}
+
+/** Armour cell: steel plate, dark edge, a lit rim when `lit`. */
+function cell(g: CanvasRenderingContext2D, x: number, y: number, r: number, lit: boolean, fill = STEEL) {
+  hexPath(g, x, y, r);
+  g.fillStyle = INK;
+  g.fill();
+  hexPath(g, x, y, r - 4);
+  g.fillStyle = lit ? SULFUR : fill;
+  g.fill();
+  hexPath(g, x, y, r - (lit ? 8 : 11));
+  g.fillStyle = lit ? INK : '#8c9cab';
+  g.fill();
+}
+
+type Draw = Mark['draw'];
+
+/** What each family leaves on whoever it strikes. */
+function strikeMark(family: Family, x: number, y: number, dir: number, power: number, from?: { x: number; y: number }): { draw: Draw; life: number } {
+  const size = 90 + 110 * power;
+  const push = dir > 0 ? 0 : Math.PI;
+  switch (family) {
+    case 'blade':
+      // A mono-edge: one clean cut, then the cut slips out of register.
+      return {
+        life: 400,
+        draw(g, p, rnd) {
+          const tilt = 0.5 + rnd() * 0.45;
+          const dx = dir * size * 1.15;
+          const dy = size * tilt * 1.15;
+          const head = Math.min(1, p * 5);
+          const tail = Math.max(0, p * 1.6 - 0.6);
+          const parts = 5;
+          for (let i = 0; i < parts; i++) {
+            const a = Math.max(tail, i / parts);
+            const b = Math.min(head, (i + 1) / parts);
+            const slip = p > 0.22 ? (rnd() - 0.5) * 46 * Math.min(1, (p - 0.22) * 3) : rnd() * 0;
+            if (b <= a) continue;
+            const w = (1 - Math.abs((i + 0.5) / parts - 0.5) * 1.2) * (15 + 20 * power);
+            bar(g, x - dx + slip, y - dy, x + dx + slip, y + dy, w + 9, a, b, INK);
+            bar(g, x - dx + slip, y - dy, x + dx + slip, y + dy, w, a, b, i % 2 ? PAPER : SULFUR);
+          }
+          if (p > 0.1) streaks(g, x, y, (p - 0.1) / 0.9, rnd, { n: 6 + Math.round(9 * power), angle: push - 0.3 * dir, spread: 0.75, reach: size * 1.6, width: 5 });
+        },
+      };
+    case 'net':
+      // The line reaches the target, then the target's picture tears.
+      return {
+        life: 520,
+        draw(g, p, rnd) {
+          if (from && p < 0.45) trace(g, from.x, from.y, x, y, rnd, Math.max(0, p * 3 - 0.6), Math.min(1, p * 6), 4, 90);
+          if (p > 0.1) tear(g, x, y, size * 1.7, size * 2.2, (p - 0.1) / 0.9, rnd, 8 + Math.round(8 * power));
+          if (p < 0.6) brackets(g, x, y, size * (0.95 - 0.35 * out(p / 0.6)), size * 0.22, SULFUR);
+        },
+      };
+    case 'med':
+      // Injector: a needle line, a readout spike, coolant in square drops.
+      return {
+        life: 460,
+        draw(g, p, rnd) {
+          const head = Math.min(1, p * 5);
+          const x0 = x - dir * size * 1.5;
+          const y0 = y - size * 0.2;
+          bar(g, x0, y0, x, y, 12, Math.max(0, p * 2.2 - 1), head, INK);
+          bar(g, x0, y0, x, y, 4, Math.max(0, p * 2.2 - 1), head, PAPER);
+          if (p > 0.16) {
+            const q = (p - 0.16) / 0.84;
+            pulse(g, x - size * 0.8, x + size * 0.8, y, size * 0.6 * (1 - q * 0.5), Math.max(0, q * 1.8 - 0.8), Math.min(1, q * 2.4), 5);
+            pixels(g, x, y, q, rnd, { n: 9 + Math.round(8 * power), angle: push, spread: 1.1, reach: size * 0.95, size: 10, colors: [SULFUR, PAPER, INK], drop: 120 });
+          }
+        },
+      };
+    case 'crowd':
+      // A wall of sound: square wavefronts and a level meter that clips.
+      return {
+        life: 480,
+        draw(g, p, rnd) {
+          for (let f = 0; f < 4; f++) {
+            const q = p * 1.6 - f * 0.17;
+            if (q <= 0 || q >= 1) continue;
+            const d = -size * 0.9 + size * 1.9 * out(q);
+            const hh = size * (0.45 + 0.55 * q);
+            const cx = x + dir * d;
+            for (const [w, c] of [[16 * (1 - q) + 6, INK], [9 * (1 - q) + 2, f === 1 ? SULFUR : PAPER]] as const) {
+              g.beginPath();
+              g.moveTo(cx - dir * hh * 0.35, y - hh);
+              g.lineTo(cx, y - hh * 0.45);
+              g.lineTo(cx, y + hh * 0.45);
+              g.lineTo(cx - dir * hh * 0.35, y + hh);
+              g.lineWidth = w;
+              g.strokeStyle = c;
+              g.stroke();
+            }
+          }
+          if (p < 0.8) {
+            const n = 11;
+            const r = rng(Math.floor(rnd() * 1e9) + Math.floor(p * 9) * 31);
+            for (let i = 0; i < n; i++) {
+              const v = (0.25 + r() * 0.75) * (1 - p) * size * 0.9;
+              const bx = x - size * 0.7 + (i / (n - 1)) * size * 1.4;
+              g.fillStyle = INK;
+              g.fillRect(bx - 6, y - v / 2 - 3, 12, v + 6);
+              g.fillStyle = v > size * 0.5 ? SULFUR : PAPER;
+              g.fillRect(bx - 3, y - v / 2, 6, v);
+            }
+          }
+        },
+      };
+    case 'forge':
+      // A plasma rivet: hot core, hex shock, falling slag.
+      return {
+        life: 480,
+        draw(g, p, rnd) {
+          if (p < 0.55) {
+            const q = p / 0.55;
+            for (const [w, c] of [[14 * (1 - q) + 5, INK], [7 * (1 - q) + 1, SULFUR]] as const) {
+              hexPath(g, x, y, size * (0.3 + 0.75 * out(q)), 0.26);
+              g.lineWidth = w;
+              g.strokeStyle = c;
+              g.stroke();
+            }
+          }
+          if (p < 0.3) {
+            hexPath(g, x, y, size * 0.42 * (1 - p), 0.26);
+            g.fillStyle = INK;
+            g.fill();
+            hexPath(g, x, y, size * 0.32 * (1 - p * 2), 0.26);
+            g.fillStyle = PAPER;
+            g.fill();
+          }
+          streaks(g, x, y, p, rnd, { n: 12 + Math.round(12 * power), angle: push - 0.7 * dir, spread: 1.2, reach: size * 1.5, width: 6, drop: 200 });
+        },
+      };
+    case 'shadow':
+      // Signal loss: shutters close on the target, one cut opens them.
+      return {
+        life: 460,
+        draw(g, p, rnd) {
+          const n = 7;
+          const shut = p < 0.35 ? out(p / 0.35) : Math.max(0, 1 - (p - 0.45) / 0.55);
+          for (let i = 0; i < n; i++) {
+            const h = size * 2;
+            const w = (size * 1.25) / n;
+            const bx = x - size * 0.62 + i * w;
+            const len = h * shut * (0.65 + rnd() * 0.35);
+            const top = i % 2 ? y - h / 2 : y + h / 2 - len;
+            g.fillStyle = INK;
+            g.fillRect(bx, top, w * 0.86, len);
+          }
+          if (p > 0.35) {
+            const a = Math.max(0, (p - 0.62) / 0.38);
+            const b = Math.min(1, (p - 0.35) / 0.12);
+            bar(g, x - dir * size * 0.95, y + size * 0.4, x + dir * size * 0.95, y - size * 0.4, 15, a, b, INK);
+            bar(g, x - dir * size * 0.95, y + size * 0.4, x + dir * size * 0.95, y - size * 0.4, 6, a, b, SULFUR);
+          }
+        },
+      };
+    case 'shot':
+      // Rail shot: tracer, lock, exit debris.
+      return {
+        life: 380,
+        draw(g, p, rnd) {
+          if (from && p < 0.5) {
+            const q = p / 0.5;
+            bar(g, from.x, from.y, x, y, 18 * (1 - q) + 5, q * 0.9, 1, INK);
+            bar(g, from.x, from.y, x, y, 9 * (1 - q) + 2, q * 0.9, 1, q < 0.4 ? PAPER : SULFUR);
+          }
+          if (p < 0.55) brackets(g, x, y, size * (0.75 - 0.35 * out(p / 0.55)), size * 0.18, PAPER, 3);
+          streaks(g, x, y, p, rnd, { n: 7 + Math.round(8 * power), angle: push, spread: 0.4, reach: size * 1.8, width: 6 });
+          pixels(g, x, y, p, rnd, { n: 6, angle: push, spread: 0.6, reach: size * 1.2, size: 11, colors: [INK, STEEL] });
+        },
+      };
+    case 'blunt':
+      // A ram: the shock travels in plates.
+      return {
+        life: 460,
+        draw(g, p, rnd) {
+          for (let f = 0; f < 3; f++) {
+            const q = p * 1.6 - f * 0.18;
+            if (q <= 0 || q >= 1) continue;
+            const r = size * (0.2 + 0.85 * out(q));
+            const t = (26 - f * 6) * (1 - q) + 4;
+            for (let i = -2; i <= 2; i++) {
+              if (rnd() < q * 0.45) continue;
+              const m = push + i * 0.36 + (f % 2) * 0.18;
+              const w = 0.15;
+              poly(g, [[x + Math.cos(m - w) * r, y + Math.sin(m - w) * r], [x + Math.cos(m + w) * r, y + Math.sin(m + w) * r], [x + Math.cos(m + w * 0.8) * (r + t), y + Math.sin(m + w * 0.8) * (r + t)], [x + Math.cos(m - w * 0.8) * (r + t), y + Math.sin(m - w * 0.8) * (r + t)]], f === 1 ? SULFUR : f ? STEEL : PAPER, INK);
+            }
+          }
+          if (p < 0.3) {
+            // The point of contact: a flat bar, as wide as the ram.
+            const hh = size * 0.55 * (1 - p * 1.5);
+            poly(g, [[x - dir * 16, y - hh], [x + dir * 12, y - hh * 0.8], [x + dir * 12, y + hh * 0.8], [x - dir * 16, y + hh]], PAPER, INK);
+          }
+          pixels(g, x, y, p, rnd, { n: 10 + Math.round(12 * power), angle: push, spread: 1.2, reach: size * 1.4, size: 17, colors: [INK, STEEL, PAPER], drop: 150 });
+        },
+      };
+    default:
+      return {
+        life: 360,
+        draw(g, p, rnd) {
+          pixels(g, x, y, p, rnd, { n: 9 + Math.round(9 * power), angle: push, spread: 1, reach: size * 1.1, size: 13, colors: [INK, PAPER, SULFUR] });
+        },
+      };
+  }
+}
+
+/** One heartbeat on a monitor, drawn from `from` to `to`. */
+function pulse(g: CanvasRenderingContext2D, x0: number, x1: number, y: number, h: number, from: number, to: number, width: number, color = SULFUR) {
+  const shape: ReadonlyArray<readonly [number, number]> = [[0, 0], [0.3, 0], [0.36, -0.18], [0.42, 0], [0.46, 0.22], [0.53, -1], [0.6, 0.62], [0.65, 0], [0.76, -0.22], [0.84, 0], [1, 0]];
+  const at = (k: number): [number, number] => {
+    const i = Math.max(1, shape.findIndex(([a]) => a >= k));
+    const [ax, ay] = shape[i - 1]!;
+    const [bx, by] = shape[i]!;
+    return [x0 + (x1 - x0) * k, y + (ay + ((by - ay) * (k - ax)) / (bx - ax || 1)) * h];
+  };
+  if (to <= from) return;
+  const pts = [at(from), ...shape.filter(([a]) => a > from && a < to).map(([a]) => at(a)), at(to)];
+  g.lineJoin = 'miter';
+  for (const [w, c] of [[width + 5, INK], [width, color]] as const) {
+    g.beginPath();
+    pts.forEach(([a, b], i) => (i ? g.lineTo(a, b) : g.moveTo(a, b)));
+    g.lineWidth = w;
+    g.strokeStyle = c;
+    g.stroke();
+  }
+}
+
+/** A sheet of the art: eight square frames in a row, drawn for something moving right. */
+export interface Sheet {
+  image: CanvasImageSource;
+  frame: number;
+}
+export type SheetFor = (key: string) => Sheet | undefined;
+const SHEET_FRAMES = 8;
+const SHEET_MS = 480;
+
+/** Key of the art that replaces a mark, when it has one. */
+export function sheetKey(cue: Pick<Cue, 'kind' | 'family'>): string | undefined {
+  switch (cue.kind) {
+    case 'hit':
+      return cue.family && cue.family !== 'plain' ? `fx.hit.${cue.family}` : undefined;
+    case 'heal':
+    case 'kill':
+    case 'destroy':
+      return `fx.${cue.kind}`;
+    case 'block':
+      return 'fx.block-gain';
+    default:
+      return undefined;
+  }
+}
+
+/** The marks a cue leaves. Cues without a mark return nothing: their number or chip is enough. */
+export function marksFor(cue: Cue, anchors: Record<string, Anchor>, now: number, seed: number, sheetFor: SheetFor = () => undefined): Mark[] {
+  const a = cue.unitId ? anchors[cue.unitId] : undefined;
+  if (!a) return [];
+  const c = chest(a);
+  const power = cue.power ?? 0.5;
+  const make = (life: number, draw: Draw, n = 0): Mark => ({ born: now, life, seed: seed * 31 + n, draw });
+  const src = cue.fromId ? anchors[cue.fromId] : undefined;
+  // Blows push away from whoever deals them; with nobody to blame, away from the other side.
+  const dir = src && src.x !== a.x ? Math.sign(a.x - src.x) : a.side === 'enemy' ? 1 : -1;
+  const official = (key: string | undefined, width: number, facing: number, n: number): Mark | undefined => {
+    const sheet = key ? sheetFor(key) : undefined;
+    if (!sheet) return undefined;
+    return make(
+      SHEET_MS,
+      (g, p) => {
+        const i = Math.min(SHEET_FRAMES - 1, Math.floor(p * SHEET_FRAMES));
+        g.save();
+        g.translate(c.x, c.y);
+        g.scale(facing, 1);
+        g.drawImage(sheet.image, i * sheet.frame, 0, sheet.frame, sheet.frame, -width / 2, -width / 2, width, width);
+        g.restore();
+      },
+      n,
+    );
+  };
+  switch (cue.kind) {
+    case 'hit': {
+      const marks: Mark[] = [];
+      if (cue.amount) {
+        const art = official(sheetKey(cue), 300 + 240 * power, dir, 0);
+        if (art) marks.push(art);
+        else {
+          const s = strikeMark(cue.family ?? 'plain', c.x, c.y, dir, power, src ? chest(src) : undefined);
+          marks.push(make(s.life, s.draw));
+          // What the blow knocks loose: the body breaks into squares, never into blood.
+          const n = 5 + Math.round(18 * power);
+          marks.push(make(540, (g, p, rnd) => pixels(g, c.x, c.y, p, rnd, { n, angle: dir > 0 ? -0.35 : Math.PI + 0.35, spread: 0.8, reach: 130 + 150 * power, size: 12, colors: [INK, INK, STEEL, SULFUR], drop: 130 }), 1));
+        }
+      }
+      if (cue.blocked) {
+        const art = official('fx.block-hit', 320, dir, 2);
+        if (art) marks.push(art);
+        else {
+          // Armour cells on the side the blow came from: the struck one lights up, the edge breaks off.
+          const wall = c.x - dir * 66;
+          marks.push(
+            make(
+              440,
+              (g, p, rnd) => {
+                if (p < 0.65) {
+                  const r = 31;
+                  for (const [ix, iy] of [[0, -2], [0, -1], [0, 0], [0, 1], [0, 2], [1, -1], [1, 0], [1, 1]] as const) {
+                    const cx = wall + dir * ix * r * 1.5;
+                    const cy = c.y + iy * r * 1.74 + ix * r * 0.87;
+                    const far = Math.abs(iy + ix * 0.5);
+                    if (rnd() < p * (0.4 + far * 0.35)) continue;
+                    cell(g, cx, cy, r, far < 0.6 + p * 3 && far > p * 3 - 1.2 && p < 0.45);
+                  }
+                }
+                pixels(g, wall, c.y, p, rnd, { n: 12, angle: dir > 0 ? Math.PI : 0, spread: 1.1, reach: 130, size: 14, colors: [STEEL, STEEL, PAPER, SULFUR], drop: 170 });
+              },
+              2,
+            ),
+          );
+        }
+      }
+      return marks;
+    }
+    case 'drip':
+      return [make(480, (g, p, rnd) => pixels(g, c.x, c.y, p, rnd, { n: 7 + Math.round(8 * power), angle: Math.PI / 2, spread: 0.9, reach: 80, size: 9, colors: [INK, INK, SULFUR], drop: 90 }))];
+    case 'heal': {
+      const art = official(sheetKey(cue), 320, 1, 0);
+      if (art) return [art];
+      // The monitor finds a rhythm; the frame closes around it.
+      return [
+        make(680, (g, p, rnd) => {
+          g.globalAlpha = p > 0.8 ? (1 - p) / 0.2 : 1;
+          pulse(g, c.x - 92, c.x + 92, c.y, 62, Math.max(0, p * 1.6 - 0.6), Math.min(1, p * 2), 6);
+          brackets(g, c.x, c.y, 106 - 14 * out(p), 24, PAPER, 3);
+          for (let i = 0; i < 4; i++) {
+            const px = c.x - 70 + rnd() * 140;
+            const py = c.y + 70 - (40 + rnd() * 90) * out(p) - i * 8;
+            const s = 6 + rnd() * 5;
+            g.fillStyle = INK;
+            g.fillRect(px - s - 3, py - s / 3 - 3, s * 2 + 6, (s * 2) / 3 + 6);
+            g.fillRect(px - s / 3 - 3, py - s - 3, (s * 2) / 3 + 6, s * 2 + 6);
+            g.fillStyle = SULFUR;
+            g.fillRect(px - s, py - s / 3, s * 2, (s * 2) / 3);
+            g.fillRect(px - s / 3, py - s, (s * 2) / 3, s * 2);
+          }
+          g.globalAlpha = 1;
+        }),
+      ];
+    }
+    case 'block': {
+      const side = a.side === 'ally' ? 1 : -1;
+      const art = official(sheetKey(cue), 320, side, 0);
+      if (art) return [art];
+      // Cells lock into place from the ground up.
+      return [
+        make(520, (g, p) => {
+          g.globalAlpha = p > 0.7 ? (1 - p) / 0.3 : 1;
+          const r = 29;
+          const spots = [[0, 2], [1, 1], [0, 1], [1, 0], [0, 0], [1, -1], [0, -1], [0, -2]] as const;
+          spots.forEach(([ix, iy], i) => {
+            const q = Math.min(1, Math.max(0, p * 3.2 - i * 0.14));
+            if (q <= 0) return;
+            const cx = c.x + side * (52 + ix * r * 1.5 + (1 - out(q)) * 70);
+            cell(g, cx, c.y + iy * r * 1.74 + ix * r * 0.87, r, q > 0.75 && q < 1);
+          });
+          g.globalAlpha = 1;
+        }),
+      ];
+    }
+    case 'kill':
+    case 'destroy': {
+      const art = official(sheetKey(cue), 520, dir, 0);
+      if (art) return [art];
+      // The body loses its signal: rows tear, squares fly, one bright line closes.
+      return [
+        make(760, (g, p, rnd) => {
+          tear(g, c.x, c.y + a.h * 0.1, a.h * 0.62, a.h * 0.95, p, rnd, 18);
+          pixels(g, c.x, c.y, p, rnd, { n: 40, angle: -Math.PI / 2, spread: 2.4, reach: 250, size: 17, colors: cue.kind === 'destroy' ? [STEEL, STEEL, INK, SULFUR] : [INK, INK, STEEL, PAPER], drop: 200 });
+          if (p < 0.6) {
+            const w = a.h * 0.8 * (1 - out(p / 0.6));
+            g.fillStyle = INK;
+            g.fillRect(c.x - w - 4, c.y - 7, w * 2 + 8, 14);
+            g.fillStyle = SULFUR;
+            g.fillRect(c.x - w, c.y - 3, w * 2, 6);
+          }
+        }),
+      ];
+    }
+    default:
+      return [];
+  }
+}

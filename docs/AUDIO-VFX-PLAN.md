@@ -1,20 +1,21 @@
 # Fase 5 · Audio ed effetti di combattimento
 
-Approvato il 2026-12-23 con le proposte V1–V8 (DECISIONS §H). Fette E0–E2 fatte (C101), poi pausa al **Gate 6**. Fuori: Net Dive e Steam.
+Approvato il 2026-12-23 con le proposte V1–V8 (DECISIONS §H). Fette E0–E2 fatte (C101); al **Gate 6** la direzione è cambiata (C102). Fuori: Net Dive e Steam.
 
-## Direzione
+## Direzione (rivista al Gate 6, 2026-12-24, C102)
 
-- **Visiva: inchiostro che si muove, non luci al neon.** Tratti neri e carta, a scatti (15 fotogrammi al secondo), giallo acido solo dove c'è qualcosa da leggere. Ferite in inchiostro nero, mai sangue rosso. Block: schegge di travertino e arresto secco.
-- **Sonora: strumenti romani suonati da macchine guaste.** Corno, tibia, organo ad acqua, sistro e tamburi attraverso altoparlanti rotti, ronzii e pioggia. Niente synthwave, niente doppiaggio.
+- **Visiva: il segnale che si rompe.** Tagli segmentati, tracce dati ad angolo retto, righe d'immagine che scivolano, blocchi di pixel, celle di corazza, scintille da cavo. Forme nette, giallo acido solo dove c'è qualcosa da leggere. Niente viola, ciano, ologrammi (ART.md) e mai sangue rosso.
+- **Sonora: elettronica cibernetica e industriale.** Impianti, servomotori, corrente, linee dati, sub. Roma resta nella campana, nella folla e nel corno, sentiti attraverso un feed. Niente doppiaggio.
+- **I segni in codice sono segnaposto.** Gli effetti ufficiali li produce l'arte (REQ-083, 084, 085 in `art/REQUESTS.md`); il gioco li usa appena il file arriva, uno alla volta.
 
 | Famiglia | Classe | Segno | Suono |
 |---|---|---|---|
-| Blade | Gladiator | Taglio a pennello, scintille | Ferro, pistoni, un colpo grave |
-| Net | Augur | Fasce spostate, righe interrotte | Modem, sussurro, corrente |
-| Med | Medicus | Gocce, filo di sutura | Iniettore, valvola, battito |
-| Crowd | Mimus | Onde d'urto, coriandoli di carta | Megafono, folla |
-| Forge | Faber | Rivetti, schegge calde | Martello, servomotore |
-| Shadow | Speculator | Macchia che si chiude | Lama corta, stoffa |
+| Blade | Gladiator | Taglio che esce di registro, scintille | Lama alimentata, filo che vibra |
+| Net | Augur | Traccia dati, immagine strappata, mirino | Pacchetto dati, scarica |
+| Med | Medicus | Ago, battito sul monitor, gocce quadrate | Iniettore, pressione |
+| Crowd | Mimus | Fronti d'onda, livelli che saturano | Arma sonica, feed della folla |
+| Forge | Faber | Nucleo di plasma, urto esagonale, scorie | Rivetto al plasma, lamiera |
+| Shadow | Speculator | Serrande che si chiudono, un taglio | Segnale tagliato, colpo soppresso |
 
 I nemici aggiungono *blunt* (mazze, scudi) e *shot* (balestre, armi da fuoco). Una carta senza parola chiave usa la famiglia della sua classe (il Gladiator: *blunt*).
 
@@ -25,10 +26,11 @@ I nemici aggiungono *blunt* (mazze, scudi) e *shot* (balestre, armi da fuoco). U
 | E0 · Ritmo | Strisce corrette, colpi in sequenza, pannello impostazioni | Fatta |
 | E1 · Colpi | Le figure si muovono, famiglie di segni, Block distinto dal danno | Fatta |
 | E2 · Suoni di combattimento | Colpi, stati, nemici e folla, con varianti | Fatta |
-| **Gate 6** | **Prova dell'apertura e di Brutus Kael con audio ed effetti: stile, volume, musica** | **In attesa** |
+| **Gate 6** | **Prova dell'apertura e di Brutus Kael** | **2026-12-24: più cibernetico, musica a costo zero, effetti ufficiali dall'arte** |
+| Revisione | Suoni, segni e prima musica nella nuova direzione (C102) | Fatta, da provare |
 | E3 · Momenti chiave | Sync (filo fra i due alleati), Combo, Interrupt, Flatline, Toll a ogni tick, Stabilize, Furor, morte | |
 | E4 · Luoghi vivi | Pioggia, vapore, polvere e luci sui fondali, con gli ambienti sonori | |
-| E5 · Musica | Otto brani, tre strati in combattimento (calma, tensione, Flatline) | |
+| E5 · Musica | Otto brani, tre strati in combattimento (calma, tensione, Flatline) | Primi tre brani: scontro, boss, Domus |
 | E6 · Boss | Entrata, cambio di fase e firma dei cinque boss | |
 | E7 · Fuori dal combattimento | Carte, tesserae, Kalends, Damnatio, epiloghi, firma della Lares | |
 | E8 · Rifinitura | Volumi uniformi, prestazioni a 1080p e 4K, accessibilità | |
@@ -40,9 +42,9 @@ Richieste all'arte dopo il Gate 6: 18 pose per le sei classi (attacco, colpo sub
 1. **Il giocatore non aspetta mai.** Una nuova azione chiude subito la sequenza in corso. Azione normale ≤ 0,9 s, momento raro ≤ 1,6 s, movimento ridotto ≤ 0,45 s.
 2. **Nessuna informazione solo sonora.**
 3. Lampi: mai più di tre al secondo, e si spengono.
-4. Movimento ridotto: restano numeri, icone e suoni; spariscono vibrazione, spostamenti e inchiostro.
+4. Movimento ridotto: restano numeri, icone e suoni; spariscono vibrazione, spostamenti ed effetti.
 5. L'audio parte al primo clic o tasto (regola dei browser). Ogni errore audio finisce nel silenzio, mai in un errore di gioco.
-6. Inchiostro ≤ 4 ms per fotogramma con quattro nemici a 1080p.
+6. Effetti ≤ 4 ms per fotogramma con quattro nemici a 1080p.
 7. **Il repository è pubblico:** solo suoni sintetizzati qui o CC0. Librerie che vietano di distribuire i file come suoni sciolti (Sonniss, ElevenLabs) non ci entrano.
 
 ## Come funziona
@@ -50,11 +52,12 @@ Richieste all'arte dopo il Gate 6: 18 pose per le sei classi (attacco, colpo sub
 ```
 eventi del motore → fx/cues.ts (puro) → elenco di segnali con un tempo
                        ├─ game/store.ts   pose, spostamenti, numeri, PS mostrati all'impatto
-                       ├─ fx/ink.ts       segni d'inchiostro su Canvas 2D (FxCanvas)
+                       ├─ fx/marks.ts     segni su Canvas 2D (FxCanvas), o il foglio dell'arte se c'è
                        └─ audio/sounds.ts quali suoni, a che volume → audio/play.ts (Web Audio)
 ```
 
 - Un evento nuovo del motore va in `CUED_EVENTS` o in `SILENT_EVENTS`; un nemico nuovo in `ENEMY_FAMILY` (`fx/styles.ts`). `tests/cues.test.ts` lo pretende.
 - **Suoni:** ricette in `tools/audio/recipes.ts`, `pnpm audio` (serve ffmpeg, `--only=hit.` per una parte) scrive `public/assets/audio/*.ogg` e `audio.json` con origine e licenza. Per sostituire un suono a mano: file al suo posto e `"origin": "file"` in `audio.json`; il generatore non lo tocca più. Il bilanciamento fra i suoni sta in `audio/sounds.ts`.
+- **Musica:** `pnpm audio:music` (`tools/audio/music.ts`) scrive `public/assets/audio/music/`. Gli strati di un brano partono insieme e girano senza stacco; `audio/score.ts` (puro) decide brano e livelli dallo stato, `audio/music.ts` li suona. Uno strato deve durare un sottomultiplo esatto del primo.
 - **Impostazioni** del dispositivo in `localStorage` (`game/settings.ts`), fuori dal salvataggio. Tasto O.
 - Formato Ogg Opus: i browser che non lo decodificano (Safari non recenti) restano muti.

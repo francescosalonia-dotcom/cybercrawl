@@ -141,8 +141,9 @@ export function room(b: Buf, wet: number, size = 1, tail = 0.5): Buf {
   return shape(out, (_t, k) => Math.min(1, (1 - k) * 6));
 }
 
-/** Loudest 40 ms, in dBFS. */
-export function loudness(b: Buf): number {
+/** Loudest 40 ms, in dBFS. The deep end counts less, as it does to the ear and to a laptop's speakers. */
+export function loudness(raw: Buf): number {
+  const b = filter(raw, 'high', 130);
   const w = Math.min(b.length, len(0.04));
   let sum = 0;
   let best = 0;
@@ -172,4 +173,73 @@ export function master(b: Buf, db: number): Buf {
   const edge = len(0.0015);
   const fade = Math.min(x.length >> 1, len(0.02));
   return x.map((v, i) => v * Math.min(1, i / edge) * Math.min(1, (x.length - 1 - i) / fade));
+}
+
+/* ---------- machines ---------- */
+
+/** Two-operator FM: `index` is how hard the modulator bends the carrier (glass, wire, servo, scream). */
+export function fm(s: number, freq: Curve, ratio: number, index: Curve, o: { feedback?: number } = {}): Buf {
+  let pc = 0;
+  let pm = 0;
+  let last = 0;
+  return make(s, (t, k) => {
+    const f = at(freq, t, k);
+    pc += f / SR;
+    pm += (f * ratio) / SR;
+    last = Math.sin(TAU * pm + last * (o.feedback ?? 0));
+    return Math.sin(TAU * pc + at(index, t, k) * last);
+  });
+}
+
+/** Saw without the harsh fold-over (PolyBLEP). */
+export function saw(s: number, freq: Curve, phase = 0): Buf {
+  let ph = phase % 1;
+  return make(s, (t, k) => {
+    const dt = at(freq, t, k) / SR;
+    ph += dt;
+    if (ph >= 1) ph -= 1;
+    let v = 2 * ph - 1;
+    if (ph < dt) {
+      const x = ph / dt;
+      v -= x + x - x * x - 1;
+    } else if (ph > 1 - dt) {
+      const x = (ph - 1) / dt;
+      v -= x * x + x + x + 1;
+    }
+    return v;
+  });
+}
+
+/** Several saws slightly apart: the wide, heavy sound of a cheap power supply. */
+export function stack(s: number, freq: Curve, voices: number, detune: number, r: Rnd): Buf {
+  const layers = Array.from({ length: voices }, (_, i): [Buf, number] => {
+    const off = 1 + (voices > 1 ? (i / (voices - 1)) * 2 - 1 : 0) * detune;
+    return [saw(s, (t, k) => at(freq, t, k) * off, r()), 1 / Math.sqrt(voices)];
+  });
+  return mix(...layers);
+}
+
+/** Multiplied by a tone: voices turn to metal. */
+export const ring = (b: Buf, freq: number, amount = 1): Buf => b.map((v, i) => v * (1 - amount + amount * Math.sin((TAU * freq * i) / SR)));
+
+/** Resonant tube: short impulses take a pitch. */
+export function comb(b: Buf, freq: number, feedback: number, tail = 0): Buf {
+  const L = Math.max(2, Math.round(SR / freq));
+  const out = new Float32Array(b.length + len(tail));
+  for (let i = 0; i < out.length; i++) out[i] = (b[i] ?? 0) + (i >= L ? out[i - L]! * feedback : 0);
+  return out;
+}
+
+/** The signal drops out and repeats: a slice of it plays again and again. */
+export function stutter(b: Buf, slice: number, r: Rnd, chance = 0.5): Buf {
+  const L = len(slice);
+  const out = new Float32Array(b.length);
+  let src = 0;
+  for (let i = 0; i < b.length; i += L) {
+    const x = r();
+    if (x > chance || i === 0) src = i;
+    if (i && x < chance * 0.25) continue;
+    for (let j = 0; j < L && i + j < b.length; j++) out[i + j] = b[src + j]! * Math.min(1, j / 40, (L - j) / 40);
+  }
+  return out;
 }

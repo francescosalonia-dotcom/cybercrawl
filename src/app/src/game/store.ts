@@ -323,7 +323,7 @@ export const useGame = create<Store>((set, get) => ({
   },
 }));
 
-/** One instant: plates, figures and numbers here; ink through the bus; sound through the mixer. */
+/** One instant: plates, figures and numbers here; effects through the bus; sound through the mixer. */
 function show(cues: Cue[], silent: boolean) {
   const { reducedMotion, flashes } = useSettings.getState();
   const still = silent || reducedMotion;
@@ -341,7 +341,8 @@ function show(cues: Cue[], silent: boolean) {
     const pop = popOf(c);
     if (pop) fresh.push({ id: ++serial, ...pop });
     const sheet = SHEET[c.kind];
-    if (sheet && id && !still && (c.kind !== 'hit' || c.amount)) fresh.push({ id: ++serial, unitId: id, text: '', kind: 'burst', sheet, power: c.power ?? 1 });
+    // A family leaves a mark of its own: the common impact is for blows without one.
+    if (sheet && id && !still && (c.kind !== 'hit' || (c.amount && (c.family ?? 'plain') === 'plain'))) fresh.push({ id: ++serial, unitId: id, text: '', kind: 'burst', sheet, power: c.power ?? 1 });
     const l = id ? lag[id] : undefined;
     if (id && l) {
       lag[id] = {

@@ -1571,6 +1571,305 @@
    "notes": "CSS fallbacks exist (shake, glitch text, number pop)."
   },
   {
+   "key": "fx.hit.blade",
+   "file": "effects/hit-blade.png",
+   "group": "Effect",
+   "subject": "Mono-edge cut: one diagonal slash that slips out of register in segments, cable sparks",
+   "size": [
+    4096,
+    512
+   ],
+   "ratio": "8 frames of 512×512",
+   "format": "PNG-32 sprite sheet",
+   "alpha": true,
+   "orientation": "moves left to right (the game mirrors it)",
+   "anchor": "centre of frame on the target's chest",
+   "states": [
+    "animated"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "code",
+   "placeholder": null,
+   "notes": "Drawn in code until the art delivers (src/app/src/fx/marks.ts)."
+  },
+  {
+   "key": "fx.hit.net",
+   "file": "effects/hit-net.png",
+   "group": "Effect",
+   "subject": "Black packet: orthogonal data trace lands, the picture tears into rows, lock brackets close",
+   "size": [
+    4096,
+    512
+   ],
+   "ratio": "8 frames of 512×512",
+   "format": "PNG-32 sprite sheet",
+   "alpha": true,
+   "orientation": "moves left to right (the game mirrors it)",
+   "anchor": "centre of frame on the target's chest",
+   "states": [
+    "animated"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "code",
+   "placeholder": null,
+   "notes": "Drawn in code until the art delivers (src/app/src/fx/marks.ts)."
+  },
+  {
+   "key": "fx.hit.med",
+   "file": "effects/hit-med.png",
+   "group": "Effect",
+   "subject": "Injector strike: needle line, one monitor spike, square coolant drops",
+   "size": [
+    4096,
+    512
+   ],
+   "ratio": "8 frames of 512×512",
+   "format": "PNG-32 sprite sheet",
+   "alpha": true,
+   "orientation": "moves left to right (the game mirrors it)",
+   "anchor": "centre of frame on the target's chest",
+   "states": [
+    "animated"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "code",
+   "placeholder": null,
+   "notes": "Drawn in code until the art delivers (src/app/src/fx/marks.ts)."
+  },
+  {
+   "key": "fx.hit.crowd",
+   "file": "effects/hit-crowd.png",
+   "group": "Effect",
+   "subject": "Sonic weapon: angular wavefronts and a level meter that clips",
+   "size": [
+    4096,
+    512
+   ],
+   "ratio": "8 frames of 512×512",
+   "format": "PNG-32 sprite sheet",
+   "alpha": true,
+   "orientation": "moves left to right (the game mirrors it)",
+   "anchor": "centre of frame on the target's chest",
+   "states": [
+    "animated"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "code",
+   "placeholder": null,
+   "notes": "Drawn in code until the art delivers (src/app/src/fx/marks.ts)."
+  },
+  {
+   "key": "fx.hit.forge",
+   "file": "effects/hit-forge.png",
+   "group": "Effect",
+   "subject": "Plasma rivet: hot core, hexagonal shock ring, falling slag",
+   "size": [
+    4096,
+    512
+   ],
+   "ratio": "8 frames of 512×512",
+   "format": "PNG-32 sprite sheet",
+   "alpha": true,
+   "orientation": "moves left to right (the game mirrors it)",
+   "anchor": "centre of frame on the target's chest",
+   "states": [
+    "animated"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "code",
+   "placeholder": null,
+   "notes": "Drawn in code until the art delivers (src/app/src/fx/marks.ts)."
+  },
+  {
+   "key": "fx.hit.shadow",
+   "file": "effects/hit-shadow.png",
+   "group": "Effect",
+   "subject": "Signal loss: vertical shutters close on the target, one thin cut opens them",
+   "size": [
+    4096,
+    512
+   ],
+   "ratio": "8 frames of 512×512",
+   "format": "PNG-32 sprite sheet",
+   "alpha": true,
+   "orientation": "moves left to right (the game mirrors it)",
+   "anchor": "centre of frame on the target's chest",
+   "states": [
+    "animated"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "code",
+   "placeholder": null,
+   "notes": "Drawn in code until the art delivers (src/app/src/fx/marks.ts)."
+  },
+  {
+   "key": "fx.hit.blunt",
+   "file": "effects/hit-blunt.png",
+   "group": "Effect",
+   "subject": "Pneumatic ram: flat contact bar, shock travelling in armour segments, broken plates",
+   "size": [
+    4096,
+    512
+   ],
+   "ratio": "8 frames of 512×512",
+   "format": "PNG-32 sprite sheet",
+   "alpha": true,
+   "orientation": "moves left to right (the game mirrors it)",
+   "anchor": "centre of frame on the target's chest",
+   "states": [
+    "animated"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "code",
+   "placeholder": null,
+   "notes": "Drawn in code until the art delivers (src/app/src/fx/marks.ts)."
+  },
+  {
+   "key": "fx.hit.shot",
+   "file": "effects/hit-shot.png",
+   "group": "Effect",
+   "subject": "Rail slug: tracer end, target lock, exit sparks",
+   "size": [
+    4096,
+    512
+   ],
+   "ratio": "8 frames of 512×512",
+   "format": "PNG-32 sprite sheet",
+   "alpha": true,
+   "orientation": "moves left to right (the game mirrors it)",
+   "anchor": "centre of frame on the target's chest",
+   "states": [
+    "animated"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "code",
+   "placeholder": null,
+   "notes": "Drawn in code until the art delivers (src/app/src/fx/marks.ts)."
+  },
+  {
+   "key": "fx.block-hit",
+   "file": "effects/block-hit.png",
+   "group": "Effect",
+   "subject": "Struck armour: hexagonal steel cells, the hit one lit, the edge breaking off",
+   "size": [
+    4096,
+    512
+   ],
+   "ratio": "8 frames of 512×512",
+   "format": "PNG-32 sprite sheet",
+   "alpha": true,
+   "orientation": "moves left to right (the game mirrors it)",
+   "anchor": "centre of frame on the target's chest",
+   "states": [
+    "animated"
+   ],
+   "variants": [],
+   "priority": "P1",
+   "status": "code",
+   "placeholder": null,
+   "notes": "Drawn in code until the art delivers (src/app/src/fx/marks.ts)."
+  },
+  {
+   "key": "fx.block-gain",
+   "file": "effects/block-gain.png",
+   "group": "Effect",
+   "subject": "Armour cells locking into place from the ground up",
+   "size": [
+    4096,
+    512
+   ],
+   "ratio": "8 frames of 512×512",
+   "format": "PNG-32 sprite sheet",
+   "alpha": true,
+   "orientation": "moves left to right (the game mirrors it)",
+   "anchor": "centre of frame on the target's chest",
+   "states": [
+    "animated"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "code",
+   "placeholder": null,
+   "notes": "Drawn in code until the art delivers (src/app/src/fx/marks.ts)."
+  },
+  {
+   "key": "fx.heal",
+   "file": "effects/heal.png",
+   "group": "Effect",
+   "subject": "Monitor finds a rhythm: one heartbeat trace, small crosses rising",
+   "size": [
+    4096,
+    512
+   ],
+   "ratio": "8 frames of 512×512",
+   "format": "PNG-32 sprite sheet",
+   "alpha": true,
+   "orientation": "—",
+   "anchor": "centre of frame on the target's chest",
+   "states": [
+    "animated"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "code",
+   "placeholder": null,
+   "notes": "Drawn in code until the art delivers (src/app/src/fx/marks.ts)."
+  },
+  {
+   "key": "fx.kill",
+   "file": "effects/kill.png",
+   "group": "Effect",
+   "subject": "Body losing its signal: rows tear, squares fly, one bright line closes",
+   "size": [
+    4096,
+    512
+   ],
+   "ratio": "8 frames of 512×512",
+   "format": "PNG-32 sprite sheet",
+   "alpha": true,
+   "orientation": "moves left to right (the game mirrors it)",
+   "anchor": "centre of frame on the target's chest",
+   "states": [
+    "animated"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "code",
+   "placeholder": null,
+   "notes": "Drawn in code until the art delivers (src/app/src/fx/marks.ts)."
+  },
+  {
+   "key": "fx.destroy",
+   "file": "effects/destroy.png",
+   "group": "Effect",
+   "subject": "Machine shorting out: plates, sparks, one bright line closes",
+   "size": [
+    4096,
+    512
+   ],
+   "ratio": "8 frames of 512×512",
+   "format": "PNG-32 sprite sheet",
+   "alpha": true,
+   "orientation": "moves left to right (the game mirrors it)",
+   "anchor": "centre of frame on the target's chest",
+   "states": [
+    "animated"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "code",
+   "placeholder": null,
+   "notes": "Drawn in code until the art delivers (src/app/src/fx/marks.ts)."
+  },
+  {
    "key": "unit.junkie",
    "file": "characters/junkie-idle.png",
    "group": "Unit",

@@ -1,4 +1,4 @@
-/** Cues on their way to the effect layer: outside React, because a burst of ink is not state. */
+/** Cues on their way to the effect layer: outside React, because a spark is not state. */
 import type { Cue } from './cues';
 
 type Listener = (cue: Cue) => void;

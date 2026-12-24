@@ -21,7 +21,12 @@ interface Rig {
   ctx: AudioContext;
   master: GainNode;
   sfx: GainNode;
+  music: GainNode;
 }
+
+/** The score registers here instead of being imported: it reads the stores, and the stores import this file. */
+let score: ((ctx: AudioContext, bus: AudioNode) => void) | undefined;
+export const onSoundReady = (f: (ctx: AudioContext, bus: AudioNode) => void): void => void (score = f);
 
 let rig: Rig | undefined;
 let dead = false;
@@ -38,6 +43,7 @@ function applyLevels(s: SettingsData) {
   const t = rig.ctx.currentTime;
   rig.master.gain.setTargetAtTime(s.muted ? 0 : level(s.master), t, 0.02);
   rig.sfx.gain.setTargetAtTime(level(s.sfx), t, 0.02);
+  rig.music.gain.setTargetAtTime(level(s.music), t, 0.05);
 }
 
 async function load(ctx: AudioContext) {
@@ -70,12 +76,16 @@ function wake() {
       glue.attack.value = 0.004;
       glue.release.value = 0.16;
       sfx.connect(glue).connect(master).connect(ctx.destination);
-      rig = { ctx, master, sfx };
+      const music = ctx.createGain();
+      music.connect(master);
+      rig = { ctx, master, sfx, music };
       const s = useSettings.getState();
       master.gain.value = s.muted ? 0 : level(s.master);
       sfx.gain.value = level(s.sfx);
+      music.gain.value = level(s.music);
       useSettings.subscribe(applyLevels);
-      void load(ctx);
+      // The effects first, then the score.
+      void load(ctx).then(() => score?.(ctx, music));
     }
     if (rig.ctx.state !== 'running') void rig.ctx.resume().catch(() => undefined);
   } catch {
