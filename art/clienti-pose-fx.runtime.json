@@ -1,0 +1,197 @@
+{
+  "gladiator.attack": {
+    "src": "/assets/characters/gladiator-attack.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.47581,
+      0.94207
+    ],
+    "facing": "right"
+  },
+  "gladiator.hit": {
+    "src": "/assets/characters/gladiator-hit.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.47581,
+      0.94207
+    ],
+    "facing": "right"
+  },
+  "gladiator.down": {
+    "src": "/assets/characters/gladiator-down.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.5,
+      0.94207
+    ],
+    "facing": "right"
+  },
+  "augur.attack": {
+    "src": "/assets/characters/augur-attack.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.49791,
+      0.97866
+    ],
+    "facing": "right"
+  },
+  "augur.hit": {
+    "src": "/assets/characters/augur-hit.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.49791,
+      0.97866
+    ],
+    "facing": "right"
+  },
+  "augur.down": {
+    "src": "/assets/characters/augur-down.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.5,
+      0.97866
+    ],
+    "facing": "right"
+  },
+  "medicus.attack": {
+    "src": "/assets/characters/medicus-attack.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.46789,
+      0.98857
+    ],
+    "facing": "right"
+  },
+  "medicus.hit": {
+    "src": "/assets/characters/medicus-hit.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.46789,
+      0.98857
+    ],
+    "facing": "right"
+  },
+  "medicus.down": {
+    "src": "/assets/characters/medicus-down.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.5,
+      0.98857
+    ],
+    "facing": "right"
+  },
+  "mimus.attack": {
+    "src": "/assets/characters/mimus-attack.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.47917,
+      0.97969
+    ],
+    "facing": "right"
+  },
+  "mimus.hit": {
+    "src": "/assets/characters/mimus-hit.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.47917,
+      0.97969
+    ],
+    "facing": "right"
+  },
+  "mimus.down": {
+    "src": "/assets/characters/mimus-down.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.5,
+      0.97969
+    ],
+    "facing": "right"
+  },
+  "faber.attack": {
+    "src": "/assets/characters/faber-attack.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.50208,
+      0.97969
+    ],
+    "facing": "right"
+  },
+  "faber.hit": {
+    "src": "/assets/characters/faber-hit.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.50208,
+      0.97969
+    ],
+    "facing": "right"
+  },
+  "faber.down": {
+    "src": "/assets/characters/faber-down.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.5,
+      0.97969
+    ],
+    "facing": "right"
+  },
+  "speculator.attack": {
+    "src": "/assets/characters/speculator-attack.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.51719,
+      0.97969
+    ],
+    "facing": "right"
+  },
+  "speculator.hit": {
+    "src": "/assets/characters/speculator-hit.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.51719,
+      0.97969
+    ],
+    "facing": "right"
+  },
+  "speculator.down": {
+    "src": "/assets/characters/speculator-down.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.5,
+      0.97969
+    ],
+    "facing": "right"
+  },
+  "fx.stabilize": {
+    "src": "/assets/effects/stabilize.png",
+    "width": 4096,
+    "height": 512
+  },
+  "fx.furor": {
+    "src": "/assets/effects/furor.png",
+    "width": 4096,
+    "height": 512
+  },
+  "fx.death": {
+    "src": "/assets/effects/death.png",
+    "width": 4096,
+    "height": 512
+  }
+}

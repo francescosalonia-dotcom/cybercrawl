@@ -9,6 +9,8 @@ export interface SettingsData {
   master: number;
   sfx: number;
   music: number;
+  /** The place: rain, machines, crowd. */
+  ambience: number;
   muted: boolean;
   /** 0–1: how far a blow shakes the stage. */
   shake: number;
@@ -23,7 +25,7 @@ interface SettingsStore extends SettingsData {
 }
 
 const KEY = 'aes-alienum.settings';
-export const DEFAULT_SETTINGS: SettingsData = { master: 0.8, sfx: 0.9, music: 0.7, muted: false, shake: 1, flashes: true, reducedMotion: false };
+export const DEFAULT_SETTINGS: SettingsData = { master: 0.8, sfx: 0.9, music: 0.7, ambience: 0.8, muted: false, shake: 1, flashes: true, reducedMotion: false };
 
 const unit = (v: unknown, or: number) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : or);
 const flag = (v: unknown, or: boolean) => (typeof v === 'boolean' ? v : or);
@@ -42,6 +44,7 @@ export function readSettings(raw: string | null | undefined, systemReduced = fal
     master: unit(v.master, base.master),
     sfx: unit(v.sfx, base.sfx),
     music: unit(v.music, base.music),
+    ambience: unit(v.ambience, base.ambience),
     muted: flag(v.muted, base.muted),
     shake: unit(v.shake, base.shake),
     flashes: flag(v.flashes, base.flashes),
@@ -68,10 +71,10 @@ export const useSettings = create<SettingsStore>((set, get) => ({
   open: false,
   set(patch) {
     set(patch);
-    const { master, sfx, music, muted, shake, flashes, reducedMotion } = get();
+    const { master, sfx, music, ambience, muted, shake, flashes, reducedMotion } = get();
     const keep = forced && patch.reducedMotion === undefined ? saved.reducedMotion : reducedMotion;
     try {
-      localStorage.setItem(KEY, JSON.stringify({ master, sfx, music, muted, shake, flashes, reducedMotion: keep }));
+      localStorage.setItem(KEY, JSON.stringify({ master, sfx, music, ambience, muted, shake, flashes, reducedMotion: keep }));
     } catch {
       /* not remembered, still applied */
     }
