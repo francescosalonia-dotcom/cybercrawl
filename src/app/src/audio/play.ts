@@ -22,14 +22,16 @@ interface Rig {
   master: GainNode;
   sfx: GainNode;
   music: GainNode;
-  /** The score behind a wall: closed when the fight stops breathing (E3). */
+  ambience: GainNode;
+  /** Score and place behind a wall: closed when the fight stops breathing (E3). */
   veil: BiquadFilterNode;
   dip: GainNode;
 }
 
-/** The score registers here instead of being imported: it reads the stores, and the stores import this file. */
-let score: ((ctx: AudioContext, bus: AudioNode) => void) | undefined;
-export const onSoundReady = (f: (ctx: AudioContext, bus: AudioNode) => void): void => void (score = f);
+type Loops = (ctx: AudioContext, bus: AudioNode) => void;
+/** Score and ambience register here instead of being imported: they read the stores, and the stores import this file. */
+const waiting = new Map<'music' | 'ambience', Loops>();
+export const onSoundReady = (bus: 'music' | 'ambience', f: Loops): void => void waiting.set(bus, f);
 
 let rig: Rig | undefined;
 let dead = false;
@@ -47,6 +49,7 @@ function applyLevels(s: SettingsData) {
   rig.master.gain.setTargetAtTime(s.muted ? 0 : level(s.master), t, 0.02);
   rig.sfx.gain.setTargetAtTime(level(s.sfx), t, 0.02);
   rig.music.gain.setTargetAtTime(level(s.music), t, 0.05);
+  rig.ambience.gain.setTargetAtTime(level(s.ambience), t, 0.05);
 }
 
 async function load(ctx: AudioContext) {
@@ -80,19 +83,24 @@ function wake() {
       glue.release.value = 0.16;
       sfx.connect(glue).connect(master).connect(ctx.destination);
       const music = ctx.createGain();
+      const ambience = ctx.createGain();
       const veil = ctx.createBiquadFilter();
       veil.type = 'lowpass';
       veil.frequency.value = OPEN_HZ;
       const dip = ctx.createGain();
+      ambience.connect(veil);
       music.connect(veil).connect(dip).connect(master);
-      rig = { ctx, master, sfx, music, veil, dip };
+      rig = { ctx, master, sfx, music, ambience, veil, dip };
       const s = useSettings.getState();
       master.gain.value = s.muted ? 0 : level(s.master);
       sfx.gain.value = level(s.sfx);
       music.gain.value = level(s.music);
+      ambience.gain.value = level(s.ambience);
       useSettings.subscribe(applyLevels);
-      // The effects first, then the score.
-      void load(ctx).then(() => score?.(ctx, music));
+      // The effects first, then the loops.
+      void load(ctx).then(() => {
+        for (const [bus, f] of waiting) attempt(() => f(ctx, bus === 'music' ? music : ambience));
+      });
     }
     if (rig.ctx.state !== 'running') void rig.ctx.resume().catch(() => undefined);
   } catch {
@@ -152,7 +160,7 @@ const attempt = (f: () => void) => {
 };
 
 const OPEN_HZ = 20000;
-/** What the score does at each moment: how low it goes, how muffled, how long before it comes back. */
+/** What score and place do at each moment: how low it goes, how muffled, how long before it comes back. */
 const HUSH: Partial<Record<Cue['kind'], { gain: number; hz: number; hold: number; back: number }>> = {
   flatline: { gain: 0.3, hz: 320, hold: 0.7, back: 0.9 },
   death: { gain: 0.08, hz: 200, hold: 1.3, back: 1.4 },

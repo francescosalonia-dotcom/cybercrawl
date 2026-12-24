@@ -3,12 +3,14 @@ import { join } from 'node:path';
 import { loadEncounter } from '@aes/content';
 import type { CombatState } from '@aes/engine';
 import { BOTS } from '@aes/sim';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { scoreFor } from '../src/app/src/audio/score';
 import { SOUND_KEYS, voicesFor } from '../src/app/src/audio/sounds';
 import { buildCues, CUE_CAP, CUE_CAP_MOMENT, CUE_CAP_REDUCED, CUED_EVENTS, SILENT_EVENTS, type Cue, type CueSheet } from '../src/app/src/fx/cues';
 import { FRAME_MS, marksFor, sheetKey, type Anchor } from '../src/app/src/fx/marks';
 import { ENEMY_FAMILY } from '../src/app/src/fx/styles';
+import { ambienceFor, PLACES } from '../src/app/src/fx/places';
+import { drawPlace, tube } from '../src/app/src/fx/weather';
 import { DEFAULT_SETTINGS, readSettings } from '../src/app/src/game/settings';
 import { catalog, engine } from './support';
 
@@ -202,6 +204,58 @@ describe('score (C102)', () => {
         const times = p.layers[0]!.loop / l.loop;
         expect(Math.abs(times - Math.round(times)), l.file).toBeLessThan(1e-4);
       }
+  });
+});
+
+describe('places (E4)', () => {
+  const dir = join(__dirname, '../public/assets/audio/ambience');
+  const { beds, licence } = JSON.parse(readFileSync(join(dir, 'ambience.json'), 'utf8')) as { licence: string; beds: Array<{ key: string; file: string }> };
+
+  it('every place where a fight happens moves and sounds', () => {
+    const grounds = new Set(Object.values(catalog.encounters).map((e) => e.background));
+    grounds.delete(undefined);
+    expect([...grounds].filter((b) => !PLACES[b!])).toEqual([]);
+    expect(Object.keys(PLACES).filter((b) => !grounds.has(b))).toEqual([]);
+  });
+
+  it('every loop has its file and a place that uses it', () => {
+    expect(licence).toBe('own');
+    expect(new Set(beds.map((b) => b.key))).toEqual(new Set(Object.values(PLACES).flatMap((p) => Object.keys(p.sound))));
+    expect(readdirSync(dir).filter((f) => f.endsWith('.ogg')).sort()).toEqual(beds.map((b) => b.file).sort());
+  });
+
+  it('the stands of the Ludus rise with the Clamor, and only there', () => {
+    expect(ambienceFor('bg.ludus-arena', 20).crowd).toBeGreaterThan(ambienceFor('bg.ludus-arena', 0).crowd!);
+    expect(ambienceFor('bg.colli', 20)).toEqual(ambienceFor('bg.colli', 0));
+    expect(ambienceFor(undefined)).toEqual({});
+  });
+
+  it('a failing light never flashes more than three times a second', () => {
+    for (let i = 0; i < 12; i++) {
+      const on = Array.from({ length: 120 * 24 }, (_, f) => tube(f / 24, i));
+      for (let f = 0; f + 24 < on.length; f++) {
+        let cuts = 0;
+        for (let k = f + 1; k <= f + 24; k++) if (on[k]! < on[k - 1]!) cuts++;
+        expect(cuts).toBeLessThanOrEqual(3);
+      }
+    }
+  });
+
+  it('draws every place at any moment with sane numbers', () => {
+    vi.stubGlobal('Path2D', class { moveTo = check; lineTo = check; });
+    const bad: unknown[] = [];
+    function check(...v: unknown[]) {
+      if (v.some((x) => typeof x === 'number' && !Number.isFinite(x))) bad.push(v);
+    }
+    let ink = 0;
+    const g = new Proxy({} as Record<string, unknown>, {
+      get: () => (...v: unknown[]) => (ink++, check(...v)),
+      set: (_o, _k, v) => (check(v), true),
+    }) as unknown as CanvasRenderingContext2D;
+    for (const p of Object.values(PLACES)) for (const t of [0, 0.4, 33, 4000]) drawPlace(g, p, t, 1, () => ({}) as CanvasImageSource);
+    vi.unstubAllGlobals();
+    expect(bad).toEqual([]);
+    expect(ink).toBeGreaterThan(1000);
   });
 });
 

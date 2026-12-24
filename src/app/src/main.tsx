@@ -10,6 +10,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Root } from './Root';
 import './audio/music';
+import './audio/ambience';
 
 createRoot(document.getElementById('root') as HTMLElement).render(
   <StrictMode>

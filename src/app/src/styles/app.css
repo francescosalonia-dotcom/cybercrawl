@@ -59,6 +59,7 @@ button { font: inherit; color: inherit; }
 
 .backdrop { position: absolute; inset: 0; background: #dfe3e6; }
 .backdrop--art { background-size: cover; background-position: center bottom; }
+.field__weather { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .backdrop__svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .backdrop__rain {
   position: absolute; inset: 0; opacity: .32; pointer-events: none;

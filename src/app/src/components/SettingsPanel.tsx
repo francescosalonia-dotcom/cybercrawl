@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { playUi } from '../audio/play';
 import { useSettings, type SettingsData } from '../game/settings';
 
-function Slider({ label, name, value, hint }: { label: string; name: 'master' | 'sfx' | 'music' | 'shake'; value: number; hint?: string }) {
+function Slider({ label, name, value, hint }: { label: string; name: 'master' | 'sfx' | 'music' | 'ambience' | 'shake'; value: number; hint?: string }) {
   const set = useSettings((s) => s.set);
   return (
     <label className="settings__row">
@@ -18,7 +18,7 @@ function Slider({ label, name, value, hint }: { label: string; name: 'master' | 
         value={Math.round(value * 100)}
         onChange={(e) => {
           set({ [name]: Number(e.target.value) / 100 } as Partial<SettingsData>);
-          if (name !== 'shake' && name !== 'music') playUi('target');
+          if (name === 'master' || name === 'sfx') playUi('target');
         }}
       />
       <output>{Math.round(value * 100)}</output>
@@ -69,9 +69,10 @@ export function SettingsPanel() {
         <Slider label="Volume" name="master" value={s.master} />
         <Slider label="Effects" name="sfx" value={s.sfx} />
         <Slider label="Music" name="music" value={s.music} />
+        <Slider label="Places" name="ambience" value={s.ambience} hint="Rain, machines, crowds." />
         <Slider label="Screen shake" name="shake" value={s.shake} />
         <Toggle label="Hit flashes" name="flashes" checked={s.flashes} />
-        <Toggle label="Reduced motion" name="reducedMotion" checked={s.reducedMotion} hint="No shake, lunges or sparks. Numbers and sound stay." />
+        <Toggle label="Reduced motion" name="reducedMotion" checked={s.reducedMotion} hint="No shake, lunges, sparks or rain. Numbers and sound stay." />
         <button ref={close} type="button" className="aes-action" onClick={() => s.setOpen(false)}>
           DONE
         </button>

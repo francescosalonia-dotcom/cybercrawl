@@ -1,0 +1,73 @@
+{
+ "origin": "synth",
+ "licence": "own",
+ "source": "tools/audio/ambience.ts",
+ "beds": [
+  {
+   "key": "rain",
+   "file": "rain.ogg",
+   "loop": 23,
+   "idea": "Steady rain on stone, a gutter somewhere"
+  },
+  {
+   "key": "downpour",
+   "file": "downpour.ogg",
+   "loop": 37,
+   "idea": "Heavy rain on sheet metal and flooded ground, thunder far off"
+  },
+  {
+   "key": "wind",
+   "file": "wind.ogg",
+   "loop": 41,
+   "idea": "Wind through columns and antennas, a cable singing"
+  },
+  {
+   "key": "river",
+   "file": "river.ogg",
+   "loop": 31,
+   "idea": "Black water against stone, a moored hull"
+  },
+  {
+   "key": "machines",
+   "file": "machines.ogg",
+   "loop": 29,
+   "idea": "Server blades behind the travertine: transformer, fans, a relay"
+  },
+  {
+   "key": "crowd",
+   "file": "crowd.ogg",
+   "loop": 33,
+   "idea": "The stands of the Ludus: thousands of throats, a chant, a horn"
+  },
+  {
+   "key": "fire",
+   "file": "fire.ogg",
+   "loop": 27,
+   "idea": "Shelves burning: roar, crackle, a beam that gives"
+  },
+  {
+   "key": "drips",
+   "file": "drips.ogg",
+   "loop": 35,
+   "idea": "Water falling one drop at a time in a tunnel"
+  },
+  {
+   "key": "hall",
+   "file": "hall.ogg",
+   "loop": 43,
+   "idea": "The air of a great empty room: a low breath, a door, a creak"
+  },
+  {
+   "key": "net",
+   "file": "net.ogg",
+   "loop": 39,
+   "idea": "The Numinet: carriers beating against each other, words with no mouth"
+  },
+  {
+   "key": "market",
+   "file": "market.ogg",
+   "loop": 34,
+   "idea": "A night market behind its shutters: pans, voices, a radio, a scooter"
+  }
+ ]
+}
