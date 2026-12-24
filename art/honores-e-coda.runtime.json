@@ -29,26 +29,6 @@
     ],
     "facing": "left"
   },
-  "fx.flatline": {
-    "src": "/assets/effects/flatline.png",
-    "width": 4096,
-    "height": 512
-  },
-  "fx.impact": {
-    "src": "/assets/effects/impact.png",
-    "width": 4096,
-    "height": 512
-  },
-  "fx.interrupt": {
-    "src": "/assets/effects/interrupt.png",
-    "width": 4096,
-    "height": 512
-  },
-  "fx.sync": {
-    "src": "/assets/effects/sync.png",
-    "width": 4096,
-    "height": 512
-  },
   "icon.alert.30": {
     "src": "/assets/icons/alert-30.png",
     "width": 128,

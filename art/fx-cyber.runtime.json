@@ -1,0 +1,87 @@
+{
+  "fx.hit.blade": {
+    "src": "/assets/effects/hit-blade.png",
+    "width": 4096,
+    "height": 512
+  },
+  "fx.hit.net": {
+    "src": "/assets/effects/hit-net.png",
+    "width": 4096,
+    "height": 512
+  },
+  "fx.hit.med": {
+    "src": "/assets/effects/hit-med.png",
+    "width": 4096,
+    "height": 512
+  },
+  "fx.hit.crowd": {
+    "src": "/assets/effects/hit-crowd.png",
+    "width": 4096,
+    "height": 512
+  },
+  "fx.hit.forge": {
+    "src": "/assets/effects/hit-forge.png",
+    "width": 4096,
+    "height": 512
+  },
+  "fx.hit.shadow": {
+    "src": "/assets/effects/hit-shadow.png",
+    "width": 4096,
+    "height": 512
+  },
+  "fx.hit.blunt": {
+    "src": "/assets/effects/hit-blunt.png",
+    "width": 4096,
+    "height": 512
+  },
+  "fx.hit.shot": {
+    "src": "/assets/effects/hit-shot.png",
+    "width": 4096,
+    "height": 512
+  },
+  "fx.block-hit": {
+    "src": "/assets/effects/block-hit.png",
+    "width": 4096,
+    "height": 512
+  },
+  "fx.block-gain": {
+    "src": "/assets/effects/block-gain.png",
+    "width": 4096,
+    "height": 512
+  },
+  "fx.heal": {
+    "src": "/assets/effects/heal.png",
+    "width": 4096,
+    "height": 512
+  },
+  "fx.kill": {
+    "src": "/assets/effects/kill.png",
+    "width": 4096,
+    "height": 512
+  },
+  "fx.destroy": {
+    "src": "/assets/effects/destroy.png",
+    "width": 4096,
+    "height": 512
+  },
+  "fx.impact": {
+    "src": "/assets/effects/impact.png",
+    "width": 4096,
+    "height": 512
+  },
+  "fx.sync": {
+    "src": "/assets/effects/sync.png",
+    "width": 4096,
+    "height": 512
+  },
+  "fx.interrupt": {
+    "src": "/assets/effects/interrupt.png",
+    "width": 4096,
+    "height": 512
+  },
+  "fx.flatline": {
+    "src": "/assets/effects/flatline.png",
+    "width": 4096,
+    "height": 512
+  }
+}
