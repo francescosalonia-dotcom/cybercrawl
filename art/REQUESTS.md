@@ -272,3 +272,5 @@ Stati: `proposed` (design non ancora approvato: **non lavorarla**) → `open` �
 **Verifica in gioco · 2026-12-23 · Claude.** REQ-072–078 dalla PR #94 uniti in main e verificati: le 75 chiavi di `art/c91.runtime.json` risolvono tutte a un'immagine (stato `runtime`) e le carte delle build si vedono nella mano al banco di prova (`?builds=`).
 
 **Verifica in gioco · 2026-12-24 · Claude.** REQ-079–082 dalla PR #99 verificati: Ahala, Galerian e Vettius Maior nelle loro arene (Curia, archivio, Palatino, Deep Net), i cinque epiloghi e il ritratto di Decima nella schermata dell'epilogo. Altezza della testa dei tre boss in `stature.ts`.
+
+**REQ-085 · 2026-12-24 · Claude.** In questa versione di produzione entrano solo i quattro rifacimenti di impatto, Sync, Interrupt e Flatline (stessi file e chiavi di REQ-008). Gli altri effetti di REQ-083 e 084 aspettano il codice audio ed effetti.
