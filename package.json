@@ -17,6 +17,7 @@
     "screenshots": "tsx tools/screenshots.ts",
     "screenshots:ui": "tsx tools/shots-ui.ts",
     "assets": "tsx tools/asset-inventory.ts",
+    "audio": "tsx tools/audio/render.ts",
     "smoke:meta": "tsx tools/smoke-meta.ts",
     "sim:campaign": "tsx src/sim/src/campaign-cli.ts",
     "sim:career": "tsx src/sim/src/career-cli.ts",

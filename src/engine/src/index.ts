@@ -26,7 +26,7 @@ export type { SaveFile, Migration } from './save';
 export { patternOf } from './combat';
 export { reduceGame, startRun, enemyScale, encounterFromRun, reachableNodes, munusOf, nodeOf, mapOf, runPayout, levelFor, meanClamor, spectacleBonus, partyLootBonus, emergencyExtractor } from './run';
 export type { GameReduceResult, RunPayout } from './run';
-export { kitSwapProblem, kitForBuild, kitBaseSize, loadoutSlots, takeProblem, coreCards, fitsClass } from './deck';
+export { kitSwapProblem, kitForBuild, fullBuild, kitBaseSize, loadoutSlots, takeProblem, coreCards, fitsClass } from './deck';
 export { checkCondition, eventAvailable, applyEffects, readPath } from './events';
 export { reduceDomus, startInterlude, bandFor, kalendsToPay, locationAction, standInsDue, starterTrioTerms, upgradableInCollection, drawDomusEvents, actionClosed, actionComponents, placeOpen } from './domus';
 export { hireProblem, householdUpkeep, livingClients, recruitClasses, rollRecruits, drawScene, settleHousehold } from './atrium';
@@ -44,6 +44,6 @@ export { itemUsability, intentLabel, scaledDamage, shadeEffects, upcomingIntents
 export { curioTesters, resolveCurio, outcomeFor, curioStat } from './curio';
 export { baseCardId, upgradedId, playedId, refinable, priceOf, rollMarket, ferrerPrice } from './nodes';
 export { chromeLoad, implantProblem, aurumUpkeep } from './chrome';
-export { memoriaFor, engramCard, echoCards, talentChoices, imagoProblem, hasImago, shadesOf, effectiveRate, raiseProblem } from './legacy';
+export { memoriaFor, engramCard, echoCards, talentChoices, imagoProblem, hasImago, pastHouses, shadesOf, effectiveRate, raiseProblem } from './legacy';
 export { activeThresholds, hasThreshold, testStat, closedPatrons, interludeThresholds, favouredPatron, purgeSteps, type Threshold } from './thresholds';
 export { openOpera, opusProblem, opusProgress, opusState, opusFlag, OPUS_STEP, registerOpera } from './opera';

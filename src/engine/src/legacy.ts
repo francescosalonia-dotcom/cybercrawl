@@ -11,6 +11,11 @@ export function hasImago(game: GameState, id: Id): boolean {
   return !!game.profile.imagines?.includes(id);
 }
 
+/** Houses that came before this one on the profile, whatever ended them (C100). */
+export function pastHouses(game: GameState): number {
+  return Math.max(0, (game.profile.lifetime.houses ?? 1) - 1);
+}
+
 /** Memoria for a closed munus (§8.6): by outcome, plus the levels of the fallen (§6.7). */
 export function memoriaFor(outcome: 'success' | 'extracted' | 'failed', boss: boolean, fallenLevels: number[]): number {
   const base = outcome === 'success' ? RULES.memoriaSuccess + (boss ? RULES.memoriaBoss : 0) : outcome === 'extracted' ? RULES.memoriaExtracted : RULES.memoriaFailed;
@@ -106,6 +111,7 @@ export function imagoProblem(cat: Catalog, game: GameState, id: Id): string | un
   if (!def) return 'No such Imago';
   if (game.domus.lustrum === 0) return 'The Atrium opens with Lustrum I.';
   if (hasImago(game, id)) return 'That mask already hangs in the Atrium';
+  if (def.houses && pastHouses(game) < def.houses) return `Hangs after ${def.houses} past ${def.houses === 1 ? 'house' : 'houses'}`;
   if (game.profile.memoria < def.cost) return `Needs ${def.cost} Memoria`;
   return undefined;
 }

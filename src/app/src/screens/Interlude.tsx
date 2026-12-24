@@ -444,6 +444,7 @@ export function InterludeScreen() {
             <h3 className="il__sub">
               IMAGINES <small>MEMORIA {vm.lararium.memoria}</small>
             </h3>
+            <p className="il__hint">Every past house leaves new masks. A full build is its ◆ card and {vm.lararium.fullBuildCards} more cards of that build.</p>
             <ul className="il__imagines" aria-label="Imagines">
               {vm.lararium.imagines.map((i) => (
                 <li key={i.id} className={i.owned ? 'imago imago--owned' : 'imago'}>
@@ -454,7 +455,7 @@ export function InterludeScreen() {
                     <em>RAISED</em>
                   ) : (
                     <button type="button" className="kit__chip" disabled={!!i.blocked} title={i.blocked} onClick={() => void act({ type: 'buyImago', imagoId: i.id })}>
-                      RAISE · {i.cost}
+                      {i.after ? `AFTER ${i.after} ${i.after === 1 ? 'HOUSE' : 'HOUSES'}` : `RAISE · ${i.cost}`}
                     </button>
                   )}
                 </li>

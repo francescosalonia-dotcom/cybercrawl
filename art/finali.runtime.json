@@ -1,0 +1,82 @@
+{
+  "senator.idle": {
+    "src": "/assets/characters/senator-idle.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.52552,
+      0.97969
+    ],
+    "facing": "left"
+  },
+  "bg.senate": {
+    "src": "/assets/environments/senate.webp",
+    "width": 3840,
+    "height": 1600
+  },
+  "bg.archive": {
+    "src": "/assets/environments/archive.webp",
+    "width": 3840,
+    "height": 1600
+  },
+  "emperor.idle": {
+    "src": "/assets/characters/emperor-idle.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.54063,
+      0.97969
+    ],
+    "facing": "left"
+  },
+  "bg.palatine": {
+    "src": "/assets/environments/palatine.webp",
+    "width": 3840,
+    "height": 1600
+  },
+  "numen.idle": {
+    "src": "/assets/characters/numen-idle.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.5,
+      0.97969
+    ],
+    "facing": "left"
+  },
+  "bg.deep-net": {
+    "src": "/assets/environments/deep-net.webp",
+    "width": 3840,
+    "height": 1600
+  },
+  "epilogue.consul": {
+    "src": "/assets/environments/epilogue-consul.webp",
+    "width": 3840,
+    "height": 1600
+  },
+  "epilogue.tabulae-novae": {
+    "src": "/assets/environments/epilogue-tabulae-novae.webp",
+    "width": 3840,
+    "height": 1600
+  },
+  "epilogue.imperator": {
+    "src": "/assets/environments/epilogue-imperator.webp",
+    "width": 3840,
+    "height": 1600
+  },
+  "epilogue.apotheosis": {
+    "src": "/assets/environments/epilogue-apotheosis.webp",
+    "width": 3840,
+    "height": 1600
+  },
+  "epilogue.exile": {
+    "src": "/assets/environments/epilogue-exile.webp",
+    "width": 3840,
+    "height": 1600
+  },
+  "portrait.decima": {
+    "src": "/assets/characters/portrait-decima.png",
+    "width": 768,
+    "height": 1024
+  }
+}

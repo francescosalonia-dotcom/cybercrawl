@@ -1,7 +1,7 @@
 import { PATRON } from './present-contracts';
 /** Adapter: run-start kit and card rewards. Pure; the rules live in engine/deck.ts. */
 import { builds } from '@aes/content';
-import { feeds, kitBaseSize, kitForBuild, loadoutSlots, type Catalog, type CardDef, type GameState } from '@aes/engine';
+import { feeds, fullBuild, kitBaseSize, kitForBuild, loadoutSlots, type Catalog, type CardDef, type GameState } from '@aes/engine';
 import { buildNames, type CardVM } from './present';
 
 export interface DeckRowVM {
@@ -27,6 +27,8 @@ export interface KitMemberVM {
   freeSlots: number;
   /** Ready-made kits (builds B9): one per build of the class; `cards` = how many owned cards go in. */
   packs: Array<{ buildId: string; name: string; text: string; cards: number; on: boolean }>;
+  /** C100: the build this deck has in full, by name. */
+  fullBuild?: string;
   /** Lares preset swaps (first attempt). */
   preset: string[];
 }
@@ -83,6 +85,7 @@ export function buildKitView(
     preset: !!run.presetKit,
     members: run.party.map((m) => {
       const ch = g.domus.roster.find((c) => c.id === m.characterId)!;
+      const full = fullBuild(cat, m.deck.map((c) => c.defId));
       const base = kitBaseSize(cat, ch);
       const freeSlots = run.presetKit ? 0 : Math.max(0, base + loadoutSlots(ch) - ch.baseDeck.length);
       const preset = m.deck
@@ -106,6 +109,7 @@ export function buildKitView(
             return { buildId: b.id, name: b.name, text: b.text, cards, on: cards > 0 && kit.join() === ch.baseDeck.join() };
           }),
         preset,
+        ...(full ? { fullBuild: builds[full]?.name ?? full } : {}),
       };
     }),
   };

@@ -2,7 +2,7 @@
  * Whole-run bot (plan §3.9): plays a munus through reduceGame with a combat bot and simple policies.
  */
 import { leans } from './goals';
-import { createEngine, emergencyExtractor, hasImago, hireProblem, kalendsToPay, livingClients, openOpera, opusProblem, raiseProblem, placeOpen, actionClosed, reachableNodes, reduceGame, RULES, talentChoices, type Catalog, type ClassId, type GameAction, type GameState, type GameEvent, type Id } from '@aes/engine';
+import { createEngine, emergencyExtractor, hasImago, hireProblem, kalendsToPay, livingClients, openOpera, opusProblem, pastHouses, raiseProblem, placeOpen, actionClosed, reachableNodes, reduceGame, RULES, talentChoices, type Catalog, type ClassId, type GameAction, type GameState, type GameEvent, type Id } from '@aes/engine';
 import { BOTS, type BotName } from './bots';
 import { nextFloat } from './rand';
 
@@ -279,7 +279,8 @@ export function playInterlude(cat: Catalog, start: GameState, goal?: Id): { game
   for (const c of livingClients(game)) for (let t = talentChoices(cat, c)[0], g = 0; t && g < 2; g++, t = talentChoices(cat, game.domus.roster.find((x) => x.id === c.id)!)[0]) step({ type: 'chooseTalent', characterId: c.id, talentId: t });
   if (game.domus.lustrum > 0)
     for (const id of RULES.botImagines) {
-      if (hasImago(game, id)) continue;
+      // C100: a mask that waits for more fallen houses is not worth saving for yet.
+      if (hasImago(game, id) || pastHouses(game) < (cat.imagines[id]?.houses ?? 0)) continue;
       if (!step({ type: 'buyImago', imagoId: id })) break;
     }
   const active = () => game.domus.roster.filter((c) => c.status === 'active');
@@ -366,13 +367,37 @@ export function playInterlude(cat: Catalog, start: GameState, goal?: Id): { game
 }
 
 /**
+ * C100: which stabilized cards go into the kits first. Each class packs for the build it owns most of (its anchor
+ * counts double), then upgraded and rare cards, flawed ones last. It used to be the order they were found in, so a
+ * long career kept the kit of its first house. With cards at random (`BOT_BUILDS` 'none') that order stays.
+ */
+function kitOrder(cat: Catalog, game: GameState): Array<[Id, number]> {
+  const owned = Object.entries(game.profile.collection).filter(([id]) => cat.cards[id]);
+  const weight: Record<Id, number> = {};
+  for (const [id] of owned) for (const b of cat.cards[id]!.builds ?? []) weight[b] = (weight[b] ?? 0) + (cat.cards[id]!.anchor ? 2 : 1);
+  const main: Record<string, Id> = {};
+  for (const [id] of owned) {
+    const d = cat.cards[id]!;
+    for (const b of d.builds ?? []) if (!main[d.classId] || weight[b]! > weight[main[d.classId]!]!) main[d.classId] = b;
+  }
+  const worth = (id: Id) => {
+    const d = cat.cards[id]!;
+    if (BOT_BUILDS.want[d.classId as ClassId] === 'none') return 0;
+    const build = BOT_BUILDS.want[d.classId as ClassId] ?? main[d.classId];
+    const fits = !!build && !!d.builds?.includes(build);
+    return (fits ? 3 : 0) + (fits && d.anchor ? 3 : 0) - (!fits && d.anchor ? 6 : 0) + ['common', 'uncommon', 'rare'].indexOf(d.rarity) + (game.profile.upgraded?.[id] ? 1 : 0) - (game.profile.flawed?.[id] ? 1 : 0);
+  };
+  return owned.sort(([a], [b]) => worth(b) - worth(a));
+}
+
+/**
  * Kit policy for later attempts (D2, plan §2.1): put every stabilized card the profile owns into
  * the kit of a client of its class, replacing a spare Core copy. The engine checks the limits.
  */
 export function configureKits(cat: Catalog, start: GameState): GameState {
   let game = start;
   if (!game.run || game.run.phase.kind !== 'setup' || game.run.presetKit) return game;
-  for (const [cardId, owned] of Object.entries(game.profile.collection)) {
+  for (const [cardId, owned] of kitOrder(cat, game)) {
     for (let n = 0; n < owned; n++) {
       let placed = false;
       for (const m of game.run!.party) {

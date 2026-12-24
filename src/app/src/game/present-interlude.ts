@@ -1,5 +1,5 @@
 /** Adapter: Interlude state → view model (tesserae, locations, Prototypes, Kalends). Pure; no rules here. */
-import { openOpera, opusProgress, OPUS_STEP, activeThresholds, testStat, chromeLoad, imagoProblem, talentChoices, implantProblem, raiseProblem, placeOpen, actionClosed, actionComponents, bandFor, hireProblem, householdUpkeep, kalendsToPay, livingClients, RULES, standInsDue, starterTrioTerms, upgradableInCollection, type Catalog, type GameState, type Stats, type TesseraBand } from '@aes/engine';
+import { openOpera, opusProgress, OPUS_STEP, activeThresholds, testStat, chromeLoad, imagoProblem, pastHouses, talentChoices, implantProblem, raiseProblem, placeOpen, actionClosed, actionComponents, bandFor, hireProblem, householdUpkeep, kalendsToPay, livingClients, RULES, standInsDue, starterTrioTerms, upgradableInCollection, type Catalog, type GameState, type Stats, type TesseraBand } from '@aes/engine';
 import { GAUGE_LABEL } from './present-event';
 
 export const BAND_LABEL: Record<TesseraBand, string> = {
@@ -108,9 +108,10 @@ export interface InterludeVM {
   /** Lararium (campaign L13): the fallen, their Engrams, Memoria and the Imagines. */
   lararium: {
     memoria: number;
+    fullBuildCards: number;
     manes: Array<{ name: string; className: string; level: number; lastWords: string }>;
     engrams: Array<{ name: string; card: string }>;
-    imagines: Array<{ id: string; name: string; branch: string; cost: number; text: string; owned: boolean; blocked?: string }>;
+    imagines: Array<{ id: string; name: string; branch: string; cost: number; text: string; owned: boolean; blocked?: string; /** C100: past houses it still waits for. */ after?: number }>;
   };
   /** Catacombs (Honores M11): the fallen, and why one cannot come back. */
   fallen: Array<{ id: string; name: string; className: string; level: number; blocked?: string }>;
@@ -267,12 +268,13 @@ export function buildInterlude(cat: Catalog, g: GameState): InterludeVM | undefi
     },
     lararium: {
       memoria: g.profile.memoria,
+      fullBuildCards: RULES.fullBuildCards,
       manes: (g.domus.manes ?? []).map((m) => ({ name: m.name, className: cat.classes[m.classId]?.name ?? m.classId, level: m.level, lastWords: m.lastWords })),
       engrams: (g.profile.engrams ?? []).map((e) => ({ name: e.characterName, card: `${cat.cards[e.cardId]?.name ?? e.cardId}+` })),
       imagines: Object.values(cat.imagines).map((i) => {
         const owned = !!g.profile.imagines?.includes(i.id);
         const blocked = owned ? undefined : imagoProblem(cat, g, i.id);
-        return { id: i.id, name: i.name, branch: i.branch.toUpperCase(), cost: i.cost, text: i.text, owned, ...(blocked ? { blocked } : {}) };
+        return { id: i.id, name: i.name, branch: i.branch.toUpperCase(), cost: i.cost, text: i.text, owned, ...(blocked ? { blocked } : {}), ...(!owned && i.houses && pastHouses(g) < i.houses ? { after: i.houses } : {}) };
       }),
     },
     fallen: g.domus.roster

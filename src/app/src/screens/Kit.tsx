@@ -86,6 +86,7 @@ export function SetupScreen() {
           <article key={m.id} className="kit__member">
             <span className="client__class">{m.className.toUpperCase()}</span>
             <h2>{m.name}</h2>
+            {m.fullBuild ? <p className="kit__preset">◆ Full build: {m.fullBuild}</p> : null}
             {m.preset.length ? <p className="kit__preset">Lares: {m.preset.join(', ')}.</p> : null}
             <DeckList
               rows={m.deck}

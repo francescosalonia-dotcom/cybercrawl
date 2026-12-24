@@ -1,10 +1,12 @@
 import { useEffect } from 'react';
 import { App } from './App';
 import { Coach, LaresBar } from './components/Lares';
+import { SettingsButton, SettingsPanel } from './components/SettingsPanel';
 import { Stage } from './components/Stage';
 import { currentScene } from '@aes/engine';
 import { catalog } from './game/engine';
 import { useMeta } from './game/meta-store';
+import { useSettings } from './game/settings';
 import { ItemsScreen } from './screens/Backpack';
 import { CurioScreen } from './screens/Curio';
 import { DamnatioScreen } from './screens/Damnatio';
@@ -20,9 +22,9 @@ import { TitleScreen } from './screens/Title';
 const params = new URLSearchParams(location.search);
 /** ?encounter=… keeps the Gate 1 combat sandbox (tests, screenshots, balance work). */
 const sandbox = params.has('encounter') || params.has('sandbox');
-const reduced = params.get('motion') === 'reduced' || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function GameRoot() {
+  const reduced = useSettings((s) => s.reducedMotion);
   const status = useMeta((s) => s.status);
   const phase = useMeta((s) => s.game?.run?.phase.kind);
   const interlude = useMeta((s) => !!s.game?.domus.interlude);
@@ -82,6 +84,8 @@ function GameRoot() {
       )}
       <LaresBar />
       <Coach />
+      <SettingsButton />
+      <SettingsPanel />
     </Stage>
   );
 }

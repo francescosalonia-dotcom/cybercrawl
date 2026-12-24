@@ -1,8 +1,12 @@
-import type { CSSProperties } from 'react';
+import { useEffect, type CSSProperties } from 'react';
 import { artMeta, artUrl, poseMeta, type ArtMeta } from '../game/assets';
 import { canvasHeight, figureHeight } from '../game/stature';
 import { pad2, type UnitVM, type ViewModel } from '../game/present';
-import { useGame, type FxItem } from '../game/store';
+import { useSettings } from '../game/settings';
+import { useGame, type FxItem, type Lag } from '../game/store';
+import { FxCanvas } from '../fx/FxCanvas';
+import { placeFigures } from '../fx/bus';
+import type { Anchor } from '../fx/ink';
 import { Backdrop } from './Backdrop';
 import { conditionInfo, term } from '../game/keywords';
 import { Icon } from './icons';
@@ -115,7 +119,7 @@ function FxLayer({ items }: { items: FxItem[] }) {
         ))}
       {items.map((f) => {
         const url = f.kind === 'burst' ? artUrl(f.sheet) : undefined;
-        return url ? <span key={f.id} className={`fx__burst fx__burst--${f.sheet?.slice(3)}`} style={{ backgroundImage: `url(${url})` }} /> : null;
+        return url ? <span key={f.id} className={`fx__burst fx__burst--${f.sheet?.slice(3)}`} style={{ backgroundImage: `url(${url})`, ['--power' as string]: f.power ?? 1 }} /> : null;
       })}
     </div>
   );
@@ -173,6 +177,11 @@ function IntentBadge({ u }: { u: UnitVM }) {
   );
 }
 
+function withLag(u: UnitVM, lag: Lag): UnitVM {
+  const { flatlineTollAt, ...rest } = u;
+  return { ...rest, hp: lag.hp, block: lag.block, dead: lag.dead, ...(lag.down && flatlineTollAt !== undefined ? { flatlineTollAt } : {}) };
+}
+
 function chipCount(u: UnitVM): number {
   return u.statuses.length + u.conditions.length + (u.block || u.preview?.block ? 1 : 0) + (u.side === 'ally' ? 1 : 0) + (u.preview?.nextAt !== undefined ? 1 : 0);
 }
@@ -183,7 +192,12 @@ function enemyChipRows(enemies: UnitVM[]): 1 | 2 | 3 {
   return most > 4 ? 3 : most > 2 ? 2 : 1;
 }
 
-function UnitView({ u, x, compact }: { u: UnitVM; x: number; compact: boolean }) {
+function UnitView({ u: now, x, compact }: { u: UnitVM; x: number; compact: boolean }) {
+  // While blows are on their way the plate still reads what it read before they land.
+  const lag = useGame((s) => s.lag[now.id]);
+  const move = useGame((s) => s.moves[now.id]);
+  const flashed = useGame((s) => s.flash === now.id);
+  const u: UnitVM = lag ? withLag(now, lag) : now;
   const setTarget = useGame((s) => s.setTarget);
   const inspect = useGame((s) => s.inspect);
   const choosing = useGame((s) => !!s.selection.cardId);
@@ -220,6 +234,7 @@ function UnitView({ u, x, compact }: { u: UnitVM; x: number; compact: boolean })
     u.dead ? 'unit--dead' : '',
     hovered ? 'unit--hover' : '',
     glitch ? 'unit--glitch' : '',
+    flashed ? 'unit--flash' : '',
   ].join(' ');
   const label = `${u.name}, ${u.hp} of ${u.maxHp} HP${u.block ? `, ${u.block} Block` : ''}${u.targetable ? ', valid target' : canInspect ? ', show hand' : ''}`;
   return (
@@ -239,15 +254,22 @@ function UnitView({ u, x, compact }: { u: UnitVM; x: number; compact: boolean })
         onClick={() => (u.targetable ? setTarget(u.id) : inspect(u.active ? undefined : u.id))}
       >
         <span className="unit__shadow" />
-        {art ? (
-          <img className={`unit__art ${art.pivot ? 'unit__art--pivot' : ''} ${pose ? 'unit__art--pose' : ''}`} src={art.url} alt="" draggable={false} style={pivotStyle(art, u.side, u.art ?? '')} />
-        ) : u.construct ? (
-          <ConstructSilhouette name={u.name} />
-        ) : hovers ? (
-          <DroneSilhouette name={u.name} />
-        ) : (
-          <Silhouette name={u.name} side={u.side} />
-        )}
+        {/* Moves are drawn on this wrapper, so they work with any sprite and any pose (Phase 5, E1). */}
+        <span
+          key={move?.n ?? 0}
+          className={`unit__body ${move ? `unit__body--${move.kind}` : ''}`}
+          style={{ ['--power' as string]: move?.power ?? 0, ['--dir' as string]: u.side === 'ally' ? 1 : -1, ['--breath' as string]: `${-(x % 7) * 0.4}s` }}
+        >
+          {art ? (
+            <img className={`unit__art ${art.pivot ? 'unit__art--pivot' : ''} ${pose ? 'unit__art--pose' : ''}`} src={art.url} alt="" draggable={false} style={pivotStyle(art, u.side, u.art ?? '')} />
+          ) : u.construct ? (
+            <ConstructSilhouette name={u.name} />
+          ) : hovers ? (
+            <DroneSilhouette name={u.name} />
+          ) : (
+            <Silhouette name={u.name} side={u.side} />
+          )}
+        </span>
         {u.targetable || u.targeted ? <span className="unit__brackets" /> : null}
       </button>
       <FxLayer items={fx} />
@@ -331,28 +353,36 @@ function UnitView({ u, x, compact }: { u: UnitVM; x: number; compact: boolean })
 
 export function Battlefield({ vm, background }: { vm: ViewModel; background?: string }) {
   const shake = useGame((s) => s.shake);
-  const motion = useGame((s) => s.reducedMotion);
+  const motion = useSettings((s) => s.reducedMotion);
   const enemies = vm.units.filter((u) => u.side === 'enemy');
   const allies = vm.units.filter((u) => u.side === 'ally' && !u.construct);
   const constructs = vm.units.filter((u) => u.construct);
   const compact = enemies.length > 2;
   const nonce = useGame((s) => s.shakeNonce);
+  // Where each figure stands, for the ink layer (stage px, ground line included).
+  const anchors: Record<string, Anchor> = {};
+  const place = (u: UnitVM, x: number) => {
+    anchors[u.id] = { x, h: figureHeight(u.art ?? ''), lift: !artMeta(u.art) && u.art === 'unit.drone' ? 170 : 0, side: u.side };
+    return x;
+  };
+  useEffect(() => placeFigures(anchors));
   return (
     <section className="field" aria-label="Battlefield">
       <div
         className={`field__stage field__stage--chips-${enemyChipRows(enemies)} ${shake > 0 && !motion ? `field__stage--shake-${nonce % 2}` : ''}`}
-        style={{ ['--shake' as string]: `${Math.min(14, 2 + shake * 0.6)}px` }}
+        style={{ ['--shake' as string]: `${(14 * shake).toFixed(1)}px` }}
       >
         <Backdrop {...(background ? { artKey: background } : {})} />
         {allies.map((u, i) => (
-          <UnitView key={u.id} u={u} x={unitX(u, 0, 0, i)} compact={false} />
+          <UnitView key={u.id} u={u} x={place(u, unitX(u, 0, 0, i))} compact={false} />
         ))}
         {constructs.map((u, i) => (
-          <UnitView key={u.id} u={u} x={unitX(u, 0, 0, i)} compact />
+          <UnitView key={u.id} u={u} x={place(u, unitX(u, 0, 0, i))} compact />
         ))}
         {enemies.map((u, i) => (
-          <UnitView key={u.id} u={u} x={unitX(u, i, enemies.length, 0, constructs.length)} compact={compact || constructs.length > 0} />
+          <UnitView key={u.id} u={u} x={place(u, unitX(u, i, enemies.length, 0, constructs.length))} compact={compact || constructs.length > 0} />
         ))}
+        {motion ? null : <FxCanvas anchors={anchors} />}
       </div>
       {vm.forecastLabel ? (
         <div className="forecast-tag">

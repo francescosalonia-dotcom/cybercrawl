@@ -734,6 +734,19 @@ Le **Imagines** sono le maschere di cera degli antenati nell’Atrium. Si sblocc
 | **Vestal** | Mens | 3 | I clienti iniziano i munera con −10 Stress |
 | **Poet** | Mens | 5 | Le offerte al Lararium rendono il 50% in più |
 
+**Le maschere delle casate passate (C100).** Queste si aprono solo quando altre casate sono venute prima, qualunque sia stata la loro fine. *Build completa* = l'àncora ◆ più almeno 3 carte della stessa build nel mazzo.
+
+| Imago | Ramo | Costo | Casate passate | Effetto |
+| --- | --- | --- | --- | --- |
+| **Aedile** | Gens | 5 | 1 | I contratti pagano il 10% in più |
+| **Choragus** | Mens | 6 | 1 | Build completa: +5 danni agli attacchi su Combo, Sync o Cue |
+| **Centurion** | Arma | 6 | 1 | I clienti partono con +6 PS massimi |
+| **Tribune** | Arma | 8 | 2 | 5 Block all'inizio di ogni combattimento |
+| **Primipilus** | Arma | 8 | 2 | Build completa: +3 danni a ogni colpo delle carte |
+| **Matron** | Mens | 8 | 3 | Dopo ogni combattimento i clienti recuperano l'8% dei PS |
+| **Censor** | Gens | 7 | 3 | +25% XP |
+| **Pontifex** | Mens | 10 | 4 | Build completa: Combo, Sync o Cue danno anche 5 Block |
+
 ### 8.7 Loadout e archetipi
 
 Ogni classe ha archetipi predefiniti che fanno da punto di partenza (come le armi di Hades); si possono modificare liberamente. Due esempi per Gladiator:

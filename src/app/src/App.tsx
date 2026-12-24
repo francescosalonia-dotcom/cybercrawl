@@ -9,6 +9,8 @@ import { buildInspect, buildView } from './game/present';
 import { useGame } from './game/store';
 import { useMeta } from './game/meta-store';
 import { Coach, LaresBar } from './components/Lares';
+import { SettingsPanel } from './components/SettingsPanel';
+import { useSettings } from './game/settings';
 import { useGuide } from './game/guide-store';
 
 function EndOverlay({ result }: { result: 'victory' | 'defeat' }) {
@@ -71,8 +73,6 @@ function Menu() {
   const start = useGame((s) => s.start);
   const key = useGame((s) => s.encounterKey);
   const seed = useGame((s) => s.seed);
-  const reduced = useGame((s) => s.reducedMotion);
-  const setReduced = useGame((s) => s.setReducedMotion);
   const [logOpen, setLogOpen] = useState(false);
   const log = useGame((s) => s.log);
   return (
@@ -96,9 +96,9 @@ function Menu() {
       </button>
       </>
       ) : null}
-      <label className="menu__toggle">
-        <input type="checkbox" checked={reduced} onChange={(e) => setReduced(e.target.checked)} /> REDUCED MOTION
-      </label>
+      <button type="button" className="link" onClick={() => useSettings.getState().setOpen(true)}>
+        SETTINGS [ O ]
+      </button>
       <button type="button" className="link" aria-expanded={logOpen} onClick={() => setLogOpen((v) => !v)}>
         LOG [ L ]
       </button>
@@ -136,7 +136,10 @@ export function App() {
   const combat = useGame((s) => s.combat);
   const selection = useGame((s) => s.selection);
   const hoverCardId = useGame((s) => s.hoverCardId);
-  const reduced = useGame((s) => s.reducedMotion);
+  const reduced = useSettings((s) => s.reducedMotion);
+  const settingsOpen = useSettings((s) => s.open);
+  const playing = useGame((s) => s.playing);
+  const cueMs = useGame((s) => s.cueMs);
   const dispatch = useGame((s) => s.dispatch);
   const background = useGame((s) => s.background);
   const inspectId = useGame((s) => s.inspectUnitId);
@@ -149,16 +152,17 @@ export function App() {
   // So does the Lares while a lesson is open.
   const lesson = useGuide((s) => !!s.lesson);
   useEffect(() => {
-    if (combat.active || combat.result || reactionWindow || lesson) return;
-    const t = setTimeout(() => dispatch({ type: 'advance' }), reduced ? 450 : 950);
+    if (combat.active || combat.result || reactionWindow || lesson || settingsOpen) return;
+    // A long exchange is seen to its end before the next enemy moves.
+    const t = setTimeout(() => dispatch({ type: 'advance' }), Math.max(reduced ? 450 : 950, cueMs + 300));
     return () => clearTimeout(t);
-  }, [combat, reduced, dispatch, reactionWindow, lesson]);
+  }, [combat, reduced, dispatch, reactionWindow, lesson, settingsOpen, cueMs]);
 
   // Keyboard: 1–9 cards, ←/→ or Tab targets, Enter confirm, Esc cancel, Space end turn, L log.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const st = useGame.getState();
-      if ((e.target as HTMLElement)?.tagName === 'SELECT') return;
+      if ((e.target as HTMLElement)?.tagName === 'SELECT' || useSettings.getState().open) return;
       if (/^[1-9]$/.test(e.key) && !st.inspectUnitId) {
         const card = vm.hand[Number(e.key) - 1];
         if (card?.playable) st.selectCard(card.id);
@@ -218,8 +222,9 @@ export function App() {
         </section>
         <Menu />
         <LaresBar />
-        {vm.result ? <EndOverlay result={vm.result} /> : null}
+        {vm.result && !playing ? <EndOverlay result={vm.result} /> : null}
         <Coach />
+        <SettingsPanel />
       </div>
     </div>
   );

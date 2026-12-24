@@ -76,6 +76,7 @@ function SpriteChip({ url }: { url: string }) {
 export function Timeline({ vm }: { vm: ViewModel }) {
   const setHover = useGame((s) => s.setHoverUnit);
   const hover = useGame((s) => s.hoverUnitId);
+  const nudges = useGame((s) => s.nudges);
   return (
     <header className="timeline" aria-label="Timeline: next 10 actions">
       <div className="timeline__tick">
@@ -108,6 +109,7 @@ export function Timeline({ vm }: { vm: ViewModel }) {
                 `tl--${e.certainty}`,
                 e.changed ? 'tl--changed' : '',
                 hover === e.unitId ? 'tl--hover' : '',
+                nudges[e.unitId] ? `tl--${nudges[e.unitId]}` : '',
               ].join(' ')}
               title={`${e.kind === 'toll' ? 'Toll: death if it reaches the head. ' : e.kind === 'vote' ? 'The crowd votes: Clamor 10+ holds the boss back, less heals it. ' : e.kind === 'order' ? `${e.order?.law ? 'New law' : 'Standing Order'}: ${e.order?.text ?? ''} ${e.order?.law ? 'It stays until his heavy is interrupted. ' : 'Interrupt his heavy to cancel it. '}` : ''}${CERTAINTY_TITLE[e.certainty]}${e.intentId ? ` · ${e.intentId}` : ''}`}
               onMouseEnter={() => setHover(e.unitId)}
