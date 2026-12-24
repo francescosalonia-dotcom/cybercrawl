@@ -12,12 +12,10 @@ export interface FxItem {
   id: number;
   unitId: string;
   text: string;
-  kind: 'damage' | 'heal' | 'block' | 'stress' | 'status' | 'tempo' | 'burst';
-  /** For 'burst': the effect sheet (fx.impact, fx.sync, fx.interrupt, fx.flatline), 8 frames in a row. */
-  sheet?: string;
-  /** For 'burst': 0–1, how large it is drawn. */
-  power?: number;
+  kind: 'damage' | 'heal' | 'block' | 'stress' | 'status' | 'tempo' | 'moment' | 'call' | 'toll';
 }
+
+export type MomentKind = 'flatline' | 'death' | 'stabilize' | 'furor';
 
 interface Store {
   /** sandbox = Gate 1 combat bench (?encounter=); run = a node of the current munus. */
@@ -36,9 +34,13 @@ interface Store {
   /** Short-lived sprite poses: the enemy that just acted, the unit that just took damage. */
   poses: Record<string, 'attack' | 'hit'>;
   /** Moves drawn on the figure: closing in, reeling, bracing. `n` restarts the animation. */
-  moves: Record<string, { kind: 'strike' | 'shoot' | 'cast' | 'reel' | 'brace'; power: number; n: number }>;
+  moves: Record<string, { kind: 'strike' | 'shoot' | 'cast' | 'reel' | 'brace' | 'fall' | 'rise' | 'snap'; power: number; n: number }>;
   /** Timeline entries pushed back or pulled forward by the last action. */
   nudges: Record<string, 'later' | 'sooner'>;
+  /** Heavy moves just interrupted: the label on the badge is cut in two. */
+  cuts: Record<string, { label: string; n: number }>;
+  /** The whole field answers a turning point; whoever it is about stays in the light (E3). */
+  moment?: { kind: MomentKind; unitId: string; n: number };
   /** Struck this instant: the figure flashes for one frame. */
   flash?: string;
   lag: Record<string, Lag>;
@@ -110,16 +112,31 @@ function popOf(c: Cue): Omit<FxItem, 'id'> | undefined {
       return { unitId, text: `DELAY ${c.amount}`, kind: 'status' };
     case 'interrupt':
       return { unitId, text: 'INTERRUPTED', kind: 'status' };
+    // Turning points are read as well as heard (E3).
+    case 'sync':
+      return { unitId, text: 'SYNC', kind: 'call' };
+    case 'combo':
+      return { unitId, text: c.cued ? 'CUE' : 'COMBO', kind: 'call' };
+    case 'flatline':
+      return { unitId, text: 'FLATLINE', kind: 'moment' };
+    case 'toll-tick':
+      return c.left ? { unitId, text: `TOLL IN ${c.left}`, kind: 'toll' } : undefined;
+    case 'stabilize':
+      return { unitId, text: 'STABILIZED', kind: 'moment' };
+    case 'furor':
+      return { unitId, text: 'FUROR', kind: 'moment' };
+    case 'death':
+      return { unitId, text: 'GONE', kind: 'moment' };
     default:
       return undefined;
   }
 }
 
-/** Effect sheets (REQ-008), drawn over the figure. */
-const SHEET: Partial<Record<Cue['kind'], string>> = { hit: 'fx.impact', sync: 'fx.sync', interrupt: 'fx.interrupt', flatline: 'fx.flatline' };
+/** How long the field holds each turning point (the animations in app.css last as long). */
+const MOMENT_MS: Record<MomentKind, number> = { flatline: 1250, death: 1600, stabilize: 1000, furor: 1000 };
 
 /** How long a figure keeps moving after a cue. */
-const MOVE_MS = 420;
+const MOVE_MS = 700;
 const POSE_MS = 700;
 /** Never more than three flashes a second (WCAG 2.3.1). */
 const FLASH_GAP_MS = 340;
@@ -153,7 +170,7 @@ function lagFrom(before: CombatState, cues: Cue[]): Record<string, Lag> {
 }
 
 /** Nothing moves. */
-const STILL = { shake: 0, poses: {}, moves: {}, nudges: {}, flash: undefined, lag: {}, playing: false, cueMs: 0 };
+const STILL = { shake: 0, poses: {}, moves: {}, nudges: {}, cuts: {}, moment: undefined, lag: {}, playing: false, cueMs: 0 };
 
 const startKey = (params.get('encounter') as EncounterKey) || 'subura-opening';
 const startSeed = params.get('seed') ? Number(params.get('seed')) : undefined;
@@ -245,7 +262,7 @@ export const useGame = create<Store>((set, get) => ({
     }
     timers.push(
       setTimeout(() => set({ playing: false, lag: {} }), sheet.duration + 60),
-      setTimeout(() => set({ moves: {}, nudges: {} }), sheet.duration + MOVE_MS),
+      setTimeout(() => set({ moves: {}, nudges: {}, cuts: {} }), sheet.duration + MOVE_MS),
       setTimeout(() => {
         timers = [];
         set({ poses: {} });
@@ -259,7 +276,7 @@ export const useGame = create<Store>((set, get) => ({
     const rest = pending;
     stopCues();
     if (rest.length) show(rest, true);
-    set({ playing: false, lag: {}, poses: {}, moves: {}, nudges: {} });
+    set({ playing: false, lag: {}, poses: {}, moves: {}, nudges: {}, cuts: {}, moment: undefined });
   },
 
   selectCard(cardId, reactionBy) {
@@ -333,6 +350,8 @@ function show(cues: Cue[], silent: boolean) {
   const poses = { ...st.poses };
   const moves = { ...st.moves };
   const nudges = { ...st.nudges };
+  const cuts = { ...st.cuts };
+  let moment: Store['moment'];
   const glitch = new Set(st.glitchUnits);
   let shake = 0;
   let flash: string | undefined;
@@ -340,9 +359,6 @@ function show(cues: Cue[], silent: boolean) {
     const id = c.unitId;
     const pop = popOf(c);
     if (pop) fresh.push({ id: ++serial, ...pop });
-    const sheet = SHEET[c.kind];
-    // A family leaves a mark of its own: the common impact is for blows without one.
-    if (sheet && id && !still && (c.kind !== 'hit' || (c.amount && (c.family ?? 'plain') === 'plain'))) fresh.push({ id: ++serial, unitId: id, text: '', kind: 'burst', sheet, power: c.power ?? 1 });
     const l = id ? lag[id] : undefined;
     if (id && l) {
       lag[id] = {
@@ -361,6 +377,16 @@ function show(cues: Cue[], silent: boolean) {
     if (id && !still) {
       if (c.kind === 'act') moves[id] = { kind: c.move ?? 'cast', power: c.heavy ? 1 : 0.6, n: ++serial };
       if (c.kind === 'hit') moves[id] = { kind: c.amount ? 'reel' : 'brace', power: c.power ?? 0.5, n: ++serial };
+      if (c.kind === 'flatline') moves[id] = { kind: 'fall', power: 1, n: ++serial };
+      if (c.kind === 'stabilize') moves[id] = { kind: 'rise', power: 1, n: ++serial };
+      if (c.kind === 'furor') moves[id] = { kind: 'snap', power: 1, n: ++serial };
+      if (c.kind === 'interrupt') {
+        if (c.label) cuts[id] = { label: c.label, n: ++serial };
+        if (c.amount) nudges[id] = c.amount > 0 ? 'later' : 'sooner';
+        moves[id] = { kind: 'reel', power: 0.8, n: ++serial };
+      }
+      // Two at once: the graver one holds the field.
+      if (c.kind === 'death' || c.kind === 'flatline' || c.kind === 'stabilize' || c.kind === 'furor') if (moment?.kind !== 'death') moment = { kind: c.kind, unitId: id, n: ++serial };
       if (c.kind === 'delay') nudges[id] = 'later';
       if (c.kind === 'accelerate') nudges[id] = 'sooner';
       if (c.kind === 'hit' && c.amount && flashes && performance.now() - lastFlash >= FLASH_GAP_MS) flash = id;
@@ -370,17 +396,24 @@ function show(cues: Cue[], silent: boolean) {
   }
   // Floating numbers live 1.4 s; scheduled once per item, independent of renders.
   for (const f of fresh) setTimeout(() => useGame.getState().clearFx(f.id), 1400);
+  if (moment) {
+    const { n, kind } = moment;
+    setTimeout(() => useGame.getState().moment?.n === n && useGame.setState({ moment: undefined }), MOMENT_MS[kind]);
+  }
   if (flash) {
     lastFlash = performance.now();
     setTimeout(() => useGame.setState({ flash: undefined }), 70);
   }
   const amount = still ? 0 : shake * useSettings.getState().shake;
   useGame.setState({
-    fx: [...st.fx, ...fresh].slice(-24),
+    // One countdown per figure: the new number takes the place of the old.
+    fx: [...st.fx.filter((f) => f.kind !== 'toll' || !fresh.some((n) => n.kind === 'toll' && n.unitId === f.unitId)), ...fresh].slice(-24),
     lag,
     poses,
     moves,
     nudges,
+    cuts,
+    ...(moment ? { moment } : {}),
     glitchUnits: [...glitch],
     ...(flash ? { flash } : {}),
     ...(amount > 0 ? { shake: amount, shakeNonce: st.shakeNonce + 1 } : {}),
@@ -388,4 +421,8 @@ function show(cues: Cue[], silent: boolean) {
 }
 
 // Test/debug hook (Playwright smoke + screenshots). Read-only access to the store.
-if (typeof window !== 'undefined') (window as unknown as { __aes: typeof useGame }).__aes = useGame;
+if (typeof window !== 'undefined') {
+  (window as unknown as { __aes: typeof useGame }).__aes = useGame;
+  // Plays given cues on the current state (screenshots of rare moments).
+  (window as unknown as { __aesShow: (cues: Cue[]) => void }).__aesShow = (cues) => show(cues, false);
+}

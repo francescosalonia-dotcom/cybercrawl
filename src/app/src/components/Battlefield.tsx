@@ -1,5 +1,5 @@
 import { useEffect, type CSSProperties } from 'react';
-import { artMeta, artUrl, poseMeta, type ArtMeta } from '../game/assets';
+import { artMeta, poseMeta, type ArtMeta } from '../game/assets';
 import { canvasHeight, figureHeight } from '../game/stature';
 import { pad2, type UnitVM, type ViewModel } from '../game/present';
 import { useSettings } from '../game/settings';
@@ -110,17 +110,11 @@ function pivotStyle(art: ArtMeta, side: 'ally' | 'enemy', artKey: string): CSSPr
 function FxLayer({ items }: { items: FxItem[] }) {
   return (
     <div className="fx">
-      {items
-        .filter((f) => f.kind !== 'burst')
-        .map((f, i) => (
-          <span key={f.id} className={`fx__pop fx__pop--${f.kind}`} style={{ ['--i' as string]: i }}>
-            {f.text}
-          </span>
-        ))}
-      {items.map((f) => {
-        const url = f.kind === 'burst' ? artUrl(f.sheet) : undefined;
-        return url ? <span key={f.id} className={`fx__burst fx__burst--${f.sheet?.slice(3)}`} style={{ backgroundImage: `url(${url})`, ['--power' as string]: f.power ?? 1 }} /> : null;
-      })}
+      {items.map((f, i) => (
+        <span key={f.id} className={`fx__pop fx__pop--${f.kind}`} style={{ ['--i' as string]: i }}>
+          {f.text}
+        </span>
+      ))}
     </div>
   );
 }
@@ -196,6 +190,9 @@ function UnitView({ u: now, x, compact }: { u: UnitVM; x: number; compact: boole
   // While blows are on their way the plate still reads what it read before they land.
   const lag = useGame((s) => s.lag[now.id]);
   const move = useGame((s) => s.moves[now.id]);
+  const cut = useGame((s) => s.cuts[now.id]);
+  const focus = useGame((s) => s.moment?.unitId === now.id);
+  const furor = useGame((s) => s.combat.units[now.id]?.furor?.turnsLeft);
   const flashed = useGame((s) => s.flash === now.id);
   const u: UnitVM = lag ? withLag(now, lag) : now;
   const setTarget = useGame((s) => s.setTarget);
@@ -235,6 +232,8 @@ function UnitView({ u: now, x, compact }: { u: UnitVM; x: number; compact: boole
     hovered ? 'unit--hover' : '',
     glitch ? 'unit--glitch' : '',
     flashed ? 'unit--flash' : '',
+    focus ? 'unit--focus' : '',
+    furor && !down ? 'unit--furor' : '',
   ].join(' ');
   const label = `${u.name}, ${u.hp} of ${u.maxHp} HP${u.block ? `, ${u.block} Block` : ''}${u.targetable ? ', valid target' : canInspect ? ', show hand' : ''}`;
   return (
@@ -326,6 +325,11 @@ function UnitView({ u: now, x, compact }: { u: UnitVM; x: number; compact: boole
               </span>
             </Tip>
           ))}
+          {furor && !down ? (
+            <Tip title="Furor" text={term('furor')?.text ?? ''}>
+              <span className="chip chip--furor">FUROR {furor}</span>
+            </Tip>
+          ) : null}
           {u.conditions.map((c) => (
             <Tip key={c} title={c} text={conditionInfo(c)?.text ?? ''}>
               <span className="chip chip--condition">{c}</span>
@@ -346,7 +350,15 @@ function UnitView({ u: now, x, compact }: { u: UnitVM; x: number; compact: boole
           </Tip>
         ) : null}
       </div>
-      {u.side === 'enemy' ? <div className="intent-band">{u.dead ? null : <IntentBadge u={u} />}</div> : null}
+      {u.side === 'enemy' ? <div className="intent-band">
+          {u.dead ? null : <IntentBadge u={u} />}
+          {cut ? (
+            <div key={cut.n} className="intent-cut" aria-hidden>
+              <span>{cut.label}</span>
+              <span>{cut.label}</span>
+            </div>
+          ) : null}
+        </div> : null}
     </div>
   );
 }
@@ -359,6 +371,7 @@ export function Battlefield({ vm, background }: { vm: ViewModel; background?: st
   const constructs = vm.units.filter((u) => u.construct);
   const compact = enemies.length > 2;
   const nonce = useGame((s) => s.shakeNonce);
+  const moment = useGame((s) => s.moment);
   // Where each figure stands, for the effect layer (stage px, ground line included).
   const anchors: Record<string, Anchor> = {};
   const place = (u: UnitVM, x: number) => {
@@ -382,6 +395,8 @@ export function Battlefield({ vm, background }: { vm: ViewModel; background?: st
         {enemies.map((u, i) => (
           <UnitView key={u.id} u={u} x={place(u, unitX(u, i, enemies.length, 0, constructs.length))} compact={compact || constructs.length > 0} />
         ))}
+        {/* Everything but the one it happens to steps back into the dark. */}
+        {moment && !motion ? <div key={moment.n} className={`field__hush field__hush--${moment.kind}`} aria-hidden /> : null}
         {motion ? null : <FxCanvas anchors={anchors} />}
       </div>
       {vm.forecastLabel ? (

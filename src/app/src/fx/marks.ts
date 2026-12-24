@@ -22,6 +22,8 @@ export interface Mark {
   born: number;
   life: number;
   seed: number;
+  /** Only one mark at a time holds a slot: a new one takes the place of the old. */
+  slot?: string;
 }
 
 /** Marks refresh 24 times a second: quick, still a little mechanical. */
@@ -198,6 +200,44 @@ function cell(g: CanvasRenderingContext2D, x: number, y: number, r: number, lit:
   hexPath(g, x, y, r - (lit ? 8 : 11));
   g.fillStyle = lit ? INK : '#8c9cab';
   g.fill();
+}
+
+type Point = { x: number; y: number };
+const lengths = (way: readonly Point[]) => way.slice(1).map((q, i) => Math.hypot(q.x - way[i]!.x, q.y - way[i]!.y));
+/** The point at share `k` of a path. */
+function along(way: readonly Point[], k: number): Point {
+  const parts = lengths(way);
+  let d = k * parts.reduce((x, y) => x + y, 0);
+  for (let i = 0; i < parts.length; i++) {
+    const len = parts[i]!;
+    if (d <= len || i === parts.length - 1) {
+      const f = len ? Math.min(1, d / len) : 0;
+      return { x: way[i]!.x + (way[i + 1]!.x - way[i]!.x) * f, y: way[i]!.y + (way[i + 1]!.y - way[i]!.y) * f };
+    }
+    d -= len;
+  }
+  return way[0]!;
+}
+/** A data line along a path, drawn from share `from` to share `to`. */
+function route(g: CanvasRenderingContext2D, way: readonly Point[], from: number, to: number, width: number) {
+  if (to <= from) return;
+  const parts = lengths(way);
+  const total = parts.reduce((x, y) => x + y, 0) || 1;
+  const pts = [along(way, from)];
+  let d = 0;
+  parts.forEach((len, i) => {
+    d += len / total;
+    if (d > from && d < to) pts.push(way[i + 1]!);
+  });
+  pts.push(along(way, to));
+  g.lineJoin = 'miter';
+  for (const [w, col] of [[width + 6, INK], [width, SULFUR]] as const) {
+    g.beginPath();
+    pts.forEach((q, i) => (i ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y)));
+    g.lineWidth = w;
+    g.strokeStyle = col;
+    g.stroke();
+  }
 }
 
 type Draw = Mark['draw'];
@@ -426,7 +466,7 @@ const SHEET_MS = 480;
 export function sheetKey(cue: Pick<Cue, 'kind' | 'family'>): string | undefined {
   switch (cue.kind) {
     case 'hit':
-      return cue.family && cue.family !== 'plain' ? `fx.hit.${cue.family}` : undefined;
+      return cue.family && cue.family !== 'plain' ? `fx.hit.${cue.family}` : 'fx.impact';
     case 'heal':
     case 'kill':
     case 'destroy':
@@ -448,15 +488,15 @@ export function marksFor(cue: Cue, anchors: Record<string, Anchor>, now: number,
   const src = cue.fromId ? anchors[cue.fromId] : undefined;
   // Blows push away from whoever deals them; with nobody to blame, away from the other side.
   const dir = src && src.x !== a.x ? Math.sign(a.x - src.x) : a.side === 'enemy' ? 1 : -1;
-  const official = (key: string | undefined, width: number, facing: number, n: number): Mark | undefined => {
+  const official = (key: string | undefined, width: number, facing: number, n: number, at = c, ms = SHEET_MS): Mark | undefined => {
     const sheet = key ? sheetFor(key) : undefined;
     if (!sheet) return undefined;
     return make(
-      SHEET_MS,
+      ms,
       (g, p) => {
         const i = Math.min(SHEET_FRAMES - 1, Math.floor(p * SHEET_FRAMES));
         g.save();
-        g.translate(c.x, c.y);
+        g.translate(at.x, at.y);
         g.scale(facing, 1);
         g.drawImage(sheet.image, i * sheet.frame, 0, sheet.frame, sheet.frame, -width / 2, -width / 2, width, width);
         g.restore();
@@ -572,6 +612,161 @@ export function marksFor(cue: Cue, anchors: Record<string, Anchor>, now: number,
         }),
       ];
     }
+    case 'sync':
+    case 'combo': {
+      const marks: Mark[] = [];
+      const mate = src && src !== a ? src : undefined;
+      if (mate) {
+        // The line leaves one implant, runs over the heads and drops into the other; a packet rides it.
+        const from = chest(mate);
+        const top = Math.max(26, Math.min(GROUND_Y - mate.lift - mate.h, GROUND_Y - a.lift - a.h) - 26);
+        const way = [from, { x: from.x, y: top }, { x: c.x, y: top }, c];
+        marks.push(
+          make(620, (g, p) => {
+            const head = Math.min(1, p * 2.6);
+            const tail = Math.max(0, p * 2.2 - 1.2);
+            route(g, way, tail, head, 7);
+            const at = along(way, head);
+            if (head < 1) {
+              g.fillStyle = INK;
+              g.fillRect(at.x - 15, at.y - 15, 30, 30);
+              g.fillStyle = PAPER;
+              g.fillRect(at.x - 9, at.y - 9, 18, 18);
+            }
+            if (p < 0.75) brackets(g, from.x, from.y, 62 + 26 * out(p), 18, SULFUR);
+          }),
+        );
+      }
+      if (cue.kind === 'sync') {
+        const art = official('fx.sync', 300, 1, 1);
+        // It locks when the line arrives.
+        if (art) marks.push({ ...art, born: now + (mate ? 200 : 0) });
+      }
+      const lockOn = cue.kind === 'combo' ? ((cue.toId ? anchors[cue.toId] : undefined) ?? a) : mate ? a : undefined;
+      if (lockOn) {
+        // Three frames close on the point, one after the other: the chain is shut.
+        const at = chest(lockOn);
+        const rings = cue.kind === 'combo' ? 3 : 1;
+        marks.push({
+          ...make(
+            560,
+            (g, p) => {
+              for (let i = 0; i < rings; i++) {
+                const q = Math.min(1, Math.max(0, p * 3.4 - i * 0.55));
+                if (q <= 0) continue;
+                const shut = 62 + i * 30;
+                if (p > 0.72 + (rings - 1 - i) * 0.1) continue;
+                brackets(g, at.x, at.y, shut + 90 * (1 - out(q)), 26, q >= 1 && i === rings - 1 ? PAPER : SULFUR, 6);
+              }
+            },
+            2,
+          ),
+          born: now + (mate ? 180 : 0),
+        });
+      }
+      return marks;
+    }
+    case 'interrupt': {
+      const art = official('fx.interrupt', 460, dir, 0);
+      return [
+        ...(art ? [art] : []),
+        // The signal is gone: a few rows of the figure drop out.
+        make(420, (g, p, rnd) => tear(g, c.x, c.y, a.h * 0.5, a.h * 0.6, p, rnd, 8), 1),
+      ];
+    }
+    case 'flatline': {
+      const art = official('fx.flatline', 460, 1, 0, c, 760);
+      return [
+        // One line crosses the whole field at the height of the heart, then shrinks back to the body.
+        make(1250, (g, p) => {
+          const open = p < 0.3 ? out(p / 0.3) : p > 0.7 ? 1 - out((p - 0.7) / 0.3) : 1;
+          const l = c.x * open;
+          const r = (1920 - c.x) * open;
+          for (const [h, col] of [[11, INK], [4, SULFUR]] as const) {
+            g.fillStyle = col;
+            g.fillRect(c.x - l, c.y - h / 2, Math.max(0, l - 200), h);
+            g.fillRect(c.x + Math.min(200, r), c.y - h / 2, Math.max(0, r - 200), h);
+          }
+        }),
+        ...(art ? [art] : [make(900, (g, p) => pulse(g, c.x - 200, c.x + 200, c.y, 90 * (1 - p), 0, Math.min(1, p * 3), 6), 1)]),
+      ];
+    }
+    case 'toll':
+    case 'toll-tick': {
+      if (cue.left === undefined) return [];
+      const left = cue.left;
+      // What is left, one bar per tick: the one just spent breaks off and falls.
+      return [
+        {
+          ...make(900, (g, p, rnd) => {
+            const n = Math.min(left + 1, 10);
+            const step = 24;
+            const x0 = c.x - ((n - 1) * step) / 2;
+            const y = GROUND_Y - a.lift - a.h * 0.3;
+            g.globalAlpha = p > 0.8 ? (1 - p) / 0.2 : 1;
+            for (let i = 0; i < n; i++) {
+              const spent = i === n - 1;
+              const drop = spent ? 90 * p * p : 0;
+              if (spent && p > 0.7) continue;
+              const x = x0 + i * step + (spent ? (rnd() - 0.5) * 10 * p : 0);
+              g.fillStyle = INK;
+              g.fillRect(x - 9, y - 22 + drop, 18, 44);
+              g.fillStyle = spent ? PAPER : SULFUR;
+              g.fillRect(x - 5, y - 18 + drop, 10, 36);
+            }
+            g.globalAlpha = 1;
+          }),
+          slot: `toll-${cue.unitId}`,
+        },
+      ];
+    }
+    case 'stabilize':
+      return [
+        make(1150, (g, p, rnd) => {
+          // Charge, discharge at 0.34 s with the sound, then the monitor finds a beat.
+          const hit = 340 / 1150;
+          if (p < hit) {
+            const q = p / hit;
+            brackets(g, c.x + (rnd() - 0.5) * 8 * q, c.y, 150 - 80 * q, 30, SULFUR, 6);
+            return;
+          }
+          const q = (p - hit) / (1 - hit);
+          if (q < 0.55) {
+            streaks(g, c.x, c.y, q / 0.55, rnd, { n: 12, angle: 0, spread: 0.45, reach: 230, width: 7, drop: 0 });
+            streaks(g, c.x, c.y, q / 0.55, rnd, { n: 12, angle: Math.PI, spread: 0.45, reach: 230, width: 7, drop: 0 });
+          }
+          g.globalAlpha = q > 0.8 ? (1 - q) / 0.2 : 1;
+          pulse(g, c.x - 240, c.x + 10, c.y, 90, Math.max(0, q * 2 - 1), Math.min(1, q * 3), 7);
+          pulse(g, c.x + 10, c.x + 240, c.y, 70, Math.max(0, q * 2 - 1.2), Math.min(1, Math.max(0, q * 3 - 0.8)), 7);
+          g.globalAlpha = 1;
+        }),
+      ];
+    case 'furor':
+      return [
+        make(1000, (g, p, rnd) => {
+          // Every channel clips: the picture tears wider than the body, and the machine loses its lock.
+          tear(g, c.x, c.y + a.h * 0.1, a.h * 0.95, a.h * 1.05, p * 0.8, rnd, 26);
+          const r = rng(Math.floor(rnd() * 1e9) + Math.floor(p * 12) * 131);
+          if (p < 0.85) for (let i = 0; i < 3; i++) brackets(g, c.x + (r() - 0.5) * 150, c.y + (r() - 0.5) * 130, 40 + r() * 80, 20, i ? PAPER : SULFUR, 4);
+          streaks(g, c.x, c.y - a.h * 0.3, p, rnd, { n: 16, angle: -Math.PI / 2, spread: 1.4, reach: 220, width: 6, drop: 120 });
+        }),
+      ];
+    case 'death':
+      return [
+        make(1500, (g, p, rnd) => {
+          // The signal leaves from the feet up; one last line closes.
+          const gone = out(Math.min(1, p * 1.2));
+          tear(g, c.x, GROUND_Y - a.lift - a.h * (0.15 + 0.7 * gone), a.h * 0.6, a.h * 0.4, p * 0.7, rnd, 14);
+          pixels(g, c.x, GROUND_Y - a.lift - a.h * 0.45, p, rnd, { n: 46, angle: -Math.PI / 2, spread: 0.7, reach: 330, size: 14, colors: [INK, INK, STEEL, PAPER], drop: -60 });
+          if (p > 0.25) {
+            const w = 330 * (1 - out((p - 0.25) / 0.75));
+            g.fillStyle = INK;
+            g.fillRect(c.x - w - 4, c.y - 8, w * 2 + 8, 16);
+            g.fillStyle = SULFUR;
+            g.fillRect(c.x - w, c.y - 3, w * 2, 6);
+          }
+        }),
+      ];
     default:
       return [];
   }

@@ -79,6 +79,9 @@ export function voicesFor(cue: Cue): Voice[] {
     // The stands: one voice for a small gain, everybody when the arena is hot. `power` is the Clamor reached.
     case 'crowd-up':
       return power >= 0.75 && (cue.amount ?? 2) >= 2 ? [{ key: 'crowd.roar', gain: 0.5 + power * 0.4 }] : [{ key: 'crowd.up', gain: 0.35 + power * 0.8 }];
+    // The bell comes closer: louder and a little higher as the ticks run out.
+    case 'toll-tick':
+      return [{ key: 'toll', gain: 0.3 + power * 0.6, rate: 0.94 + power * 0.14 }];
     case 'crowd-down':
       return [{ key: 'crowd.down', gain: 0.45 + power * 0.5 }];
     default: {

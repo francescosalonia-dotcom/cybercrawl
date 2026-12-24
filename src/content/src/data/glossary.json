@@ -22,6 +22,7 @@
   { "id": "ready", "name": "Ready", "text": "Always in the first hand of a fight." },
   { "id": "strain", "name": "Strain", "text": "The player gains N Stress when the card is played." },
   { "id": "stress", "name": "Stress", "text": "0–100. Past the Resolve threshold a Resolve check fires. At 100 the unit snaps into Furor." },
+  { "id": "furor", "name": "Furor", "text": "For 3 turns the client plays alone: hits 50% harder, and 1 attack in 5 lands on an ally." },
   { "id": "draw", "name": "Draw", "text": "Draw cards from this unit's deck right away." },
   { "id": "overheat", "name": "Overheat", "text": "After use, a Glitch card goes to the discard pile." },
   { "id": "exhaust", "name": "Exhaust", "text": "Leaves the deck until the end of combat." },
