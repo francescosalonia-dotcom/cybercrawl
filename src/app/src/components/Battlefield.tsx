@@ -194,6 +194,8 @@ function UnitView({ u: now, x, compact }: { u: UnitVM; x: number; compact: boole
   const cut = useGame((s) => s.cuts[now.id]);
   const focus = useGame((s) => s.moment?.unitId === now.id);
   const furor = useGame((s) => s.combat.units[now.id]?.furor?.turnsLeft);
+  // A boss past his turning point stays lit (E6).
+  const unbound = useGame((s) => !!s.combat.units[now.id]?.phase || !!s.combat.units[now.id]?.alone);
   const flashed = useGame((s) => s.flash === now.id);
   const u: UnitVM = lag ? withLag(now, lag) : now;
   const setTarget = useGame((s) => s.setTarget);
@@ -236,6 +238,7 @@ function UnitView({ u: now, x, compact }: { u: UnitVM; x: number; compact: boole
     flashed ? 'unit--flash' : '',
     focus ? 'unit--focus' : '',
     furor && !down ? 'unit--furor' : '',
+    unbound && !down ? 'unit--unbound' : '',
   ].join(' ');
   const label = `${u.name}, ${u.hp} of ${u.maxHp} HP${u.block ? `, ${u.block} Block` : ''}${u.targetable ? ', valid target' : canInspect ? ', show hand' : ''}`;
   return (
@@ -374,6 +377,7 @@ export function Battlefield({ vm, background }: { vm: ViewModel; background?: st
   const compact = enemies.length > 2;
   const nonce = useGame((s) => s.shakeNonce);
   const moment = useGame((s) => s.moment);
+  const caption = useGame((s) => s.caption);
   // Where each figure stands, for the effect layer (stage px, ground line included).
   const anchors: Record<string, Anchor> = {};
   const place = (u: UnitVM, x: number) => {
@@ -401,6 +405,12 @@ export function Battlefield({ vm, background }: { vm: ViewModel; background?: st
         {/* Everything but the one it happens to steps back into the dark. */}
         {moment && !motion ? <div key={moment.n} className={`field__hush field__hush--${moment.kind}`} aria-hidden /> : null}
         {motion ? null : <FxCanvas anchors={anchors} />}
+        {caption ? (
+          <div key={caption.n} className={`boss-call ${caption.title === undefined ? 'boss-call--line' : ''}`} role="status">
+            {caption.title ? <b>{caption.title.toUpperCase()}</b> : null}
+            <span>{caption.text}</span>
+          </div>
+        ) : null}
       </div>
       {vm.forecastLabel ? (
         <div className="forecast-tag">

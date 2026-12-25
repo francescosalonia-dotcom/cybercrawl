@@ -165,6 +165,8 @@ const HUSH: Partial<Record<Cue['kind'], { gain: number; hz: number; hold: number
   flatline: { gain: 0.3, hz: 320, hold: 0.7, back: 0.9 },
   death: { gain: 0.08, hz: 200, hold: 1.3, back: 1.4 },
   stabilize: { gain: 0.35, hz: 500, hold: 0.32, back: 0.12 },
+  entrance: { gain: 0.3, hz: 600, hold: 1, back: 0.6 },
+  phase: { gain: 0.2, hz: 360, hold: 0.9, back: 0.3 },
   furor: { gain: 0.45, hz: 900, hold: 0.7, back: 0.5 },
   interrupt: { gain: 0.4, hz: 1200, hold: 0.12, back: 0.2 },
 };

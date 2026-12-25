@@ -140,6 +140,9 @@ export function App() {
   const settingsOpen = useSettings((s) => s.open);
   const playing = useGame((s) => s.playing);
   const cueMs = useGame((s) => s.cueMs);
+  // Once the field is on screen, whoever rules it walks in (E6).
+  const fightNo = useGame((s) => s.fightNo);
+  useEffect(() => useGame.getState().enter(), [fightNo]);
   const dispatch = useGame((s) => s.dispatch);
   const background = useGame((s) => s.background);
   const inspectId = useGame((s) => s.inspectUnitId);

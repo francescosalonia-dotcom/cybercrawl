@@ -6,9 +6,9 @@ import { BOTS } from '@aes/sim';
 import { describe, expect, it, vi } from 'vitest';
 import { lustrumOf, scoreFor } from '../src/app/src/audio/score';
 import { SOUND_KEYS, voicesFor } from '../src/app/src/audio/sounds';
-import { buildCues, CUE_CAP, CUE_CAP_MOMENT, CUE_CAP_REDUCED, CUED_EVENTS, SILENT_EVENTS, type Cue, type CueSheet } from '../src/app/src/fx/cues';
+import { buildCues, buildEntrance, CUE_CAP, CUE_CAP_MOMENT, CUE_CAP_REDUCED, CUED_EVENTS, SILENT_EVENTS, type Cue, type CueSheet } from '../src/app/src/fx/cues';
 import { FRAME_MS, marksFor, sheetKey, type Anchor } from '../src/app/src/fx/marks';
-import { ENEMY_FAMILY } from '../src/app/src/fx/styles';
+import { BOSSES, ENEMY_FAMILY } from '../src/app/src/fx/styles';
 import { ambienceFor, PLACES } from '../src/app/src/fx/places';
 import { drawPlace, tube } from '../src/app/src/fx/weather';
 import { DEFAULT_SETTINGS, readSettings } from '../src/app/src/game/settings';
@@ -40,6 +40,16 @@ describe('cue sheet (Phase 5, E0)', () => {
     expect(emitted.size).toBeGreaterThan(40);
     expect([...emitted].filter((t) => !CUED_EVENTS.has(t) && !SILENT_EVENTS.has(t))).toEqual([]);
     expect([...CUED_EVENTS].filter((t) => SILENT_EVENTS.has(t))).toEqual([]);
+  });
+
+  it('every boss has a signature, and only on moves that are his', () => {
+    const bosses = Object.values(catalog.enemies).filter((e) => e.boss);
+    expect(bosses.map((e) => e.id).sort()).toEqual(Object.keys(BOSSES).sort());
+    for (const e of bosses) {
+      const his = new Set([...e.pattern, ...(e.phases ?? []).flatMap((p) => p.pattern), ...(e.alone?.pattern ?? [])]);
+      expect(BOSSES[e.id]!.moves.filter((m) => !his.has(m)), e.id).toEqual([]);
+      expect(e.title, e.id).toBeTruthy();
+    }
   });
 
   it('every enemy strikes with a family of its own', () => {
@@ -167,6 +177,58 @@ describe('turning points (E3)', () => {
       expect(asked).toEqual([`fx.${kind}`]);
       expect(marks.map((m) => m.life)).toEqual([ms]);
     }
+  });
+});
+
+describe('bosses (E6)', () => {
+  const stage: Record<string, Anchor> = { a: { x: 400, h: 400, lift: 0, side: 'ally' }, b: { x: 1450, h: 420, lift: 0, side: 'enemy' } };
+  const bossFights = ['ludus-brutus', 'prefecture-lucan', 'senate-ahala', 'archive-ahala', 'palatine-galerian', 'deep-net-vettius'];
+
+  it('he walks in once, before anybody has moved, and nobody else does', () => {
+    for (const key of bossFights) {
+      const s = engine.start(catalog.encounters[key]!).state;
+      const cue = buildEntrance(catalog, s)?.cues[0];
+      expect(cue?.kind, key).toBe('entrance');
+      expect(BOSSES[s.units[cue!.unitId!]!.defId]?.id).toBe(cue!.boss);
+      expect(voicesFor(cue!).map((v) => v.key)).toEqual([`enter.${cue!.boss}`]);
+      expect(buildEntrance(catalog, { ...s, tick: 3 })).toBeUndefined();
+    }
+    expect(buildEntrance(catalog, engine.start(loadEncounter('vigiles-optio', catalog)).state)).toBeUndefined();
+  });
+
+  it('a change of phase brings its line, and the next blow waits for it', () => {
+    const phases = steps.flatMap(({ sheet }) => sheet.cues.filter((c) => c.kind === 'phase'));
+    expect(phases.length).toBeGreaterThan(0);
+    for (const c of phases) {
+      expect(c.boss).toBe('brutus');
+      expect(c.label).toContain('trident');
+      expect(voicesFor(c).map((v) => v.key)).toEqual(['phase', 'sign.brutus']);
+    }
+  });
+
+  it('every signature draws at any moment, and the sheet of REQ-090 takes its place', () => {
+    const bad: unknown[] = [];
+    let ink = 0;
+    const check = (v: unknown[]) => void (v.some((x) => typeof x === 'number' && !Number.isFinite(x)) && bad.push(v));
+    const g = new Proxy({} as Record<string, unknown>, { get: () => (...v: unknown[]) => (ink++, check(v)), set: (_o, _k, v) => (check([v]), true) }) as unknown as CanvasRenderingContext2D;
+    const sheet = { image: {} as CanvasImageSource, frame: 512 };
+    for (const boss of new Set(Object.values(BOSSES).map((b) => b.id)))
+      for (const kind of ['entrance', 'phase', 'act', 'rule'] as const) {
+        const cue: Cue = { at: 0, kind, unitId: 'b', boss };
+        const marks = marksFor(cue, stage, 0, 1);
+        expect(marks).toHaveLength(1);
+        const before = ink;
+        for (const p of [0, 0.2, 0.5, 0.9, 1]) marks[0]!.draw(g, p, () => 0.4);
+        expect(ink - before, boss).toBeGreaterThan(10);
+        // Nobody left standing on the other side: still no broken numbers.
+        for (const p of [0.1, 0.6]) marksFor(cue, { b: stage.b! }, 0, 1)[0]!.draw(g, p, () => 0.4);
+        const asked: string[] = [];
+        marksFor(cue, stage, 0, 1, (k) => (asked.push(k), sheet));
+        expect(asked).toEqual([`fx.boss.${boss}`]);
+      }
+    expect(bad).toEqual([]);
+    // A plain move leaves nothing.
+    expect(marksFor({ at: 0, kind: 'act', unitId: 'b' }, stage, 0, 1)).toEqual([]);
   });
 });
 

@@ -264,6 +264,8 @@ export interface EnemyDef {
   art?: string;
   /** Campaign L16: a boss (the crowd votes on it, UI shows its bar). */
   boss?: boolean;
+  /** What the caption says under a boss's name when it walks in (E6). */
+  title?: string;
   /** Campaign L16: below this share of max HP the enemy switches to a new pattern, starting from its first intent. */
   phases?: Array<{ belowPct: number; pattern: Id[]; line?: string }>;
   /** Honores M14: while another enemy stands, hits on this one deal this much less (%). Bleed and Corrupt do not care. */

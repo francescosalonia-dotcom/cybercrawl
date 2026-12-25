@@ -57,3 +57,18 @@ export const ENEMY_FAMILY: Record<string, Family> = {
   'emperor-galerian': 'blade',
   'numen-vettius': 'net',
 };
+
+export type BossId = 'brutus' | 'lucan' | 'ahala' | 'galerian' | 'vettius';
+
+/**
+ * Who has a signature (E6), by enemy id, and the moves that carry it: the ones that say who he is.
+ * Every boss needs a row, and every move must be his: tests/cues.test.ts fails otherwise.
+ */
+export const BOSSES: Record<string, { id: BossId; moves: readonly string[] }> = {
+  'brutus-kael': { id: 'brutus', moves: ['brutus.net-trident', 'brutus.call'] },
+  'prefect-lucan': { id: 'lucan', moves: ['lucan.sentence', 'lucan.roll-call', 'lucan.guard'] },
+  'senator-ahala': { id: 'ahala', moves: ['senator.filibuster', 'senator.veto', 'senator.lictors'] },
+  'senator-ahala-archive': { id: 'ahala', moves: ['senator.filibuster', 'senator.veto'] },
+  'emperor-galerian': { id: 'galerian', moves: ['emperor.edict', 'emperor.decimation', 'emperor.last-word'] },
+  'numen-vettius': { id: 'vettius', moves: ['numen.voice', 'numen.names', 'numen.family'] },
+};

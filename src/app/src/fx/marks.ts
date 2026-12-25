@@ -5,7 +5,7 @@
  * and the drawing steps aside. ART.md: one sulfur accent, no violet, no cyan; wounds are never red.
  */
 import type { Cue } from './cues';
-import type { Family } from './styles';
+import type { BossId, Family } from './styles';
 
 export interface Anchor {
   /** Ground point on the stage. */
@@ -453,6 +453,170 @@ function pulse(g: CanvasRenderingContext2D, x0: number, x1: number, y: number, h
   }
 }
 
+type Boss = { x: number; y: number; h: number; ground: number };
+const clamp = (v: number) => Math.min(1, Math.max(0, v));
+/** A line of ink with a light core, from share `k` 0 to 1. */
+function beam(g: CanvasRenderingContext2D, x0: number, y0: number, x1: number, y1: number, k: number, width: number, core: string) {
+  if (k <= 0) return;
+  bar(g, x0, y0, x1, y1, width + 8, 0, k, INK);
+  bar(g, x0, y0, x1, y1, width, 0, k, core);
+}
+
+/**
+ * The signature of a boss (E6): one sign each, small on his own moves, wide when he walks in or turns.
+ * `foes` are the feet of the crew. Code stand-ins for `fx.boss.*` (REQ-090).
+ */
+function bossMark(boss: BossId, g: CanvasRenderingContext2D, p: number, rnd: () => number, b: Boss, foes: readonly Point[], wide: boolean) {
+  const fade = p > 0.78 ? (1 - p) / 0.22 : 1;
+  const far = wide ? foes : foes.slice(0, 2);
+  const mid = foes.length ? foes.reduce((s, f) => s + f.x, 0) / foes.length : b.x - 700;
+  g.save();
+  g.globalAlpha = fade;
+  switch (boss) {
+    case 'brutus': {
+      // The weighted net: it leaves his shoulder, opens in the air and comes down on them.
+      const k = out(clamp(p * 1.5));
+      const cx = b.x - 60 + ((wide ? (mid + b.x) / 2 - 80 : mid) - b.x + 60) * k;
+      const cy = b.y - 60 - Math.sin(k * Math.PI) * 110 + k * 90;
+      const w = (wide ? 420 : 250) * (0.15 + 0.85 * k);
+      const h = w * 0.42;
+      const at = (i: number, j: number): [number, number] => {
+        const u = i / 4;
+        const v = j / 3;
+        const sag = (1 - u * u) * 34 * k + Math.sin(p * 14 + i * 1.7 + j) * 7;
+        return [cx + u * w * (1 - Math.abs(v) * 0.22), cy + v * h + sag];
+      };
+      for (const [lw, col] of [[8, INK], [2.5, PAPER]] as const) {
+        g.beginPath();
+        for (let i = -4; i <= 4; i++) for (let j = -3; j <= 3; j++) {
+          if ((i + j) % 2) continue;
+          for (const [di, dj] of [[1, 1], [1, -1]] as const) if (i + di <= 4 && Math.abs(j + dj) <= 3) {
+            g.moveTo(...at(i, j));
+            g.lineTo(...at(i + di, j + dj));
+          }
+        }
+        g.lineWidth = lw;
+        g.strokeStyle = col;
+        g.stroke();
+      }
+      for (let i = -4; i <= 4; i++) for (const j of Math.abs(i) === 4 ? [-2, 0, 2] : i % 2 ? [-3, 3] : []) {
+        const [x, y] = at(i, j);
+        hexPath(g, x, y, 12);
+        g.fillStyle = INK;
+        g.fill();
+        hexPath(g, x, y, 7);
+        g.fillStyle = SULFUR;
+        g.fill();
+      }
+      break;
+    }
+    case 'lucan': {
+      // The rod strikes the floor; a ruled line runs from it to each of them, and closes on a tick.
+      if (p < 0.3) streaks(g, b.x - 90, b.ground, p / 0.3, rnd, { n: 10, angle: -Math.PI / 2, spread: 1.3, reach: 130, width: 6 });
+      const lines = wide ? 4 : 1;
+      const end = Math.min(...foes.map((f) => f.x), b.x - 300) - 90;
+      for (let i = 0; i < lines; i++) {
+        const k = out(clamp(p * 2.4 - i * 0.22));
+        beam(g, b.x - 90, b.ground - i * 74, end, b.ground - i * 74, k, i ? 2 : 5, i ? PAPER : SULFUR);
+      }
+      far.forEach((f, i) => {
+        const q = clamp(p * 4 - 1.2 - i * 0.3);
+        beam(g, f.x + 66, b.ground - (wide ? 250 : 150), f.x + 66, b.ground, q, 9, SULFUR);
+      });
+      break;
+    }
+    case 'ahala': {
+      // Motions on paper: sheets drop out of the air and each one takes the seal.
+      const n = wide ? 6 : 3;
+      for (let i = 0; i < n; i++) {
+        const q = clamp(p * 2.6 - i * 0.2);
+        if (q <= 0) continue;
+        const f = foes[i % Math.max(1, foes.length)] ?? { x: b.x - 500, y: b.ground };
+        const x = wide ? b.x - 210 - i * 165 + (rnd() - 0.5) * 40 : f.x + (rnd() - 0.5) * 40;
+        const y = b.y + (rnd() - 0.5) * 110 - 170 * (1 - out(q));
+        const s = wide ? 62 : 50;
+        g.save();
+        g.translate(x, y);
+        g.rotate((rnd() - 0.5) * 0.5 + (1 - q) * 0.7);
+        g.fillStyle = INK;
+        g.fillRect(-s * 0.72 - 4, -s - 4, s * 1.44 + 8, s * 2 + 8);
+        g.fillStyle = PAPER;
+        g.fillRect(-s * 0.72, -s, s * 1.44, s * 2);
+        g.fillStyle = STEEL;
+        for (let r = 0; r < 5; r++) g.fillRect(-s * 0.52, -s * 0.76 + r * s * 0.2, s * (0.6 + rnd() * 0.42), 4);
+        if (q > 0.72) {
+          // The stamp comes down bigger than it stays.
+          const z = 1 + 1.1 * (1 - clamp((q - 0.72) / 0.2));
+          hexPath(g, s * 0.16, s * 0.5, s * 0.42 * z, 0.3);
+          g.fillStyle = INK;
+          g.fill();
+          hexPath(g, s * 0.16, s * 0.5, s * 0.33 * z, 0.3);
+          g.fillStyle = SULFUR;
+          g.fill();
+          hexPath(g, s * 0.16, s * 0.5, s * 0.14 * z, 0.3);
+          g.fillStyle = INK;
+          g.fill();
+        }
+        g.restore();
+      }
+      break;
+    }
+    case 'galerian': {
+      // A rank of pila plants itself, one after the other, from him to them.
+      const n = wide ? 9 : 5;
+      const x1 = wide ? 60 : mid - 200;
+      for (let i = 0; i < n; i++) {
+        const q = clamp(p * 3.2 - i * 0.17);
+        if (q <= 0) continue;
+        const x = b.x - 150 + ((x1 - b.x + 150) * i) / (n - 1);
+        const len = wide ? 300 : 210;
+        const foot = b.ground + 6 - 330 * (1 - q * q);
+        const shiver = q >= 1 ? Math.sin(p * 90 + i) * 4 * (1 - p) : 0;
+        beam(g, x, foot, x + 26 + shiver, foot - len, 1, 6, STEEL);
+        poly(g, [[x + 26 + shiver - 9, foot - len], [x + 29 + shiver, foot - len - 46], [x + 26 + shiver + 11, foot - len]], SULFUR, INK);
+        if (q >= 1 && p < 0.7) pixels(g, x, b.ground, clamp(p * 2 - i * 0.1), rnd, { n: 4, angle: -Math.PI / 2, spread: 1.2, reach: 70, size: 9, colors: [INK, STEEL], drop: 60 });
+      }
+      break;
+    }
+    case 'vettius': {
+      // Memory cable looks for the family along the floor; where it arrives, a wax face opens its eyes.
+      const goal = wide ? foes : far;
+      goal.forEach((f, i) => {
+        const y = b.ground + 6 - i * 11;
+        const top = b.y + 34 - i * 14;
+        const way = [{ x: b.x - 40, y: b.ground }, { x: b.x - 150 - i * 40, y }, { x: f.x + 74, y }, { x: f.x + 74, y: top }];
+        const k = out(clamp(p * 2 - i * 0.12));
+        route(g, way, 0, k, 6);
+        const q = clamp((k - 0.82) / 0.18);
+        if (q > 0) face(g, f.x + 74, top, 34 * q, p > 0.42 ? 1 : 0);
+      });
+      if (wide) for (let i = 0; i < 6; i++) {
+        const q = clamp(p * 2.4 - i * 0.2);
+        // Three on each side: his own face stays clear.
+        const a = -Math.PI * (i < 3 ? 0.31 - i * 0.16 : 0.69 + (i - 3) * 0.16);
+        if (q > 0) face(g, b.x + Math.cos(a) * 210 * out(q), b.y + 20 + Math.sin(a) * 140 * out(q), 30 * q, q >= 1 ? 1 : 0);
+      }
+      break;
+    }
+  }
+  g.restore();
+}
+
+/** A wax ancestor mask: shut, or awake. */
+function face(g: CanvasRenderingContext2D, x: number, y: number, r: number, awake: number) {
+  const shape = (s: number): Array<[number, number]> => [[x - r * 0.7 * s, y - r * 0.9 * s], [x + r * 0.7 * s, y - r * 0.9 * s], [x + r * 0.78 * s, y + r * 0.1 * s], [x + r * 0.36 * s, y + r * 1.15 * s], [x - r * 0.36 * s, y + r * 1.15 * s], [x - r * 0.78 * s, y + r * 0.1 * s]];
+  poly(g, shape(1.16), INK);
+  poly(g, shape(1), PAPER);
+  g.fillStyle = INK;
+  const h = awake ? r * 0.3 : r * 0.1;
+  for (const s of [-1, 1]) g.fillRect(x + s * r * 0.34 - r * 0.22, y - r * 0.2 - h / 2, r * 0.44, h);
+  g.fillRect(x - r * 0.05, y - r * 0.05, r * 0.1, r * 0.45);
+  g.fillRect(x - r * 0.24, y + r * 0.66, r * 0.48, r * 0.09);
+  if (!awake) return;
+  g.fillStyle = SULFUR;
+  for (const s of [-1, 1]) g.fillRect(x + s * r * 0.34 - r * 0.08, y - r * 0.2 - r * 0.08, r * 0.16, r * 0.16);
+}
+
 /** A sheet of the art: eight square frames in a row, drawn for something moving right. */
 export interface Sheet {
   image: CanvasImageSource;
@@ -510,7 +674,21 @@ export function marksFor(cue: Cue, anchors: Record<string, Anchor>, now: number,
       n,
     );
   };
+  const signature = (ms: number, wide: boolean, width: number): Mark[] => {
+    const boss = cue.boss;
+    if (!boss) return [];
+    const art = official(`fx.boss.${boss}`, width, 1, 0, c, ms);
+    if (art) return [art];
+    const foes = Object.values(anchors).filter((f) => f.side !== a.side).map((f) => ({ x: f.x, y: GROUND_Y }));
+    return [make(ms, (g, p, rnd) => bossMark(boss, g, p, rnd, { ...c, h: a.h, ground: GROUND_Y }, foes, wide))];
+  };
   switch (cue.kind) {
+    case 'act':
+    case 'rule':
+      return signature(700, false, 460);
+    case 'entrance':
+    case 'phase':
+      return signature(1500, true, 700);
     case 'hit': {
       const marks: Mark[] = [];
       if (cue.amount) {

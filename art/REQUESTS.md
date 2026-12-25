@@ -92,6 +92,8 @@ Stati: `proposed` (design non ancora approvato: **non lavorarla**) → `open` �
 | REQ-086 | `fx.stabilize`, `fx.furor`, `fx.death` | `effects/<nome>.png` | I tre momenti più gravi di un cliente: rianimazione, cyberpsicosi, morte definitiva. Ora li disegna il codice con forme semplici. | P1 | open | Claude, 2026-12-24 |
 | REQ-087 | `gladiator`, `augur`, `medicus`: `.attack`, `.hit`, `.down` | `characters/<classe>-<posa>.png` | Nove pose della squadra iniziale. Ora i clienti usano solo l'idle, e chi è a terra è la figura in piedi inclinata. | P1 (`down` per prime) | open | Claude, 2026-12-24 |
 | REQ-088 | `mimus`, `faber`, `speculator`: `.attack`, `.hit`, `.down` | `characters/<classe>-<posa>.png` | Le stesse tre pose per le classi che si sbloccano. | P2 | open | Claude, 2026-12-24 |
+| REQ-089 | `brutus`, `lucan`, `senator`, `emperor`, `numen`: `.attack`, `.hit`, `.down` | `characters/<boss>-<posa>.png` | Quindici pose dei cinque boss. Ora i boss usano solo l'idle, anche quando entrano, colpiscono e cadono. | P1 (`attack` per prime) | open | Claude, 2026-12-25 |
+| REQ-090 | `fx.boss.brutus`, `fx.boss.lucan`, `fx.boss.ahala`, `fx.boss.galerian`, `fx.boss.vettius` | `effects/boss-<nome>.png` | La firma di ogni boss: si vede quando entra, quando cambia fase e sulle mosse che sono solo sue. Ora la disegna il codice con forme semplici. | P2 | open | Claude, 2026-12-25 |
 
 ### Dettagli
 
@@ -277,6 +279,22 @@ Stati: `proposed` (design non ancora approvato: **non lavorarla**) → `open` �
 - **`down`** (resta finché il cliente è in Flatline, e dopo la morte): a terra, crollato su un fianco, impianti spenti, nessun giallo acceso. **Non è un cadavere:** un alleato può ancora rialzarlo. Corpo nella parte bassa della tela, largo al massimo 900 px, perché accanto ci sono gli altri due.
 - **Pivot:** punto d'appoggio dei piedi nell'idle; per `down` il centro del corpo, sulla linea di terra.
 - **Consegna:** voci `"<classe>.attack"`, `"<classe>.hit"`, `"<classe>.down"` in un `art/*.runtime.json` con `src`, `width`, `height`, `pivot`, `facing: "right"`. Il gioco le usa appena arrivano, una alla volta. Ordine: `gladiator.down`, `augur.down`, `medicus.down`, poi `attack` e `hit` degli stessi tre, poi REQ-088.
+
+**REQ-089 · pose dei boss.** Stesse regole delle pose dei nemici di REQ-028 e di REQ-087, con queste differenze:
+
+- **Formato:** PNG-32 con alpha, **stessa tela e stessa scala dell'idle del boss**, stesso volto, stesse vesti. Rivolti a **sinistra**. Niente ombra a terra, niente effetti: li aggiunge il gioco.
+- **`attack`** resta 0,7 s sulle sue mosse e anche sul **cambio di fase**, a metà dei PS, mentre la figura avanza e il campo si scurisce: deve reggere da sola, in silhouette. Brutus: tridente alzato, rete che si apre dalla spalla. Lucan: verga di ferro calata a terra, registro chiuso nell'altra mano. Ahala: due dita alzate, manica che si apre sui sigilli. Galerian: la vecchia spada finalmente in alto, mantello indietro. Vettius: il volto davanti smette di sorridere, le maschere dietro si voltano tutte, i cavi si alzano dal pavimento.
+- **`hit`** (0,7 s): colpito da sinistra, busto indietro verso destra. Sono boss: accusano, non barcollano.
+- **`down`** (fino a fine scontro): Brutus in ginocchio sul tridente spezzato; Lucan a terra con il registro aperto; Ahala seduto, piccolo, la toga più grande di lui; Galerian appoggiato alla spada, testa bassa; Vettius un mucchio di toghe, maschere vuote e cavi spenti. Nessun giallo acceso, niente sangue rosso.
+- **Consegna:** voci `"brutus.attack"`, `"brutus.hit"`, `"brutus.down"` (poi `lucan`, `senator`, `emperor`, `numen`) in un `art/*.runtime.json` con `src`, `width`, `height`, `pivot`, `facing: "left"`. Il gioco le usa appena arrivano, una alla volta.
+
+**REQ-090 · firme dei boss.** Stesso formato, linguaggio, resa e palette di REQ-083 (strisce 4096×512, 8 fotogrammi, PNG-32 con alpha), con queste differenze:
+
+- **Centrate sul petto del boss e più grandi di lui:** circa 700 px per 1,5 s quando entra o cambia fase, su campo scurito; circa 460 px per 0,7 s sulle sue mosse, a campo chiaro. Lascia aperto il centro: il boss deve restare visibile. Non si specchiano; il gruppo del giocatore sta a **sinistra**.
+- **Ritmo:** 1–2 nasce da lui, 3–5 piena apertura, 6–7 si consuma, 8 vuoto.
+- **Soggetti:** nel campo `subject` del manifest. Brutus la rete piombata, Lucan la verga e le righe del registro, Ahala i fogli con il sigillo, Galerian i pila piantati in fila, Vettius i cavi della memoria e le maschere di cera. Riferimento di ritmo, non di qualità: `docs/reference/fx-boss-segnaposto.jpg`.
+- **Nessun testo leggibile**, niente ologrammi, niente teschi.
+- **Consegna:** voci con chiave uguale a quella del manifest (`"fx.boss.brutus"`) in un `art/*.runtime.json`, anche una alla volta.
 
 **Allineamento consegne precedenti · 2026-12-20.** Gli stati di REQ-001–007 e REQ-015–017 riflettono le consegne della [PR #17](https://github.com/francescosalonia-dotcom/cybercrawl/pull/17), ancora separata da questo branch di campagna. REQ-001–005 sono `verified` su indicazione di Francesco; le altre consegne sono `delivered`. I relativi file e le note di integrazione sono nel branch `art/p1-reinforcements-cards`.
 **Consegna REQ-018 e REQ-022 · 2026-12-20 · branch `art/campaign-seals-damnatio`.** Cinque sigilli patroni PNG RGBA 256×256 e fondale Damnatio Memoriae WebP 3840×1600 esportati e registrati in `art/campaign-seals.runtime.json`. Prompt e provenienza: `art/campaign-seals-production.json`; controlli: `art/campaign-seals-validation.json`; anteprima su fondi chiaro/scuro e a 96 px: `art/campaign-seals-review.png`. Fondale ricampionato dalla generazione nativa 1942×809. Stato `delivered`, verifica in gioco ancora da assegnare. REQ-024 e REQ-025 restano le prossime P2 aperte.
