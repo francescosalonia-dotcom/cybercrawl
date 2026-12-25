@@ -3,7 +3,7 @@ import type { CombatAction, CombatState, GameEvent } from '@aes/engine';
 import { create } from 'zustand';
 import { encounterFor, engine } from './engine';
 import { emitCue } from '../fx/bus';
-import { buildCues, type Cue } from '../fx/cues';
+import { buildCues, buildEntrance, type Cue } from '../fx/cues';
 import { playCue, playUi } from '../audio/play';
 import { logLine, selectionAction, type Selection } from './present';
 import { useSettings } from './settings';
@@ -15,7 +15,8 @@ export interface FxItem {
   kind: 'damage' | 'heal' | 'block' | 'stress' | 'status' | 'tempo' | 'moment' | 'call' | 'toll';
 }
 
-export type MomentKind = 'flatline' | 'death' | 'stabilize' | 'furor';
+export type MomentKind = 'flatline' | 'death' | 'stabilize' | 'furor' | 'entrance' | 'phase';
+const MOMENTS: ReadonlySet<string> = new Set<MomentKind>(['flatline', 'death', 'stabilize', 'furor', 'entrance', 'phase']);
 
 interface Store {
   /** sandbox = Gate 1 combat bench (?encounter=); run = a node of the current munus. */
@@ -34,13 +35,17 @@ interface Store {
   /** Short-lived sprite poses: the enemy that just acted, the unit that just took damage. */
   poses: Record<string, 'attack' | 'hit'>;
   /** Moves drawn on the figure: closing in, reeling, bracing. `n` restarts the animation. */
-  moves: Record<string, { kind: 'strike' | 'shoot' | 'cast' | 'reel' | 'brace' | 'fall' | 'rise' | 'snap'; power: number; n: number }>;
+  moves: Record<string, { kind: 'strike' | 'shoot' | 'cast' | 'reel' | 'brace' | 'fall' | 'rise' | 'snap' | 'arrive' | 'surge'; power: number; n: number }>;
   /** Timeline entries pushed back or pulled forward by the last action. */
   nudges: Record<string, 'later' | 'sooner'>;
   /** Heavy moves just interrupted: the label on the badge is cut in two. */
   cuts: Record<string, { label: string; n: number }>;
   /** The whole field answers a turning point; whoever it is about stays in the light (E3). */
   moment?: { kind: MomentKind; unitId: string; n: number };
+  /** Name of a boss, or the line of his change of phase (E6). It outlives the moment: there is something to read. */
+  caption?: { title?: string; text: string; n: number };
+  /** One more for every fight shown: a boss walks in once per fight. */
+  fightNo: number;
   /** Struck this instant: the figure flashes for one frame. */
   flash?: string;
   lag: Record<string, Lag>;
@@ -56,6 +61,8 @@ interface Store {
   start(key?: EncounterKey, seed?: number): void;
   /** Show a combat that the run layer started (engine reduceGame → enterNode). */
   loadRun(state: CombatState, background?: string): void;
+  /** The boss of this fight, if any, walks in. */
+  enter(): void;
   dispatch(action: CombatAction): boolean;
   selectCard(cardId: string, reactionBy?: string): void;
   setTarget(unitId: string): void;
@@ -133,7 +140,9 @@ function popOf(c: Cue): Omit<FxItem, 'id'> | undefined {
 }
 
 /** How long the field holds each turning point (the animations in app.css last as long). */
-const MOMENT_MS: Record<MomentKind, number> = { flatline: 1250, death: 1600, stabilize: 1000, furor: 1000 };
+const MOMENT_MS: Record<MomentKind, number> = { flatline: 1250, death: 1600, stabilize: 1000, furor: 1000, entrance: 1500, phase: 1500 };
+/** Time to read a caption, on screen while the fight goes on. */
+const CAPTION_MS = { entrance: 2600, phase: 4200 };
 
 /** How long a figure keeps moving after a cue. */
 const MOVE_MS = 700;
@@ -185,6 +194,7 @@ export const useGame = create<Store>((set, get) => ({
   log: boot.events.map((e) => logLine(engine.catalog, boot.state, e)).filter((t): t is string => !!t).map((text) => ({ id: ++serial, text, tick: 0 })),
   fx: [],
   shakeNonce: 0,
+  fightNo: 0,
   glitchUnits: [],
   ...STILL,
   selection: {},
@@ -200,6 +210,8 @@ export const useGame = create<Store>((set, get) => ({
       fx: [],
       glitchUnits: [],
       ...STILL,
+      caption: undefined,
+      fightNo: get().fightNo + 1,
       log: [],
     });
   },
@@ -219,8 +231,25 @@ export const useGame = create<Store>((set, get) => ({
       fx: [],
       glitchUnits: [],
       ...STILL,
+      caption: undefined,
+      fightNo: get().fightNo + 1,
       log: events.map((e) => logLine(engine.catalog, state, e)).filter((t): t is string => !!t).map((text) => ({ id: ++serial, text, tick: 0 })),
     });
+  },
+
+  enter() {
+    const sheet = buildEntrance(engine.catalog, get().combat);
+    if (!sheet) return;
+    stopCues();
+    const ms = useSettings.getState().reducedMotion ? 0 : sheet.duration;
+    set({ playing: true, cueMs: ms });
+    show(sheet.cues, false);
+    timers.push(
+      setTimeout(() => {
+        timers = [];
+        set({ playing: false, moves: {} });
+      }, ms),
+    );
   },
 
   dispatch(action) {
@@ -352,6 +381,7 @@ function show(cues: Cue[], silent: boolean) {
   const nudges = { ...st.nudges };
   const cuts = { ...st.cuts };
   let moment: Store['moment'];
+  let caption: Store['caption'];
   const glitch = new Set(st.glitchUnits);
   let shake = 0;
   let flash: string | undefined;
@@ -369,7 +399,11 @@ function show(cues: Cue[], silent: boolean) {
       };
     }
     if (id && (c.kind === 'stress' || c.kind === 'flatline' || c.kind === 'furor')) glitch.add(id);
-    if (id && c.kind === 'act') poses[id] = 'attack';
+    if (id && (c.kind === 'act' || c.kind === 'phase')) poses[id] = 'attack';
+    // Words are for everybody: they stay with reduced motion, and when the player moves on.
+    if (id && c.kind === 'entrance') caption = { title: st.combat.units[id]?.name ?? '', text: c.label ?? '', n: ++serial };
+    if (c.kind === 'phase' && c.label) caption = { text: c.label, n: ++serial };
+    if (c.kind === 'entrance' || c.kind === 'phase') shake = Math.max(shake, c.kind === 'phase' ? 0.8 : 0.35);
     if (id && c.kind === 'hit' && c.amount) {
       poses[id] = 'hit';
       shake = Math.max(shake, c.power ?? 0);
@@ -379,6 +413,8 @@ function show(cues: Cue[], silent: boolean) {
       if (c.kind === 'hit') moves[id] = { kind: c.amount ? 'reel' : 'brace', power: c.power ?? 0.5, n: ++serial };
       if (c.kind === 'flatline') moves[id] = { kind: 'fall', power: 1, n: ++serial };
       if (c.kind === 'stabilize') moves[id] = { kind: 'rise', power: 1, n: ++serial };
+      if (c.kind === 'entrance') moves[id] = { kind: 'arrive', power: 1, n: ++serial };
+      if (c.kind === 'phase') moves[id] = { kind: 'surge', power: 1, n: ++serial };
       if (c.kind === 'furor') moves[id] = { kind: 'snap', power: 1, n: ++serial };
       if (c.kind === 'interrupt') {
         if (c.label) cuts[id] = { label: c.label, n: ++serial };
@@ -386,7 +422,7 @@ function show(cues: Cue[], silent: boolean) {
         moves[id] = { kind: 'reel', power: 0.8, n: ++serial };
       }
       // Two at once: the graver one holds the field.
-      if (c.kind === 'death' || c.kind === 'flatline' || c.kind === 'stabilize' || c.kind === 'furor') if (moment?.kind !== 'death') moment = { kind: c.kind, unitId: id, n: ++serial };
+      if (MOMENTS.has(c.kind) && moment?.kind !== 'death') moment = { kind: c.kind as MomentKind, unitId: id, n: ++serial };
       if (c.kind === 'delay') nudges[id] = 'later';
       if (c.kind === 'accelerate') nudges[id] = 'sooner';
       if (c.kind === 'hit' && c.amount && flashes && performance.now() - lastFlash >= FLASH_GAP_MS) flash = id;
@@ -399,6 +435,10 @@ function show(cues: Cue[], silent: boolean) {
   if (moment) {
     const { n, kind } = moment;
     setTimeout(() => useGame.getState().moment?.n === n && useGame.setState({ moment: undefined }), MOMENT_MS[kind]);
+  }
+  if (caption) {
+    const { n, title } = caption;
+    setTimeout(() => useGame.getState().caption?.n === n && useGame.setState({ caption: undefined }), title === undefined ? CAPTION_MS.phase : CAPTION_MS.entrance);
   }
   if (flash) {
     lastFlash = performance.now();
@@ -414,6 +454,7 @@ function show(cues: Cue[], silent: boolean) {
     nudges,
     cuts,
     ...(moment ? { moment } : {}),
+    ...(caption ? { caption } : {}),
     glitchUnits: [...glitch],
     ...(flash ? { flash } : {}),
     ...(amount > 0 ? { shake: amount, shakeNonce: st.shakeNonce + 1 } : {}),

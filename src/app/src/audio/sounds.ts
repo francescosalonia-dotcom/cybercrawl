@@ -3,7 +3,7 @@
  * files are in public/assets/audio, the playing is in play.ts.
  */
 import type { Cue } from '../fx/cues';
-import type { Family } from '../fx/styles';
+import type { BossId, Family } from '../fx/styles';
 
 export interface Voice {
   key: string;
@@ -18,6 +18,8 @@ export interface Voice {
 /** The rest help whoever has them (and a Stance carries no status name). */
 const BAD_STATUS: ReadonlySet<string> = new Set(['bleed', 'corrupt', 'weak', 'exposed', 'challenged']);
 const FAMILIES: readonly Family[] = ['blade', 'net', 'med', 'crowd', 'forge', 'shadow', 'blunt', 'shot', 'plain'];
+
+const BOSS_IDS: readonly BossId[] = ['brutus', 'lucan', 'ahala', 'galerian', 'vettius'];
 
 const ONE: Partial<Record<Cue['kind'], Voice>> = {
   drip: { key: 'drip', gain: 0.9 },
@@ -42,10 +44,8 @@ const ONE: Partial<Record<Cue['kind'], Voice>> = {
   'program-end': { key: 'program-end', gain: 0.7 },
   glitch: { key: 'glitch', gain: 0.8 },
   summon: { key: 'summon', gain: 0.9 },
-  phase: { key: 'phase', gain: 1 },
   deploy: { key: 'deploy', gain: 0.9 },
   destroy: { key: 'destroy', gain: 1 },
-  rule: { key: 'rule', gain: 1 },
   loot: { key: 'loot', gain: 0.9 },
   item: { key: 'item', gain: 0.9 },
   alarm: { key: 'alarm', gain: 0.9 },
@@ -56,12 +56,21 @@ const ONE: Partial<Record<Cue['kind'], Voice>> = {
   defeat: { key: 'defeat', gain: 1 },
 };
 
+const sign = (cue: Cue, gain: number, more: Partial<Voice> = {}): Voice[] => (cue.boss ? [{ key: `sign.${cue.boss}`, gain, ...more }] : []);
+
 export function voicesFor(cue: Cue): Voice[] {
   const power = cue.power ?? 0.5;
   const family = cue.family ?? 'plain';
   switch (cue.kind) {
     case 'act':
-      return [{ key: `cast.${family}`, gain: cue.heavy ? 1.1 : 0.8, ...(cue.heavy ? { rate: 0.85 } : {}) }];
+      return [{ key: `cast.${family}`, gain: cue.heavy ? 1.1 : 0.8, ...(cue.heavy ? { rate: 0.85 } : {}) }, ...sign(cue, 0.9)];
+    // Bosses (E6): the long call when he walks in, the short one on the moves that are his alone.
+    case 'entrance':
+      return cue.boss ? [{ key: `enter.${cue.boss}`, gain: 1 }] : [];
+    case 'phase':
+      return [{ key: 'phase', gain: 1 }, ...sign(cue, 1, { delay: 0.5, rate: 0.84 })];
+    case 'rule':
+      return [{ key: 'rule', gain: 1 }, ...sign(cue, 0.7, { delay: 0.12 })];
     case 'hit': {
       // Fully blocked: only the wall answers. Partly: the wall, then the blow behind it.
       const wall: Voice[] = cue.blocked ? [{ key: 'block.hit', gain: 0.7 + power * 0.4 }] : [];
@@ -99,6 +108,9 @@ export const SOUND_KEYS: ReadonlySet<string> = new Set([
   ...FAMILIES.flatMap((f) => [`cast.${f}`, `hit.${f}`]),
   ...Object.values(ONE).map((v) => v.key),
   ...UI_SOUNDS.map((u) => `ui.${u}`),
+  ...BOSS_IDS.flatMap((b) => [`enter.${b}`, `sign.${b}`]),
+  'phase',
+  'rule',
   'impact.light',
   'impact.heavy',
   'block.hit',

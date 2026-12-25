@@ -1893,6 +1893,121 @@
    "notes": "REQ-086. 1 s in all. Drawn in code until the art delivers (src/app/src/fx/marks.ts)."
   },
   {
+   "key": "fx.boss.brutus",
+   "file": "effects/boss-brutus.png",
+   "group": "Effect",
+   "subject": "The weighted arena net of Brutus Kael thrown open: rope mesh with metal weights and sulfur-lit knots, leaves his shoulder, spreads, falls away to the left",
+   "size": [
+    4096,
+    512
+   ],
+   "ratio": "8 frames of 512×512",
+   "format": "PNG-32 sprite sheet",
+   "alpha": true,
+   "orientation": "— (never mirrored)",
+   "anchor": "centre of frame on the boss's chest",
+   "states": [
+    "animated"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "code",
+   "placeholder": null,
+   "notes": "REQ-090. 1.5 s at 700 px when he walks in or changes phase, 0.7 s at 460 px on his own moves. Drawn in code until the art delivers (src/app/src/fx/marks.ts)."
+  },
+  {
+   "key": "fx.boss.lucan",
+   "file": "effects/boss-lucan.png",
+   "group": "Effect",
+   "subject": "The order of Prefect Lucan: the iron rod strikes the floor, ruled lines like a ledger run out to the left from the point of impact, one closes with a sulfur tick",
+   "size": [
+    4096,
+    512
+   ],
+   "ratio": "8 frames of 512×512",
+   "format": "PNG-32 sprite sheet",
+   "alpha": true,
+   "orientation": "— (never mirrored)",
+   "anchor": "centre of frame on the boss's chest",
+   "states": [
+    "animated"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "code",
+   "placeholder": null,
+   "notes": "REQ-090. 1.5 s at 700 px when he walks in or changes phase, 0.7 s at 460 px on his own moves. Drawn in code until the art delivers (src/app/src/fx/marks.ts)."
+  },
+  {
+   "key": "fx.boss.ahala",
+   "file": "effects/boss-ahala.png",
+   "group": "Effect",
+   "subject": "The motions of Senator Ahala: sheets of paper and data-tabs fall around him, each struck by a heavy hexagonal seal in sulfur. No readable text",
+   "size": [
+    4096,
+    512
+   ],
+   "ratio": "8 frames of 512×512",
+   "format": "PNG-32 sprite sheet",
+   "alpha": true,
+   "orientation": "— (never mirrored)",
+   "anchor": "centre of frame on the boss's chest",
+   "states": [
+    "animated"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "code",
+   "placeholder": null,
+   "notes": "REQ-090. 1.5 s at 700 px when he walks in or changes phase, 0.7 s at 460 px on his own moves. Drawn in code until the art delivers (src/app/src/fx/marks.ts)."
+  },
+  {
+   "key": "fx.boss.galerian",
+   "file": "effects/boss-galerian.png",
+   "group": "Effect",
+   "subject": "The guard of Emperor Galerian: a rank of pila drives into the floor one after the other on both sides of him, sulfur-lit points, dust",
+   "size": [
+    4096,
+    512
+   ],
+   "ratio": "8 frames of 512×512",
+   "format": "PNG-32 sprite sheet",
+   "alpha": true,
+   "orientation": "— (never mirrored)",
+   "anchor": "centre of frame on the boss's chest",
+   "states": [
+    "animated"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "code",
+   "placeholder": null,
+   "notes": "REQ-090. 1.5 s at 700 px when he walks in or changes phase, 0.7 s at 460 px on his own moves. Drawn in code until the art delivers (src/app/src/fx/marks.ts)."
+  },
+  {
+   "key": "fx.boss.vettius",
+   "file": "effects/boss-vettius.png",
+   "group": "Effect",
+   "subject": "The family of the Numen: bundled memory cable uncoils from the floor around him and pale wax ancestor masks surface along it, their eyes light up sulfur. Kind and wrong, no skulls",
+   "size": [
+    4096,
+    512
+   ],
+   "ratio": "8 frames of 512×512",
+   "format": "PNG-32 sprite sheet",
+   "alpha": true,
+   "orientation": "— (never mirrored)",
+   "anchor": "centre of frame on the boss's chest",
+   "states": [
+    "animated"
+   ],
+   "variants": [],
+   "priority": "P2",
+   "status": "code",
+   "placeholder": null,
+   "notes": "REQ-090. 1.5 s at 700 px when he walks in or changes phase, 0.7 s at 460 px on his own moves. Drawn in code until the art delivers (src/app/src/fx/marks.ts)."
+  },
+  {
    "key": "fx.death",
    "file": "effects/death.png",
    "group": "Effect",

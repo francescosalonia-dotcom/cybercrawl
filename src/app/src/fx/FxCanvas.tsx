@@ -20,7 +20,7 @@ function sheetFor(key: string): Sheet | undefined {
   return image.complete && image.naturalHeight ? { image, frame: image.naturalHeight } : undefined;
 }
 /** Every effect the art may replace: asked for when the fight opens, so the first blow finds them. */
-const FX_KEYS = ['blade', 'net', 'med', 'crowd', 'forge', 'shadow', 'blunt', 'shot'].map((f) => `fx.hit.${f}`).concat('fx.impact', 'fx.sync', 'fx.interrupt', 'fx.flatline', 'fx.stabilize', 'fx.furor', 'fx.death', 'fx.block-hit', 'fx.block-gain', 'fx.heal', 'fx.kill', 'fx.destroy');
+const FX_KEYS = ['blade', 'net', 'med', 'crowd', 'forge', 'shadow', 'blunt', 'shot'].map((f) => `fx.hit.${f}`).concat('fx.impact', 'fx.sync', 'fx.interrupt', 'fx.flatline', 'fx.stabilize', 'fx.furor', 'fx.death', 'fx.block-hit', 'fx.block-gain', 'fx.heal', 'fx.kill', 'fx.destroy', 'fx.boss.brutus', 'fx.boss.lucan', 'fx.boss.ahala', 'fx.boss.galerian', 'fx.boss.vettius');
 
 /** The effect layer: one canvas over the figures, awake only while there is a mark to draw. */
 export function FxCanvas({ anchors }: { anchors: Record<string, Anchor> }) {

@@ -4,7 +4,7 @@
  * together. Nothing here changes the rules: the state is already final when the first cue plays.
  */
 import type { Catalog, CombatState, GameEvent } from '@aes/engine';
-import { cardFamily, ENEMY_FAMILY, type Family } from './styles';
+import { BOSSES, cardFamily, ENEMY_FAMILY, type BossId, type Family } from './styles';
 
 export type CueKind =
   | 'act'
@@ -34,6 +34,7 @@ export type CueKind =
   | 'program-end'
   | 'glitch'
   | 'summon'
+  | 'entrance'
   | 'phase'
   | 'deploy'
   | 'destroy'
@@ -60,7 +61,9 @@ export interface Cue {
   toId?: string;
   /** combo: a Cue another client left. */
   cued?: boolean;
-  /** interrupt: name of the move that was cut. */
+  /** entrance, phase; act and rule when the move carries his signature. */
+  boss?: BossId;
+  /** interrupt: name of the move that was cut. phase: the line that tells it. entrance: his title. */
   label?: string;
   /** toll-tick: ticks left before death. */
   left?: number;
@@ -82,7 +85,7 @@ export interface Cue {
 
 export interface CueSheet {
   cues: Cue[];
-  /** Time of the last cue. */
+  /** Time of the last cue, or a little more after a boss turns. */
   duration: number;
 }
 
@@ -96,7 +99,7 @@ export const CUE_CAP_REDUCED = 450;
 /** A blow of this size lands with full power. */
 const FULL_POWER = 18;
 
-const MOMENTS: ReadonlySet<CueKind> = new Set(['flatline', 'death', 'phase', 'furor', 'stabilize', 'victory', 'defeat']);
+const MOMENTS: ReadonlySet<CueKind> = new Set(['flatline', 'death', 'entrance', 'phase', 'furor', 'stabilize', 'victory', 'defeat']);
 
 /** Events that show nothing of their own: another cue, the log or a panel already tells them. */
 export const SILENT_EVENTS: ReadonlySet<string> = new Set([
@@ -145,7 +148,6 @@ const PLAIN: Record<string, CueKind> = {
   EnemyFled: 'loot',
   ItemUsed: 'item',
   AlertRaised: 'alarm',
-  RuleImposed: 'rule',
   ConstructDeployed: 'deploy',
   ProgramExpired: 'program-end',
   DeckReshuffled: 'shuffle',
@@ -178,6 +180,7 @@ const SPECIAL = [
   'EnemySummoned',
   'EnemyRaised',
   'BossPhase',
+  'RuleImposed',
   'ClamorChanged',
   'CrowdVoted',
   'TurnStarted',
@@ -196,6 +199,25 @@ function familyOf(cat: Catalog, s: CombatState, unitId: string | undefined): Fam
   if (u.construct) return u.defId.endsWith('mender') ? 'med' : 'shot';
   if (u.side === 'enemy') return ENEMY_FAMILY[u.defId] ?? 'plain';
   return 'plain';
+}
+
+const bossOf = (s: CombatState, unitId: string | undefined): { boss?: BossId } => {
+  const boss = BOSSES[s.units[unitId ?? '']?.defId ?? ''];
+  return boss ? { boss: boss.id } : {};
+};
+
+/** How long they wait while he changes phase. */
+const PHASE_MS = 1000;
+/** How long the enemies wait while a boss walks in. The player may act at once. */
+export const ENTRANCE_MS = 1300;
+
+/** A boss walks in (E6): only at the very start of his fight, before anybody has moved. */
+export function buildEntrance(cat: Catalog, s: CombatState): CueSheet | undefined {
+  if (s.tick > 0 || s.result || s.recentPlays.length) return undefined;
+  const u = Object.values(s.units).find((x) => x.side === 'enemy' && !x.dead && cat.enemies[x.defId]?.boss);
+  if (!u) return undefined;
+  const title = cat.enemies[u.defId]?.title;
+  return { cues: [{ at: 0, kind: 'entrance', unitId: u.id, power: 1, ...bossOf(s, u.id), ...(title ? { label: title } : {}) }], duration: ENTRANCE_MS };
 }
 
 export function buildCues(cat: Catalog, before: CombatState, after: CombatState, events: readonly GameEvent[], opts: { reduced?: boolean } = {}): CueSheet {
@@ -218,10 +240,10 @@ export function buildCues(cat: Catalog, before: CombatState, after: CombatState,
   };
   const strikes = (unitId: string) => events.some((e) => e.type === 'DamageDealt' && e.payload.cause === 'hit' && str(e.payload.sourceId) === unitId);
 
-  const act = (unitId: string, family: Family, heavy: boolean) => {
+  const act = (unitId: string, family: Family, heavy: boolean, boss?: BossId) => {
     if (cues.length) t += T.nextAct;
     const move = !strikes(unitId) ? 'cast' : family === 'shot' || family === 'net' ? 'shoot' : 'strike';
-    cues.push({ at: t, kind: 'act', unitId, family, move, ...(heavy ? { heavy } : {}) });
+    cues.push({ at: t, kind: 'act', unitId, family, move, ...(heavy ? { heavy } : {}), ...(boss ? { boss } : {}) });
     actor = { id: unitId, family, heavy, at: t };
     t += T.windup;
     asides = 0;
@@ -283,9 +305,11 @@ export function buildCues(cat: Catalog, before: CombatState, after: CombatState,
         act(String(unitId), cardFamily(def?.tags, before.units[String(unitId)]?.defId), (def?.cost ?? 0) >= 3);
         break;
       }
-      case 'IntentResolved':
-        act(String(unitId), familyOf(cat, before, unitId), !!cat.intents[String(p.intentId)]?.heavy);
+      case 'IntentResolved': {
+        const boss = BOSSES[before.units[String(unitId)]?.defId ?? ''];
+        act(String(unitId), familyOf(cat, before, unitId), !!cat.intents[String(p.intentId)]?.heavy, boss?.moves.includes(String(p.intentId)) ? boss.id : undefined);
         break;
+      }
       case 'ConstructActed':
         act(String(unitId), familyOf(cat, before, unitId), false);
         break;
@@ -397,7 +421,12 @@ export function buildCues(cat: Catalog, before: CombatState, after: CombatState,
         moment({ kind: 'summon', unitId: String(unitId) });
         break;
       case 'BossPhase':
-        moment({ kind: 'phase', unitId: String(unitId) });
+        moment({ kind: 'phase', unitId: String(unitId), ...bossOf(after, unitId), ...(p.line ? { label: String(p.line) } : {}) });
+        t += T.hold;
+        break;
+      case 'RuleImposed':
+        // An order or a law carries the hand that wrote it.
+        aside({ kind: 'rule', ...(unitId ? { unitId } : {}), ...bossOf(after, unitId) });
         break;
       case 'ClamorChanged': {
         const d = Number(p.delta);
@@ -432,5 +461,7 @@ export function buildCues(cat: Catalog, before: CombatState, after: CombatState,
   const cap = opts.reduced ? CUE_CAP_REDUCED : cues.some((c) => MOMENTS.has(c.kind)) ? CUE_CAP_MOMENT : CUE_CAP;
   const squeeze = end > cap ? cap / end : 1;
   const timed = cues.map((c) => ({ ...c, at: Math.round(c.at * squeeze) })).sort((a, b) => a.at - b.at);
-  return { cues: timed, duration: Math.round(end * squeeze) };
+  // The enemies let a boss finish turning; the player need not.
+  const turned = opts.reduced ? undefined : timed.findLast((c) => c.kind === 'phase');
+  return { cues: timed, duration: Math.max(Math.round(end * squeeze), turned ? Math.min(cap, turned.at + PHASE_MS) : 0) };
 }

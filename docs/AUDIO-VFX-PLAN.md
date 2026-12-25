@@ -31,11 +31,11 @@ I nemici aggiungono *blunt* (mazze, scudi) e *shot* (balestre, armi da fuoco). U
 | E3 · Momenti chiave | Sync (filo fra i due alleati), Combo, Interrupt, Flatline, Toll a ogni tick, Stabilize, Furor, morte | Fatta (C103) |
 | E4 · Luoghi vivi | Pioggia, vapore, polvere e luci sui fondali, con gli ambienti sonori | Fatta (C104) |
 | E5 · Musica | Otto brani, tre strati in combattimento (calma, tensione, Flatline) | Fatta (C105) |
-| E6 · Boss | Entrata, cambio di fase e firma dei cinque boss | |
+| E6 · Boss | Entrata, cambio di fase e firma dei cinque boss | Fatta (C106) |
 | E7 · Fuori dal combattimento | Carte, tesserae, Kalends, Damnatio, epiloghi, firma della Lares | |
 | E8 · Rifinitura | Volumi uniformi, prestazioni a 1080p e 4K, accessibilità | |
 
-Richieste all'arte dopo il Gate 6: Stabilize, Furor e morte (REQ-086) e 18 pose per le sei classi (attacco, colpo subito, caduta: REQ-087, 088), in coda dal 2026-12-24. Poi, con E6, 15 pose per i cinque boss.
+Richieste all'arte dopo il Gate 6: Stabilize, Furor e morte (REQ-086) e 18 pose per le sei classi (attacco, colpo subito, caduta: REQ-087, 088), in coda dal 2026-12-24. Con E6, dal 2026-12-25: 15 pose per i cinque boss (REQ-089) e le loro cinque firme (REQ-090).
 
 ## Regole
 
@@ -57,6 +57,7 @@ eventi del motore → fx/cues.ts (puro) → elenco di segnali con un tempo
 ```
 
 - Un evento nuovo del motore va in `CUED_EVENTS` o in `SILENT_EVENTS`; un nemico nuovo in `ENEMY_FAMILY` (`fx/styles.ts`). `tests/cues.test.ts` lo pretende.
+- **Boss:** firma e mosse che la portano in `BOSSES` (`fx/styles.ts`), entrata in `buildEntrance` (`fx/cues.ts`), disegno in `bossMark` (`fx/marks.ts`) finché non arriva `fx.boss.<nome>`, suoni `enter.<nome>` e `sign.<nome>`. Un boss nuovo vuole una riga in `BOSSES`, un `title` e i due suoni: il test lo pretende.
 - **Suoni:** ricette in `tools/audio/recipes.ts`, `pnpm audio` (serve ffmpeg, `--only=hit.` per una parte) scrive `public/assets/audio/*.ogg` e `audio.json` con origine e licenza. Per sostituire un suono a mano: file al suo posto e `"origin": "file"` in `audio.json`; il generatore non lo tocca più. Il bilanciamento fra i suoni sta in `audio/sounds.ts`.
 - **Musica:** `pnpm audio:music` (`tools/audio/music.ts`) scrive `public/assets/audio/music/`. Gli strati di un brano partono insieme e girano senza stacco; `audio/score.ts` (puro) decide brano e livelli dallo stato, `audio/music.ts` li suona. Uno strato deve durare un sottomultiplo esatto del primo. Brani: `domus`, `road` (viaggio, con l'Alert), `fight`, `march`, `crypt` (scontri dei Lustra I, II, III), `boss`, `defeat`, `ending`. `--only=march,crypt` ne rigenera alcuni; i primi tre (`fight`, `boss`, `domus`) si generano sempre insieme.
 - **Luoghi:** `fx/places.ts` è l'elenco, un luogo per fondale di combattimento: posizioni di lampade, fiamme, grate e riflessi in pixel del palco (1920 × 616) e i suoni con il loro livello. `fx/weather.ts` lo disegna in funzione del tempo, `audio/ambience.ts` lo suona. `pnpm audio:ambience` (`tools/audio/ambience.ts`, circa 30 secondi) scrive `public/assets/audio/ambience/`. Un fondale nuovo, o ridisegnato dall'arte, vuole la sua voce aggiornata; `tests/cues.test.ts` pretende che ci sia.

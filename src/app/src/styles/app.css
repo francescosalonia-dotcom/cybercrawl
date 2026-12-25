@@ -120,11 +120,26 @@ button { font: inherit; color: inherit; }
 .field__hush--furor { animation: hush-furor 1000ms steps(1) 1; }
 @keyframes hush { 0% { opacity: 0; } 9% { opacity: var(--dark); } 62% { opacity: var(--dark); } 100% { opacity: 0; } }
 @keyframes hush-furor { 0% { opacity: .55; } 30% { opacity: .35; } 55% { opacity: .5; } 80% { opacity: .2; } 100% { opacity: 0; } }
+.field__hush--entrance { animation: hush 1500ms linear 1; --dark: .72; }
+.field__hush--phase { animation: hush 1500ms linear 1; --dark: .66; }
 .unit.unit--focus { z-index: 4; }
 .unit--focus.unit--down .unit__art { filter: grayscale(1) brightness(.95); opacity: .85; }
 .unit__body--fall, .unit--down .unit__body--fall { animation: fall 620ms cubic-bezier(.5, 0, .9, .6) 1; }
 .unit__body--rise { animation: rise 900ms linear 1; }
 .unit__body--snap { animation: snap 640ms steps(1) 1; }
+/* A boss walks in as a silhouette and the light finds him; past half his life he comes at the crew (E6). */
+.unit__body--arrive { animation: arrive 1200ms linear 1; }
+.unit__body--surge { animation: surge 1100ms linear 1; }
+@keyframes arrive { 0% { transform: translateX(120px); filter: brightness(0); opacity: 0; } 12% { opacity: 1; } 34% { transform: translateX(40px) translateY(-6px); filter: brightness(.05); } 42% { transform: translateX(0) translateY(5px); filter: brightness(.12); } 50% { transform: none; filter: brightness(.12); } 58% { filter: brightness(1.35); } 100% { transform: none; filter: brightness(1); } }
+@keyframes surge { 0% { transform: none; } 16% { transform: translateX(14px) scale(.98, .95); } 32% { transform: translateX(-34px) translateY(-8px) scale(1.09); filter: brightness(1.25); } 40% { transform: translateX(-28px) scale(1.07); } 50% { transform: translateX(-33px) scale(1.08); } 60% { transform: translateX(-28px) scale(1.07); } 100% { transform: none; filter: none; } }
+.unit--unbound:not(.unit--dimmed) .unit__art { filter: drop-shadow(2px 0 0 var(--aes-sulfur)) contrast(1.08); }
+.unit--unbound .plate { border-left-color: var(--aes-sulfur); }
+.boss-call { position: absolute; left: 40px; top: 50px; z-index: 6; max-width: 1100px; pointer-events: none; display: flex; flex-direction: column; align-items: flex-start; }
+.boss-call b { padding: 4px 16px 2px; background: var(--aes-sulfur); color: var(--aes-ink); font: 700 44px/46px var(--aes-title); letter-spacing: .02em; animation: boss-name 260ms steps(5) 1; }
+.boss-call span { padding: 4px 16px 5px; background: var(--aes-ink); color: var(--aes-paper); font: 500 22px/28px var(--aes-data); animation: boss-name 260ms steps(5) 120ms 1 backwards; }
+.boss-call--line span { border-left: 6px solid var(--aes-sulfur); }
+@keyframes boss-name { 0% { clip-path: inset(0 100% 0 0); } 100% { clip-path: inset(0); } }
+[data-motion='reduced'] .boss-call > * { animation: none; }
 /* Without a pose of its own (REQ-087) a fallen client stays folded until somebody comes. */
 .unit--ally.unit--down:not(.unit--construct):not(.unit--posed) .unit__body { transform: translateY(12px) rotate(-7deg) scaleY(.93); }
 @keyframes fall { 0% { transform: none; } 22% { transform: translateY(-8px) rotate(3deg); } 80% { transform: translateY(18px) rotate(-10deg) scaleY(.9); } 100% { transform: translateY(12px) rotate(-7deg) scaleY(.93); } }
