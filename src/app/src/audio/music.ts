@@ -7,7 +7,7 @@ import { catalog } from '../game/engine';
 import { useMeta } from '../game/meta-store';
 import { useGame } from '../game/store';
 import { onSoundReady } from './play';
-import { scoreFor, type Layer, type Piece, type Score } from './score';
+import { lustrumOf, scoreFor, type Layer, type Piece, type Scene, type Score } from './score';
 
 const urls = import.meta.glob('../../../../public/assets/audio/music/*.ogg', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 const urlOf = (file: string) => Object.entries(urls).find(([p]) => p.endsWith(`/${file}`))?.[1];
@@ -40,9 +40,20 @@ const facts = {
 const params = typeof location === 'undefined' ? new URLSearchParams() : new URLSearchParams(location.search);
 const sandbox = params.has('encounter') || params.has('sandbox');
 export const fighting = () => sandbox || (useMeta.getState().game?.run?.phase.kind === 'combat' && useGame.getState().mode === 'run');
+function scene(background: string | undefined): Scene {
+  const game = useMeta.getState().game;
+  if (sandbox || !game) return { lustrum: lustrumOf(background) };
+  const { lustrum, cursus } = game.domus;
+  const phase = game.run?.phase;
+  return {
+    lustrum,
+    ...(game.run && phase ? { run: { alert: game.run.alert, failed: phase.kind === 'debrief' && phase.outcome === 'failed' } } : {}),
+    ...(cursus.ended ? { over: 'fallen' as const } : cursus.finished ? { over: cursus.finished.won ? ('won' as const) : ('lost' as const) } : {}),
+  };
+}
 function read(): Score {
   const g = useGame.getState();
-  return scoreFor(fighting() ? g.combat : undefined, facts);
+  return scoreFor(fighting() ? g.combat : undefined, facts, scene(g.background));
 }
 
 function level() {

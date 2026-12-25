@@ -4,7 +4,7 @@ import { loadEncounter } from '@aes/content';
 import type { CombatState } from '@aes/engine';
 import { BOTS } from '@aes/sim';
 import { describe, expect, it, vi } from 'vitest';
-import { scoreFor } from '../src/app/src/audio/score';
+import { lustrumOf, scoreFor } from '../src/app/src/audio/score';
 import { SOUND_KEYS, voicesFor } from '../src/app/src/audio/sounds';
 import { buildCues, CUE_CAP, CUE_CAP_MOMENT, CUE_CAP_REDUCED, CUED_EVENTS, SILENT_EVENTS, type Cue, type CueSheet } from '../src/app/src/fx/cues';
 import { FRAME_MS, marksFor, sheetKey, type Anchor } from '../src/app/src/fx/marks';
@@ -180,6 +180,21 @@ describe('score (C102)', () => {
     expect(scoreFor(engine.start(catalog.encounters['ludus-brutus']!).state, facts).piece).toBe('boss');
   });
 
+  it('every Lustrum has its own fight, and a boss is a boss in all of them', () => {
+    expect([0, 1, 2, 3, 4].map((lustrum) => scoreFor(start, facts, { lustrum }).piece)).toEqual(['fight', 'fight', 'march', 'crypt', 'crypt']);
+    expect(scoreFor(engine.start(catalog.encounters['deep-net-vettius']!).state, facts, { lustrum: 3 }).piece).toBe('boss');
+    // The test bench reads it from the place.
+    expect(['l1-quay-toll', 'p1-parade-ground', 'c1-bone-market'].map((id) => lustrumOf(catalog.encounters[id]!.background))).toEqual([1, 2, 3]);
+  });
+
+  it('out of the fight: the road and its Alert, a lost munus, the fall and the endings', () => {
+    const road = (alert: number, failed = false) => scoreFor(undefined, facts, { lustrum: 1, run: { alert, failed } });
+    expect([0, 29, 30, 60, 100].map((a) => road(a).mix.tension)).toEqual([0, 0, 0.5, 1, 1]);
+    expect(road(0).piece).toBe('road');
+    expect(road(80, true)).toEqual({ piece: 'defeat', mix: { calm: 1, tension: 0, flatline: 0 } });
+    expect((['fallen', 'lost', 'won'] as const).map((over) => scoreFor(undefined, facts, { lustrum: 3, over }).piece)).toEqual(['defeat', 'defeat', 'ending']);
+  });
+
   it('a client in danger brings the tension, a Flatline its own layer, the end steps back', () => {
     const calm = structuredClone(start);
     for (const u of Object.values(calm.units)) delete u.intent;
@@ -197,7 +212,7 @@ describe('score (C102)', () => {
     const dir = join(__dirname, '../public/assets/audio/music');
     const { pieces, licence } = JSON.parse(readFileSync(join(dir, 'music.json'), 'utf8')) as { licence: string; pieces: Array<{ key: string; layers: Array<{ name: string; file: string; loop: number }> }> };
     expect(licence).toBe('own');
-    expect(pieces.map((p) => p.key).sort()).toEqual(['boss', 'domus', 'fight']);
+    expect(pieces.map((p) => p.key).sort()).toEqual(['boss', 'crypt', 'defeat', 'domus', 'ending', 'fight', 'march', 'road']);
     for (const p of pieces)
       for (const l of p.layers) {
         expect(existsSync(join(dir, l.file)), l.file).toBe(true);

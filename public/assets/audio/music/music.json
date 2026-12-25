@@ -55,6 +55,86 @@
      "loop": 82.28570833333333
     }
    ]
+  },
+  {
+   "key": "march",
+   "bpm": 112,
+   "layers": [
+    {
+     "name": "calm",
+     "file": "march-calm.ogg",
+     "loop": 68.5714375
+    },
+    {
+     "name": "tension",
+     "file": "march-tension.ogg",
+     "loop": 34.28570833333333
+    },
+    {
+     "name": "flatline",
+     "file": "march-flatline.ogg",
+     "loop": 17.142854166666666
+    }
+   ]
+  },
+  {
+   "key": "crypt",
+   "bpm": 92,
+   "layers": [
+    {
+     "name": "calm",
+     "file": "crypt-calm.ogg",
+     "loop": 62.6086875
+    },
+    {
+     "name": "tension",
+     "file": "crypt-tension.ogg",
+     "loop": 31.304354166666666
+    },
+    {
+     "name": "flatline",
+     "file": "crypt-flatline.ogg",
+     "loop": 20.8695625
+    }
+   ]
+  },
+  {
+   "key": "road",
+   "bpm": 84,
+   "layers": [
+    {
+     "name": "calm",
+     "file": "road-calm.ogg",
+     "loop": 68.5714375
+    },
+    {
+     "name": "tension",
+     "file": "road-tension.ogg",
+     "loop": 34.28570833333333
+    }
+   ]
+  },
+  {
+   "key": "defeat",
+   "bpm": 56,
+   "layers": [
+    {
+     "name": "calm",
+     "file": "defeat-calm.ogg",
+     "loop": 51.4285625
+    }
+   ]
+  },
+  {
+   "key": "ending",
+   "bpm": 76,
+   "layers": [
+    {
+     "name": "calm",
+     "file": "ending-calm.ogg",
+     "loop": 75.78947916666667
+    }
+   ]
   }
  ]
 }
