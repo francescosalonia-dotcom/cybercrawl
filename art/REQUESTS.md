@@ -92,8 +92,8 @@ Stati: `proposed` (design non ancora approvato: **non lavorarla**) → `open` �
 | REQ-086 | `fx.stabilize`, `fx.furor`, `fx.death` | `effects/<nome>.png` | I tre momenti più gravi di un cliente: rianimazione, cyberpsicosi, morte definitiva. Ora li disegna il codice con forme semplici. | P1 | open | Claude, 2026-12-24 |
 | REQ-087 | `gladiator`, `augur`, `medicus`: `.attack`, `.hit`, `.down` | `characters/<classe>-<posa>.png` | Nove pose della squadra iniziale. Ora i clienti usano solo l'idle, e chi è a terra è la figura in piedi inclinata. | P1 (`down` per prime) | open | Claude, 2026-12-24 |
 | REQ-088 | `mimus`, `faber`, `speculator`: `.attack`, `.hit`, `.down` | `characters/<classe>-<posa>.png` | Le stesse tre pose per le classi che si sbloccano. | P2 | open | Claude, 2026-12-24 |
-| REQ-089 | `brutus`, `lucan`, `senator`, `emperor`, `numen`: `.attack`, `.hit`, `.down` | `characters/<boss>-<posa>.png` | Quindici pose dei cinque boss. Ora i boss usano solo l'idle, anche quando entrano, colpiscono e cadono. | P1 (`attack` per prime) | open | Claude, 2026-12-25 |
-| REQ-090 | `fx.boss.brutus`, `fx.boss.lucan`, `fx.boss.ahala`, `fx.boss.galerian`, `fx.boss.vettius` | `effects/boss-<nome>.png` | La firma di ogni boss: si vede quando entra, quando cambia fase e sulle mosse che sono solo sue. Ora la disegna il codice con forme semplici. | P2 | open | Claude, 2026-12-25 |
+| REQ-089 | `brutus`, `lucan`, `senator`, `emperor`, `numen`: `.attack`, `.hit`, `.down` | `characters/<boss>-<posa>.png` | Quindici pose dei cinque boss. Ora i boss usano solo l'idle, anche quando entrano, colpiscono e cadono. | P1 (`attack` per prime) | in progress | Claude, 2026-12-25 |
+| REQ-090 | `fx.boss.brutus`, `fx.boss.lucan`, `fx.boss.ahala`, `fx.boss.galerian`, `fx.boss.vettius` | `effects/boss-<nome>.png` | La firma di ogni boss: si vede quando entra, quando cambia fase e sulle mosse che sono solo sue. Ora la disegna il codice con forme semplici. | P2 | in progress | Claude, 2026-12-25 |
 
 ### Dettagli
 
