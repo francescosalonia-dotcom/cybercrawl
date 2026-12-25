@@ -1,0 +1,177 @@
+{
+  "brutus.attack": {
+    "src": "/assets/characters/brutus-attack.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.51771,
+      0.97969
+    ],
+    "facing": "left"
+  },
+  "brutus.hit": {
+    "src": "/assets/characters/brutus-hit.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.46406,
+      0.97969
+    ],
+    "facing": "left"
+  },
+  "brutus.down": {
+    "src": "/assets/characters/brutus-down.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.51771,
+      0.97969
+    ],
+    "facing": "left"
+  },
+  "fx.boss.brutus": {
+    "src": "/assets/effects/boss-brutus.png",
+    "width": 4096,
+    "height": 512
+  },
+  "lucan.attack": {
+    "src": "/assets/characters/lucan-attack.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.46823,
+      0.97969
+    ],
+    "facing": "left"
+  },
+  "lucan.hit": {
+    "src": "/assets/characters/lucan-hit.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.46823,
+      0.97969
+    ],
+    "facing": "left"
+  },
+  "lucan.down": {
+    "src": "/assets/characters/lucan-down.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.46875,
+      0.97969
+    ],
+    "facing": "left"
+  },
+  "fx.boss.lucan": {
+    "src": "/assets/effects/boss-lucan.png",
+    "width": 4096,
+    "height": 512
+  },
+  "senator.attack": {
+    "src": "/assets/characters/senator-attack.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.525,
+      0.97969
+    ],
+    "facing": "left"
+  },
+  "senator.hit": {
+    "src": "/assets/characters/senator-hit.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.52552,
+      0.97969
+    ],
+    "facing": "left"
+  },
+  "senator.down": {
+    "src": "/assets/characters/senator-down.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.52552,
+      0.97969
+    ],
+    "facing": "left"
+  },
+  "fx.boss.ahala": {
+    "src": "/assets/effects/boss-ahala.png",
+    "width": 4096,
+    "height": 512
+  },
+  "emperor.attack": {
+    "src": "/assets/characters/emperor-attack.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.50156,
+      0.97969
+    ],
+    "facing": "left"
+  },
+  "emperor.hit": {
+    "src": "/assets/characters/emperor-hit.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.49896,
+      0.97969
+    ],
+    "facing": "left"
+  },
+  "emperor.down": {
+    "src": "/assets/characters/emperor-down.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.5125,
+      0.97969
+    ],
+    "facing": "left"
+  },
+  "fx.boss.galerian": {
+    "src": "/assets/effects/boss-galerian.png",
+    "width": 4096,
+    "height": 512
+  },
+  "numen.attack": {
+    "src": "/assets/characters/numen-attack.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.50052,
+      0.97969
+    ],
+    "facing": "left"
+  },
+  "numen.hit": {
+    "src": "/assets/characters/numen-hit.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.5,
+      0.97969
+    ],
+    "facing": "left"
+  },
+  "numen.down": {
+    "src": "/assets/characters/numen-down.png",
+    "width": 960,
+    "height": 1280,
+    "pivot": [
+      0.48073,
+      0.97969
+    ],
+    "facing": "left"
+  },
+  "fx.boss.vettius": {
+    "src": "/assets/effects/boss-vettius.png",
+    "width": 4096,
+    "height": 512
+  }
+}

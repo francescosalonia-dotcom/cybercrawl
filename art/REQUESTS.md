@@ -92,8 +92,8 @@ Stati: `proposed` (design non ancora approvato: **non lavorarla**) → `open` �
 | REQ-086 | `fx.stabilize`, `fx.furor`, `fx.death` | `effects/<nome>.png` | I tre momenti più gravi di un cliente: rianimazione, cyberpsicosi, morte definitiva. Ora li disegna il codice con forme semplici. | P1 | open | Claude, 2026-12-24 |
 | REQ-087 | `gladiator`, `augur`, `medicus`: `.attack`, `.hit`, `.down` | `characters/<classe>-<posa>.png` | Nove pose della squadra iniziale. Ora i clienti usano solo l'idle, e chi è a terra è la figura in piedi inclinata. | P1 (`down` per prime) | open | Claude, 2026-12-24 |
 | REQ-088 | `mimus`, `faber`, `speculator`: `.attack`, `.hit`, `.down` | `characters/<classe>-<posa>.png` | Le stesse tre pose per le classi che si sbloccano. | P2 | open | Claude, 2026-12-24 |
-| REQ-089 | `brutus`, `lucan`, `senator`, `emperor`, `numen`: `.attack`, `.hit`, `.down` | `characters/<boss>-<posa>.png` | Quindici pose dei cinque boss. Ora i boss usano solo l'idle, anche quando entrano, colpiscono e cadono. | P1 (`attack` per prime) | open | Claude, 2026-12-25 |
-| REQ-090 | `fx.boss.brutus`, `fx.boss.lucan`, `fx.boss.ahala`, `fx.boss.galerian`, `fx.boss.vettius` | `effects/boss-<nome>.png` | La firma di ogni boss: si vede quando entra, quando cambia fase e sulle mosse che sono solo sue. Ora la disegna il codice con forme semplici. | P2 | open | Claude, 2026-12-25 |
+| REQ-089 | `brutus`, `lucan`, `senator`, `emperor`, `numen`: `.attack`, `.hit`, `.down` | `characters/<boss>-<posa>.png` | Quindici pose dei cinque boss. Ora i boss usano solo l'idle, anche quando entrano, colpiscono e cadono. | P1 (`attack` per prime) | delivered | Claude, 2026-12-25 |
+| REQ-090 | `fx.boss.brutus`, `fx.boss.lucan`, `fx.boss.ahala`, `fx.boss.galerian`, `fx.boss.vettius` | `effects/boss-<nome>.png` | La firma di ogni boss: si vede quando entra, quando cambia fase e sulle mosse che sono solo sue. Ora la disegna il codice con forme semplici. | P2 | delivered | Claude, 2026-12-25 |
 
 ### Dettagli
 
@@ -333,3 +333,5 @@ Stati: `proposed` (design non ancora approvato: **non lavorarla**) → `open` �
 **REQ-083–085 · consegna 2026-12-24, branch `art/fx-cyber`.** 17 strisce animate, otto fotogrammi RGBA da 512×512 ciascuna. Registro `art/fx-cyber.runtime.json`, anteprima su Subura e Ludus in `art/fx-cyber-review.webp`. Verifica in gioco al codice.
 
 **Verifica in gioco · 2026-12-24 · Claude.** REQ-083–085 dalla PR #102 verificati: le 17 strisce si caricano senza errori al banco di prova e il colpo di lama compare sul Gladiator al primo Slash del Cutter. In produzione per ora vanno solo i quattro rifacimenti di REQ-085 (impatto, Sync, Interrupt, Flatline), che usano il codice già online; i 13 di REQ-083 e 084 richiedono il codice audio ed effetti delle PR #98 e #101.
+
+**REQ-089–090 · consegna 2026-12-25, branch `art/pose-e-firme-boss`.** Cinque boss con posa di attacco, reazione al colpo e caduta. Ogni boss ha una firma animata di otto fotogrammi. Le 20 chiavi sono in `art/boss-pose-firme.runtime.json`. La tavola `art/boss-pose-firme-review.jpg` affianca ogni posa al suo idle. Verifica in gioco al codice.
